@@ -32,7 +32,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const isConfigured = isSupabaseConfigured();
 
+  const inFlightProfileUserId = React.useRef<string | null>(null);
+
   const fetchProfile = async (authUser: User) => {
+    if (!authUser || !authUser.id) return;
+    if (inFlightProfileUserId.current === authUser.id) return;
+    inFlightProfileUserId.current = authUser.id;
+
     try {
       logger.log(`%c[AuthContext] Fetching profile for user: ${authUser.email} (${authUser.id})`, 'color: #8b5cf6;');
       // 1. Try to fetch profile
@@ -70,6 +76,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
     } catch (err) {
       logger.warn('[AuthContext] Failed to fetch/create profile:', err);
+    } finally {
+      inFlightProfileUserId.current = null;
     }
   };
 
@@ -81,32 +89,70 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return;
     }
 
-    // 1. Check initial session
-    supabase.auth.getSession().then(async ({ data: { session } }) => {
-      logger.log(`%c[AuthContext] Initial session check: ${session ? 'Active User (' + session.user.email + ')' : 'No session (Guest)'}`, 'color: #0284c7; font-weight: bold;');
-      setSession(session);
-      setUser(session?.user ?? null);
-      await storageService.initializeForUser(session?.user ?? null);
-      if (session?.user) {
-        fetchProfile(session.user);
-        await characterService.autoLoadRecentCharacter();
+    let activeInitPromise: Promise<void> | null = null;
+    let initializedUserId: string | null | undefined = undefined;
+
+    const handleSessionTransition = async (currentSession: Session | null, eventSource: string) => {
+      const currentUserId = currentSession?.user?.id ?? null;
+
+      // Keep session tokens fresh on TOKEN_REFRESHED without re-running full login hydration
+      if (eventSource === 'TOKEN_REFRESHED') {
+        setSession(currentSession);
+        setUser(currentSession?.user ?? null);
+        if (initializedUserId === currentUserId) {
+          return;
+        }
       }
-      setIsLoading(false);
+
+      // Skip redundant initialization if already initialized for this exact user
+      if (
+        initializedUserId !== undefined &&
+        initializedUserId === currentUserId &&
+        (eventSource === 'INITIAL_SESSION' || eventSource === 'GET_SESSION' || eventSource === 'SIGNED_IN')
+      ) {
+        return;
+      }
+
+      if (activeInitPromise) {
+        await activeInitPromise;
+        if (initializedUserId === currentUserId) return;
+      }
+
+      activeInitPromise = (async () => {
+        try {
+          logger.log(`%c[AuthContext] Processing session transition [${eventSource}]: ${currentSession ? currentSession.user.email : 'Guest'}`, 'color: #0284c7; font-weight: bold;');
+          initializedUserId = currentUserId;
+          setSession(currentSession);
+          setUser(currentSession?.user ?? null);
+          await storageService.initializeForUser(currentSession?.user ?? null);
+          if (currentSession?.user) {
+            await Promise.all([
+              fetchProfile(currentSession.user),
+              characterService.autoLoadRecentCharacter(),
+            ]);
+          } else {
+            characterService.invalidateCache();
+            setProfile(null);
+          }
+        } catch (err) {
+          logger.warn('[AuthContext] Error handling session transition:', err);
+        } finally {
+          setIsLoading(false);
+          activeInitPromise = null;
+        }
+      })();
+
+      await activeInitPromise;
+    };
+
+    // 1. Check initial session
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      handleSessionTransition(session, 'GET_SESSION');
     });
 
     // 2. Listen to real-time auth state changes
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, newSession) => {
-      logger.log(`%c[AuthContext] Auth state event [${event}]: ${newSession ? newSession.user.email : 'Logged Out'}`, 'color: #0284c7; font-weight: bold;');
-      setSession(newSession);
-      setUser(newSession?.user ?? null);
-      await storageService.initializeForUser(newSession?.user ?? null);
-      if (newSession?.user) {
-        await fetchProfile(newSession.user);
-        await characterService.autoLoadRecentCharacter();
-      } else {
-        setProfile(null);
-      }
-      setIsLoading(false);
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, newSession) => {
+      handleSessionTransition(newSession, event);
     });
 
     return () => {
@@ -134,10 +180,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const signOut = async () => {
     if (!isConfigured) {
       await storageService.initializeForUser(null);
+      characterService.invalidateCache();
       return { error: null };
     }
 
     await storageService.initializeForUser(null);
+    characterService.invalidateCache();
     const { error } = await supabase.auth.signOut();
     setUser(null);
     setSession(null);

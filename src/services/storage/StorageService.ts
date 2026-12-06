@@ -81,6 +81,19 @@ export class StorageService {
 
     // 2. Transition adapter based on auth user
     if (user && user.id) {
+      const hasExplicitOptions = Boolean(
+        options &&
+          (options.activeCharacterId !== undefined ||
+            options.activeCampaignId !== undefined ||
+            options.debounceMs !== undefined)
+      );
+      if (
+        !hasExplicitOptions &&
+        this.currentUserId === user.id &&
+        this.activeAdapter instanceof SupabaseStorageAdapter
+      ) {
+        return;
+      }
       this.currentUserId = user.id;
       const supabaseAdapter = new SupabaseStorageAdapter(user.id, {
         activeCharacterId: options?.activeCharacterId,

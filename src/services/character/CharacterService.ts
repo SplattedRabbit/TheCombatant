@@ -24,6 +24,11 @@ import {
 } from '../../../js/data/encounter-samples.js';
 export class CharacterService {
   private static instance: CharacterService | null = null;
+  private cachedSummaries: CharacterSummary[] | null = null;
+  private lastCacheTime: number = 0;
+  private lastAdapter: any = null;
+  private inFlightListPromise: Promise<CharacterSummary[]> | null = null;
+  private readonly CACHE_TTL_MS = 60_000;
 
   public static getInstance(): CharacterService {
     if (!CharacterService.instance) {
@@ -33,16 +38,60 @@ export class CharacterService {
   }
 
   /**
-   * Returns list of all available characters from the active storage adapter.
+   * Invalidates the in-memory roster cache so the next request fetches fresh data.
    */
-  public async listCharacters(filter?: CharacterFilterOptions): Promise<CharacterSummary[]> {
-    const adapter = storageService.getAdapter();
-    let characters: CharacterSummary[] = [];
+  public invalidateCache(): void {
+    this.cachedSummaries = null;
+    this.lastCacheTime = 0;
+    this.inFlightListPromise = null;
+  }
 
-    if (typeof adapter.listCharacters === 'function') {
-      const res = adapter.listCharacters();
-      characters = res instanceof Promise ? await res : res;
+  /**
+   * Returns list of all available characters from the active storage adapter.
+   * Utilizes in-memory caching (60s TTL) and in-flight request pooling to prevent duplicate calls.
+   */
+  public async listCharacters(filter?: CharacterFilterOptions, forceRefresh = false): Promise<CharacterSummary[]> {
+    const now = Date.now();
+    const adapter = storageService.getAdapter();
+    if (this.lastAdapter !== adapter) {
+      this.invalidateCache();
+      this.lastAdapter = adapter;
     }
+    const currentActiveId = typeof adapter.getActiveCharacterId === 'function' ? adapter.getActiveCharacterId() : null;
+
+    let baseCharacters: CharacterSummary[];
+
+    if (!forceRefresh && this.cachedSummaries && now - this.lastCacheTime < this.CACHE_TTL_MS) {
+      baseCharacters = this.cachedSummaries;
+    } else if (!forceRefresh && this.inFlightListPromise) {
+      baseCharacters = await this.inFlightListPromise;
+    } else {
+      const fetchPromise = (async () => {
+        let characters: CharacterSummary[] = [];
+        if (typeof adapter.listCharacters === 'function') {
+          const res = adapter.listCharacters();
+          characters = res instanceof Promise ? await res : res;
+        }
+        this.cachedSummaries = characters;
+        this.lastCacheTime = Date.now();
+        return characters;
+      })();
+
+      this.inFlightListPromise = fetchPromise;
+      try {
+        baseCharacters = await fetchPromise;
+      } finally {
+        if (this.inFlightListPromise === fetchPromise) {
+          this.inFlightListPromise = null;
+        }
+      }
+    }
+
+    // Always dynamically synchronize isCurrentActive with the current active character pointer
+    let characters = baseCharacters.map((c) => ({
+      ...c,
+      isCurrentActive: currentActiveId ? c.id === currentActiveId : c.isCurrentActive,
+    }));
 
     // Apply filtering & sorting
     if (filter?.searchQuery) {
@@ -157,6 +206,7 @@ export class CharacterService {
       isCurrentActive: false,
     };
 
+    this.invalidateCache();
     return summary;
   }
 
@@ -247,6 +297,7 @@ export class CharacterService {
       isCurrentActive: false,
     };
 
+    this.invalidateCache();
     return summary;
   }
 
@@ -290,6 +341,7 @@ export class CharacterService {
       const res = adapter.deleteCharacter(characterId);
       if (res instanceof Promise) await res;
     }
+    this.invalidateCache();
 
     if (isCurrentlyActive) {
       const remaining = (await this.listCharacters()).filter((c) => c.id !== characterId);
@@ -371,6 +423,7 @@ export class CharacterService {
           });
           if (res instanceof Promise) await res;
         }
+        this.invalidateCache();
         const updatedList = await this.listCharacters();
         return updatedList.find(c => c.id === activeId) || null;
       }
@@ -483,6 +536,7 @@ export class CharacterService {
         console.warn('[CharacterService] Could not broadcast active PC switch:', syncErr);
       }
 
+      this.invalidateCache();
       return true;
     } catch (err) {
       console.error(`[CharacterService] Failed to switch to character ${characterId}:`, err);

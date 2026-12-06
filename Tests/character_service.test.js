@@ -111,4 +111,109 @@ describe('CharacterService Test Suite', () => {
     assert.ok(activePC);
     assert.strictEqual(activePC.name, 'Char B', 'Active PC name should be Char B');
   });
+
+  test('4.6.1.6 Roster-Cache: listCharacters caches results within TTL and forceRefresh bypasses cache', async () => {
+    service.invalidateCache();
+    let adapterCalls = 0;
+    const adapter = storageService.getAdapter();
+    const originalList = adapter.listCharacters.bind(adapter);
+    adapter.listCharacters = () => {
+      adapterCalls++;
+      return originalList();
+    };
+
+    try {
+      // 1. Initial fetch
+      await service.listCharacters();
+      assert.strictEqual(adapterCalls, 1, 'First call should hit the adapter');
+
+      // 2. Second fetch should hit in-memory cache
+      await service.listCharacters();
+      assert.strictEqual(adapterCalls, 1, 'Second call within TTL should NOT hit the adapter');
+
+      // 3. forceRefresh should bypass cache
+      await service.listCharacters(undefined, true);
+      assert.strictEqual(adapterCalls, 2, 'forceRefresh=true must bypass the cache and hit the adapter');
+    } finally {
+      adapter.listCharacters = originalList;
+      service.invalidateCache();
+    }
+  });
+
+  test('4.6.1.7 Request-Pooling: Concurrent listCharacters calls share a single in-flight promise', async () => {
+    service.invalidateCache();
+    let adapterCalls = 0;
+    const adapter = storageService.getAdapter();
+    const originalList = adapter.listCharacters.bind(adapter);
+    adapter.listCharacters = async () => {
+      adapterCalls++;
+      await new Promise((r) => setTimeout(r, 20));
+      return originalList();
+    };
+
+    try {
+      // Launch 5 concurrent listCharacters requests
+      const [res1, res2, res3, res4, res5] = await Promise.all([
+        service.listCharacters(),
+        service.listCharacters(),
+        service.listCharacters(),
+        service.listCharacters(),
+        service.listCharacters(),
+      ]);
+
+      assert.strictEqual(adapterCalls, 1, '5 concurrent calls must be pooled into exactly 1 adapter call');
+      assert.strictEqual(res1.length, res2.length);
+      assert.strictEqual(res1.length, res5.length);
+    } finally {
+      adapter.listCharacters = originalList;
+      service.invalidateCache();
+    }
+  });
+
+  test('4.6.1.8 Cache-Invalidierung: create, import, saveCurrentPCToCloud, switch, and delete refresh roster', async () => {
+    service.invalidateCache();
+    const initialList = await service.listCharacters();
+    const initialCount = initialList.length;
+
+    // 1. createCharacter invalidates cache
+    const newChar = await service.createCharacter({ name: 'Fresh Hero', race: 'Gnome', level: 1 });
+    const afterCreate = await service.listCharacters();
+    assert.strictEqual(afterCreate.length, initialCount + 1, 'New character must appear immediately in list');
+
+    // 2. importCharacterFromJson invalidates cache
+    const imported = await service.importCharacterFromJson({
+      name: 'Imported Wizard',
+      type: 'p',
+      race: 'elf',
+      level: 5,
+    });
+    const afterImport = await service.listCharacters();
+    assert.strictEqual(
+      afterImport.some((c) => c.id === imported.id),
+      true,
+      'Imported character must appear immediately in cached roster'
+    );
+
+    // 3. switchActiveCharacter updates isCurrentActive pointer
+    await service.switchActiveCharacter(newChar.id);
+    const afterSwitch = await service.listCharacters();
+    const switchedSummary = afterSwitch.find((c) => c.id === newChar.id);
+    assert.ok(switchedSummary);
+    assert.strictEqual(switchedSummary.isCurrentActive, true, 'Switched character must have isCurrentActive = true');
+
+    // 4. saveCurrentPCToCloud updates active record and invalidates cache
+    const { getActivePC } = await import('../js/state/state-core.js');
+    const activePC = getActivePC();
+    activePC.name = 'Renamed Hero';
+    await service.saveCurrentPCToCloud();
+    const afterSave = await service.listCharacters();
+    const savedSummary = afterSave.find((c) => c.id === newChar.id);
+    assert.ok(savedSummary);
+    assert.strictEqual(savedSummary.name, 'Renamed Hero', 'Updated PC name must be reflected immediately in roster');
+
+    // 5. deleteCharacter invalidates cache
+    await service.deleteCharacter(newChar.id);
+    const afterDelete = await service.listCharacters();
+    assert.strictEqual(afterDelete.some((c) => c.id === newChar.id), false, 'Deleted character must not exist in list');
+  });
 });

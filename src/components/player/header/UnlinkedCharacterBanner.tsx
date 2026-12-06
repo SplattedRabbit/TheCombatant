@@ -11,7 +11,7 @@ import { CharacterRosterDialog } from '../CharacterRosterDialog';
 import { StateEvents, getActivePC } from '@core/state/state-core.js';
 
 export const UnlinkedCharacterBanner: React.FC = () => {
-  const { isAuthenticated, user } = useAuth();
+  const { isAuthenticated, user, isLoading } = useAuth();
   const [activeCharId, setActiveCharId] = useState<string | null>(characterService.getActiveCharacterId());
   const [cloudCharCount, setCloudCharCount] = useState<number>(0);
   const [isDismissed, setIsDismissed] = useState<boolean>(false);
@@ -19,7 +19,7 @@ export const UnlinkedCharacterBanner: React.FC = () => {
   const [isRosterOpen, setIsRosterOpen] = useState<boolean>(false);
 
   useEffect(() => {
-    if (!isAuthenticated || !user) return;
+    if (!isAuthenticated || !user || isLoading) return;
 
     let mounted = true;
     const checkStatus = async () => {
@@ -64,9 +64,9 @@ export const UnlinkedCharacterBanner: React.FC = () => {
       StateEvents.off('pc_changed', onStateChanged);
       StateEvents.off('state_changed', onStateChanged);
     };
-  }, [isAuthenticated, user]);
+  }, [isAuthenticated, user, isLoading]);
 
-  if (!isAuthenticated || activeCharId || isDismissed) {
+  if (!isAuthenticated || isLoading || activeCharId || isDismissed) {
     return null;
   }
 
