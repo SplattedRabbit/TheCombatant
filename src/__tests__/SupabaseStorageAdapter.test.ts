@@ -6,6 +6,8 @@ function createMockSupabaseClient(options: {
   updateReturnsNull?: boolean;
 }) {
   const fromCalls: string[] = [];
+  const updatePayloads: any[] = [];
+  let updateReturnsNull = Boolean(options.updateReturnsNull);
 
   const mockClient: any = {
     from: vi.fn((table: string) => {
@@ -28,7 +30,7 @@ function createMockSupabaseClient(options: {
           error: null,
         })),
         maybeSingle: vi.fn(async () => {
-          if (options.updateReturnsNull) {
+          if (updateReturnsNull) {
             return { data: null, error: null };
           }
           return {
@@ -36,14 +38,24 @@ function createMockSupabaseClient(options: {
             error: null,
           };
         }),
-        update: vi.fn(() => chain),
+        update: vi.fn((payload: any) => {
+          updatePayloads.push(payload);
+          return chain;
+        }),
         upsert: vi.fn(() => chain),
       };
       return chain;
     }),
   };
 
-  return { mockClient, fromCalls };
+  return {
+    mockClient,
+    fromCalls,
+    updatePayloads,
+    setUpdateReturnsNull: (val: boolean) => {
+      updateReturnsNull = val;
+    },
+  };
 }
 
 describe('SupabaseStorageAdapter Security & Optimistic Locking', () => {
@@ -88,5 +100,107 @@ describe('SupabaseStorageAdapter Security & Optimistic Locking', () => {
 
     await adapter.flushPendingSaves();
     expect(statuses).toContain('conflict');
+  });
+
+  it('skips cloud write when saveState is called with localOnly: true', async () => {
+    const { mockClient, fromCalls } = createMockSupabaseClient({});
+    const adapter = new SupabaseStorageAdapter('player-1', {
+      client: mockClient,
+      activeCharacterId: 'char-1',
+    });
+
+    adapter.saveState(
+      {
+        session: { role: 'player', active: true, roomCode: 'R1' },
+        mode: 'player',
+        combatants: [{ id: 'char-1', type: 'p', name: 'Valeros', level: 5 }],
+      },
+      { localOnly: true }
+    );
+
+    await adapter.flushPendingSaves();
+    expect(fromCalls).toEqual([]);
+  });
+
+  it('recovers from optimistic locking conflict via forceFlushPendingSaves', async () => {
+    const { mockClient, setUpdateReturnsNull } = createMockSupabaseClient({
+      loadedUpdatedAt: '2026-12-07T08:00:00.000Z',
+      updateReturnsNull: true,
+    });
+    const adapter = new SupabaseStorageAdapter('player-1', {
+      client: mockClient,
+      activeCharacterId: 'char-1',
+    });
+
+    const statuses: string[] = [];
+    adapter.onSyncStatusChange((ev) => statuses.push(ev.status));
+
+    await adapter.loadCharacter('char-1');
+
+    adapter.saveState({
+      session: { role: 'player', active: false, roomCode: '' },
+      mode: 'player',
+      combatants: [{ id: 'char-1', type: 'p', name: 'Valeros', level: 6 }],
+    });
+
+    await adapter.flushPendingSaves();
+    expect(statuses).toContain('conflict');
+
+    setUpdateReturnsNull(false);
+    await adapter.forceFlushPendingSaves();
+    expect(statuses[statuses.length - 1]).toBe('saved');
+  });
+
+  it('batches rapid saveState calls into a single debounced cloud save with latest state', async () => {
+    vi.useFakeTimers();
+    try {
+      const { mockClient, updatePayloads } = createMockSupabaseClient({});
+      const adapter = new SupabaseStorageAdapter('player-1', {
+        client: mockClient,
+        activeCharacterId: 'char-1',
+        debounceMs: 200,
+      });
+
+      adapter.saveState({
+        session: { role: 'player', active: false, roomCode: '' },
+        mode: 'player',
+        combatants: [{ id: 'char-1', type: 'p', name: 'Valeros', level: 5 }],
+      });
+      adapter.saveState({
+        session: { role: 'player', active: false, roomCode: '' },
+        mode: 'player',
+        combatants: [{ id: 'char-1', type: 'p', name: 'Valeros', level: 6 }],
+      });
+
+      expect(updatePayloads).toHaveLength(0);
+      await vi.advanceTimersByTimeAsync(250);
+      expect(updatePayloads).toHaveLength(1);
+      expect(updatePayloads[0].level).toBe(6);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('isolates local PC when saving in multiplayer player mode', async () => {
+    const { mockClient, updatePayloads } = createMockSupabaseClient({});
+    const adapter = new SupabaseStorageAdapter('player-1', {
+      client: mockClient,
+      activeCharacterId: 'char-1',
+    });
+
+    adapter.saveState({
+      session: { role: 'player', active: true, roomCode: 'ROOM1' },
+      mode: 'player',
+      combatants: [
+        { id: 'other-pc', type: 'p', name: 'Merisiel', level: 5 },
+        { id: 'char-1', type: 'p', name: 'Valeros', level: 5 },
+      ],
+    });
+
+    await adapter.flushPendingSaves();
+    expect(updatePayloads).toHaveLength(1);
+    expect(updatePayloads[0].name).toBe('Valeros');
+    expect(updatePayloads[0].character_data.combatants).toHaveLength(1);
+    expect(updatePayloads[0].character_data.combatants[0].id).toBe('char-1');
   });
 });
