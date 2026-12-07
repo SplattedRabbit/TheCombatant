@@ -6,6 +6,7 @@
 import React from 'react';
 import { findSpell } from '../PCSpellbookTab';
 import { showSpellDetailsDialog } from '@core/ui/components/dialogs.js';
+import { getSpellSaveDC } from '@core/rules.js';
 import { castPreparedSpell, castSpontaneousSpell, unprepareSpell } from './grimoireActions';
 
 interface GrimoireSpellRowProps {
@@ -25,7 +26,6 @@ export const GrimoireSpellRow: React.FC<GrimoireSpellRowProps> = ({
   item,
   idx,
   lvl,
-  casterMod,
   remainingSlots,
   hasPrepared,
   hasSpontaneous,
@@ -35,7 +35,8 @@ export const GrimoireSpellRow: React.FC<GrimoireSpellRowProps> = ({
   if (!sp) return null;
 
   const sName = sp.name || sp.nameEn || item.spellKey;
-  const dc = 10 + (sp.level ?? lvl) + casterMod;
+  const preferredClass = item.casterClass || item.classKey || (isDomainSlot ? 'cleric' : null);
+  const dc = getSpellSaveDC(pc, sp, sp.level ?? lvl, preferredClass);
   const isSpec = item.isSpecialistSlot;
 
   return (

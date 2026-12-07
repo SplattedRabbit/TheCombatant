@@ -139,7 +139,10 @@ Alternatively, a paladin can use any or all of this healing power to deal damage
   // 4. TURN UNDEAD
   // ==========================================
   const hasCleric = classMap.has('cleric');
-  const hasPaladinTurn = classMap.has('paladin') && classMap.get('paladin')! >= 4;
+  const palTurnRaw = classMap.get('paladin') || 0;
+  const sbiTurnRaw = classMap.get('shadowbane_inquisitor') || 0;
+  const combinedPaladinTurn = palTurnRaw + sbiTurnRaw;
+  const hasPaladinTurn = combinedPaladinTurn >= 4;
   if (hasCleric || hasPaladinTurn) {
     const sources: string[] = [];
     let effLvl = 0;
@@ -148,9 +151,15 @@ Alternatively, a paladin can use any or all of this healing power to deal damage
       sources.push(`Cleric Lv.${classMap.get('cleric')}`);
     }
     if (hasPaladinTurn) {
-      const pTurnLvl = Math.max(1, classMap.get('paladin')! - 3);
+      const pTurnLvl = Math.max(1, combinedPaladinTurn - 3);
       effLvl += pTurnLvl;
-      sources.push(`Paladin Lv.${classMap.get('paladin')} (Eff. Lv.${pTurnLvl})`);
+      if (palTurnRaw > 0 && sbiTurnRaw > 0) {
+        sources.push(`Paladin Lv.${palTurnRaw} + Shadowbane Inquisitor Lv.${sbiTurnRaw} (Eff. Lv.${pTurnLvl})`);
+      } else if (palTurnRaw > 0) {
+        sources.push(`Paladin Lv.${palTurnRaw} (Eff. Lv.${pTurnLvl})`);
+      } else {
+        sources.push(`Shadowbane Inquisitor Lv.${sbiTurnRaw} (Eff. Lv.${pTurnLvl})`);
+      }
     }
 
     const chaScore = typeof pc.cha?.getValue === 'function' ? pc.cha.getValue() : (pc.cha || 10);

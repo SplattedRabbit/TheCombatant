@@ -586,4 +586,99 @@ export function computeWizardBudget(pc, resolvedLearnedSpells) {
   };
 }
 
+const CLASS_CASTING_STAT = {
+  wizard: 'int',
+  duskblade: 'int',
+  beguiler: 'int',
+  assassin: 'int',
+  cleric: 'wis',
+  druid: 'wis',
+  paladin: 'wis',
+  ranger: 'wis',
+  sorcerer: 'cha',
+  bard: 'cha',
+};
+
+export function getCasterAbilityModForClass(pc, classType) {
+  const statKey = CLASS_CASTING_STAT[String(classType || '').toLowerCase()];
+  if (!statKey || !pc) return 0;
+  const rawStat = pc[statKey];
+  const score = typeof rawStat?.getValue === 'function'
+    ? rawStat.getValue()
+    : (typeof rawStat?.base === 'number' ? rawStat.base : (typeof rawStat === 'number' ? rawStat : 10));
+  return getAblMod(score);
+}
+
+export function getSpellSaveDC(pc, spell, level = 0, preferredClass = null) {
+  const spellLvl = typeof level === 'number' ? level : (typeof spell?.level === 'number' ? spell.level : 0);
+  if (!pc) return 10 + spellLvl;
+
+  const pcClasses = Array.isArray(pc.classes) ? pc.classes.map(c => String(c.classType || '').toLowerCase()) : [];
+  const activeCasters = pcClasses.filter(cls => Boolean(CLASS_CASTING_STAT[cls]));
+
+  // Include prestige-linked base classes
+  if (pc.prestigeSpellLinks && typeof pc.prestigeSpellLinks === 'object') {
+    for (const linked of Object.values(pc.prestigeSpellLinks)) {
+      const norm = String(linked || '').toLowerCase();
+      if (CLASS_CASTING_STAT[norm] && !activeCasters.includes(norm)) {
+        activeCasters.push(norm);
+      }
+    }
+  }
+
+  let resolvedClass = preferredClass ? String(preferredClass).toLowerCase() : null;
+  if (resolvedClass && !CLASS_CASTING_STAT[resolvedClass]) {
+    resolvedClass = null;
+  }
+
+  if (!resolvedClass && spell) {
+    const classLevels = getSpellClassLevels(spell);
+    const matchingCasters = activeCasters.filter(cls =>
+      classLevels.some(cl => String(cl.class || '').toLowerCase() === cls && cl.level === spellLvl)
+    );
+    const fallbackMatching = matchingCasters.length > 0
+      ? matchingCasters
+      : activeCasters.filter(cls => classLevels.some(cl => String(cl.class || '').toLowerCase() === cls));
+
+    if (fallbackMatching.length > 0) {
+      resolvedClass = fallbackMatching.reduce((best, cur) =>
+        getCasterAbilityModForClass(pc, cur) > getCasterAbilityModForClass(pc, best) ? cur : best
+      , fallbackMatching[0]);
+    } else if (activeCasters.includes('cleric') && isDomainSpellForPC(pc, spell)) {
+      resolvedClass = 'cleric';
+    }
+  }
+
+  let casterMod = 0;
+  if (resolvedClass) {
+    casterMod = getCasterAbilityModForClass(pc, resolvedClass);
+  } else if (activeCasters.length > 0) {
+    casterMod = getCasterAbilityModForClass(pc, activeCasters[0]);
+  } else {
+    casterMod = Math.max(
+      getCasterAbilityModForClass(pc, 'wizard'),
+      getCasterAbilityModForClass(pc, 'cleric'),
+      getCasterAbilityModForClass(pc, 'sorcerer')
+    );
+  }
+
+  // Spell Focus (+1) & Greater Spell Focus (+1 stacking) per school
+  let focusBonus = 0;
+  if (spell && Array.isArray(pc.feats)) {
+    const spellSchool = getSpellSchoolCode(spell.school, spell.id, spell.nameDe || spell.nameEn);
+    if (spellSchool && spellSchool !== 'univ') {
+      const hasSF = pc.feats.some(f =>
+        typeof f === 'object' && f !== null && f.id === 'spell_focus' && getSchoolCodeFromInput(f.option) === spellSchool
+      );
+      const hasGSF = pc.feats.some(f =>
+        typeof f === 'object' && f !== null && f.id === 'greater_spell_focus' && getSchoolCodeFromInput(f.option) === spellSchool
+      );
+      if (hasSF) focusBonus += 1;
+      if (hasGSF) focusBonus += 1;
+    }
+  }
+
+  return 10 + spellLvl + casterMod + focusBonus;
+}
+
 export { getDomain, getSpellDomains, isDomainSpellForPC, getPCDomains, getDomainSpellsForPC };

@@ -138,8 +138,15 @@ export const getDraftPCState = (
   for (let i = 0; i <= lvlIdx; i++) {
     const cfg = levelConfigs[i];
     if (cfg && Array.isArray(cfg.skillTricks)) {
-      cfg.skillTricks.forEach((tKey: string) => {
-        skillTricksList.push({ id: tKey });
+      let btLevel = 0;
+      if (cfg.classType === 'battle_trickster') {
+        for (let j = 0; j <= i; j++) {
+          if (levelConfigs[j]?.classType === 'battle_trickster') btLevel++;
+        }
+      }
+      const grantsBonusTrick = cfg.classType === 'battle_trickster' && (btLevel === 1 || btLevel === 3);
+      cfg.skillTricks.forEach((tKey: string, tIdx: number) => {
+        skillTricksList.push(grantsBonusTrick && tIdx === 0 ? { id: tKey, isBonus: true } : { id: tKey });
       });
     }
   }
@@ -337,8 +344,15 @@ export const getCompletedDraftPCState = (
   for (let i = 0; i <= lvlIdx; i++) {
     const cfg = levelConfigs[i];
     if (cfg && Array.isArray(cfg.skillTricks)) {
-      cfg.skillTricks.forEach((tKey: string) => {
-        skillTricksList.push({ id: tKey });
+      let btLevel = 0;
+      if (cfg.classType === 'battle_trickster') {
+        for (let j = 0; j <= i; j++) {
+          if (levelConfigs[j]?.classType === 'battle_trickster') btLevel++;
+        }
+      }
+      const grantsBonusTrick = cfg.classType === 'battle_trickster' && (btLevel === 1 || btLevel === 3);
+      cfg.skillTricks.forEach((tKey: string, tIdx: number) => {
+        skillTricksList.push(grantsBonusTrick && tIdx === 0 ? { id: tKey, isBonus: true } : { id: tKey });
       });
     }
   }

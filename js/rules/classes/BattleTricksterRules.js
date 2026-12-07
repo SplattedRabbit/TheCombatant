@@ -16,6 +16,6 @@ export const BattleTricksterRules = {
   },
 
   getTrickyFightingBonus(level) {
-    return level >= 2 ? 1 : 0;
+    return level >= 3 ? 1 : 0;
   }
 };

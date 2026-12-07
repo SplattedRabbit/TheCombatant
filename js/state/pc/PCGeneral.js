@@ -100,6 +100,18 @@ export function recalculateDailyAbilities(pc) {
         pc.dailyAbilities.push({ name: "Smite (Inquisitor)", max: sbiSmiteMax, used: 0 });
       }
     }
+    if (sbi && sbi.level >= 4 && !pc.classes.some(c => c.classType === 'paladin')) {
+      const chaScore = pc.cha ? (typeof pc.cha.getValue === 'function' ? pc.cha.getValue() : pc.cha) : 10;
+      const chaMod = getAblMod(chaScore);
+      const turnMax = Math.max(1, 3 + chaMod);
+      const turnAbility = pc.dailyAbilities.find(a => a.name === "Untote vertreiben" || a.name === "Turn Undead");
+      if (!turnAbility) {
+        pc.dailyAbilities.push({ name: "Turn Undead", max: turnMax, used: 0 });
+      } else {
+        turnAbility.max = Math.max(turnAbility.max, turnMax);
+        turnAbility.name = "Turn Undead";
+      }
+    }
   }
 
   // Apply feats modifications on daily resources

@@ -87,9 +87,16 @@ export function applyLevelUpToActivePC(
     // 5. Skill Tricks additions
     if (Array.isArray(newLevelConfig.skillTricks) && newLevelConfig.skillTricks.length > 0) {
       const curTricks = Array.isArray(pc.skillTricks) ? [...pc.skillTricks] : [];
-      newLevelConfig.skillTricks.forEach((trickKey: string) => {
+      let btLevel = 0;
+      if (newLevelConfig.classType === 'battle_trickster') {
+        for (let i = 0; i <= newLevelIndex; i++) {
+          if (levelConfigs[i]?.classType === 'battle_trickster') btLevel++;
+        }
+      }
+      const grantsBonusTrick = newLevelConfig.classType === 'battle_trickster' && (btLevel === 1 || btLevel === 3);
+      newLevelConfig.skillTricks.forEach((trickKey: string, tIdx: number) => {
         if (!curTricks.some(t => (typeof t === 'object' ? t.id === trickKey : t === trickKey))) {
-          curTricks.push({ id: trickKey });
+          curTricks.push(grantsBonusTrick && tIdx === 0 ? { id: trickKey, isBonus: true } : { id: trickKey });
         }
       });
       pc.skillTricks = curTricks;

@@ -57,6 +57,16 @@ export const CLASS_FEAT_SLOT_REGISTRY: Record<string, ClassFeatSlotGenerator> = 
     return [];
   },
 
+  battle_trickster: (lvl) => {
+    if (lvl === 2) {
+      return [{
+        label: 'Battle Trickster Bonus Feat (Level 2)',
+        allowedCategories: ['combat', 'skill_trick']
+      }];
+    }
+    return [];
+  },
+
   ranger: (lvl) => {
     switch (lvl) {
       case 1:

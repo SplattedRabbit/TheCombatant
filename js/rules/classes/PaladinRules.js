@@ -15,12 +15,14 @@ export const PaladinRules = {
       pc.divineGraceActive = false;
     }
     pc.isSmiteActive = false;
-    const activeClasses = Array.isArray(pc.classes) ? pc.classes.map(c => c.classType) : [];
-    const hasCleric = activeClasses.includes('cleric');
+    const activeClasses = Array.isArray(pc.classes) ? pc.classes : [];
+    const hasCleric = activeClasses.some(c => c.classType === 'cleric');
+    const sbiLvl = activeClasses.find(c => c.classType === 'shadowbane_inquisitor')?.level || 0;
+    const keepsTurnUndead = hasCleric || sbiLvl >= 4;
     if (Array.isArray(pc.dailyAbilities)) {
       pc.dailyAbilities = pc.dailyAbilities.filter(a => {
         if (a.name === "Böses niederstrecken" || a.name === "Smite Evil" || a.name === "Hände auflegen" || a.name === "Lay on Hands") return false;
-        if ((a.name === "Untote vertreiben" || a.name === "Turn Undead") && !hasCleric) return false;
+        if ((a.name === "Untote vertreiben" || a.name === "Turn Undead") && !keepsTurnUndead) return false;
         return true;
       });
     }
@@ -47,8 +49,11 @@ export const PaladinRules = {
       lohAbility.name = "Lay on Hands";
     }
 
-    // Turn Undead starting at level 4
-    const canTurn = level >= 4;
+    // Turn Undead starting at effective Paladin level 4 (stacks with Shadowbane Inquisitor per Complete Adventurer p. 69)
+    const sbiLvl = Array.isArray(pc.classes)
+      ? (pc.classes.find(c => c.classType === 'shadowbane_inquisitor')?.level || 0)
+      : 0;
+    const canTurn = (level + sbiLvl) >= 4;
     let turnAbility = pc.dailyAbilities.find(a => a.name === "Untote vertreiben" || a.name === "Turn Undead");
     if (canTurn) {
       const turnMax = Math.max(1, 3 + chaMod);

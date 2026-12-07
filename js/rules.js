@@ -55,7 +55,9 @@ import {
   getSpellDomains,
   isDomainSpellForPC,
   getPCDomains,
-  getDomainSpellsForPC
+  getDomainSpellsForPC,
+  getCasterAbilityModForClass,
+  getSpellSaveDC
 } from './rules/RulesSpells.js';
 
 import {
@@ -178,6 +180,8 @@ export {
   isDomainSpellForPC,
   getPCDomains,
   getDomainSpellsForPC,
+  getCasterAbilityModForClass,
+  getSpellSaveDC,
   getEffectiveCasterLevel,
   getMaxSpellLevel,
   checkSpellKnownLimit,

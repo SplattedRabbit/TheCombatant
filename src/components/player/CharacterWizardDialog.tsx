@@ -140,9 +140,18 @@ export const CharacterWizardDialog: React.FC<CharacterWizardDialogProps> = ({ on
   const currentLevelRemainingSkillPoints = useMemo(() => {
     if (!currentConfig) return 0;
     const spentOnSkills = Object.values(currentConfig.skills || {}).reduce((sum: number, val: any) => sum + (parseInt(val) || 0), 0);
-    const spentOnTricks = (currentConfig.skillTricks || []).length * 2;
+    let freeTricks = 0;
+    if (currentConfig.classType === 'battle_trickster') {
+      let btLevel = 0;
+      for (let i = 0; i <= currentLevelIndex; i++) {
+        if (levelConfigs[i]?.classType === 'battle_trickster') btLevel++;
+      }
+      if (btLevel === 1 || btLevel === 3) freeTricks = 1;
+    }
+    const paidTricks = Math.max(0, (currentConfig.skillTricks || []).length - freeTricks);
+    const spentOnTricks = paidTricks * 2;
     return currentLevelMaxSkillPoints - (spentOnSkills + spentOnTricks);
-  }, [currentConfig, currentLevelMaxSkillPoints]);
+  }, [currentConfig, currentLevelIndex, levelConfigs, currentLevelMaxSkillPoints]);
 
   const currentFeatSlots = useMemo(() => {
     if (!currentConfig) return [];

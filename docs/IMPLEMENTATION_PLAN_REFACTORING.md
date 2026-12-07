@@ -11,7 +11,7 @@
 | Phase | Fokus | Umfang | Status |
 | :--- | :--- | :--- | :--- |
 | **Phase A** | **CI, Crash-Reset & Import-Härtung** | Vitest in CI/Deploy, `ErrorBoundary`-Keys, `PCInventoryPackage`-Guards, `pdf-parse`-Cleanup | ✅ Erledigt |
-| **Phase B** | **Offene D&D 3.5e Regelbugs (45/45)** | Multiclass Spell-DC & *Spell Focus* (#1.1), Inquisitor *Turn Undead* (#1.2), Battle Trickster (#1.3) | ⬜ Offen |
+| **Phase B** | **Offene D&D 3.5e Regelbugs (45/45)** | Multiclass Spell-DC & *Spell Focus* (#1.1), Inquisitor *Turn Undead* (#1.2), Battle Trickster (#1.3) | ✅ Erledigt |
 | **Phase C** | **Schema-Migration & Context-Entkopplung** | `schemaVersion`-Pipeline in `StorageManager.js`, `PCContext` bereinigen, schlanke Roster-Queries | ⬜ Offen |
 | **Phase D** | **Performance & Schichten-Architektur (DDD)** | `useSyncExternalStore`-Slices, `Rules → State` & `state-core`-Direct-Imports auflösen | ⬜ Offen |
 | **Phase E** | **Modularisierung, Typing & Legacy-Cleanup** | 14 UI-Komponenten ≤ 450 Z., `any`-Abbau, zweisprachige Altlasten (`baseZa`, `nameDe`) | ⬜ Offen |
