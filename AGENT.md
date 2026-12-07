@@ -19,6 +19,10 @@ node scripts/run_agent_tests.js Tests/<file>.test.js
 # GLOBALER TESTLAUF (Token-optimiert, einmalig vor Turn-Ende):
 node scripts/run_agent_tests.js
 
+# UI- & SYNC-TESTS (Vitest) + TYPECHECK:
+npx tsc --noEmit
+npx vitest run
+
 # PLAYER'S HANDBOOK DURCHSUCHEN (NIE die TXT-Kapitel einzeln laden):
 node scratch/search_phb.js "<Suchabfrage>"
 
@@ -75,6 +79,7 @@ NIEMALS: Models → UI | Rules → State | HTML in Models
 | Service Worker / Cache| `service-worker.js`, `scratch/update_sw.js`              | `index.html`                                 |
 | DM-Screen & Stash     | `src/components/dm/DMScreen.tsx`, `DMCombatantsTable.tsx`, `InitBar.tsx`, `DMStashTab.tsx`, `js/state/DMStash.js` | `src/App.tsx`, `src/components/dialogs/modals/DistributeItemModal.tsx`, `LootRevealModal.tsx` |
 | Kampf-Verwaltung      | `js/state/EncounterManager.js`, `js/state/ConditionManager.js`, `js/state/ConcentrationManager.js`, `js/state/EncounterSamples.js` | `js/state.js`, `js/network/SyncProtocol.js`, `Tests/` |
+| Level-Up Wizard       | `src/components/player/levelup/LevelUpDialog.tsx`, `levelUpSaveHelper.ts`, `src/services/levelup/levelUpAdapter.ts` | `src/components/player/wizard/helpers.ts`, `Combatant.js` |
 | Prestige Classes      | `js/rules/classValidation.js` (Voraussetzungen), `js/rules/prestigeClassEngine.js` (Stufen-Features), `js/data/prestigeClasses-data.js` (Fassade, mergt `-dmg.js`/`-cs.js`/`-ca.js`) | `src/components/player/features/PrestigeClassFeaturesCard.tsx`, `attributes/PCAttributes.tsx`, `wizard/Step3LevelConfig.tsx`, `Tests/prestige*.test.js` |
 | App-Skalierung & Zoom | `src/App.tsx`, `css/layout.css` (`zoom: var(--app-scale, 1)`) | `html, body` (kein `transform: scale` auf Root; native Pinch-Zoom-Unterstützung) |
 | Modals & Overlays     | `src/context/DialogContext.tsx`, `src/components/dialogs/modals/DialogOverlay.tsx`, `css/popups.css` | Alle Dialoge montieren via `createPortal(..., document.body)`; Skalierung nur auf `.custom-alert-box` etc. |
@@ -217,6 +222,27 @@ Die autorisierte Regelbasis der CombatApp umfasst ausschließlich folgende offiz
 - Im Buffmanagement (`BuffSearchSection.tsx`, `BuffRules.js`) dürfen Auren und Gruppen-Buffs **niemals** durch die Klassenstufe des suchenden Empfängers ausgeblendet werden. Jeder Charakter muss die Auren des Dragon Shamans im Buffmanagement finden und als empfangenen Gruppen-Buff aktivieren können.
 - Beim Aktivieren einer empfangenen Draconic Aura kann die Dragon-Shaman-Stufe der Quelle (bzw. der Bonuswert +1 bis +5) vom Spieler eingegeben werden.
 - **Stacking:** Nur identische Draconic Auren stacken nicht (höherer Bonus gilt). Verschiedene Draconic Auren (z. B. *Vigor* und *Power*) dürfen gleichzeitig aktiv sein.
+
+---
+
+## 6.6 Kritische Daten-, Sync- & Persistenz-Invarianten (Stand 2026-12)
+
+- **Temp-HP (`ConditionManager.js`, `PCHealthGlobe.tsx`, `PCHeaderStatsWidget.tsx`):**
+  - `applyTempHP` und `applyDamage` dürfen **`c.maxHP` und `c.hp` niemals durch Temp-HP erhöhen oder verringern**. Temp-HP leben ausschließlich in der Condition `{ n: 'Temp-HP', tmpVal }`; bei erneuter Anwendung gilt nach RAW `Math.max(oldVal, val)`.
+  - Schaden zieht zuerst von `tmpVal` ab und überträgt nur den Überlauf (`val - absorbed`) auf `c.hp`. Heilung kappt sauber bei `c.maxHP`.
+- **Attributs-Steigerungen (`Combatant.js`, `CombatantModifiers.js`, `levelUpSaveHelper.ts`):**
+  - `levelIncreases` (Stufe 4, 8, 12, 16, 20) und `characterId` werden in `Combatant.toJSON()` mitserialisiert und über `applyLevelIncreases(pc)` (`isLevelIncrease`, Typ `'level'`) angewendet (physische Attribute `str/dex/con` werden in Wildshape unterdrückt).
+  - `str.base` … `cha.base` bleiben reine Basiswerte, damit `createLevelUpDraft` sie bei Folge-Level-Ups sauber trennen kann.
+- **Level-Up-Wizard (`LevelUpDialog.tsx`, `levelUpSaveHelper.ts`):**
+  - `initialDraft` wird beim Öffnen einmalig eingefroren, damit eingehende Background-Syncs den offenen Wizard nicht verschieben. `currentConfig.feats` bleibt ein Array.
+  - `handleCompleteLevelUp` wartet auf `storageService.flushPendingSaves()` und behandelt Optimistic-Locking-Konflikte explizit über `forceFlushPendingSaves()`.
+  - `levelUpSaveHelper.ts` nutzt beim Legacy-Skillkosten-Fallback (`curSpent`) zwingend `prevClasses` (vor dem Multiclass-Update).
+- **Table-Session-Sync & `localOnly` (`SyncProtocol.js`, `RealtimeSyncBridge.ts`, `EncounterManager.js`, `IStorageAdapter.ts`):**
+  - Eingehende Host-Diffs und Snapshots (`state_diff`, `update_pc`, `importEncounterState(..., true)`) rufen `saveToStorage({ localOnly: true })` auf, damit auf dem Client keine unnötigen Supabase-Cloud-Writes entstehen.
+  - `importEncounterState(..., true)` behandelt `'client'` und `'player'` identisch und ersetzt niemals die lokale Spielerfigur durch die Host-Kopie.
+  - Pfadbasierte `state_diff`-Pakete auf dem Client filtern `playerOwnedSheetFields` heraus, bewahren aber die Objekt-Identität von `s.combatants[localIdx]` sowie alle Host-Kampffelder (`hp`, `conditions`, `activeBuffs`, `init`, `isBlinded` etc.).
+  - Strukturelle `pc_diff`-Pakete auf dem Host sichern `hp`, `conditions`, `activeBuffs`, `init` und `rawInit` rund um `recalculatePCStats(c)`.
+  - **Bekannte Alt-Themen (noch offen):** Bestandscharaktere mit historisch aufgeblähten `maxHP` oder früher verlorenen `levelIncreases` müssen manuell bereinigt werden; in `RealtimeManager.ts` fehlt noch ein `channel === this.activeChannel`-Guard beim Reconnect-`CLOSED`-Event.
 
 ---
 

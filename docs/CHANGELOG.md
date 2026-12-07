@@ -5,6 +5,22 @@ The project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+### Fixed (2026-12-07 — Level-Up, Temp-HP, Spells & Table-Sync)
+- **Level-Up Persistence, Ability Increases & Multiclass Skills (`aca0584`):**
+  - Added `levelIncreases` and `characterId` to `Combatant` constructor and `toJSON()`, and applied `levelIncreases` via `applyLevelIncreases()` in `CombatantModifiers.js` (suppressing physical increases during Wildshape).
+  - Frozen `initialDraft` on `LevelUpDialog` open, normalized `feats` as arrays across `LevelUpDialog` / `Step4Review` / `levelUpSaveHelper`, and used `prevClasses` for legacy `curSpent` skill cost fallbacks during multiclassing.
+  - Awaited `storageService.flushPendingSaves()` on Level-Up completion with explicit conflict resolution (`forceFlushPendingSaves()` via `IStorageAdapter`).
+- **Temp-HP & Damage Mechanics (D&D 3.5e RAW, `aca0584`):**
+  - Removed `maxHP` and `hp` inflation in `ConditionManager.js` (`applyTempHP`, `applyDamage`, `toggleCondition('Temp-HP')`) and matching subtraction hacks in `PCHealthGlobe.tsx` and `PCHeaderStatsWidget.tsx`.
+  - Enforced RAW non-stacking (`Math.max`), partial absorption in `tmpVal`, overflow damage to real `hp`, and healing capped at true `maxHP`.
+- **Table-Session Realtime Sync Hardening (`aca0584`, `1417b1d`):**
+  - Added targeted `full_sync_request` / `full_sync_response` handshake (`targetUserId`), unified `isHostSession()`, removed 3x `pc_sync` burst, and added exponential-backoff reconnect in `RealtimeManager.ts`.
+  - Protected local PC sheets on `importEncounterState(..., true)` (for both `'client'` and `'player'`), preserved local PC object identity and host combat flags (`hp`, `conditions`, `activeBuffs`, `init`, `isBlinded`) on path-based `state_diff`, preserved host combat state around `recalculatePCStats` on `pc_diff`, and prevented cloud-save races via `saveToStorage({ localOnly: true })`.
+- **Spells, Magic Items & UI Fixes (`e22f3f2`..`7ed5804`):**
+  - Aligned PHB/PHB2 spell levels and missing `classLevels` with D&D 3.5e RAW.
+  - Reset daily magic item charges on *New Day Reset* (`9b87015`).
+  - Clamped `TablePresenceBar` dropdown within viewport bounds (`cd2d2a1`), redesigned Grimoire/Spellbook filter pills into 2-line badges (`e8def60`), and derived prepared caster slot usage from actual spent spells (`7ed5804`).
+
 ### Added
 - **Inventory & Loadout Package Import / Export (`dnd35e-inventory-package`):**
   - Added `js/state/pc/equipment/PCInventoryPackage.js` (`parseInventoryPackage`, `importPCInventoryPackage`, `exportPCInventoryPackage`) and DM Stash package operations (`exportStashPackage`, `importStashPackage` in `js/state/DMStash.js`).
