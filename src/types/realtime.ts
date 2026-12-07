@@ -18,7 +18,14 @@ export type RealtimeEventType =
   | 'pc_sync'
   | 'request_pc_sync'
   | 'full_sync_request'
-  | 'full_sync_response';
+  | 'full_sync_response'
+  | 'rtc_audio_status'
+  | 'rtc_audio_probe'
+  | 'rtc_audio_join'
+  | 'rtc_audio_leave'
+  | 'rtc_audio_offer'
+  | 'rtc_audio_answer'
+  | 'rtc_audio_ice';
 
 export interface RealtimeEnvelope<T = any> {
   eventId: string;

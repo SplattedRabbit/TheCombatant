@@ -20,6 +20,7 @@ export interface Database {
           email: string | null;
           name: string | null;
           avatar_url: string | null;
+          can_stream_audio?: boolean;
           created_at: string;
         };
         Insert: {
@@ -27,6 +28,7 @@ export interface Database {
           email?: string | null;
           name?: string | null;
           avatar_url?: string | null;
+          can_stream_audio?: boolean;
           created_at?: string;
         };
         Update: {
@@ -34,6 +36,7 @@ export interface Database {
           email?: string | null;
           name?: string | null;
           avatar_url?: string | null;
+          can_stream_audio?: boolean;
           created_at?: string;
         };
       };

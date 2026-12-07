@@ -110,6 +110,13 @@ export class RealtimeManager {
     return this.currentUserId;
   }
 
+  /**
+   * Returns the unique identifier of this browser tab instance.
+   */
+  public getTabId(): string {
+    return this.tabId;
+  }
+
   public getSenderRole(senderId: string): 'host' | 'player' | null {
     if (!senderId) return null;
     return this.presenceRoles.get(senderId) ?? null;

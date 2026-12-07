@@ -14,6 +14,7 @@ import type { EncounterMeta } from '../../types/combat';
 import { UserMenu } from '../auth/UserMenu';
 import { CampaignManagerDialog } from './CampaignManagerDialog.tsx';
 import { TablePresenceBar } from '../shared/TablePresenceBar.tsx';
+import { HeaderAudioButton } from '../shared/HeaderAudioButton.tsx';
 import { campaignService } from '../../services/campaign/CampaignService.ts';
 import { realtimeManager } from '../../services/network/RealtimeManager.ts';
 
@@ -76,6 +77,7 @@ export const DMHeader: React.FC<DMHeaderProps> = ({ meta }) => {
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <HeaderAudioButton />
           <TablePresenceBar />
           {activeCode && (
             <button

@@ -10,6 +10,7 @@ import { UserMenu } from '../../auth/UserMenu';
 import { CharacterRosterDialog } from '../CharacterRosterDialog.tsx';
 import { JoinCampaignDialog } from '../../dialogs/JoinCampaignDialog.tsx';
 import { TablePresenceBar } from '../../shared/TablePresenceBar.tsx';
+import { HeaderAudioButton } from '../../shared/HeaderAudioButton.tsx';
 
 interface PCHeaderInfoProps {
   pc: Combatant;
@@ -125,6 +126,7 @@ export const PCHeaderInfo: React.FC<PCHeaderInfoProps> = ({ pc, onOpenWizard, on
           />
         </h1>
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <HeaderAudioButton />
           <TablePresenceBar />
           {onOpenLevelUp && (
             <button

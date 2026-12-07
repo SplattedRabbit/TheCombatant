@@ -6,6 +6,8 @@ import { PlayerSheet } from './components/player/PlayerSheet';
 import { CharacterWizardDialog } from './components/player/CharacterWizardDialog';
 import { initRealtimeSyncBridge } from './services/network/RealtimeSyncBridge.ts';
 import { realtimeManager } from './services/network/RealtimeManager.ts';
+import { TableAudioProvider } from './context/TableAudioContext.tsx';
+import { TableAudioDock } from './components/shared/TableAudioDock.tsx';
 import { CombatState } from '@core/state.js';
 
 export default function App() {
@@ -133,10 +135,13 @@ export default function App() {
   }
 
   return (
-    <div id="appWrapper">
-      <div id="appRoot">
-        {content}
+    <TableAudioProvider role={role}>
+      <div id="appWrapper">
+        <div id="appRoot">
+          {content}
+        </div>
       </div>
-    </div>
+      <TableAudioDock />
+    </TableAudioProvider>
   );
 }

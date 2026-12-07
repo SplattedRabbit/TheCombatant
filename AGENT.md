@@ -76,6 +76,7 @@ NIEMALS: Models → UI | Rules → State | HTML in Models
 | Initiative / RK       | `src/components/player/defenses/PCDefenses.tsx`, `src/components/player/defenses/PCDefensesTab.tsx` | `Combatant.js`, `helpers/modifiers/` |
 | HP & Globe            | `src/components/player/attributes/PCHealthGlobe.tsx`     | `PCManager.js` (`applyDamage`/`applyHeal`)  |
 | Netzwerk-Sync         | `js/network/SyncProtocol.js`, `src/services/network/RealtimeManager.ts`, `src/services/network/RealtimeSyncBridge.ts` | `js/network/MessageQueue.js`, `js/network/DeltaRenderer.js` |
+| Table Audio (WebRTC)  | `src/services/audio/WebRTCAudioHostService.ts`, `WebRTCAudioClientService.ts`, `sdpUtils.ts`, `src/context/TableAudioContext.tsx` | `src/components/shared/` (`TableAudioDock.tsx`, `DMAudioControls.tsx`, `PlayerAudioControls.tsx`, `HeaderAudioButton.tsx`), `docs/supabase/add_audio_host_flag.sql` |
 | Service Worker / Cache| `service-worker.js`, `scratch/update_sw.js`              | `index.html`                                 |
 | DM-Screen & Stash     | `src/components/dm/DMScreen.tsx`, `DMCombatantsTable.tsx`, `InitBar.tsx`, `DMStashTab.tsx`, `js/state/DMStash.js` | `src/App.tsx`, `src/components/dialogs/modals/DistributeItemModal.tsx`, `LootRevealModal.tsx` |
 | Combat Event Log      | `js/state/EncounterManager.js` (`logCombatEvent`), `src/components/dm/DMToolbox.tsx` | `js/state.js`, `js/network/SyncProtocol.js` |

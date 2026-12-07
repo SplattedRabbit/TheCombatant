@@ -1,0 +1,192 @@
+/**
+ * @module    PlayerAudioControls
+ * @summary   Spoiler-free Player-side Table Audio opt-in invitation card and compact volume/status bar.
+ *            Never displays track titles, URLs, or thumbnails.
+ * @exports   PlayerAudioControls
+ * @reads     TableAudioContext (client snapshot, isIOS)
+ * @stateOps  none (invokes TableAudioContext client actions)
+ * @depends   TableAudioContext
+ */
+
+import React from 'react';
+import { useTableAudio } from '../../context/TableAudioContext.tsx';
+
+export const PlayerAudioControls: React.FC = () => {
+  const {
+    client,
+    isIOS,
+    joinAudio,
+    leaveAudio,
+    reconnectAudio,
+    dismissInvite,
+    setClientVolume,
+    toggleClientMute,
+  } = useTableAudio();
+
+  // 1. One-click Autoplay Opt-In invitation card (100% spoiler-free)
+  if (client.invitePending) {
+    return (
+      <div
+        style={{
+          width: '266px',
+          background: 'linear-gradient(180deg, #fdf8eb 0%, #f1e4c4 100%)',
+          border: '1.5px solid #b45309',
+          borderRadius: '6px',
+          padding: '9px 11px',
+          boxShadow: '0 6px 20px rgba(0, 0, 0, 0.28)',
+          fontFamily: 'var(--font-body)',
+          color: 'var(--ink)',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '7px',
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <span style={{ fontSize: '15px' }}>🎵</span>
+          <div>
+            <div style={{ fontFamily: 'var(--font-title)', fontSize: '11px', fontWeight: 'bold', color: 'var(--red)' }}>
+              Live Table Audio Started
+            </div>
+            <div style={{ fontSize: '9.5px', color: 'var(--inkm)' }}>
+              The DM is streaming ambient music for this session.
+            </div>
+          </div>
+        </div>
+        <div style={{ display: 'flex', gap: '6px', justifyContent: 'flex-end' }}>
+          <button
+            type="button"
+            className="btn"
+            onClick={dismissInvite}
+            style={{ fontSize: '10px', padding: '3px 8px' }}
+          >
+            Not now
+          </button>
+          <button
+            type="button"
+            className="btn btn-p"
+            onClick={() => void joinAudio()}
+            style={{ fontSize: '10px', padding: '3px 10px', fontWeight: 'bold' }}
+          >
+            🔊 Join Audio
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // 2. Active compact listening bar
+  if (!client.isListening) return null;
+
+  const statusDotColor =
+    client.connectionState === 'connected'
+      ? '#16a34a'
+      : client.connectionState === 'failed'
+        ? '#dc2626'
+        : '#d97706';
+
+  const statusTooltip =
+    client.connectionState === 'connected'
+      ? 'Connected to DM Table Audio'
+      : client.connectionState === 'failed'
+        ? 'Connection failed — click Reconnect'
+        : 'Connecting to DM Table Audio…';
+
+  return (
+    <div
+      style={{
+        background: 'linear-gradient(180deg, #fdf8eb 0%, #efe1be 100%)',
+        border: '1.5px solid var(--pb)',
+        borderRadius: '6px',
+        padding: '6px 10px',
+        boxShadow: '0 4px 16px rgba(0, 0, 0, 0.25)',
+        fontFamily: 'var(--font-body)',
+        color: 'var(--ink)',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '4px',
+        minWidth: '250px',
+      }}
+    >
+      <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
+        <span
+          style={{
+            width: '8px',
+            height: '8px',
+            borderRadius: '50%',
+            background: statusDotColor,
+            flexShrink: 0,
+          }}
+          title={statusTooltip}
+        />
+        <span
+          style={{
+            fontFamily: 'var(--font-title)',
+            fontSize: '10.5px',
+            fontWeight: 'bold',
+            color: 'var(--red)',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          {client.muted ? '🔇' : '🔊'} Table Audio
+        </span>
+
+        {isIOS ? (
+          <span
+            style={{ fontSize: '9px', color: 'var(--inkl)', fontStyle: 'italic', flex: 1 }}
+            title="iOS controls audio volume via device hardware buttons"
+          >
+            Use device volume
+          </span>
+        ) : (
+          <input
+            type="range"
+            min={0}
+            max={100}
+            value={client.muted ? 0 : client.volume}
+            onChange={(e) => setClientVolume(Number(e.target.value))}
+            style={{ width: '76px', cursor: 'pointer', accentColor: 'var(--red)' }}
+            aria-label="Table audio volume"
+            title={`Volume: ${client.muted ? 0 : client.volume}%`}
+          />
+        )}
+
+        <button
+          type="button"
+          className="btn"
+          onClick={toggleClientMute}
+          style={{ fontSize: '10px', padding: '2px 5px' }}
+          title={client.muted ? 'Unmute Table Audio' : 'Mute Table Audio'}
+        >
+          {client.muted ? '🔇' : '🔊'}
+        </button>
+
+        <button
+          type="button"
+          className="btn"
+          onClick={() => void reconnectAudio()}
+          style={{ fontSize: '10px', padding: '2px 5px' }}
+          title="Reconnect Table Audio stream"
+        >
+          🔄
+        </button>
+
+        <button
+          type="button"
+          className="btn"
+          onClick={() => void leaveAudio()}
+          style={{ fontSize: '10px', padding: '2px 5px', color: 'var(--inkm)' }}
+          title="Leave Table Audio"
+        >
+          ✕
+        </button>
+      </div>
+
+      {client.error && (
+        <div style={{ fontSize: '9.5px', color: '#991b1b', lineHeight: 1.3 }}>
+          ⚠️ {client.error}
+        </div>
+      )}
+    </div>
+  );
+};
+

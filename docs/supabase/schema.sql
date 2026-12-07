@@ -56,6 +56,10 @@ SELECT id, email, COALESCE(raw_user_meta_data->>'full_name', split_part(email, '
 FROM auth.users
 ON CONFLICT (id) DO NOTHING;
 
+-- Feature flag for DM WebRTC Table Audio Broadcast (see add_audio_host_flag.sql)
+ALTER TABLE public.profiles
+  ADD COLUMN IF NOT EXISTS can_stream_audio boolean NOT NULL DEFAULT false;
+
 -- --------------------------------------------------------------------
 -- STEP 3: SECURITY DEFINER HELPER FUNCTIONS (Runs with elevated rights, bypasses RLS)
 -- --------------------------------------------------------------------
