@@ -8,6 +8,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { CombatState } from '@core/state.js';
 import { MONSTER_PRESETS, type MonsterPreset } from '@core/data/monsters-data.js';
 import { calculatePartyMetrics, calculateEncounterSummary, parseCR } from '@core/rules/EncounterRules.js';
+import { CustomMonsterPanel } from './CustomMonsterPanel';
 import type { Combatant } from '../../types/combat';
 
 interface EncounterBuilderTabProps {
@@ -31,13 +32,6 @@ export const EncounterBuilderTab: React.FC<EncounterBuilderTabProps> = ({
   const [search, setSearch] = useState<string>('');
   const [crFilter, setCrFilter] = useState<string>('all');
   const [roster, setRoster] = useState<RosterEntry[]>([]);
-
-  // Custom enemy quick builder state
-  const [customName, setCustomName] = useState<string>('');
-  const [customCR, setCustomCR] = useState<string>('1');
-  const [customHP, setCustomHP] = useState<string>('15');
-  const [customAC, setCustomAC] = useState<string>('15');
-  const [customInit, setCustomInit] = useState<string>('1');
 
   // Keep defaults synced when players join/leave unless manually tweaked? Keep a Sync-from-Table button + initial sync
   useEffect(() => {
@@ -82,33 +76,6 @@ export const EncounterBuilderTab: React.FC<EncounterBuilderTabProps> = ({
         .map((r) => (r.preset.id === id ? { ...r, count: r.count + delta } : r))
         .filter((r) => r.count > 0)
     );
-  };
-
-  const handleAddCustomToRoster = () => {
-    const name = customName.trim();
-    if (!name) return;
-    const hp = Math.max(1, parseInt(customHP, 10) || 10);
-    const ac = Math.max(1, parseInt(customAC, 10) || 10);
-    const init = parseInt(customInit, 10) || 0;
-    const customPreset: MonsterPreset = {
-      id: `custom_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-      name,
-      cr: customCR.trim() || '1',
-      size: 'Medium',
-      creatureType: 'Custom',
-      hp,
-      ac,
-      acTouch: ac,
-      acFlat: ac,
-      fort: 2,
-      ref: 2,
-      wil: 2,
-      init,
-      speed: 30,
-      notes: 'Custom Encounter Entry',
-    };
-    addMonsterToRoster(customPreset);
-    setCustomName('');
   };
 
   const handleSpawnIntoCombat = () => {
@@ -361,78 +328,7 @@ export const EncounterBuilderTab: React.FC<EncounterBuilderTabProps> = ({
       </div>
 
       {/* Custom Enemy / Non-SRD Monster */}
-      <div className="panel">
-        <div className="phdr">
-          <h2>➕ Custom Enemy / Non-SRD Monster</h2>
-        </div>
-        <div className="pbody" style={{ padding: '8px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 48px 54px 48px 50px auto', gap: '6px', alignItems: 'end' }}>
-            <label style={{ display: 'flex', flexDirection: 'column', gap: '2px', fontSize: '8px', color: 'var(--inkm)', fontWeight: 'bold', textAlign: 'left' }}>
-              <span>Name</span>
-              <input
-                type="text"
-                className="cinput"
-                placeholder="e.g. Mind Flayer"
-                value={customName}
-                onChange={(e) => setCustomName(e.target.value)}
-                style={{ width: '100%', height: '20px', fontSize: '9.5px', padding: '0 5px', boxSizing: 'border-box' }}
-              />
-            </label>
-            <label style={{ display: 'flex', flexDirection: 'column', gap: '2px', fontSize: '8px', color: 'var(--inkm)', fontWeight: 'bold', textAlign: 'center' }}>
-              <span>CR</span>
-              <input
-                type="text"
-                className="cinput"
-                value={customCR}
-                onChange={(e) => setCustomCR(e.target.value)}
-                title="Challenge Rating (e.g. 8 or 1/2)"
-                style={{ width: '100%', height: '20px', fontSize: '9.5px', textAlign: 'center', boxSizing: 'border-box' }}
-              />
-            </label>
-            <label style={{ display: 'flex', flexDirection: 'column', gap: '2px', fontSize: '8px', color: 'var(--inkm)', fontWeight: 'bold', textAlign: 'center' }}>
-              <span>HP</span>
-              <input
-                type="number"
-                className="cinput"
-                value={customHP}
-                onChange={(e) => setCustomHP(e.target.value)}
-                title="Hit Points"
-                style={{ width: '100%', height: '20px', fontSize: '9.5px', textAlign: 'center', boxSizing: 'border-box' }}
-              />
-            </label>
-            <label style={{ display: 'flex', flexDirection: 'column', gap: '2px', fontSize: '8px', color: 'var(--inkm)', fontWeight: 'bold', textAlign: 'center' }}>
-              <span>AC</span>
-              <input
-                type="number"
-                className="cinput"
-                value={customAC}
-                onChange={(e) => setCustomAC(e.target.value)}
-                title="Armor Class"
-                style={{ width: '100%', height: '20px', fontSize: '9.5px', textAlign: 'center', boxSizing: 'border-box' }}
-              />
-            </label>
-            <label style={{ display: 'flex', flexDirection: 'column', gap: '2px', fontSize: '8px', color: 'var(--inkm)', fontWeight: 'bold', textAlign: 'center' }}>
-              <span>Init</span>
-              <input
-                type="number"
-                className="cinput"
-                value={customInit}
-                onChange={(e) => setCustomInit(e.target.value)}
-                title="Initiative Modifier"
-                style={{ width: '100%', height: '20px', fontSize: '9.5px', textAlign: 'center', boxSizing: 'border-box' }}
-              />
-            </label>
-            <button
-              type="button"
-              className="btn btn-p"
-              onClick={handleAddCustomToRoster}
-              style={{ fontSize: '9px', padding: '0 10px', height: '20px', whiteSpace: 'nowrap' }}
-            >
-              + Add
-            </button>
-          </div>
-        </div>
-      </div>
+      <CustomMonsterPanel onAddCustom={addMonsterToRoster} />
       </div>
     </div>
   );
