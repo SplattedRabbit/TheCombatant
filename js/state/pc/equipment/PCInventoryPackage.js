@@ -21,6 +21,27 @@ const ARMOR_KEY_ALIASES = {
   tower_shield: 'shield_tower'
 };
 
+const MAX_PACKAGE_CHARS = 512 * 1024;
+const MAX_ENTRIES_PER_CATEGORY = 200;
+const FORBIDDEN_JSON_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+function sanitizeJsonValue(val) {
+  if (val === null || typeof val !== 'object') return val;
+  if (Array.isArray(val)) return val.map(sanitizeJsonValue);
+  const clean = {};
+  for (const key of Object.keys(val)) {
+    if (FORBIDDEN_JSON_KEYS.has(key)) continue;
+    clean[key] = sanitizeJsonValue(val[key]);
+  }
+  return clean;
+}
+
+function clampFiniteInt(val, min, max, fallback = 0) {
+  const num = Number(val);
+  if (!Number.isFinite(num)) return fallback;
+  return Math.max(min, Math.min(max, Math.trunc(num)));
+}
+
 function genId(prefix = 'id') {
   return `${prefix}_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
 }
@@ -63,7 +84,8 @@ export function resolveWeaponEntry(entry) {
   const raw = isString ? { presetKey: entry, type: entry } : { ...entry };
   const key = raw.type || raw.presetKey;
   const preset = key && WeaponRegistry[key] ? WeaponRegistry[key] : null;
-  const enhancement = raw.enhancement !== undefined ? raw.enhancement : (raw.magicBonus !== undefined ? raw.magicBonus : 0);
+  const rawEnh = raw.enhancement !== undefined ? raw.enhancement : (raw.magicBonus !== undefined ? raw.magicBonus : 0);
+  const enhancement = clampFiniteInt(rawEnh, -5, 20, 0);
 
   const merged = preset
     ? {
@@ -89,7 +111,8 @@ export function resolveArmorEntry(entry) {
   const rawKey = raw.type || raw.presetKey || raw.key;
   const key = ARMOR_KEY_ALIASES[rawKey] || rawKey;
   const preset = key && ARMOR_REGISTRY[key] ? ARMOR_REGISTRY[key] : null;
-  const enhancement = raw.enhancement !== undefined ? raw.enhancement : (raw.magicBonus !== undefined ? raw.magicBonus : 0);
+  const rawEnh = raw.enhancement !== undefined ? raw.enhancement : (raw.magicBonus !== undefined ? raw.magicBonus : 0);
+  const enhancement = clampFiniteInt(rawEnh, -5, 20, 0);
 
   const merged = preset
     ? {
@@ -139,10 +162,14 @@ export function resolveItemEntry(entry) {
  */
 export function parseInventoryPackage(rawInput) {
   try {
-    const data = typeof rawInput === 'string' ? JSON.parse(rawInput) : rawInput;
-    if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    if (typeof rawInput === 'string' && rawInput.length > MAX_PACKAGE_CHARS) {
+      return { isValid: false, error: `Package exceeds maximum allowed size (${MAX_PACKAGE_CHARS} bytes).` };
+    }
+    const parsed = typeof rawInput === 'string' ? JSON.parse(rawInput) : rawInput;
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
       return { isValid: false, error: 'Invalid package structure: root must be a JSON object.' };
     }
+    const data = sanitizeJsonValue(parsed);
 
     let source = data.dmStash && typeof data.dmStash === 'object' ? data.dmStash : data;
     let packageName = String(data.packageName || data.name || '').trim();
@@ -251,7 +278,7 @@ export function parseInventoryPackage(rawInput) {
           const natMatch = String(it.effect || '').match(/\+(\d+)\s*Verbesserungsbonus auf bestehende natürliche Rüstung/i);
           if (natMatch) effects.push({ target: 'natural', value: parseInt(natMatch[1], 10), type: 'natural' });
 
-          const quantity = it.quantity || 1;
+          const quantity = clampFiniteInt(it.quantity, 1, 50, 1);
           for (let q = 0; q < quantity; q++) {
             convertedItems.push({
               name: it.name,
@@ -273,9 +300,9 @@ export function parseInventoryPackage(rawInput) {
       };
     }
 
-    const rawWeapons = Array.isArray(source.weapons) ? source.weapons : null;
-    const rawArmors = Array.isArray(source.armors) ? source.armors : null;
-    const rawItems = Array.isArray(source.items) ? source.items : null;
+    const rawWeapons = Array.isArray(source.weapons) ? source.weapons.slice(0, MAX_ENTRIES_PER_CATEGORY) : null;
+    const rawArmors = Array.isArray(source.armors) ? source.armors.slice(0, MAX_ENTRIES_PER_CATEGORY) : null;
+    const rawItems = Array.isArray(source.items) ? source.items.slice(0, MAX_ENTRIES_PER_CATEGORY) : null;
 
     if (!rawWeapons && !rawArmors && !rawItems) {
       return {

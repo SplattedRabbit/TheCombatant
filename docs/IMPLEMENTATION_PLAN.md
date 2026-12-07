@@ -10,9 +10,9 @@
 
 | Block | Umfang | Risiko / Downtime | Status |
 | :--- | :--- | :--- | :--- |
-| **Block 1** | **1 B** (`SyncProtocol` Prototype-Pollution & Sender-Autorisierung) + **1 C** (`dompurify` & Vanilla-`innerHTML`-Fix) | Lokal & per Unit-Tests verifizierbar, 0 % Downtime | ⬜ Offen |
-| **Block 2** | **1 D** (DM-Auto-Bind-Fallback entfernen + Optimistic Locking via `updated_at` + Konflikt-UI) | Abwärtskompatibel, keine DB-Schema-Änderung nötig | ⬜ Offen |
-| **Block 3** | **1 A** (Supabase RLS-Härtung für `profiles` & `campaigns` + `lookup_campaign_by_invite` RPC) | 2-stufiges SQL-Rollout für nahtlosen Übergang | ⬜ Offen |
+| **Block 1** | **1 B** (`SyncProtocol` Prototype-Pollution & Sender-Autorisierung) + **1 C** (`dompurify` & Vanilla-`innerHTML`-Fix) | Lokal & per Unit-Tests verifizierbar, 0 % Downtime | ✅ Erledigt (`d524774`) |
+| **Block 2** | **1 D** (DM-Auto-Bind-Fallback entfernen + Optimistic Locking via `updated_at` + Konflikt-UI) | Abwärtskompatibel, keine DB-Schema-Änderung nötig | ✅ Erledigt (`d524774`) |
+| **Block 3** | **1 A** (Supabase RLS-Härtung für `profiles` & `campaigns` + `lookup_campaign_by_invite` RPC) | 2-stufiges SQL-Rollout für nahtlosen Übergang | ✅ Erledigt (SQL + `d524774`) |
 
 ---
 

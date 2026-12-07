@@ -36,6 +36,9 @@ jobs:
       - name: Run Test Suite (Dot Reporter)
         run: node --import ./Tests/setup.js --test --test-reporter=dot Tests/*.test.js
 
+      - name: Run UI Component Tests (Vitest)
+        run: npm run test:ui
+
       - name: Build Production Bundle
         run: npm run build
         env:

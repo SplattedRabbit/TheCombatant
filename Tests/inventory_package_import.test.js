@@ -160,3 +160,15 @@ test('exportPCInventoryPackage and DM Stash package roundtrip', () => {
   assert.equal(stashExport.armors.length, 1);
   assert.equal(stashExport.items.length, 1);
 });
+
+test('parseInventoryPackage enforces size limit, strips prototype keys, and clamps enhancement values', () => {
+  const hugeString = '{"weapons":[' + '"dagger",'.repeat(80000) + '"dagger"]}';
+  const hugeRes = parseInventoryPackage(hugeString);
+  assert.equal(hugeRes.isValid, false, 'Oversized JSON string must be rejected');
+
+  const maliciousJson = '{"weapons":[{"type":"longsword","enhancement":99999}],"__proto__":{"polluted":true}}';
+  const parsed = parseInventoryPackage(maliciousJson);
+  assert.equal(parsed.isValid, true);
+  assert.equal(({}).polluted, undefined, 'Prototype must not be polluted');
+  assert.equal(parsed.weapons[0].enhancement, 20, 'Enhancement must be clamped to max 20');
+});

@@ -1,10 +1,17 @@
 import { Component, ErrorInfo, ReactNode } from 'react';
 
-// App-owned localStorage keys — must stay in sync with js/state/StorageManager.js
+// App-owned localStorage keys — must stay in sync with js/state/StorageManager.js & state-core.js
 const APP_STORAGE_KEYS = [
   'dd_combatsheet_state',
   'dd_active_character_id',
   'dd_active_campaign_id',
+  'dd_local_pc_id',
+];
+
+const APP_STORAGE_PREFIXES = [
+  'dd_cloud_cache_',
+  'dnd_active_char_',
+  'dnd_active_camp_',
 ];
 
 interface Props {
@@ -39,6 +46,13 @@ export class ErrorBoundary extends Component<Props, State> {
     // Only clear app-owned keys — do NOT call localStorage.clear() as it would
     // destroy third-party state such as Supabase auth tokens, logging out the user.
     APP_STORAGE_KEYS.forEach(key => localStorage.removeItem(key));
+    try {
+      for (const key of Object.keys(localStorage)) {
+        if (APP_STORAGE_PREFIXES.some(prefix => key.startsWith(prefix))) {
+          localStorage.removeItem(key);
+        }
+      }
+    } catch {}
     window.location.reload();
   };
 
