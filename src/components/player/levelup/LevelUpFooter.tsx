@@ -12,6 +12,7 @@ export interface LevelUpFooterProps {
   onPrevStep: () => void;
   onNextStep: () => void;
   onComplete: () => void;
+  isSaving?: boolean;
 }
 
 export const LevelUpFooter: React.FC<LevelUpFooterProps> = ({
@@ -21,6 +22,7 @@ export const LevelUpFooter: React.FC<LevelUpFooterProps> = ({
   onPrevStep,
   onNextStep,
   onComplete,
+  isSaving = false,
 }) => {
   return (
     <div
@@ -85,9 +87,12 @@ export const LevelUpFooter: React.FC<LevelUpFooterProps> = ({
           <button
             type="button"
             onClick={onComplete}
+            disabled={isSaving}
             className="btn btn-p animate-glow"
             style={{
               padding: '5px 22px',
+              opacity: isSaving ? 0.7 : 1,
+              cursor: isSaving ? 'wait' : 'pointer',
               fontSize: '12px',
               fontFamily: 'var(--font-title)',
               fontWeight: 'bold',

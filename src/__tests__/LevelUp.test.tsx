@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { screen, fireEvent, render } from '@testing-library/react';
+import { screen, fireEvent, render, waitFor } from '@testing-library/react';
 import { CombatState } from '@core/state.js';
 import { CombatRules } from '@core/rules.js';
 import { Combatant } from '@core/models/Combatant.js';
@@ -258,7 +258,7 @@ describe('Level-Up Assistant Suite', () => {
   });
 
   describe('5. LevelUpDialog Component (4-Step Linear Wizard & Prereq Guard)', () => {
-    it('renders the 4-step wizard and navigates through steps to completion', () => {
+    it('renders the 4-step wizard and navigates through steps to completion', async () => {
       const pc = new Combatant({
         name: 'Gareth',
         race: 'human',
@@ -312,7 +312,7 @@ describe('Level-Up Assistant Suite', () => {
 
       // Complete Level Up
       fireEvent.click(screen.getByText(/✦ Complete Level Up/i));
-      expect(handleClose).toHaveBeenCalled();
+      await waitFor(() => expect(handleClose).toHaveBeenCalled());
     });
 
     it('requires an ability score increase on milestone levels (e.g. Level 4)', () => {
@@ -746,6 +746,73 @@ describe('Level-Up Assistant Suite', () => {
       expect(updatedPC.learnedSpells).toContain('web');
       expect(updatedPC.learnedSpells).toContain('mirror_image');
       expect(updatedPC.spellSlots).toBeDefined();
+    });
+  });
+
+  describe('7. Level-Up Persistence, levelIncreases & Multiclass Skill Costs', () => {
+    it('serializes levelIncreases and characterId via toJSON() and applies levelIncreases via modifiers (suppressing physical in wildshape)', () => {
+      const pc = new Combatant({
+        id: 'pc-local-1',
+        characterId: 'char-uuid-99',
+        name: 'Kaelen',
+        race: 'human',
+        classes: [{ classType: 'druid', level: 3 }],
+        str: 14,
+        wis: 16,
+      });
+
+      CombatState.applyLoadedState({ activePC: pc, combatants: [pc] });
+      const draft = createLevelUpDraft(pc);
+      const idx = draft.newLevelIndex;
+      draft.levelConfigs[idx].classType = 'druid';
+      draft.levelConfigs[idx].hpRoll = 5;
+      draft.levelConfigs[idx].abilityIncrease = 'str';
+
+      applyLevelUpToActivePC(draft.levelConfigs, idx, null);
+      const updated = CombatState.getActivePC();
+
+      expect(updated.levelIncreases.str).toBe(1);
+      expect(updated.str.base).toBe(14);
+      expect(updated.str.getValue()).toBe(15);
+
+      const serialized = JSON.parse(JSON.stringify(updated));
+      expect(serialized.levelIncreases).toEqual({ str: 1, dex: 0, con: 0, int: 0, wis: 0, cha: 0 });
+      expect(serialized.characterId).toBe('char-uuid-99');
+
+      // Rehydrating preserves levelIncreases modifier
+      const rehydrated = new Combatant(serialized);
+      expect(rehydrated.str.getValue()).toBe(15);
+
+      // In Wildshape, physical levelIncreases are suppressed while base is replaced
+      rehydrated.activeShape = 'bear';
+      rehydrated.str.base = 27;
+      rehydrated.rebuildStatModifiers();
+      expect(rehydrated.str.getValue()).toBe(27);
+    });
+
+    it('preserves legacy cross-class spent skill points when multiclassing into a class where the skill becomes a class skill', () => {
+      const fighterPC = new Combatant({
+        name: 'Tordek',
+        race: 'human',
+        classes: [{ classType: 'fighter', level: 1 }],
+        skills: {
+          // Stealth/Hide was cross-class for Fighter (2 ranks = 4 SP spent), legacy object without .spent
+          hide: { ranks: 2, misc: 0 },
+        },
+      });
+
+      CombatState.applyLoadedState({ activePC: fighterPC, combatants: [fighterPC] });
+      const draft = createLevelUpDraft(fighterPC);
+      const idx = draft.newLevelIndex;
+      draft.levelConfigs[idx].classType = 'rogue';
+      draft.levelConfigs[idx].hpRoll = 4;
+      draft.levelConfigs[idx].skills = { hide: 1 }; // 1 SP -> +1 rank as Rogue class skill
+
+      applyLevelUpToActivePC(draft.levelConfigs, idx, null);
+      const updated = CombatState.getActivePC();
+
+      expect(updated.skills.hide.ranks).toBe(3);
+      expect(updated.skills.hide.spent).toBe(5); // 4 legacy SP + 1 new SP
     });
   });
 });

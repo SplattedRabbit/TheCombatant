@@ -27,9 +27,11 @@ export class SupabaseStorageAdapter implements IStorageAdapter {
 
   private debounceTimer: any = null;
   private pendingStateToSave: any = null;
+  private conflictStateToSave: any = null;
   private activeSavePromise: Promise<void> | null = null;
 
   private listeners: Set<SyncStatusListener> = new Set();
+  private lastStatus: SyncStatus = 'idle';
   private lastSyncedAt: Date | null = null;
   private idleResetTimer: any = null;
   private knownUpdatedAt = new Map<string, string>();
@@ -133,8 +135,10 @@ export class SupabaseStorageAdapter implements IStorageAdapter {
   }
 
   private notify(status: SyncStatus, error?: Error): void {
+    this.lastStatus = status;
     if (status === 'saved') {
       this.lastSyncedAt = new Date();
+      this.conflictStateToSave = null;
     }
 
     const event: SyncStatusEvent = {
@@ -160,7 +164,7 @@ export class SupabaseStorageAdapter implements IStorageAdapter {
     }
   }
 
-  saveState(state: any): void {
+  saveState(state: any, options?: { localOnly?: boolean }): void {
     // 1. Local-First: Immediate synchronous backup to local cache (isolated for player mode)
     const isDmSession = state?.session?.role === 'host' || state?.mode === 'dm';
     if (!isDmSession && Array.isArray(state?.combatants) && state.combatants.length > 1) {
@@ -189,6 +193,9 @@ export class SupabaseStorageAdapter implements IStorageAdapter {
     } else {
       this.saveToLocalCache(state);
     }
+    if (options?.localOnly) {
+      return;
+    }
     this.pendingStateToSave = state;
     this.notify('saving');
 
@@ -203,6 +210,25 @@ export class SupabaseStorageAdapter implements IStorageAdapter {
         console.error('[SupabaseStorageAdapter] Debounced save failed:', err);
       });
     }, this.debounceMs);
+  }
+
+  public getLastStatus(): SyncStatus {
+    return this.lastStatus;
+  }
+
+  public async forceFlushPendingSaves(stateOverride?: any): Promise<void> {
+    if (this.activeCharacterId) {
+      this.knownUpdatedAt.delete(`char:${this.activeCharacterId}`);
+    }
+    if (this.activeCampaignId) {
+      this.knownUpdatedAt.delete(`camp:${this.activeCampaignId}`);
+    }
+    const targetState = stateOverride || this.conflictStateToSave || this.pendingStateToSave;
+    this.conflictStateToSave = null;
+    if (targetState) {
+      this.pendingStateToSave = targetState;
+    }
+    await this.flushPendingSaves();
   }
 
   async flushPendingSaves(): Promise<void> {
@@ -265,6 +291,7 @@ export class SupabaseStorageAdapter implements IStorageAdapter {
           if (error) throw error;
           if (!updatedRow) {
             logger.warn('[SupabaseStorage] Optimistic locking conflict for campaign:', this.activeCampaignId);
+            this.conflictStateToSave = state;
             this.notify('conflict', new Error('Newer campaign changes exist in the cloud.'));
             return;
           }
@@ -347,6 +374,7 @@ export class SupabaseStorageAdapter implements IStorageAdapter {
             if (error) throw error;
             if (!updatedRow) {
               logger.warn('[SupabaseStorage] Optimistic locking conflict for character:', this.activeCharacterId);
+              this.conflictStateToSave = state;
               this.notify('conflict', new Error('Newer character changes exist in the cloud.'));
               return;
             }

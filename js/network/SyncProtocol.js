@@ -9,6 +9,7 @@
  */
 import { CombatState, getState, StateEvents, setLocalPCId } from '../state.js';
 import * as EncounterManager from '../state/EncounterManager.js';
+import { recalculatePCStats } from '../state/pc/PCGeneral.js';
 import { Stat, createCombatant, createConcentration } from '../models/model-core.js';
 import { DeltaRenderer } from './DeltaRenderer.js';
 import { uiRegistry } from '../ui/ui-shared.js';
@@ -232,7 +233,7 @@ export function initializeCaches() {
   };
 
   // Only cache PC state for clients — hosts don't have a local PC
-  if (state.session && state.session.role === 'client') {
+  if (state.session && (state.session.role === 'client' || state.session.role === 'player')) {
     const pc = CombatState.getActivePC();
     if (pc) {
       cachedPCState = deepClone(pc);
@@ -391,7 +392,13 @@ export function applyIncomingDelta(packet, role, senderMeta = null) {
       const c = s.combatants.find(x => x.id === packet.id);
       if (c) {
         applyObjectDiff(c, packet.diff);
-        if (typeof c.rebuildStatModifiers === 'function') {
+        const structuralKeys = ['classes', 'levelIncreases', 'skills', 'feats', 'skillTricks', 'acfs', 'learnedSpells', 'race', 'maxHP'];
+        const needsRecalc = Object.keys(packet.diff || {}).some(k =>
+          structuralKeys.some(sk => k === sk || k.startsWith(`${sk}.`))
+        );
+        if (needsRecalc) {
+          recalculatePCStats(c);
+        } else if (typeof c.rebuildStatModifiers === 'function') {
           c.rebuildStatModifiers(s.combatants);
         }
         DeltaRenderer.updateCombatantNameAndStats(packet.id, packet.diff);
@@ -500,8 +507,9 @@ export function applyIncomingDelta(packet, role, senderMeta = null) {
       if (backupPC) {
         const replacedEntireArray = Array.isArray(packet.diff.combatants) || Array.isArray(packet.diff['combatants']);
         const localIdx = s.combatants.findIndex(c => c.id === backupPC.id);
+        const touchedLocalPC = replacedEntireArray || (localIdx >= 0 && Object.keys(diffToApply || {}).some(k => k.startsWith(`combatants.${localIdx}.`)));
         if (localIdx >= 0) {
-          if (replacedEntireArray) {
+          if (touchedLocalPC) {
             const incomingHostPC = s.combatants[localIdx];
             // Preserve rich local player fields while keeping host combat state (hp, conditions, buffs, init)
             const mergedPC = createCombatant(backupPC);
@@ -526,7 +534,7 @@ export function applyIncomingDelta(packet, role, senderMeta = null) {
         }
       });
 
-      CombatState.saveToStorage();
+      CombatState.saveToStorage({ localOnly: true });
       StateEvents.emit('state_changed', s);
 
       DeltaRenderer.applyBoardDiffUI(packet.diff);
@@ -546,7 +554,7 @@ export function applyIncomingDelta(packet, role, senderMeta = null) {
             c.rebuildStatModifiers(s.combatants);
           }
         });
-        CombatState.saveToStorage();
+        CombatState.saveToStorage({ localOnly: true });
         StateEvents.emit('state_changed', s);
         if (uiRegistry.renderInitBar) uiRegistry.renderInitBar();
         if (uiRegistry.renderPlayerScreen) uiRegistry.renderPlayerScreen();

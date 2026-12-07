@@ -8,7 +8,6 @@
  */
 
 import { getState, StateEvents } from './state-core.js';
-import { saveToStorage } from './StorageManager.js';
 import { triggerSync } from './EncounterManager.js';
 
 export function toggleCondition(id, condName) {
@@ -20,11 +19,8 @@ export function toggleCondition(id, condName) {
   
   if (condName === 'Temp-HP') {
     if (idx >= 0) {
-      const tmpVal = c.conditions[idx].tmpVal || 0;
       c.conditions.splice(idx, 1);
-      c.maxHP = Math.max(1, c.maxHP - tmpVal);
-      c.hp = Math.min(Math.max(-99, c.hp - tmpVal), c.maxHP);
-      saveToStorage();
+      triggerSync(c);
     }
     return;
   }
@@ -104,21 +100,16 @@ export function applyDamage(id, val, isHeal, isMagical = true) {
   } else {
     const tmpCond = c.conditions.find(x => x.n === 'Temp-HP');
     if (tmpCond) {
-      const shield = tmpCond.tmpVal || 0;
-      if (val <= shield) {
-        tmpCond.tmpVal -= val;
-        c.hp -= val;
-        if (tmpCond.tmpVal <= 0) {
-          c.conditions = c.conditions.filter(x => x.n !== 'Temp-HP');
-          c.maxHP = Math.max(1, c.maxHP - shield);
-          c.hp = Math.min(c.hp, c.maxHP);
-        }
-      } else {
-        const remaining = val - shield;
+      const shield = parseInt(tmpCond.tmpVal, 10) || 0;
+      const absorbed = Math.min(shield, val);
+      const remaining = val - absorbed;
+
+      tmpCond.tmpVal = shield - absorbed;
+      if (tmpCond.tmpVal <= 0) {
         c.conditions = c.conditions.filter(x => x.n !== 'Temp-HP');
-        c.maxHP = Math.max(1, c.maxHP - shield);
-        c.hp = Math.max(-99, c.hp - shield - remaining);
-        c.hp = Math.min(c.hp, c.maxHP);
+      }
+      if (remaining > 0) {
+        c.hp = Math.max(-99, c.hp - remaining);
       }
     } else {
       c.hp = Math.max(-99, c.hp - val);
@@ -138,16 +129,16 @@ export function applyTempHP(id, val) {
   const c = s.combatants.find(x => x.id === id);
   if (!c || val <= 0) return;
 
-  const existingIndex = c.conditions.findIndex(x => x.n === 'Temp-HP');
-  if (existingIndex >= 0) {
-    const oldVal = c.conditions[existingIndex].tmpVal || 0;
-    c.conditions.splice(existingIndex, 1);
-    c.maxHP = Math.max(1, c.maxHP - oldVal);
-    c.hp = Math.min(c.hp, c.maxHP);
+  if (!Array.isArray(c.conditions)) {
+    c.conditions = [];
   }
 
-  c.conditions.push({ n: 'Temp-HP', dur: '', tmpVal: val });
-  c.maxHP += val;
-  c.hp += val;
+  const existingIndex = c.conditions.findIndex(x => x.n === 'Temp-HP');
+  if (existingIndex >= 0) {
+    const oldVal = parseInt(c.conditions[existingIndex].tmpVal, 10) || 0;
+    c.conditions[existingIndex] = { ...c.conditions[existingIndex], n: 'Temp-HP', tmpVal: Math.max(oldVal, val) };
+  } else {
+    c.conditions.push({ n: 'Temp-HP', dur: '', tmpVal: val });
+  }
   triggerSync(c);
 }

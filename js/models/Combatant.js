@@ -42,6 +42,9 @@ const uid = () => {
 export class Combatant {
   constructor(p = {}) {
     this.id = p.id || uid();
+    if (p.characterId) {
+      this.characterId = p.characterId;
+    }
     this.name = p.name || 'Adventurer';
     this.playerName = p.playerName || '';
     this.type = p.type || 'p'; // 'p' (Player), 'e' (Enemy), 'n' (NPC)
@@ -217,6 +220,9 @@ export class Combatant {
 
     this.activeShape = p.activeShape || "none";
     this.originalStats = p.originalStats || null;
+    this.levelIncreases = (p.levelIncreases && typeof p.levelIncreases === 'object')
+      ? { str: 0, dex: 0, con: 0, int: 0, wis: 0, cha: 0, ...p.levelIncreases }
+      : { str: 0, dex: 0, con: 0, int: 0, wis: 0, cha: 0 };
 
     // Rebuild modifier list reactively on initialization
     this.rebuildStatModifiers();
@@ -407,6 +413,7 @@ export class Combatant {
   toJSON() {
     return {
       id: this.id,
+      ...(this.characterId ? { characterId: this.characterId } : {}),
       name: this.name,
       type: this.type,
       init: this.init,
@@ -505,6 +512,7 @@ export class Combatant {
       race: this.race,
       alignment: this.alignment,
       isHuman: this.isHuman,
+      levelIncreases: this.levelIncreases,
       prestigeSpellLinks: this.prestigeSpellLinks,
       prestigeSpecialTextConfirmed: this.prestigeSpecialTextConfirmed
     };

@@ -17,6 +17,21 @@ export function clearSyncCaches(): void {
 
 let isBridgeInitialized = false;
 let previousHostPresent = false;
+const recentlyRequestedSync = new Map<string, number>();
+
+function isHostSession(state: any): boolean {
+  return state?.session?.role === 'host' || state?.mode === 'dm';
+}
+
+function buildEncounterSnapshot(state: any) {
+  return {
+    meta: state?.meta || {},
+    combatants: Array.isArray(state?.combatants) ? state.combatants : [],
+    turn: typeof state?.turn === 'number' ? state.turn : 0,
+    round: typeof state?.round === 'number' ? state.round : 1,
+    concentrations: Array.isArray(state?.concentrations) ? state.concentrations : [],
+  };
+}
 
 export function initRealtimeSyncBridge(): void {
   if (isBridgeInitialized) return;
@@ -33,7 +48,7 @@ export function initRealtimeSyncBridge(): void {
 
     try {
       const state = getState();
-      const role = state?.session?.role === 'host' ? 'host' : 'client';
+      const role = isHostSession(state) ? 'host' : 'client';
       const packet = envelope.payload.diff;
       if (packet.type === 'dm_message') {
         logger.log('%c[RealtimeSyncBridge] Received dm_message:', 'color: #d97706;', packet.text, 'target:', packet.targetPCId, packet.targetPCName);
@@ -79,8 +94,7 @@ export function initRealtimeSyncBridge(): void {
 
     try {
       const state = getState();
-      const isHost = state?.session?.role === 'host' || state?.mode === 'dm';
-      if (isHost) {
+      if (isHostSession(state)) {
         if (!isAuthorizedPCSender(envelope.payload.pc?.id, envelope.senderId)) {
           logger.warn('[RealtimeSyncBridge] Rejected pc_sync for foreign PC:', envelope.payload.pc?.id, 'from:', envelope.senderId);
           return;
@@ -99,8 +113,7 @@ export function initRealtimeSyncBridge(): void {
   // 4. Listen for sync requests from host
   realtimeManager.onEvent('request_pc_sync', (envelope) => {
     const state = getState();
-    const isPlayer = state?.session?.role !== 'host' && state?.mode !== 'dm';
-    if (isPlayer) {
+    if (!isHostSession(state)) {
       const targetUserId = envelope?.payload?.targetUserId;
       const myUserId = (realtimeManager as any).currentUserId;
       if (!targetUserId || targetUserId === myUserId) {
@@ -110,18 +123,58 @@ export function initRealtimeSyncBridge(): void {
     }
   });
 
+  // 4b. Host responds to full_sync_request with full encounter snapshot
+  realtimeManager.onEvent('full_sync_request', () => {
+    const state = getState();
+    if (isHostSession(state)) {
+      realtimeManager.broadcastEvent('full_sync_response', {
+        state: buildEncounterSnapshot(state),
+      });
+    }
+  });
+
+  // 4c. Client receives full_sync_response from host
+  realtimeManager.onEvent('full_sync_response', (envelope) => {
+    const state = getState();
+    if (!isHostSession(state) && envelope?.payload?.state) {
+      applyIncomingDelta(
+        { type: 'full_sync_response', state: envelope.payload.state },
+        'client',
+        {
+          senderId: envelope.senderId,
+          senderRole: realtimeManager.getSenderRole(envelope.senderId),
+          hasPresenceHost: realtimeManager.hasPresenceHost(),
+        }
+      );
+      StateEvents.emit('pc_changed', getActivePC());
+      StateEvents.emit('state_changed', getState());
+    }
+  });
+
   // 5. Presence change: bidirectional presence handshake
   realtimeManager.onPresenceChange((users) => {
     const state = getState();
-    const isHost = state?.session?.role === 'host' || state?.mode === 'dm';
+    const isHost = isHostSession(state);
 
     if (isHost) {
       // Check if any player at the table is missing from DM combatants
-      const missingPlayers = users.filter((u) => 
-        u.role === 'player' && 
-        !state.combatants.some((c: any) => c.id === u.characterId || c.name === u.characterName || c.name === u.userName)
-      );
+      const now = Date.now();
+      const missingPlayers = users.filter((u) => {
+        if (u.role !== 'player') return false;
+        const alreadyPresent = state.combatants.some(
+          (c: any) =>
+            c.id === u.characterId ||
+            c.characterId === u.characterId ||
+            c.id === u.userId ||
+            (u.characterName && c.name === u.characterName) ||
+            (u.userName && c.name === u.userName)
+        );
+        if (alreadyPresent) return false;
+        const lastReq = recentlyRequestedSync.get(u.userId) || 0;
+        return now - lastReq > 5000;
+      });
       missingPlayers.forEach((missingPlayer) => {
+        recentlyRequestedSync.set(missingPlayer.userId, now);
         logger.log('[RealtimeSyncBridge] Detected connected player missing in combatants, requesting PC sheet:', missingPlayer.characterName || missingPlayer.userName);
         realtimeManager.broadcastEvent('request_pc_sync', { targetUserId: missingPlayer.userId });
       });
@@ -129,6 +182,9 @@ export function initRealtimeSyncBridge(): void {
       const hasHost = users.some((u) => u.role === 'host');
       if (hasHost && !previousHostPresent) {
         broadcastActivePC();
+        realtimeManager.broadcastEvent('full_sync_request', {
+          targetUserId: (realtimeManager as any).currentUserId,
+        });
       }
       previousHostPresent = hasHost;
     }
@@ -153,24 +209,14 @@ export function broadcastActivePC(): void {
 
   if (realtimeManager.getStatus() === 'connected') {
     tryBroadcast();
-    setTimeout(tryBroadcast, 300);
-    setTimeout(tryBroadcast, 1000);
   } else {
-    // Wait for connection to establish and then broadcast with retries
+    // Wait for connection to establish and then broadcast once
     const unsubscribe = realtimeManager.onStatusChange((status) => {
       if (status === 'connected') {
         tryBroadcast();
-        setTimeout(tryBroadcast, 300);
-        setTimeout(tryBroadcast, 1000);
         unsubscribe();
       }
     });
-    // Fallback timeout
-    setTimeout(() => {
-      if (realtimeManager.getStatus() === 'connected') {
-        tryBroadcast();
-      }
-    }, 600);
   }
 }
 
@@ -184,8 +230,7 @@ export function broadcastStateChanges(): void {
 
   try {
     const state = getState();
-    const isHost = state?.session?.role === 'host' || state?.mode === 'dm';
-    const packet = isHost ? getEncounterStateDiff() : getPCStateDiff();
+    const packet = isHostSession(state) ? getEncounterStateDiff() : getPCStateDiff();
 
     if (packet) {
       realtimeManager.broadcastDiff(packet);

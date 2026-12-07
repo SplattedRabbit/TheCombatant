@@ -11,9 +11,10 @@ export function applyLevelUpToActivePC(
   if (!newLevelConfig || !newLevelConfig.classType) return;
 
   CombatState.updatePCBatch((pc: any) => {
-    // 1. Update Classes list
-    const currentClasses = Array.isArray(pc.classes) ? [...pc.classes] : [];
-    const targetClass = currentClasses.find(c => c.classType === newLevelConfig.classType);
+    // 1. Update Classes list (preserve previous classes for legacy skill-cost fallback)
+    const prevClasses = Array.isArray(pc.classes) ? pc.classes.map((c: any) => ({ ...c })) : [];
+    const currentClasses = prevClasses.map((c: any) => ({ ...c }));
+    const targetClass = currentClasses.find((c: any) => c.classType === newLevelConfig.classType);
     if (targetClass) {
       targetClass.level = (targetClass.level || 1) + 1;
     } else {
@@ -73,9 +74,10 @@ export function applyLevelUpToActivePC(
 
       const rankInc = isClassSkill ? 1.0 * clickCount : 0.5 * clickCount;
       const curRanks = typeof pc.skills[sKey] === 'object' ? (pc.skills[sKey].ranks || 0) : (Number(pc.skills[sKey]) || 0);
+      const wasClassSkill = CombatRules.isClassSkill(sKey, { ...pc, classes: prevClasses });
       const curSpent = typeof pc.skills[sKey] === 'object' && pc.skills[sKey].spent !== undefined
         ? pc.skills[sKey].spent
-        : (curRanks * (CombatRules.isClassSkill(sKey, pc) ? 1 : 2));
+        : (curRanks * (wasClassSkill ? 1 : 2));
 
       pc.skills[sKey] = {
         ranks: curRanks + rankInc,
@@ -111,13 +113,14 @@ export function applyLevelUpToActivePC(
         curFeats.push({ id: fid });
       }
     });
-    if (Array.isArray(newLevelConfig.feats)) {
-      newLevelConfig.feats.forEach((fid: string) => {
-        if (fid && !curFeats.some(f => (typeof f === 'object' ? f.id === fid : f === fid))) {
-          curFeats.push({ id: fid });
-        }
-      });
-    }
+    const extraFeats = Array.isArray(newLevelConfig.feats)
+      ? newLevelConfig.feats
+      : Object.values(newLevelConfig.feats || {});
+    extraFeats.forEach((fid: any) => {
+      if (typeof fid === 'string' && fid && !curFeats.some(f => (typeof f === 'object' ? f.id === fid : f === fid))) {
+        curFeats.push({ id: fid });
+      }
+    });
     pc.feats = curFeats;
 
     // 7. ACFs additions

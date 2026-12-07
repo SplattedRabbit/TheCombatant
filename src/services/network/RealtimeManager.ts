@@ -39,6 +39,9 @@ export class RealtimeManager {
 
   private status: RealtimeConnectionStatus = 'disconnected';
   private lastError: Error | null = null;
+  private isManualLeave = false;
+  private reconnectTimer: any = null;
+  private reconnectAttempt = 0;
 
   private seqNumber = 0;
   private processedEventIds = new Set<string>();
@@ -131,6 +134,12 @@ export class RealtimeManager {
       return false;
     }
 
+    this.isManualLeave = false;
+    if (this.reconnectTimer) {
+      clearTimeout(this.reconnectTimer);
+      this.reconnectTimer = null;
+    }
+
     // Leave existing channel if switching rooms, roles, or reconnecting
     if (
       this.activeChannel && 
@@ -140,7 +149,7 @@ export class RealtimeManager {
     ) {
       return true; // Already joined with same role and connected
     } else if (this.activeChannel) {
-      await this.leaveCampaign();
+      await this.leaveCampaign(false);
     }
 
     const cleanCampaignId = campaignId.trim();
@@ -217,8 +226,14 @@ export class RealtimeManager {
       await new Promise<void>((resolve, reject) => {
         channel.subscribe(async (status: string, err?: any) => {
           if (status === 'SUBSCRIBED') {
+            const wasReconnect = this.reconnectAttempt > 0;
+            this.reconnectAttempt = 0;
             this.activeChannel = channel;
             this.updateStatus('connected');
+            if (wasReconnect) {
+              clearCachedEncounterState();
+              clearCachedPCState();
+            }
 
             // Track presence
             const presencePayload: TablePresenceUser = {
@@ -245,9 +260,11 @@ export class RealtimeManager {
             const error = err instanceof Error ? err : new Error(`Subscription failed: ${status}`);
             this.lastError = error;
             this.updateStatus('error', error);
+            this.scheduleReconnect();
             reject(error);
           } else if (status === 'CLOSED') {
             this.updateStatus('disconnected');
+            this.scheduleReconnect();
           }
         });
       });
@@ -263,7 +280,15 @@ export class RealtimeManager {
   /**
    * Leaves active campaign channel and clears presence.
    */
-  public async leaveCampaign(): Promise<void> {
+  public async leaveCampaign(manual: boolean = true): Promise<void> {
+    if (manual) {
+      this.isManualLeave = true;
+      this.reconnectAttempt = 0;
+      if (this.reconnectTimer) {
+        clearTimeout(this.reconnectTimer);
+        this.reconnectTimer = null;
+      }
+    }
     if (this.activeChannel) {
       try {
         if (typeof this.activeChannel.untrack === 'function') {
@@ -512,6 +537,31 @@ export class RealtimeManager {
         console.error('[RealtimeManager] Error in status listener:', err);
       }
     }
+  }
+
+  private scheduleReconnect(): void {
+    if (this.isManualLeave || !this.currentCampaignId || !this.currentUserId) return;
+    if (this.reconnectAttempt >= 5 || this.reconnectTimer) return;
+
+    const delayMs = Math.min(15000, 1500 * Math.pow(2, this.reconnectAttempt));
+    this.reconnectAttempt += 1;
+    this.updateStatus('reconnecting');
+
+    const campId = this.currentCampaignId;
+    const role = this.currentRole;
+    const profile = {
+      userId: this.currentUserId,
+      userName: this.currentUserProfile.userName || 'Abenteurer',
+      userAvatarUrl: this.currentUserProfile.userAvatarUrl,
+      characterId: this.currentUserProfile.characterId,
+      characterName: this.currentUserProfile.characterName,
+    };
+
+    this.reconnectTimer = setTimeout(() => {
+      this.reconnectTimer = null;
+      if (this.isManualLeave || !this.currentCampaignId) return;
+      this.joinCampaign(campId, role, profile).catch(() => {});
+    }, delayMs);
   }
 
   private pruneEventCache(): void {

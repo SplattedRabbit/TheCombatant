@@ -3,12 +3,13 @@
  * @summary   Guided 4-Step Linear Wizard for single level advancement (n -> n+1).
  */
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { CombatFeats } from '@core/data/feats-data.js';
 import { CLASSES_LIST } from '../wizard/constants';
 import { validatePrestigeClassPrereqs } from '@core/rules.js';
-import { showCustomAlert } from '@core/ui/components/dialogs.js';
+import { showCustomAlert, showCustomConfirm } from '@core/ui/components/dialogs.js';
+import { storageService } from '../../../services/storage/StorageService';
 import { isSkillFeat, isTotemFeat } from '../feats/skillFeatsHelper';
 import { 
   getDraftPCState, 
@@ -40,7 +41,9 @@ interface LevelUpDialogContentProps {
 }
 
 const LevelUpDialogContent: React.FC<LevelUpDialogContentProps> = ({ activePC, onClose }) => {
-  const initialDraft = useMemo(() => createLevelUpDraft(activePC), [activePC]);
+  const [initialDraft] = useState(() => createLevelUpDraft(activePC));
+  const [isSaving, setIsSaving] = useState(false);
+  const hasAppliedRef = useRef(false);
 
   const [step, setStep] = useState<number>(1);
   const [levelConfigs, setLevelConfigs] = useState<any[]>(() => initialDraft.levelConfigs);
@@ -100,14 +103,21 @@ const LevelUpDialogContent: React.FC<LevelUpDialogContentProps> = ({ activePC, o
       return;
     }
     let featsChanged = false;
-    const currentFeats = { ...(currentConfig.feats || {}) };
+    const rawFeats = currentConfig.feats;
+    const currentFeats: any[] = Array.isArray(rawFeats)
+      ? [...rawFeats]
+      : Object.entries(rawFeats || {}).reduce((acc: any[], [k, v]) => {
+          const idx = Number(k);
+          if (!Number.isNaN(idx)) acc[idx] = v;
+          return acc;
+        }, []);
     currentFeatSlots.forEach((slot, sIdx) => {
       if (slot.defaultFeat && !currentFeats[sIdx]) {
         currentFeats[sIdx] = slot.defaultFeat;
         featsChanged = true;
       }
     });
-    if (featsChanged) {
+    if (featsChanged || (!Array.isArray(rawFeats) && rawFeats !== undefined)) {
       updateLevelConfig(newLevelIndex, 'feats', currentFeats);
     }
 
@@ -130,7 +140,10 @@ const LevelUpDialogContent: React.FC<LevelUpDialogContentProps> = ({ activePC, o
     const q = featSearch.toLowerCase().trim();
     const alreadyChosenIds = new Set<string>();
     levelConfigs.forEach(cfg => {
-      (cfg.feats || []).forEach((fid: string) => alreadyChosenIds.add(fid));
+      const cfgFeats = Array.isArray(cfg.feats) ? cfg.feats : Object.values(cfg.feats || {});
+      cfgFeats.forEach((fid: any) => {
+        if (typeof fid === 'string' && fid) alreadyChosenIds.add(fid);
+      });
     });
 
     const totemKey = activeFeatSlot?.totemKey || currentConfig?.dragonTotem || activePC?.dragonTotem || (levelConfigs?.find((c: { dragonTotem?: string }) => c.dragonTotem)?.dragonTotem);
@@ -223,9 +236,45 @@ const LevelUpDialogContent: React.FC<LevelUpDialogContentProps> = ({ activePC, o
     setStep(prev => Math.max(1, prev - 1));
   };
 
-  const handleCompleteLevelUp = () => {
-    applyLevelUpToActivePC(levelConfigs, newLevelIndex, completedDraft);
-    onClose();
+  const handleCompleteLevelUp = async () => {
+    if (isSaving) return;
+    setIsSaving(true);
+    try {
+      if (!hasAppliedRef.current) {
+        applyLevelUpToActivePC(levelConfigs, newLevelIndex, completedDraft);
+        hasAppliedRef.current = true;
+      }
+      await storageService.flushPendingSaves();
+      if (storageService.getLastSyncStatus() === 'conflict') {
+        setIsSaving(false);
+        showCustomConfirm(
+          'Cloud-Konflikt beim Speichern',
+          'In der Cloud existiert eine neuere Version deines Charakters. Möchtest du das Level-Up trotzdem speichern und die Cloud-Version überschreiben?',
+          async () => {
+            setIsSaving(true);
+            try {
+              await storageService.forceFlushPendingSaves();
+              onClose();
+            } catch (err) {
+              console.error('[LevelUpDialog] Force save failed:', err);
+              setIsSaving(false);
+              onClose();
+            }
+          },
+          () => {
+            onClose();
+          },
+          'Trotzdem speichern',
+          'Abbrechen'
+        );
+        return;
+      }
+      onClose();
+    } catch (err) {
+      console.error('[LevelUpDialog] Failed to flush level-up save:', err);
+      setIsSaving(false);
+      onClose();
+    }
   };
 
   if (!currentConfig) return null;
@@ -377,6 +426,7 @@ const LevelUpDialogContent: React.FC<LevelUpDialogContentProps> = ({ activePC, o
           onPrevStep={handlePrevStep}
           onNextStep={handleNextStep}
           onComplete={handleCompleteLevelUp}
+          isSaving={isSaving}
         />
       </div>
     </div>

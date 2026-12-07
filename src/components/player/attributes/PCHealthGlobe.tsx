@@ -23,8 +23,8 @@ export const PCHealthGlobe: React.FC = () => {
   const tempHPObj = pc.conditions.find((c: any) => c === 'Temp-HP' || (c && c.n === 'Temp-HP'));
   const tempHP = tempHPObj ? (parseInt((tempHPObj as any).tmpVal) || 0) : 0;
 
-  const baseMaxHP = Math.max(1, pc.maxHP - tempHP);
-  const baseHP = Math.max(0, pc.hp - tempHP);
+  const baseMaxHP = Math.max(1, pc.maxHP || 1);
+  const baseHP = Math.max(0, pc.hp || 0);
 
   const basePct = Math.max(0, Math.min(100, Math.floor((baseHP / baseMaxHP) * 100)));
   const tempPct = Math.max(0, Math.min(100, Math.floor((tempHP / baseMaxHP) * 100)));

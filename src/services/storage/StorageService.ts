@@ -6,7 +6,7 @@
  */
 
 import type { User } from '@supabase/supabase-js';
-import type { IStorageAdapter, SyncStatusEvent, SyncStatusListener } from './IStorageAdapter.ts';
+import type { IStorageAdapter, SyncStatus, SyncStatusEvent, SyncStatusListener } from './IStorageAdapter.ts';
 import { LocalStorageAdapter } from './LocalStorageAdapter.ts';
 import { SupabaseStorageAdapter } from './SupabaseStorageAdapter.ts';
 
@@ -213,6 +213,23 @@ export class StorageService {
     if (this.activeAdapter && typeof this.activeAdapter.flushPendingSaves === 'function') {
       await this.activeAdapter.flushPendingSaves();
     }
+  }
+
+  public getLastSyncStatus(): SyncStatus {
+    const adapterAny = this.activeAdapter as any;
+    if (adapterAny && typeof adapterAny.getLastStatus === 'function') {
+      return adapterAny.getLastStatus();
+    }
+    return 'idle';
+  }
+
+  public async forceFlushPendingSaves(stateOverride?: any): Promise<void> {
+    const adapterAny = this.activeAdapter as any;
+    if (adapterAny && typeof adapterAny.forceFlushPendingSaves === 'function') {
+      await adapterAny.forceFlushPendingSaves(stateOverride);
+      return;
+    }
+    await this.flushPendingSaves();
   }
 
   public onSyncStatusChange(listener: SyncStatusListener): () => void {

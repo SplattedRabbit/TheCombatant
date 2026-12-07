@@ -21,11 +21,11 @@ export const PCHeaderStatsWidget: React.FC<PCHeaderStatsWidgetProps> = ({ pc, fi
   const tempHPObj = pc.conditions.find((c: any) => c === 'Temp-HP' || (c && c.n === 'Temp-HP'));
   const tempHP = tempHPObj ? (parseInt((tempHPObj as any).tmpVal) || 0) : 0;
 
-  const baseMaxHP = Math.max(1, pc.maxHP - tempHP);
-  const baseHP = Math.max(0, pc.hp - tempHP);
+  const baseMaxHP = Math.max(1, pc.maxHP || 1);
+  const baseHP = Math.max(0, pc.hp || 0);
   const basePct = Math.max(0, Math.min(100, Math.floor((baseHP / baseMaxHP) * 100)));
   const tempPct = Math.max(0, Math.min(100, Math.floor((tempHP / baseMaxHP) * 100)));
-  const totalPct = Math.max(0, Math.min(100, Math.floor((pc.hp / pc.maxHP) * 100)));
+  const totalPct = basePct;
 
   // Health-bar color class
   const getFillCls = (pct: number, hp: number) => {
@@ -34,7 +34,7 @@ export const PCHeaderStatsWidget: React.FC<PCHeaderStatsWidgetProps> = ({ pc, fi
     if (pct <= 50) return 'fill-warn';
     return 'fill-ok';
   };
-  const fc = getFillCls(totalPct, pc.hp);
+  const fc = getFillCls(basePct, pc.hp);
 
   // Damage / Healing / TempHP Handler
   const getCalculatedValue = () => {

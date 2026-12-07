@@ -23,13 +23,16 @@ export function rebuildCombatantModifiers(pc, allCombatants = []) {
     pc.za, pc.ref, pc.wil
   ];
   
-  // Clear all previously active spell/buff, class, feat, item and race modifiers
+  // Clear all previously active spell/buff, class, feat, item, race and level-increase modifiers
   statsList.forEach(s => {
-    s.modifiers = s.modifiers.filter(m => !m.isSpell && !m.isClass && !m.isFeat && !m.isItem && !m.isRace);
+    s.modifiers = s.modifiers.filter(
+      m => !m.isSpell && !m.isClass && !m.isFeat && !m.isItem && !m.isRace && !m.isLevelIncrease
+    );
   });
 
-  // Apply Race Modifiers first (so attributes are updated before items/feats/saves are recalculated)
+  // Apply Race Modifiers and Level Increases first (so attributes are updated before items/feats/saves are recalculated)
   applyRaceModifiers(pc);
+  applyLevelIncreases(pc);
 
   // Apply Magic Items Modifiers first (so attributes are updated for saves/AC calculations)
   applyItemModifiers(pc);
@@ -61,6 +64,24 @@ function addRaceModifier(stat, value, type, source) {
   if (stat.modifiers.length > 0) {
     stat.modifiers[stat.modifiers.length - 1].isRace = true;
   }
+}
+
+function applyLevelIncreases(pc) {
+  if (!pc?.levelIncreases || typeof pc.levelIncreases !== 'object') return;
+  const inWildShape = pc.activeShape && pc.activeShape !== 'none';
+  const physicalAttrs = new Set(['str', 'dex', 'con']);
+  const attrs = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
+
+  attrs.forEach(attr => {
+    if (inWildShape && physicalAttrs.has(attr)) return;
+    const bonus = parseInt(pc.levelIncreases[attr], 10) || 0;
+    if (bonus > 0 && pc[attr] && typeof pc[attr].addModifier === 'function') {
+      pc[attr].addModifier(bonus, 'level', 'Stufenanstieg');
+      if (pc[attr].modifiers.length > 0) {
+        pc[attr].modifiers[pc[attr].modifiers.length - 1].isLevelIncrease = true;
+      }
+    }
+  });
 }
 
 function applyRaceModifiers(pc) {

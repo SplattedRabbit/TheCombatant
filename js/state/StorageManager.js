@@ -266,11 +266,12 @@ export function applyLoadedState(loadedState, preserveRole = true) {
 
 /**
  * Saves current application state using the active storage adapter.
+ * @param {{ localOnly?: boolean }} [options]
  */
-export function saveToStorage() {
+export function saveToStorage(options = {}) {
   try {
     const state = getState();
-    activeAdapter.saveState(state);
+    activeAdapter.saveState(state, options);
     for (const listener of stateSaveListeners) {
       try {
         listener(state);

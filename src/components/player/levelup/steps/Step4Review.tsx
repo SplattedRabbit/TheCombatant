@@ -46,7 +46,10 @@ export const Step4Review: React.FC<Step4ReviewProps> = ({
       };
     });
 
-  const chosenFeats = (currentConfig.feats || []).map((fid: string) => {
+  const rawFeats = Array.isArray(currentConfig.feats)
+    ? currentConfig.feats
+    : Object.values(currentConfig.feats || {});
+  const chosenFeats = rawFeats.filter(Boolean).map((fid: any) => {
     const feat = (CombatFeats.REGISTRY as any)[fid];
     return feat ? (feat.name || feat.nameEn || feat.nameDe || fid) : fid;
   });
