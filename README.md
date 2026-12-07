@@ -1,7 +1,6 @@
-### THE COMBATANT ###
+### THE COMBATANT (`v6.9.3`) ###
 
-The Combatant is a fully functional Combat Tool and digital Character Sheet for Dungeons & Dragons 3.5e.
-This project was built to explore and refine agent-assisted development, designed as an offline-capable PWA for seamless tabletop use.
+The Combatant is a full-featured **Dungeons & Dragons 3.5e** Combat Companion and digital Character Sheet built on a **Tabletop-First** philosophy (exact formulas, modifiers, and DCs for real physical dice at the table), designed as an offline-capable PWA with optional Supabase cloud persistence and real-time table synchronization.
 
 It started as a single `index.html` for me as a DM to track player stats and combat turn-order. After feedback from my players wanting a quick way to track buffs, spells, and equipment, it evolved into a comprehensive D&D 3.5e companion app.
 
@@ -26,7 +25,8 @@ Agents used:
 
 ## 👤 1. Der digitale Charakterbogen (Player Sheet)
 *Alles auf einen Blick – optimiert für die schnelle Nutzung am Spieltisch oder Tablet.*
-* **Visueller HP-Fokus:** Eine auffällige, gotische Lebenspunkte-Kugel (Diablo-Style) für sofortige Statusübersicht.
+* **Visueller HP-Fokus & Temp-HP:** Eine auffällige Lebenspunkte-Kugel (Diablo-Style) plus Header-Widget mit **Temporary Hit Points (Temp-HP)** nach D&D 3.5e RAW (nicht stapelbar, Absorption vor echtem Schaden, unveränderte Max-HP).
+* **12-Slot Paperdoll & Magische Gegenstände (MIC):** Vollständiges Ausrüstungssystem mit täglichen Aufladungen und automatischem *New Day Reset*.
 * **Automatische Abwehrwerte:** Rüstungsklasse (AC) und Rettungswürfe (Fortitude, Reflex, Will) berechnen sich vollautomatisch inklusive korrekter Stacking-Regeln (z. B. Dodge- und Circumstance-Boni verschiedener Quellen addieren sich, gleiche Modifikatortypen nicht).
 * **Automatisierter Fertigkeiten-Planer:** Klassenfertigkeiten, Ränge, Rassenboni und Attributsboni werden live berechnet – inklusive automatischer Berücksichtigung von **Fertigkeitensynergien** und **Skill Tricks**.
 * **Tabellengetriebene Talent-Prüfung:** Integrierte Voraussetzungs-Validierung für Talente (Feats) über PHB, PHB II, Complete Adventurer und Complete Scoundrel hinweg.
@@ -44,8 +44,8 @@ Agents used:
 
 ## 🔮 3. Magie- & Zaubersystem (Spells & Slots)
 *Volle Kontrolle über vorbereitete und spontane Zauber.*
-* **Zauberbibliothek:** Integriertes D&D 3.5e Zauber-Kompendium (PHB, PHB II, Complete Arcane, Complete Scoundrel) mit Volltextsuche und Schul-Spezialisierung.
-* **Vorbereitung & Spontanes Wirken:** Unterstützung für vorbereitende Zauberer (Wizard, Cleric, Druid, Paladin, Ranger) und spontane Zauberer (Sorcerer, Bard, Duskblade, Assassin) inkl. RAW Zauberbuch-Caps.
+* **Zauberbibliothek:** Integriertes D&D 3.5e Zauber-Kompendium (PHB, PHB II, Complete Adventurer, Complete Scoundrel) mit Volltextsuche, Schul-Spezialisierung sowie Multiclass-Zauber-SG inkl. *Spell Focus* / *Greater Spell Focus*.
+* **Vorbereitung & Spontanes Wirken:** Unterstützung für vorbereitende Zauberer (Wizard, Cleric, Druid, Paladin, Ranger) und spontane Zauberer (Sorcerer, Bard, Duskblade, Assassin) inkl. RAW Zauberbuch-Caps und zweizeiligen `Grad X`-Filter-Pills (`verfügbar/max` Slots).
 * **Metamagie-Assistent & Vorlagen:** Wende metamagische Talente direkt auf Zauberslots an und speichere tägliche Vorbereitungs-Templates.
 
 ---
@@ -66,5 +66,21 @@ Agents used:
 
 ## 🔗 6. Live-Spielrunde, DM-Screen & Loot Vault
 *Nahtloses Zusammenspiel am Tisch.*
-* **Echtzeit-Synchronisation (Supabase Realtime):** Beitritt per Invite-Code mit <30ms Latenz, automatischem Reconnect, strikter Charakter-Isolation und Local-First Fallback.
-* **DM-Screen & DM Stash:** Initiative-Tracker, Live-Übersicht aller Kämpfer, Konzentrations-Tracker sowie ein **DM Stash & Loot Vault** mit 1-Klick-Item-Vergabe und animierter Schatztruhen-Enthüllung (`LootRevealModal`) auf dem Spielerbildschirm.
+* **Echtzeit-Synchronisation (Supabase Realtime):** Beitritt per Invite-Code mit <30ms Latenz, Live-Teilnehmerliste (*Live Table*), automatischem Reconnect, strikter Charakter-Isolation und Local-First Fallback.
+* **Party-Auren & Buff-Sharing:** Teile Zauber und Buffs gezielt mit einzelnen Verbündeten oder per **1-Klick Party Aura (`✦`)** mit der gesamten Gruppe — inklusive sofortiger Live-Aktualisierung von AC/Saves und Empfänger-Badges auf dem DM-Screen.
+* **DM-Screen, Event Log & Loot Vault:** Initiative-Tracker, Live-Übersicht aller Kämpfer, kombinierter **Konzentrations-Tracker & Combat Event Log**, **Inventar-Pakete (`.json` Import/Export)** sowie ein **DM Stash & Loot Vault** mit 1-Klick-Item-Vergabe und animierter Schatztruhen-Enthüllung (`LootRevealModal`).
+
+---
+
+## 🛠️ Tech Stack & Entwicklung
+
+* **Frontend:** React 19, TypeScript, Vite 6, Vanilla-JS Rules/Models Core (`UI → State → Models ← Rules`)
+* **Backend / Sync:** Supabase Auth, PostgreSQL (`Local-First` + 800ms Debounce + Optimistic Locking) & Supabase Realtime Channels
+
+```bash
+npm install          # Abhängigkeiten installieren
+npm run dev          # Lokaler Dev-Server
+npm run typecheck    # TypeScript-Prüfung (tsc --noEmit)
+npm run test:all     # Node BDD-Tests + Vitest UI/Sync-Tests
+npm run build        # Production Build + Service Worker Update
+```
