@@ -157,6 +157,10 @@
     ],
     "classLevels": [
       {
+        "class": "duskblade",
+        "level": 2
+      },
+      {
         "class": "sorcerer",
         "level": 2
       },
@@ -182,8 +186,9 @@
     "level": 2,
     "school": "Transmutation",
     "classes": [
-      "wizard",
-      "sorcerer"
+      "duskblade",
+      "sorcerer",
+      "wizard"
     ],
     "description": "Teleport the subject a short distance (10 ft. + 5 ft./2 levels). The destination must be within line of sight.",
     "duration": "Instantaneous",
@@ -191,6 +196,10 @@
     "save": "Will negates",
     "sr": "Yes",
     "classLevels": [
+      {
+        "class": "duskblade",
+        "level": 2
+      },
       {
         "class": "sorcerer",
         "level": 2
@@ -217,6 +226,10 @@
     "classLevels": [
       {
         "class": "cleric",
+        "level": 3
+      },
+      {
+        "class": "duskblade",
         "level": 3
       },
       {
@@ -348,6 +361,10 @@
     ],
     "classLevels": [
       {
+        "class": "duskblade",
+        "level": 1
+      },
+      {
         "class": "sorcerer",
         "level": 1
       },
@@ -405,12 +422,17 @@
     "school": "Illusion (Shadow)",
     "classes": [
       "bard",
+      "beguiler",
       "sorcerer",
       "wizard"
     ],
     "classLevels": [
       {
         "class": "bard",
+        "level": 3
+      },
+      {
+        "class": "beguiler",
         "level": 3
       },
       {
@@ -480,6 +502,10 @@
     ],
     "classLevels": [
       {
+        "class": "duskblade",
+        "level": 1
+      },
+      {
         "class": "sorcerer",
         "level": 1
       },
@@ -505,8 +531,9 @@
     "level": 2,
     "school": "Evocation",
     "classes": [
-      "wizard",
-      "sorcerer"
+      "duskblade",
+      "sorcerer",
+      "wizard"
     ],
     "description": "Ray deals 4d6 electricity damage, ignores concealment and cover. Subsequent rays against the same target gain +4 attack bonus for 1 round.",
     "duration": "Instantaneous",
@@ -514,6 +541,10 @@
     "save": "None",
     "sr": "Yes",
     "classLevels": [
+      {
+        "class": "duskblade",
+        "level": 2
+      },
       {
         "class": "sorcerer",
         "level": 2
@@ -578,6 +609,10 @@
     ],
     "classLevels": [
       {
+        "class": "duskblade",
+        "level": 2
+      },
+      {
         "class": "sorcerer",
         "level": 2
       },
@@ -604,12 +639,17 @@
     "school": "Illusion (Shadow)",
     "classes": [
       "bard",
+      "beguiler",
       "sorcerer",
       "wizard"
     ],
     "classLevels": [
       {
         "class": "bard",
+        "level": 3
+      },
+      {
+        "class": "beguiler",
         "level": 3
       },
       {

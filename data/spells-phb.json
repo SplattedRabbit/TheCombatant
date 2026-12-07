@@ -3,7 +3,7 @@
     "nameDe": "Acid Fog",
     "nameEn": "Acid Fog",
     "school": "Conjuration (Creation) [Acid]",
-    "level": 7,
+    "level": 6,
     "classLevels": [
       {
         "class": "sorcerer",
@@ -182,7 +182,7 @@
     "nameDe": "Animal Growth",
     "nameEn": "Animal Growth",
     "school": "Transmutation",
-    "level": 5,
+    "level": 4,
     "classLevels": [
       {
         "class": "druid",
@@ -265,7 +265,7 @@
     "nameDe": "Animate Dead",
     "nameEn": "Animate Dead",
     "school": "Necromancy [Evil]",
-    "level": 4,
+    "level": 3,
     "classLevels": [
       {
         "class": "cleric",
@@ -399,6 +399,14 @@
       {
         "class": "cleric",
         "level": 8
+      },
+      {
+        "class": "sorcerer",
+        "level": 6
+      },
+      {
+        "class": "wizard",
+        "level": 6
       }
     ],
     "components": "V, S, M/DF",
@@ -611,7 +619,7 @@
     "nameDe": "Banishment",
     "nameEn": "Banishment",
     "school": "Abjuration",
-    "level": 7,
+    "level": 6,
     "classLevels": [
       {
         "class": "cleric",
@@ -716,7 +724,7 @@
     "nameDe": "Bestow Curse",
     "nameEn": "Bestow Curse",
     "school": "Necromancy",
-    "level": 4,
+    "level": 3,
     "classLevels": [
       {
         "class": "cleric",
@@ -894,7 +902,7 @@
     "nameDe": "Blight",
     "nameEn": "Blight",
     "school": "Necromancy",
-    "level": 5,
+    "level": 4,
     "classLevels": [
       {
         "class": "druid",
@@ -998,6 +1006,14 @@
       {
         "class": "paladin",
         "level": 4
+      },
+      {
+        "class": "sorcerer",
+        "level": 5
+      },
+      {
+        "class": "wizard",
+        "level": 5
       }
     ],
     "components": "V, S",
@@ -1654,6 +1670,14 @@
       {
         "class": "druid",
         "level": 3
+      },
+      {
+        "class": "sorcerer",
+        "level": 4
+      },
+      {
+        "class": "wizard",
+        "level": 4
       }
     ],
     "components": "V, S",
@@ -1861,7 +1885,7 @@
     "nameDe": "Create Water",
     "nameEn": "Create Water",
     "school": "Conjuration (Creation) [Water]",
-    "level": 1,
+    "level": 0,
     "classLevels": [
       {
         "class": "cleric",
@@ -1928,6 +1952,10 @@
       {
         "class": "paladin",
         "level": 1
+      },
+      {
+        "class": "ranger",
+        "level": 2
       }
     ],
     "components": "V, S",
@@ -1998,7 +2026,7 @@
     "nameDe": "Cure Serious Wounds",
     "nameEn": "Cure Serious Wounds",
     "school": "Conjuration (Healing)",
-    "level": 4,
+    "level": 3,
     "duration": "Instantaneous",
     "range": "Touch",
     "savingThrow": "Will half (harmless)",
@@ -2006,16 +2034,16 @@
     "description": "Channels positive energy to cure 3d8 points of damage +1 point per caster level (maximum +15). Deals damage to undead instead.",
     "classLevels": [
       {
+        "class": "bard",
+        "level": 3
+      },
+      {
         "class": "cleric",
-        "level": 4
+        "level": 3
       },
       {
         "class": "druid",
         "level": 4
-      },
-      {
-        "class": "bard",
-        "level": 3
       },
       {
         "class": "paladin",
@@ -2447,7 +2475,7 @@
     "nameDe": "Detect Poison",
     "nameEn": "Detect Poison",
     "school": "Divination",
-    "level": 1,
+    "level": 0,
     "classLevels": [
       {
         "class": "cleric",
@@ -2464,6 +2492,14 @@
       {
         "class": "ranger",
         "level": 1
+      },
+      {
+        "class": "sorcerer",
+        "level": 0
+      },
+      {
+        "class": "wizard",
+        "level": 0
       }
     ],
     "components": "V, S",
@@ -2791,7 +2827,7 @@
     "nameDe": "Dismissal",
     "nameEn": "Dismissal",
     "school": "Abjuration",
-    "level": 5,
+    "level": 4,
     "classLevels": [
       {
         "class": "cleric",
@@ -2861,6 +2897,14 @@
       },
       {
         "class": "paladin",
+        "level": 3
+      },
+      {
+        "class": "sorcerer",
+        "level": 3
+      },
+      {
+        "class": "wizard",
         "level": 3
       }
     ],
@@ -3149,7 +3193,7 @@
     "nameDe": "Earthquake",
     "nameEn": "Earthquake",
     "school": "Evocation [Earth]",
-    "level": 7,
+    "level": 8,
     "classLevels": [
       {
         "class": "cleric",
@@ -3545,7 +3589,7 @@
     "nameDe": "Fear",
     "nameEn": "Fear",
     "school": "Necromancy [Fear, Mind-Affecting]",
-    "level": 4,
+    "level": 3,
     "classLevels": [
       {
         "class": "bard",
@@ -3707,7 +3751,7 @@
     "nameDe": "Fire Trap",
     "nameEn": "Fire Trap",
     "school": "Abjuration [Fire]",
-    "level": 4,
+    "level": 2,
     "classLevels": [
       {
         "class": "druid",
@@ -3807,7 +3851,7 @@
     "nameDe": "Flame Strike",
     "nameEn": "Flame Strike",
     "school": "Evocation [Fire]",
-    "level": 5,
+    "level": 4,
     "classLevels": [
       {
         "class": "cleric",
@@ -4215,7 +4259,7 @@
     "nameDe": "Gentle Repose",
     "nameEn": "Gentle Repose",
     "school": "Necromancy",
-    "level": 3,
+    "level": 2,
     "classLevels": [
       {
         "class": "cleric",
@@ -5188,7 +5232,7 @@
     "nameDe": "Ice Storm",
     "nameEn": "Ice Storm",
     "school": "Evocation [Cold]",
-    "level": 5,
+    "level": 4,
     "classLevels": [
       {
         "class": "druid",
@@ -5591,12 +5635,12 @@
     "level": 0,
     "classLevels": [
       {
-        "class": "druid",
+        "class": "bard",
         "level": 0
       },
       {
-        "class": "bard",
-        "level": 1
+        "class": "druid",
+        "level": 0
       }
     ],
     "components": "V, S",
@@ -6057,7 +6101,7 @@
     "nameDe": "Magic Mouth",
     "nameEn": "Magic Mouth",
     "school": "Illusion (Glamer)",
-    "level": 2,
+    "level": 1,
     "classLevels": [
       {
         "class": "bard",
@@ -6529,7 +6573,7 @@
     "nameDe": "Mislead",
     "nameEn": "Mislead",
     "school": "Illusion (Figment, Glamer)",
-    "level": 6,
+    "level": 5,
     "classLevels": [
       {
         "class": "bard",
@@ -6836,7 +6880,7 @@
     "nameDe": "Obscure Object",
     "nameEn": "Obscure Object",
     "school": "Abjuration",
-    "level": 2,
+    "level": 1,
     "classLevels": [
       {
         "class": "bard",
@@ -7205,7 +7249,7 @@
     "nameDe": "Phase Door",
     "nameEn": "Phase Door",
     "school": "Conjuration (Creation)",
-    "level": 8,
+    "level": 7,
     "classLevels": [
       {
         "class": "sorcerer",
@@ -7251,7 +7295,7 @@
     "nameDe": "Plane Shift",
     "nameEn": "Plane Shift",
     "school": "Conjuration (Teleportation)",
-    "level": 7,
+    "level": 5,
     "classLevels": [
       {
         "class": "cleric",
@@ -7563,7 +7607,7 @@
     "nameDe": "Produce Flame",
     "nameEn": "Produce Flame",
     "school": "Evocation [Fire]",
-    "level": 2,
+    "level": 1,
     "classLevels": [
       {
         "class": "druid",
@@ -7584,7 +7628,7 @@
     "nameDe": "Project Image",
     "nameEn": "Project Image",
     "school": "Illusion (Shadow)",
-    "level": 7,
+    "level": 6,
     "classLevels": [
       {
         "class": "bard",
@@ -7638,7 +7682,7 @@
     "nameDe": "Protection from Energy",
     "nameEn": "Protection from Energy",
     "school": "Abjuration",
-    "level": 3,
+    "level": 2,
     "classLevels": [
       {
         "class": "cleric",
@@ -7646,6 +7690,18 @@
       },
       {
         "class": "druid",
+        "level": 3
+      },
+      {
+        "class": "ranger",
+        "level": 2
+      },
+      {
+        "class": "sorcerer",
+        "level": 3
+      },
+      {
+        "class": "wizard",
         "level": 3
       }
     ],
@@ -7822,7 +7878,7 @@
     "nameDe": "Rage (Spell)",
     "nameEn": "Rage (Spell)",
     "school": "Enchantment (Compulsion) [Mind-Affecting]",
-    "level": 3,
+    "level": 2,
     "classLevels": [
       {
         "class": "bard",
@@ -8072,7 +8128,7 @@
     "nameDe": "Reduce Animal",
     "nameEn": "Reduce Animal",
     "school": "Transmutation",
-    "level": 3,
+    "level": 2,
     "classLevels": [
       {
         "class": "druid",
@@ -8148,7 +8204,7 @@
     "nameDe": "Refuge",
     "nameEn": "Refuge",
     "school": "Conjuration (Teleportation)",
-    "level": 9,
+    "level": 7,
     "classLevels": [
       {
         "class": "cleric",
@@ -8248,7 +8304,7 @@
     "nameDe": "Remove Curse",
     "nameEn": "Remove Curse",
     "school": "Abjuration",
-    "level": 4,
+    "level": 3,
     "classLevels": [
       {
         "class": "bard",
@@ -8485,6 +8541,14 @@
       {
         "class": "ranger",
         "level": 1
+      },
+      {
+        "class": "sorcerer",
+        "level": 2
+      },
+      {
+        "class": "wizard",
+        "level": 2
       }
     ],
     "components": "V, S, DF",
@@ -8518,6 +8582,14 @@
       {
         "class": "paladin",
         "level": 1
+      },
+      {
+        "class": "sorcerer",
+        "level": 0
+      },
+      {
+        "class": "wizard",
+        "level": 0
       }
     ],
     "components": "V, S, M/DF",
@@ -8812,7 +8884,7 @@
     "nameDe": "Screen",
     "nameEn": "Screen",
     "school": "Illusion (Glamer)",
-    "level": 7,
+    "level": 8,
     "classLevels": [
       {
         "class": "sorcerer",
@@ -8837,7 +8909,7 @@
     "nameDe": "Scrying",
     "nameEn": "Scrying",
     "school": "Divination (Scrying)",
-    "level": 4,
+    "level": 3,
     "classLevels": [
       {
         "class": "bard",
@@ -8974,7 +9046,7 @@
     "nameDe": "Sending",
     "nameEn": "Sending",
     "school": "Evocation",
-    "level": 5,
+    "level": 4,
     "classLevels": [
       {
         "class": "cleric",
@@ -9115,7 +9187,7 @@
     "nameDe": "Shadow Walk",
     "nameEn": "Shadow Walk",
     "school": "Illusion (Shadow)",
-    "level": 6,
+    "level": 5,
     "classLevels": [
       {
         "class": "bard",
@@ -9173,6 +9245,14 @@
       },
       {
         "class": "cleric",
+        "level": 2
+      },
+      {
+        "class": "sorcerer",
+        "level": 2
+      },
+      {
+        "class": "wizard",
         "level": 2
       }
     ],
@@ -9632,7 +9712,7 @@
     "nameDe": "Snare",
     "nameEn": "Snare",
     "school": "Transmutation",
-    "level": 3,
+    "level": 2,
     "classLevels": [
       {
         "class": "ranger",
@@ -10008,7 +10088,7 @@
     "nameDe": "Stone Shape",
     "nameEn": "Stone Shape",
     "school": "Transmutation [Earth]",
-    "level": 5,
+    "level": 3,
     "classLevels": [
       {
         "class": "cleric",
@@ -10020,11 +10100,11 @@
       },
       {
         "class": "sorcerer",
-        "level": 5
+        "level": 4
       },
       {
         "class": "wizard",
-        "level": 5
+        "level": 4
       }
     ],
     "components": "V, S, M/DF",
@@ -10458,7 +10538,7 @@
     "nameDe": "Tongues",
     "nameEn": "Tongues",
     "school": "Divination",
-    "level": 3,
+    "level": 2,
     "classLevels": [
       {
         "class": "bard",
@@ -10650,6 +10730,14 @@
       {
         "class": "druid",
         "level": 7
+      },
+      {
+        "class": "sorcerer",
+        "level": 6
+      },
+      {
+        "class": "wizard",
+        "level": 6
       }
     ],
     "components": "V, S, M",
@@ -10666,7 +10754,7 @@
     "nameDe": "Undetectable Alignment",
     "nameEn": "Undetectable Alignment",
     "school": "Abjuration",
-    "level": 2,
+    "level": 1,
     "classLevels": [
       {
         "class": "bard",
@@ -10921,7 +11009,7 @@
     "nameDe": "Virtue",
     "nameEn": "Virtue",
     "school": "Transmutation",
-    "level": 1,
+    "level": 0,
     "classLevels": [
       {
         "class": "cleric",
@@ -11337,7 +11425,7 @@
     "nameDe": "Wind Walk",
     "nameEn": "Wind Walk",
     "school": "Transmutation [Air]",
-    "level": 7,
+    "level": 6,
     "classLevels": [
       {
         "class": "cleric",
@@ -11375,6 +11463,14 @@
       {
         "class": "ranger",
         "level": 2
+      },
+      {
+        "class": "sorcerer",
+        "level": 3
+      },
+      {
+        "class": "wizard",
+        "level": 3
       }
     ],
     "components": "V, S, M/DF",
@@ -11458,7 +11554,7 @@
     "nameDe": "Word of Recall",
     "nameEn": "Word of Recall",
     "school": "Conjuration (Teleportation)",
-    "level": 8,
+    "level": 6,
     "classLevels": [
       {
         "class": "cleric",
@@ -11579,7 +11675,7 @@
     "nameDe": "Commune with Nature",
     "nameEn": "Commune with Nature",
     "school": "Divination",
-    "level": 5,
+    "level": 4,
     "classLevels": [
       {
         "class": "druid",
@@ -12074,7 +12170,7 @@
     "nameDe": "Legend Lore",
     "nameEn": "Legend Lore",
     "school": "Divination",
-    "level": 6,
+    "level": 4,
     "classLevels": [
       {
         "class": "bard",
@@ -12194,7 +12290,7 @@
     "nameDe": "Dispel Chaos",
     "nameEn": "Dispel Chaos",
     "school": "Abjuration [Lawful]",
-    "level": 5,
+    "level": 4,
     "classLevels": [
       {
         "class": "cleric",
@@ -12219,7 +12315,7 @@
     "nameDe": "Hold Monster",
     "nameEn": "Hold Monster",
     "school": "Enchantment (Hold) [Mind-Affecting]",
-    "level": 5,
+    "level": 4,
     "classLevels": [
       {
         "class": "bard",
@@ -12519,7 +12615,7 @@
     "nameDe": "Confusion",
     "nameEn": "Confusion",
     "school": "Enchantment (Compulsion) [Mind-Affecting]",
-    "level": 4,
+    "level": 3,
     "classLevels": [
       {
         "class": "bard",
