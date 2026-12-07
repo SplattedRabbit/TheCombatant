@@ -4,6 +4,7 @@ import { Combatant } from '@core/models/Combatant.js';
 import { applyIncomingDelta } from '../../js/network/SyncProtocol.js';
 import { SupabaseStorageAdapter } from '../services/storage/SupabaseStorageAdapter';
 import { StorageService } from '../services/storage/StorageService';
+import { RealtimeManager } from '../services/network/RealtimeManager';
 
 describe('Table-Session Sync Hardening', () => {
   beforeEach(() => {
@@ -252,6 +253,34 @@ describe('Table-Session Sync Hardening', () => {
 
       CombatState.clearCombatLog();
       expect(CombatState.getState().combatLog).toEqual([]);
+    });
+  });
+
+  describe('RealtimeManager Reconnect Guard', () => {
+    it('ignores CLOSED events from a superseded channel after leaveCampaign', async () => {
+      let subscribeCb: ((status: string) => void) | null = null;
+      const fakeChannel = {
+        on: vi.fn().mockReturnThis(),
+        subscribe: vi.fn((cb: (status: string) => void) => {
+          subscribeCb = cb;
+          cb('SUBSCRIBED');
+        }),
+        track: vi.fn().mockResolvedValue(undefined),
+        untrack: vi.fn().mockResolvedValue(undefined),
+        unsubscribe: vi.fn().mockResolvedValue(undefined),
+      };
+      const fakeClient = { channel: vi.fn(() => fakeChannel) };
+      const rm = new RealtimeManager({ client: fakeClient });
+
+      await rm.joinCampaign('ROOM-1', 'player', { userId: 'u1', userName: 'Tester' });
+      expect(rm.getStatus()).toBe('connected');
+
+      await rm.leaveCampaign(true);
+      expect(rm.getStatus()).toBe('disconnected');
+
+      // Stale channel firing CLOSED after leaveCampaign must NOT transition to reconnecting
+      (subscribeCb as ((status: string) => void) | null)?.('CLOSED');
+      expect(rm.getStatus()).toBe('disconnected');
     });
   });
 });

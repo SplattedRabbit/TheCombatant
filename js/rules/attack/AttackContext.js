@@ -4,11 +4,12 @@
  * @exports   buildContext(pc, weapon, options, allCombatants)
  * @reads     pc.bab, pc.feats, pc.str/dex/cha, pc.activeShape, pc.isSmiteActive, pc.isFavoredEnemyActive, pc.isSneakAttacking, weapon.*
  * @stateOps  keine — allCombatants (für geteilte Verbündeten-Buffs) wird vom Aufrufer (AttackEngine.js) als Parameter übergeben, kein direkter State-Import
- * @depends   isLightWeapon (../../models/Weapon.js)
+ * @depends   Weapon (isLightWeapon, isFinessableWeapon), SpellModifierApplier (isBuffTargetingCombatant), CombatSpells, RulesStacking
  * @notHere   Sequenz-Generierung -> SequenceBuilder.js
  */
 
 import { isLightWeapon, isFinessableWeapon } from '../../models/Weapon.js';
+import { isBuffTargetingCombatant } from '../../models/helpers/modifiers/SpellModifierApplier.js';
 import { CombatSpells } from '../../spells.js';
 import { resolveModifierStacking } from '../RulesStacking.js';
 
@@ -18,11 +19,8 @@ function resolveAtkDmgBuffs(pc, target, allCombatants) {
   // 1. Eigene/lokale Buffs
   if (Array.isArray(pc.activeBuffs)) {
     pc.activeBuffs.forEach(buff => {
-      // Skip if it's a local shared buff but the caster did not target themselves
-      if (!buff.isRemote && !buff.sharedWithAllies && buff.sharedWith && Array.isArray(buff.sharedWith)) {
-        if (!buff.sharedWith.includes(pc.id)) {
-          return;
-        }
+      if (!isBuffTargetingCombatant(buff, pc, pc)) {
+        return;
       }
 
       // If the buff already has resolved effects, we ONLY use those.
@@ -55,16 +53,12 @@ function resolveAtkDmgBuffs(pc, target, allCombatants) {
   }
 
   // 2. Geteilte/remote Buffs von Verbündeten
-  const isAllyRecipient = pc.type === 'p' || pc.id?.endsWith('-companion') || pc.id?.endsWith('-familiar');
   if (Array.isArray(allCombatants)) {
     allCombatants.forEach(other => {
       if (other.id === pc.id) return;
       if (Array.isArray(other.activeBuffs)) {
         other.activeBuffs.forEach(buff => {
-          const targetsMe =
-            (buff.sharedWith && Array.isArray(buff.sharedWith) && buff.sharedWith.includes(pc.id)) ||
-            (buff.sharedWithAllies === true && isAllyRecipient && other.type === 'p');
-          if (targetsMe) {
+          if (isBuffTargetingCombatant(buff, other, pc)) {
             const remoteSource = (buff.name || 'Ally Buff') + ` (${other.name || 'Ally'})`;
 
             if (Array.isArray(buff.effects)) {
@@ -140,13 +134,7 @@ export function buildContext(pc, weapon, options = {}, allCombatants = []) {
   const hasBuff = (spellKey) => {
     // 1. Eigene Buffs prüfen
     if (Array.isArray(pc.activeBuffs)) {
-      const active = pc.activeBuffs.some(b => {
-        if (b.spellKey !== spellKey) return false;
-        if (!b.isRemote && !b.sharedWithAllies && b.sharedWith && Array.isArray(b.sharedWith)) {
-          return b.sharedWith.includes(pc.id);
-        }
-        return true;
-      });
+      const active = pc.activeBuffs.some(b => b.spellKey === spellKey && isBuffTargetingCombatant(b, pc, pc));
       if (active) return true;
     }
 
@@ -154,13 +142,9 @@ export function buildContext(pc, weapon, options = {}, allCombatants = []) {
     if (Array.isArray(allCombatants)) {
       return allCombatants.some(other => {
         if (other.id === pc.id) return false;
-        return Array.isArray(other.activeBuffs) && other.activeBuffs.some(b => {
-          if (b.spellKey !== spellKey) return false;
-          return (
-            (b.sharedWith && Array.isArray(b.sharedWith) && b.sharedWith.includes(pc.id)) ||
-            (b.sharedWithAllies === true && isAllyRecipient && other.type === 'p')
-          );
-        });
+        return Array.isArray(other.activeBuffs) && other.activeBuffs.some(
+          b => b.spellKey === spellKey && isBuffTargetingCombatant(b, other, pc)
+        );
       });
     }
     return false;

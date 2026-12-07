@@ -18,6 +18,7 @@ declare module '@core/state.js' {
   export const StorageService: any;
   export const getState: () => any;
   export const getActivePC: () => any;
+  export const isHostSession: (state?: any) => boolean;
   export const setLocalPCId: (id: any) => void;
   export const applyLoadedState: (loadedState: any, preserveRole?: boolean) => boolean;
   export const saveToStorage: () => void;
@@ -46,6 +47,7 @@ declare module '@core/state/state-core.js' {
   export const CombatState: any;
   export const getState: () => any;
   export const getActivePC: () => any;
+  export const isHostSession: (state?: any) => boolean;
   export const setLocalPCId: (id: any) => void;
   export const applyLoadedState: (loadedState: any, preserveRole?: boolean) => boolean;
   export const saveToStorage: () => void;
@@ -407,6 +409,7 @@ declare module '*js/models/model-core.js' {
 declare module '*js/state/state-core.js' {
   export const getState: () => any;
   export const getActivePC: () => any;
+  export const isHostSession: (state?: any) => boolean;
   export const setLocalPCId: (id: any) => void;
   export const applyLoadedState: (loadedState: any, preserveRole?: boolean) => boolean;
   export const saveToStorage: () => void;
@@ -475,6 +478,7 @@ declare module '*js/state.js' {
   export const StorageService: any;
   export const getState: () => any;
   export const getActivePC: () => any;
+  export const isHostSession: (state?: any) => boolean;
   export const setLocalPCId: (id: any) => void;
   export const applyLoadedState: (loadedState: any, preserveRole?: boolean) => boolean;
   export const saveToStorage: () => void;

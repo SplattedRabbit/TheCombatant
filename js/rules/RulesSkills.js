@@ -1,7 +1,11 @@
 /**
  * @module    RulesSkills
- * @summary   Skill-related rule helpers (isClassSkill, getPCMaxRanks, calculateTotalSkillPoints, calculateSpentSkillPoints)
- * @exports   isClassSkill, getPCMaxRanks, calculateTotalSkillPoints, calculateSpentSkillPoints
+ * @summary   Skill-related rule helpers (isClassSkill, isClassSkillForClass, getPCMaxRanks, calculateTotalSkillPoints, calculateSpentSkillPoints)
+ * @exports   isClassSkillForClass, isClassSkill, getPCMaxRanks, calculateTotalSkillPoints, calculateSpentSkillPoints
+ * @reads     pc.classes, pc.skills, pc.skillTricks, pc.int, pc.race
+ * @stateOps  keine
+ * @depends   RulesData, skillTricks-data, RulesMath, RulesItems
+ * @notHere   UI/Skill-Tab-Rendering -> SkillsTabContent.tsx, Step4Review.tsx | State-Mutationen -> PCGeneral.js
  */
 
 import { CLASS_SKILLS, CLASS_BASE_SKILLS, CLASSES, DRAGON_TOTEMS } from './RulesData.js';
@@ -9,26 +13,29 @@ import { SKILL_TRICKS_REGISTRY } from '../data/skillTricks-data.js';
 import { getAblMod } from './RulesMath.js';
 import { calculateEquippedItemEffects } from './RulesItems.js';
 
+export function isClassSkillForClass(skillKey, classType, dragonTotem = null) {
+  if (!classType) return false;
+  if (classType === 'dragon_shaman' && dragonTotem) {
+    const totem = DRAGON_TOTEMS?.[dragonTotem];
+    if (totem && Array.isArray(totem.skills) && totem.skills.includes(skillKey)) {
+      return true;
+    }
+  }
+  const skills = CLASS_SKILLS[classType];
+  if (Array.isArray(skills)) {
+    if (skillKey.startsWith('knowledge_') && (classType === 'wizard' || classType === 'bard')) {
+      return true;
+    }
+    return skills.includes(skillKey);
+  }
+  return false;
+}
+
 export function isClassSkill(skillKey, pc) {
   if (!pc || !Array.isArray(pc.classes) || pc.classes.length === 0) {
     return false;
   }
-  return pc.classes.some(c => {
-    if (c.classType === 'dragon_shaman' && pc.dragonTotem) {
-      const totem = DRAGON_TOTEMS?.[pc.dragonTotem];
-      if (totem && Array.isArray(totem.skills) && totem.skills.includes(skillKey)) {
-        return true;
-      }
-    }
-    const skills = CLASS_SKILLS[c.classType];
-    if (Array.isArray(skills)) {
-      if (skillKey.startsWith('knowledge_') && (c.classType === 'wizard' || c.classType === 'bard')) {
-        return true;
-      }
-      return skills.includes(skillKey);
-    }
-    return false;
-  });
+  return pc.classes.some(c => isClassSkillForClass(skillKey, c.classType, pc.dragonTotem));
 }
 
 export function getPCMaxRanks(skillKey, pc) {

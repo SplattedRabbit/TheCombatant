@@ -5,7 +5,7 @@
  */
 
 import { realtimeManager } from './RealtimeManager.ts';
-import { getState, StateEvents, getActivePC, onStateSave, saveToStorage } from '../../../js/state.js';
+import { getState, StateEvents, getActivePC, onStateSave, saveToStorage, isHostSession } from '../../../js/state.js';
 import * as EncounterManager from '../../../js/state/EncounterManager.js';
 import { applyIncomingDelta, getEncounterStateDiff, getPCStateDiff, isProcessingNetworkIncoming, clearCachedEncounterState, clearCachedPCState, isAuthorizedPCSender } from '../../../js/network/SyncProtocol.js';
 import { logger } from '../../utils/logger.ts';
@@ -18,10 +18,6 @@ export function clearSyncCaches(): void {
 let isBridgeInitialized = false;
 let previousHostPresent = false;
 const recentlyRequestedSync = new Map<string, number>();
-
-function isHostSession(state: any): boolean {
-  return state?.session?.role === 'host' || state?.mode === 'dm';
-}
 
 function buildEncounterSnapshot(state: any) {
   return {

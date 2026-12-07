@@ -15,9 +15,9 @@ import { FeaturesFilterBar, FeatureCategoryFilter } from './FeaturesFilterBar';
 import { UnifiedFeatureCard } from './UnifiedFeatureCard';
 import { CompanionMiniStatusWidget } from './CompanionMiniStatusWidget';
 import { RulesInspectorDrawer } from './RulesInspectorDrawer';
-import { WizardSpecializationDialog, DragonTotemDialog, FavoredEnemyDialog, DialogOverlay } from '../../dialogs/BaseDialogs';
+import { FeaturesHeaderBar } from './FeaturesHeaderBar';
+import { FeaturesModals } from './FeaturesModals';
 import { ClericFeaturesCard } from './ClericFeaturesCard';
-import { ClassACFSelector } from './ClassACFSelector';
 import { showCustomAlert } from '@core/ui/components/dialogs.js';
 import { getAblMod } from '../attributeHelper.ts';
 
@@ -160,106 +160,17 @@ export const PCFeaturesTab: React.FC = () => {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', boxSizing: 'border-box', minHeight: '520px', width: '100%' }}>
       {/* Top Header Bar with Sub-Tabs and New Day Reset */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '0.5px solid var(--pb)', paddingBottom: '4px', marginBottom: '2px' }}>
-        {/* Sub-Navigation Tabs */}
-        <div style={{ display: 'flex', gap: '4px', alignItems: 'center' }}>
-          <button
-            type="button"
-            onClick={() => setActiveTab('features')}
-            className={`btn ${activeTab === 'features' ? 'btn-p' : ''}`}
-            style={{
-              fontSize: '9.5px',
-              padding: '2px 8px',
-              fontFamily: 'var(--font-title)',
-              fontWeight: 'bold',
-            }}
-          >
-            ⚔️ Class Features
-          </button>
-
-          {hasCompanionOrFamiliar && (
-            <>
-              {hasCompanion && (
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('companion')}
-                  className={`btn ${activeTab === 'companion' ? 'btn-p' : ''}`}
-                  style={{
-                    fontSize: '9.5px',
-                    padding: '2px 8px',
-                    fontFamily: 'var(--font-title)',
-                    fontWeight: 'bold',
-                  }}
-                >
-                  🐾 Companions &amp; Familiars
-                </button>
-              )}
-
-              {hasFamiliar && !hasCompanion && (
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('familiar')}
-                  className={`btn ${activeTab === 'familiar' ? 'btn-p' : ''}`}
-                  style={{
-                    fontSize: '9.5px',
-                    padding: '2px 8px',
-                    fontFamily: 'var(--font-title)',
-                    fontWeight: 'bold',
-                  }}
-                >
-                  🦇 Companions &amp; Familiars
-                </button>
-              )}
-            </>
-          )}
-        </div>
-
-        <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
-          {/* Class ACFs Button */}
-          {hasClasses && (
-            <button
-              type="button"
-              onClick={() => setIsACFModalOpen(true)}
-              className="btn btn-s"
-              style={{
-                fontSize: '8px',
-                padding: '2px 8px',
-                fontFamily: 'var(--font-title)',
-                fontWeight: 'bold',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '4px',
-                cursor: 'pointer',
-                lineHeight: 1,
-              }}
-              title="Configure Alternative Class Features"
-            >
-              <span>🎭</span> Class ACFs {activeACFs.length > 0 && `(${activeACFs.length})`}
-            </button>
-          )}
-
-          {/* New Day Reset Button */}
-          <button
-            onClick={handleNewDayReset}
-            className="btn btn-new-day"
-            style={{
-              fontSize: '8px',
-              padding: '2px 8px',
-              fontFamily: 'var(--font-title)',
-              fontWeight: 'bold',
-              background: 'linear-gradient(135deg, #c8a96e, #9a7a2e)',
-              color: 'white',
-              border: '0.5px solid var(--red)',
-              borderRadius: '2px',
-              cursor: 'pointer',
-              lineHeight: 1,
-            }}
-            title="Restore daily abilities"
-          >
-            New Day Reset 🌅
-          </button>
-        </div>
-      </div>
+      <FeaturesHeaderBar
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+        hasCompanionOrFamiliar={Boolean(hasCompanionOrFamiliar)}
+        hasCompanion={Boolean(hasCompanion)}
+        hasFamiliar={Boolean(hasFamiliar)}
+        hasClasses={hasClasses}
+        activeACFCount={activeACFs.length}
+        onOpenACFModal={() => setIsACFModalOpen(true)}
+        onNewDayReset={handleNewDayReset}
+      />
 
       {/* VIEW 1: FULL-WIDTH COMPANION SHEET */}
       {activeTab === 'companion' && hasCompanion && (
@@ -417,80 +328,22 @@ export const PCFeaturesTab: React.FC = () => {
         </div>
       )}
 
-      {/* Wizard Specialization & Prohibited Schools Dialog */}
-      {hasWizard && (
-        <WizardSpecializationDialog
-          pc={pc}
-          isOpen={isSpecDialogOpen}
-          onClose={() => {
-            setIsSpecDialogOpen(false);
-            triggerRender();
-          }}
-        />
-      )}
-
-      {/* Dragon Shaman Totem Selection Dialog */}
-      {hasDragonShaman && (
-        <DragonTotemDialog
-          pc={pc}
-          isOpen={isTotemDialogOpen}
-          onClose={() => {
-            setIsTotemDialogOpen(false);
-            triggerRender();
-          }}
-        />
-      )}
-
-      {/* Ranger Favored Enemy Dialog */}
-      {hasRangerClass && (
-        <FavoredEnemyDialog
-          pc={pc}
-          isOpen={isFavoredEnemyDialogOpen}
-          onClose={() => {
-            setIsFavoredEnemyDialogOpen(false);
-            triggerRender();
-          }}
-        />
-      )}
-
-      {/* Class ACF Selector Modal */}
-      {isACFModalOpen && (
-        <DialogOverlay onClose={() => setIsACFModalOpen(false)} width={540} id="acfSelectionModal">
-          <div style={{ borderBottom: '1px solid var(--pb)', paddingBottom: '8px', marginBottom: '12px', textAlign: 'left' }}>
-            <h3 style={{ margin: 0, fontSize: '15px', color: 'var(--red)', fontFamily: 'var(--font-title)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span>🎭</span> Alternative Class Features (ACFs)
-            </h3>
-            <span style={{ fontSize: '9.5px', color: 'var(--inkm)', fontStyle: 'italic', fontFamily: 'var(--font-body)', display: 'block', marginTop: '3px' }}>
-              Swap base class abilities for alternative archetypes (D&amp;D 3.5e RAW).
-            </span>
-          </div>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', maxHeight: '65vh', overflowY: 'auto', textAlign: 'left' }}>
-            {Array.isArray(pc.classes) && pc.classes.map((c: any) => (
-              <div key={c.classType} style={{ background: 'rgba(0,0,0,0.02)', border: '0.5px solid var(--pb)', borderRadius: '3px', padding: '6px 8px' }}>
-                <div style={{ fontSize: '11px', fontWeight: 'bold', color: 'var(--red)', fontFamily: 'var(--font-title)', textTransform: 'capitalize', marginBottom: '2px' }}>
-                  {c.classType} (Level {c.level || 1})
-                </div>
-                <ClassACFSelector pc={pc} classKey={c.classType} level={c.level || 1} />
-              </div>
-            ))}
-          </div>
-
-          <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '12px', borderTop: '1px solid var(--pb)', paddingTop: '8px' }}>
-            <button
-              type="button"
-              onClick={() => {
-                setIsACFModalOpen(false);
-                triggerRender();
-              }}
-              className="btn btn-p"
-              style={{ padding: '5px 16px', fontSize: '10px', fontFamily: 'var(--font-title)', fontWeight: 'bold' }}
-            >
-              Done
-            </button>
-          </div>
-        </DialogOverlay>
-      )}
+      {/* Feature & ACF Configuration Modals */}
+      <FeaturesModals
+        pc={pc}
+        hasWizard={hasWizard}
+        hasDragonShaman={hasDragonShaman}
+        hasRangerClass={hasRangerClass}
+        isSpecDialogOpen={isSpecDialogOpen}
+        setIsSpecDialogOpen={setIsSpecDialogOpen}
+        isTotemDialogOpen={isTotemDialogOpen}
+        setIsTotemDialogOpen={setIsTotemDialogOpen}
+        isFavoredEnemyDialogOpen={isFavoredEnemyDialogOpen}
+        setIsFavoredEnemyDialogOpen={setIsFavoredEnemyDialogOpen}
+        isACFModalOpen={isACFModalOpen}
+        setIsACFModalOpen={setIsACFModalOpen}
+        onUpdated={triggerRender}
+      />
     </div>
   );
 };

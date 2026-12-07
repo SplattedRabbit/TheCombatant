@@ -1,6 +1,26 @@
+/**
+ * @module    levelUpSaveHelper
+ * @summary   Normalizes feat collections (`normalizeFeatsList`) and commits Level-Up wizard changes atomically to CombatState & Storage.
+ * @exports   normalizeFeatsList, applyLevelUpToActivePC
+ * @reads     CombatState (activePC), LevelUpDraft
+ * @stateOps  CombatState.updatePCBatch, storageService.flushPendingSaves
+ * @depends   @core/state.js, @core/rules.js, wizard/helpers.ts
+ * @notHere   Wizard UI -> LevelUpDialog.tsx, Step4Review.tsx
+ */
+
 import { CombatState } from '@core/state.js';
 import { CombatRules } from '@core/rules.js';
 import { getFeatSlotsAtLevel } from '../wizard/helpers.ts';
+
+export function normalizeFeatsList(rawFeats: any): string[] {
+  if (Array.isArray(rawFeats)) {
+    return rawFeats.filter((fid): fid is string => typeof fid === 'string' && fid.length > 0);
+  }
+  if (rawFeats && typeof rawFeats === 'object') {
+    return Object.values(rawFeats).filter((fid): fid is string => typeof fid === 'string' && fid.length > 0);
+  }
+  return [];
+}
 
 export function applyLevelUpToActivePC(
   levelConfigs: any[],
@@ -68,9 +88,7 @@ export function applyLevelUpToActivePC(
       }
 
       const activeTotem = pc.dragonTotem || newLevelConfig.dragonTotem;
-      const isClassSkill = (CombatRules.CLASS_SKILLS[clsType] && CombatRules.CLASS_SKILLS[clsType].includes(sKey)) ||
-        (clsType === 'dragon_shaman' && activeTotem && CombatRules.DRAGON_TOTEMS?.[activeTotem]?.skills.includes(sKey)) ||
-        (sKey.startsWith('knowledge_') && (clsType === 'wizard' || clsType === 'bard'));
+      const isClassSkill = CombatRules.isClassSkillForClass(sKey, clsType, activeTotem);
 
       const rankInc = isClassSkill ? 1.0 * clickCount : 0.5 * clickCount;
       const curRanks = typeof pc.skills[sKey] === 'object' ? (pc.skills[sKey].ranks || 0) : (Number(pc.skills[sKey]) || 0);
@@ -113,11 +131,8 @@ export function applyLevelUpToActivePC(
         curFeats.push({ id: fid });
       }
     });
-    const extraFeats = Array.isArray(newLevelConfig.feats)
-      ? newLevelConfig.feats
-      : Object.values(newLevelConfig.feats || {});
-    extraFeats.forEach((fid: any) => {
-      if (typeof fid === 'string' && fid && !curFeats.some(f => (typeof f === 'object' ? f.id === fid : f === fid))) {
+    normalizeFeatsList(newLevelConfig.feats).forEach((fid) => {
+      if (!curFeats.some(f => (typeof f === 'object' ? f.id === fid : f === fid))) {
         curFeats.push({ id: fid });
       }
     });

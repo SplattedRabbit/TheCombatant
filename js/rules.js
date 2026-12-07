@@ -32,6 +32,7 @@ import {
 
 import {
   isClassSkill,
+  isClassSkillForClass,
   getPCMaxRanks,
   calculateTotalSkillPoints,
   calculateSpentSkillPoints,
@@ -116,6 +117,7 @@ export const CombatRules = {
   calculateBab,
   calculateSave,
   isClassSkill,
+  isClassSkillForClass,
   getPCMaxRanks,
   calculateTotalSkillPoints,
   calculateSpentSkillPoints,

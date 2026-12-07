@@ -6,6 +6,7 @@
  */
 
 import type { IStorageAdapter, SyncStatus, SyncStatusEvent, SyncStatusListener } from './IStorageAdapter.ts';
+import { isHostSession } from '../../../js/state.js';
 import type { CharacterSummary } from '../../types/character.ts';
 import type { CampaignSummary } from '../../types/campaign.ts';
 
@@ -179,7 +180,7 @@ export class LocalStorageAdapter implements IStorageAdapter {
       const storage = this.getStorage();
       storage.setItem(this.storageKey, JSON.stringify(state));
 
-      const isDmSession = state?.session?.role === 'host' || state?.mode === 'dm';
+    const isDmSession = isHostSession(state);
       if (isDmSession && this.activeCampaignId) {
         this.saveCampaign(this.activeCampaignId, state, undefined, true);
       } else if (this.activeCharacterId) {

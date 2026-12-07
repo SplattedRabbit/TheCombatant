@@ -206,6 +206,7 @@ export class RealtimeManager {
           },
         },
       });
+      this.activeChannel = channel;
 
       // 1. Broadcast Listener
       channel.on(
@@ -232,10 +233,12 @@ export class RealtimeManager {
       // 3. Subscribe & Track
       await new Promise<void>((resolve, reject) => {
         channel.subscribe(async (status: string, err?: any) => {
+          if (this.activeChannel !== channel) {
+            return;
+          }
           if (status === 'SUBSCRIBED') {
             const wasReconnect = this.reconnectAttempt > 0;
             this.reconnectAttempt = 0;
-            this.activeChannel = channel;
             this.updateStatus('connected');
             if (wasReconnect) {
               clearCachedEncounterState();
@@ -296,18 +299,19 @@ export class RealtimeManager {
         this.reconnectTimer = null;
       }
     }
-    if (this.activeChannel) {
+    const channelToClose = this.activeChannel;
+    this.activeChannel = null;
+    if (channelToClose) {
       try {
-        if (typeof this.activeChannel.untrack === 'function') {
-          await this.activeChannel.untrack();
+        if (typeof channelToClose.untrack === 'function') {
+          await channelToClose.untrack();
         }
-        if (typeof this.activeChannel.unsubscribe === 'function') {
-          await this.activeChannel.unsubscribe();
+        if (typeof channelToClose.unsubscribe === 'function') {
+          await channelToClose.unsubscribe();
         }
       } catch (err) {
         console.warn('[RealtimeManager] Error while leaving channel:', err);
       }
-      this.activeChannel = null;
     }
 
     if (this.localBroadcastChannel) {

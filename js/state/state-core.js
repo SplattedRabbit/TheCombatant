@@ -1,3 +1,13 @@
+/**
+ * @module    state-core
+ * @summary   Zentrale State-Quelle (Singleton `state`), Event-Bus (`StateEvents`), Rollen/Session-Helper (`isHostSession`) und aktive PC-Auflösung.
+ * @exports   StateEvents, getState, getActivePC, isHostSession, setRole, getRole, setLocalPCId, updateSession, registerStateChangedCallback, registerPCChangedCallback, registerSessionChangedCallback
+ * @reads     state.session, state.combatants, localPCId
+ * @stateOps  Verwaltet den internen `state`-Singleton und emittiert `state_changed` / `pc_changed` / `session_changed`
+ * @depends   ../models/model-core.js
+ * @notHere   Direktimport außerhalb von `js/state/` verboten — immer über `js/state.js` importieren!
+ */
+
 import { createInitialState, createCombatant } from '../models/model-core.js';
 
 // The Single Source of Truth
@@ -36,6 +46,16 @@ class CombatEventBus {
 }
 
 export const StateEvents = new CombatEventBus();
+
+export function isHostSession(targetState = null) {
+  const s = targetState || state;
+  return Boolean(
+    s &&
+      (s.mode === 'dm' ||
+        s.mode === 'host' ||
+        (s.session && (s.session.role === 'host' || s.session.role === 'dm')))
+  );
+}
 
 export function getState() {
   if (!state) {
@@ -168,7 +188,7 @@ export function getActivePC() {
   }
 
   if (!pc) {
-    if (s.mode === 'dm' || s.mode === 'host' || (s.session && s.session.role === 'host')) {
+    if (isHostSession(s)) {
       return null;
     }
     // If in multiplayer and local PC is not found among combatants, do NOT hijack another player's PC!

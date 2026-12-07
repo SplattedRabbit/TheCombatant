@@ -18,7 +18,7 @@ import {
   getSkillPointsForLevel 
 } from '../wizard/helpers';
 import { createLevelUpDraft } from '../../../services/levelup/levelUpAdapter';
-import { applyLevelUpToActivePC } from './levelUpSaveHelper';
+import { applyLevelUpToActivePC, normalizeFeatsList } from './levelUpSaveHelper';
 import { Step1ClassAndStats } from './steps/Step1ClassAndStats';
 import { Step2Skills } from './steps/Step2Skills';
 import { Step3Feats } from './steps/Step3Feats';
@@ -140,10 +140,7 @@ const LevelUpDialogContent: React.FC<LevelUpDialogContentProps> = ({ activePC, o
     const q = featSearch.toLowerCase().trim();
     const alreadyChosenIds = new Set<string>();
     levelConfigs.forEach(cfg => {
-      const cfgFeats = Array.isArray(cfg.feats) ? cfg.feats : Object.values(cfg.feats || {});
-      cfgFeats.forEach((fid: any) => {
-        if (typeof fid === 'string' && fid) alreadyChosenIds.add(fid);
-      });
+      normalizeFeatsList(cfg.feats).forEach((fid) => alreadyChosenIds.add(fid));
     });
 
     const totemKey = activeFeatSlot?.totemKey || currentConfig?.dragonTotem || activePC?.dragonTotem || (levelConfigs?.find((c: { dragonTotem?: string }) => c.dragonTotem)?.dragonTotem);

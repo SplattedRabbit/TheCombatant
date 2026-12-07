@@ -1,7 +1,7 @@
 /**
  * @module    SpellModifierApplier
  * @summary   Wendet Modifikatoren von aktiven Zauber-Buffs auf Stats, Saves und AC an.
- * @exports   applySpellModifiers(pc, allCombatants)
+ * @exports   isBuffTargetingCombatant(buff, sourceCombatant, targetCombatant), applySpellModifiers(pc, allCombatants)
  * @reads     pc.activeBuffs
  * @stateOps  keine (mutiert Stat-Instanzen auf pc) — allCombatants (für geteilte Verbündeten-Buffs) wird vom Aufrufer (CombatantModifiers.js) als Parameter übergeben, kein direkter State-Import
  * @depends   Stat, CombatSpells
@@ -10,6 +10,25 @@
 
 import { Stat } from '../../Stat.js';
 import { CombatSpells } from '../../../spells.js';
+
+export function isBuffTargetingCombatant(buff, sourceCombatant, targetCombatant) {
+  if (!buff || !targetCombatant) return false;
+  const isSelf = sourceCombatant && sourceCombatant.id === targetCombatant.id;
+  if (isSelf) {
+    if (!buff.isRemote && !buff.sharedWithAllies && Array.isArray(buff.sharedWith)) {
+      return buff.sharedWith.includes(targetCombatant.id);
+    }
+    return true;
+  }
+  const isAllyRecipient =
+    targetCombatant.type === 'p' ||
+    String(targetCombatant.id || '').endsWith('-companion') ||
+    String(targetCombatant.id || '').endsWith('-familiar');
+  return (
+    (Array.isArray(buff.sharedWith) && buff.sharedWith.includes(targetCombatant.id)) ||
+    (buff.sharedWithAllies === true && isAllyRecipient && sourceCombatant?.type === 'p')
+  );
+}
 
 function applyEffect(pc, eff, source) {
   const target = eff.target;
@@ -63,11 +82,8 @@ export function applySpellModifiers(pc, allCombatants = []) {
   // 1. Eigene/lokale Buffs anwenden
   if (Array.isArray(pc.activeBuffs)) {
     pc.activeBuffs.forEach(buff => {
-      // Skip if it's a local shared buff but the caster did not target themselves
-      if (!buff.isRemote && !buff.sharedWithAllies && buff.sharedWith && Array.isArray(buff.sharedWith)) {
-        if (!buff.sharedWith.includes(pc.id)) {
-          return;
-        }
+      if (!isBuffTargetingCombatant(buff, pc, pc)) {
+        return;
       }
 
       // If the buff already has resolved effects, we ONLY use those.
@@ -88,16 +104,12 @@ export function applySpellModifiers(pc, allCombatants = []) {
   }
 
   // 2. Fremde/remote Buffs aus der Encounter-Gruppe anwenden (Pull-basiert)
-  const isAllyRecipient = pc.type === 'p' || pc.id?.endsWith('-companion') || pc.id?.endsWith('-familiar');
   if (Array.isArray(allCombatants)) {
     allCombatants.forEach(other => {
       if (other.id === pc.id) return; // Uns selbst haben wir schon oben abgehandelt
       if (Array.isArray(other.activeBuffs)) {
         other.activeBuffs.forEach(buff => {
-          const targetsMe =
-            (buff.sharedWith && Array.isArray(buff.sharedWith) && buff.sharedWith.includes(pc.id)) ||
-            (buff.sharedWithAllies === true && isAllyRecipient && other.type === 'p');
-          if (targetsMe) {
+          if (isBuffTargetingCombatant(buff, other, pc)) {
             // Fremder Buff zielt auf uns!
             const remoteBuff = {
               ...buff,

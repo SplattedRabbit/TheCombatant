@@ -6,6 +6,7 @@
 import React, { useState } from 'react';
 import { CombatState } from '@core/state.js';
 import { CombatRules } from '@core/rules.js';
+import { isBuffTargetingCombatant } from '@core/models/helpers/modifiers/SpellModifierApplier.js';
 import { CompanionRules } from '@core/rules/CompanionRules.js';
 import { FamiliarRules } from '@core/rules/FamiliarRules.js';
 // @ts-ignore
@@ -208,16 +209,12 @@ export const CombatantRow: React.FC<CombatantRowProps> = ({ c, combatantsList })
   }
 
   // Incoming party/shared aura badges from allies
-  const isAllyRecipient = c.type === 'p' || c.id.endsWith('-companion') || c.id.endsWith('-familiar');
   const incomingAuraBadges: React.ReactNode[] = [];
   if (Array.isArray(combatantsList)) {
     combatantsList.forEach((other: any) => {
       if (!other || other.id === c.id || !Array.isArray(other.activeBuffs)) return;
       other.activeBuffs.forEach((b: any) => {
-        const targetsMe =
-          (Array.isArray(b.sharedWith) && b.sharedWith.includes(c.id)) ||
-          (b.sharedWithAllies === true && isAllyRecipient && other.type === 'p');
-        if (targetsMe) {
+        if (isBuffTargetingCombatant(b, other, c)) {
           incomingAuraBadges.push(
             <span
               key={`aura-${other.id}-${b.id}`}

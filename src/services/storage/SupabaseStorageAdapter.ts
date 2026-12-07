@@ -18,6 +18,7 @@ import type { CharacterSummary } from '../../types/character.ts';
 import type { CampaignSummary } from '../../types/campaign.ts';
 import { generateUUID } from '../../utils/uuid.ts';
 import { logger } from '../../utils/logger.ts';
+import { isHostSession } from '../../../js/state.js';
 
 export const CLOUD_CACHE_PREFIX = 'dd_cloud_cache_';
 export const DEFAULT_DEBOUNCE_MS = 800;
@@ -172,7 +173,7 @@ export class SupabaseStorageAdapter implements IStorageAdapter {
 
   saveState(state: any, options?: SaveStateOptions): void {
     // 1. Local-First: Immediate synchronous backup to local cache (isolated for player mode)
-    const isDmSession = state?.session?.role === 'host' || state?.mode === 'dm';
+    const isDmSession = isHostSession(state);
     if (!isDmSession && Array.isArray(state?.combatants) && state.combatants.length > 1) {
       let localId: string | null = null;
       try {
@@ -263,7 +264,7 @@ export class SupabaseStorageAdapter implements IStorageAdapter {
   private async performCloudSave(state: any): Promise<void> {
     try {
       this.notify('saving');
-      const isDmSession = state?.session?.role === 'host' || state?.mode === 'dm';
+      const isDmSession = isHostSession(state);
       logger.log(`%c[SupabaseStorage] Performing cloud save (${isDmSession ? 'DM Campaign: ' + (this.activeCampaignId || 'new') : 'PC Character: ' + (this.activeCharacterId || 'new')}) for user: ${this.userId}`, 'color: #0284c7;');
 
       if (isDmSession) {

@@ -8,7 +8,7 @@
  * @depends   state-core, StorageManager, model-core, ConditionManager
  */
 
-import { getState, getActivePC, StateEvents } from './state-core.js';
+import { getState, getActivePC, StateEvents, isHostSession } from './state-core.js';
 import { saveToStorage } from './StorageManager.js';
 import { createCombatant, createConcentration, Stat } from '../models/model-core.js';
 import { tickConditionTimers } from './ConditionManager.js';
@@ -202,7 +202,7 @@ export function resetCombat() {
 export function importEncounterState(loadedState, isNetworkSync = false) {
   const s = getState();
   const sessionRole = s.session && s.session.role;
-  const isHostRole = sessionRole === 'host' || s.mode === 'dm';
+  const isHostRole = isHostSession(s);
 
   // Network snapshot on a player instance ('client' and 'player' roles alike):
   // adopt the host's board but NEVER replace the local PC with the host's (possibly stale) copy.

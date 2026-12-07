@@ -70,7 +70,7 @@ NIEMALS: Models → UI | Rules → State | HTML in Models
 | Zauber / Slots        | `src/components/player/spells/PCSpellbookTab.tsx`, `src/components/player/spells/PCSpellsTab.tsx`, `helpers/spells/CombatantSpells.js`, `js/rules/RulesData.js` (Fassade), `js/rules/data/` | `js/rules/SpellSlotCalculator.js`, `Combatant.js` |
 | Klassen-Features      | `js/models/helpers/classes/CombatantClassFeatures.js`, `src/components/player/features/registry/` | `Combatant.js`, `src/components/player/features/` (`UnifiedFeatureCard.tsx`, `racialTraitsData.ts`) |
 | Talente & Prereqs     | `js/data/feats-data.js` (Fassade), `js/data/feats/` (`combat/`, `general/`, `magic/`), `js/rules/RulesFeats.js`, `js/rules/featPrerequisites.js` | `PCManager.js` (`addPCFeat`), `src/components/player/feats/PCFeatsTab.tsx`, `src/components/player/wizard/helpers.feats.ts` |
-| Auren & Buffs         | `js/models/helpers/modifiers/SpellModifierApplier.js`, `js/rules/attack/AttackContext.js`, `js/rules/BuffRules.js` | `js/network/SyncProtocol.js` (Sync über Supabase Realtime) |
+| Auren & Buffs         | `js/models/helpers/modifiers/SpellModifierApplier.js` (`isBuffTargetingCombatant`), `js/rules/attack/AttackContext.js`, `js/rules/BuffRules.js` | `js/network/SyncProtocol.js` (Sync über Supabase Realtime) |
 | Zwei-Waffen-Kampf     | `AttackEngine.js` (`buildContext`)                       | `offense/WeaponStashCard.tsx`, `offense/PCOffenseTab.tsx` |
 | Doppelwaffen          | `Weapon.js` (`isDoubleWielded`)                          | `offense/WeaponStashCard.tsx`, `AttackEngine.js`, `offense/PCOffenseTab.tsx` |
 | Initiative / RK       | `src/components/player/defenses/PCDefenses.tsx`, `src/components/player/defenses/PCDefensesTab.tsx` | `Combatant.js`, `helpers/modifiers/` |
@@ -78,9 +78,11 @@ NIEMALS: Models → UI | Rules → State | HTML in Models
 | Netzwerk-Sync         | `js/network/SyncProtocol.js`, `src/services/network/RealtimeManager.ts`, `src/services/network/RealtimeSyncBridge.ts` | `js/network/MessageQueue.js`, `js/network/DeltaRenderer.js` |
 | Service Worker / Cache| `service-worker.js`, `scratch/update_sw.js`              | `index.html`                                 |
 | DM-Screen & Stash     | `src/components/dm/DMScreen.tsx`, `DMCombatantsTable.tsx`, `InitBar.tsx`, `DMStashTab.tsx`, `js/state/DMStash.js` | `src/App.tsx`, `src/components/dialogs/modals/DistributeItemModal.tsx`, `LootRevealModal.tsx` |
-| Encounter Builder     | `src/components/dm/EncounterBuilderTab.tsx`, `js/rules/EncounterRules.js`, `js/data/monsters-data.js` | `src/components/dm/DMScreen.tsx`, `js/state/EncounterManager.js` |
+| Combat Event Log      | `js/state/EncounterManager.js` (`logCombatEvent`), `src/components/dm/DMToolbox.tsx` | `js/state.js`, `js/network/SyncProtocol.js` |
+| Encounter Builder     | `src/components/dm/EncounterBuilderTab.tsx`, `src/components/dm/CustomMonsterPanel.tsx`, `js/rules/EncounterRules.js`, `js/data/monsters-data.js` | `src/components/dm/DMScreen.tsx`, `js/state/EncounterManager.js` |
 | Kampf-Verwaltung      | `js/state/EncounterManager.js`, `js/state/ConditionManager.js`, `js/state/ConcentrationManager.js`, `js/state/EncounterSamples.js` | `js/state.js`, `js/network/SyncProtocol.js`, `Tests/` |
-| Level-Up Wizard       | `src/components/player/levelup/LevelUpDialog.tsx`, `levelUpSaveHelper.ts`, `src/services/levelup/levelUpAdapter.ts` | `src/components/player/wizard/helpers.ts`, `Combatant.js` |
+| Level-Up Wizard       | `src/components/player/levelup/LevelUpDialog.tsx`, `levelUpSaveHelper.ts` (`normalizeFeatsList`), `src/services/levelup/levelUpAdapter.ts` | `src/components/player/wizard/helpers.ts`, `Combatant.js` |
+| Skills & Klassen-Skills| `js/rules/RulesSkills.js` (`isClassSkillForClass`, `isClassSkill`), `src/components/player/wizard/SkillsTabContent.tsx` | `src/components/player/levelup/steps/Step4Review.tsx`, `js/state/pc/PCGeneral.js` |
 | Prestige Classes      | `js/rules/classValidation.js` (Voraussetzungen), `js/rules/prestigeClassEngine.js` (Stufen-Features), `js/data/prestigeClasses-data.js` (Fassade, mergt `-dmg.js`/`-cs.js`/`-ca.js`) | `src/components/player/features/PrestigeClassFeaturesCard.tsx`, `attributes/PCAttributes.tsx`, `wizard/Step3LevelConfig.tsx`, `Tests/prestige*.test.js` |
 | App-Skalierung & Zoom | `src/App.tsx`, `css/layout.css` (`zoom: var(--app-scale, 1)`) | `html, body` (kein `transform: scale` auf Root; native Pinch-Zoom-Unterstützung) |
 | Modals & Overlays     | `src/context/DialogContext.tsx`, `src/components/dialogs/modals/DialogOverlay.tsx`, `css/popups.css` | Alle Dialoge montieren via `createPortal(..., document.body)`; Skalierung nur auf `.custom-alert-box` etc. |
@@ -93,6 +95,8 @@ NIEMALS: Models → UI | Rules → State | HTML in Models
 // Felder & Batch
 updatePCField(key, val)             // einzelnes Feld setzen
 updatePCBatch(fn)                   // transaktionale Mutation (fn erhält activePC)
+isHostSession(state?)               // zentrale Host/DM-Session-Prüfung (nie manuell role === 'host' duplizieren)
+logCombatEvent(type, text, meta?)   // Eintrag im Combat Event Log erzeugen
 
 // Waffen
 addPCWeapon()                       // neue leere Waffe
@@ -243,7 +247,8 @@ Die autorisierte Regelbasis der CombatApp umfasst ausschließlich folgende offiz
   - `importEncounterState(..., true)` behandelt `'client'` und `'player'` identisch und ersetzt niemals die lokale Spielerfigur durch die Host-Kopie.
   - Pfadbasierte `state_diff`-Pakete auf dem Client filtern `playerOwnedSheetFields` heraus, bewahren aber die Objekt-Identität von `s.combatants[localIdx]` sowie alle Host-Kampffelder (`hp`, `conditions`, `activeBuffs`, `init`, `isBlinded` etc.).
   - Strukturelle `pc_diff`-Pakete auf dem Host sichern `hp`, `conditions`, `activeBuffs`, `init` und `rawInit` rund um `recalculatePCStats(c)`.
-  - **Bekannte Alt-Themen (noch offen):** Bestandscharaktere mit historisch aufgeblähten `maxHP` oder früher verlorenen `levelIncreases` müssen manuell bereinigt werden; in `RealtimeManager.ts` fehlt noch ein `channel === this.activeChannel`-Guard beim Reconnect-`CLOSED`-Event.
+  - `RealtimeManager.ts` prüft beim `CLOSED`-Event zwingend `channel === this.activeChannel` (verhindert Reconnect-Race-Conditions nach Channel-Wechsel; abgesichert in `SyncProtocol.test.ts`).
+  - **Bekannte Alt-Themen (noch offen):** Bestandscharaktere mit historisch aufgeblähten `maxHP` oder früher verlorenen `levelIncreases` müssen manuell bereinigt werden.
 
 ---
 
@@ -258,11 +263,18 @@ Das Projekt nutzt bewusst nur **5 zentrale Markdown-Dokumente**, um Redundanzen 
 
 ---
 
-## 8. SELBSTWARTUNGSREGELN
+## 8. SELBSTWARTUNGSREGELN & TOKEN-OPTIMIERUNG
+
+### 8.0 Token-Optimierungs-Workflow (Pflicht für alle Agenten)
+
+1. **Navigation vor Suche:** Zuerst `AGENT.md` §3 (Feature-Index) & §4 (State-API) prüfen, statt das gesamte 420+-Dateien-Repo blind zu durchsuchen.
+2. **Header-First-Read:** Bei größeren Dateien (`> 150` Zeilen) zuerst nur Zeilen `1–15` (`@module`-Header) lesen, um `@exports`, `@depends` und `@notHere` zu prüfen.
+3. **Gezielte Ausschnitte statt Voll-Reads:** Große Dateien (`js/data/*` bis ~1.440Z, `src/types/core-modules.d.ts` ~675Z, `SupabaseStorageAdapter.ts` ~710Z) **niemals komplett laden** — per Textsuche (`Select-String` / `rg`) lokalisieren und nur den relevanten Bereich lesen.
+4. **Zentrale Helper nutzen (keine Duplikate):** Immer `isHostSession`, `isBuffTargetingCombatant`, `isClassSkillForClass`, `normalizeFeatsList` und `isShieldItem` importieren statt lokal nachzubauen.
 
 ### 8.1 Datei-Header
 
-Neue **oder inhaltlich geänderte** `.js`-Dateien bekommen einen `@module`-Header.  
+Neue **oder inhaltlich geänderte** `.js`-Dateien sowie `.ts`/`.tsx`-Service- und Helper-Module bekommen einen vollständigen `@module`-Header.  
 **Beim reinen Lesen ohne eigene Änderungen: kein Header erforderlich.**
 
 ```js
@@ -302,7 +314,7 @@ An **nicht-offensichtlichen Stellen** (Feature-Logik in generischer Datei, Cross
 ### 9.1 UI-Komponenten (`src/components/`) — Harter Standard
 | Größe | Bedeutung | Status |
 |---|---|---|
-| **<= 450Z** | **Harter Standard für alle UI-Komponenten in `src/components/`** | **100% eingehalten** |
+| **<= 450Z** | **Harter Standard für alle UI-Komponenten in `src/components/`** | **100% eingehalten** (Ausnahme nur statische Daten-Registry `phbCoreMartial.ts` mit 466Z) |
 | < 300Z | Ideal — modular, lesbar ohne Scroll, agent-freundlich. | Standard für extrahierte Subviews |
 | > 450Z | **Unzulässig:** Sofort in Domain-Subkomponenten im passenden Subfolder aufteilen. | — |
 

@@ -10,15 +10,13 @@ import { CONSOLIDATED_COMPENDIUM, MAGIC_ITEMS_REGISTRY, ITEM_SLOTS } from '@core
 import { calculateItemSetBonuses, getItemStackingBreakdown } from '@core/rules.js';
 import { getHealingFormulaDetails, getDamageFormulaDetails } from '@core/rules/RulesItems.js';
 import { showHealingRollDialog, showItemDamageDialog } from '@core/ui/components/dialogs.js';
-import { BaseCard } from '../../shared/BaseCard';
 import { PaperdollPanel } from './PaperdollPanel';
-import { BackpackPanel } from './BackpackPanel';
-import { CompendiumPanel } from './CompendiumPanel';
+import { ArmoryStashCard } from './ArmoryStashCard';
 import { SlotEquipModal } from './SlotEquipModal';
 import { ItemEditorModal } from './ItemEditorModal';
 import { ArmorEditorModal } from '../../dialogs/modals/ArmorEditorModal.tsx';
 import { ImportInventoryPackageModal } from '../../dialogs/modals/ImportInventoryPackageModal';
-import { isConsumableItem, getItemTypeIcon, FILTER_CHIPS } from './armoryHelpers';
+import { isConsumableItem, getItemTypeIcon } from './armoryHelpers';
 import { isShieldItem } from '@core/models/model-core.js';
 
 // Re-export helpers for backward compatibility across the app
@@ -271,168 +269,57 @@ export const ArmoryTab: React.FC<ArmoryTabProps> = ({ pc }) => {
         />
 
         {/* === RIGHT COLUMN: Armory Stash & Compendium === */}
-        <BaseCard
-          title="🎒 Armory Stash & Compendium"
-          headerRight={
-            <div style={{ display: 'flex', gap: '5px', alignItems: 'center' }}>
-              <button
-                type="button"
-                onClick={() => setRightPanelMode('backpack')}
-                className="btn"
-                style={{
-                  fontSize: '9px', padding: '2px 8px', fontFamily: 'var(--font-title)',
-                  background: rightPanelMode === 'backpack' ? 'var(--pb, #c8a96e)' : 'rgba(253, 246, 226, 0.6)',
-                  borderColor: rightPanelMode === 'backpack' ? 'var(--red, #8b1a1a)' : 'var(--pb, #c8a96e)',
-                  color: rightPanelMode === 'backpack' ? 'var(--red, #8b1a1a)' : 'var(--ink, #1a0f00)',
-                  fontWeight: rightPanelMode === 'backpack' ? 'bold' : 'normal', cursor: 'pointer'
-                }}
-              >
-                🎒 Backpack ({backpackEntries.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setRightPanelMode('compendium')}
-                className="btn"
-                style={{
-                  fontSize: '9px', padding: '2px 8px', fontFamily: 'var(--font-title)',
-                  background: rightPanelMode === 'compendium' ? 'var(--pb, #c8a96e)' : 'rgba(253, 246, 226, 0.6)',
-                  borderColor: rightPanelMode === 'compendium' ? 'var(--red, #8b1a1a)' : 'var(--pb, #c8a96e)',
-                  color: rightPanelMode === 'compendium' ? 'var(--red, #8b1a1a)' : 'var(--ink, #1a0f00)',
-                  fontWeight: rightPanelMode === 'compendium' ? 'bold' : 'normal', cursor: 'pointer'
-                }}
-              >
-                📖 Compendium
-              </button>
-            </div>
-          }
-        >
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', paddingBottom: '4px' }}>
-            {/* Controls Bar: Search, Custom Item & Compact Loadout Buttons */}
-            <div style={{ display: 'flex', gap: '4px', alignItems: 'center' }}>
-              <input
-                type="text"
-                placeholder={rightPanelMode === 'backpack' ? 'Search backpack items...' : 'Search compendium items...'}
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="cinput"
-                style={{ flex: 1, minWidth: '80px', padding: '3px 7px', fontSize: '10.5px', height: '24px', boxSizing: 'border-box' }}
-              />
-              <button
-                type="button"
-                onClick={() => setEditingItemData({ defaultSlot: slotFilter !== 'all' && slotFilter !== 'rings' ? slotFilter : 'slotless' })}
-                className="btn"
-                title="Create a custom wondrous item or equipment"
-                style={{
-                  fontSize: '8.5px', padding: '2px 7px', fontFamily: 'var(--font-title)', fontWeight: 'bold',
-                  whiteSpace: 'nowrap', background: 'rgba(200, 169, 110, 0.15)',
-                  border: '1px solid var(--pb, #c8a96e)', color: 'var(--ink, #1a0f00)', borderRadius: '2px', cursor: 'pointer'
-                }}
-              >
-                + Item
-              </button>
-              <button
-                type="button"
-                onClick={() => setIsImportModalOpen(true)}
-                className="btn"
-                title="Import an equipment package (.json)"
-                style={{
-                  fontSize: '8.5px', padding: '2px 7px', fontFamily: 'var(--font-title)', fontWeight: 'bold',
-                  whiteSpace: 'nowrap', background: 'rgba(200, 169, 110, 0.15)',
-                  border: '1px solid var(--pb, #c8a96e)', color: 'var(--ink, #1a0f00)', borderRadius: '2px', cursor: 'pointer'
-                }}
-              >
-                📦 Import
-              </button>
-              <button
-                type="button"
-                onClick={handleExportGear}
-                className="btn"
-                title="Save current loadout as a .json package"
-                style={{
-                  fontSize: '8.5px', padding: '2px 7px', fontFamily: 'var(--font-title)', fontWeight: 'bold',
-                  whiteSpace: 'nowrap', background: 'rgba(200, 169, 110, 0.15)',
-                  border: '1px solid var(--pb, #c8a96e)', color: 'var(--ink, #1a0f00)', borderRadius: '2px', cursor: 'pointer'
-                }}
-              >
-                💾 Save Gear
-              </button>
-            </div>
-
-            {/* Compact Slot Filter Chips */}
-            <div style={{ display: 'flex', gap: '3px', flexWrap: 'wrap', borderBottom: '0.5px solid rgba(200, 169, 110, 0.4)', paddingBottom: '4px' }}>
-              {FILTER_CHIPS.map(chip => (
-                <button
-                  key={chip.key}
-                  type="button"
-                  onClick={() => setSlotFilter(chip.key)}
-                  className="btn"
-                  style={{
-                    fontSize: '8px', padding: '1px 6px', fontFamily: 'var(--font-title)',
-                    background: slotFilter === chip.key ? 'linear-gradient(135deg, #c8a96e, #9a7a2e)' : 'rgba(200, 169, 110, 0.08)',
-                    borderColor: slotFilter === chip.key ? '#8b6914' : 'var(--pb)',
-                    color: slotFilter === chip.key ? '#ffffff' : 'var(--inkm)',
-                    fontWeight: slotFilter === chip.key ? 'bold' : 'normal', borderRadius: '2px', cursor: 'pointer'
-                  }}
-                >
-                  {chip.label}
-                </button>
-              ))}
-            </div>
-
-            {/* List Content Area */}
-            <div style={{ maxHeight: '390px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '4px', paddingRight: '3px', paddingBottom: '6px' }}>
-              {rightPanelMode === 'backpack' ? (
-                <BackpackPanel
-                  filteredBackpack={filteredBackpack}
-                  slotFilter={slotFilter}
-                  draggedBackpackIdx={draggedBackpackIdx}
-                  dragOverBackpackIdx={dragOverBackpackIdx}
-                  setDraggedBackpackIdx={setDraggedBackpackIdx}
-                  setDragOverBackpackIdx={setDragOverBackpackIdx}
-                  onUseItem={handleUseItem}
-                  onEquipItem={(idx, slot, isArmor, armorIdx) => {
-                    if (isArmor) {
-                      const aIdx = armorIdx !== undefined ? armorIdx : idx;
-                      CombatState.togglePCArmorEquip(aIdx);
-                      const armor = pc.armors && pc.armors[aIdx];
-                      showToast(`⚡ ${armor?.name || 'Armor'} equipped to Body.`);
-                      return;
-                    }
-                    const item = pc.items && pc.items[idx];
-                    CombatState.equipPCItem(idx, slot);
-                    if (item) {
-                      const slotDef = (ITEM_SLOTS as any)[slot] || { nameEn: slot };
-                      showToast(`⚡ ${item.name} equipped to ${slotDef.nameEn}.`);
-                    }
-                  }}
-                  onEditItem={setEditingItemData}
-                  onDeleteItem={(idx, isArmor, armorIdx) => {
-                    if (isArmor) {
-                      const aIdx = armorIdx !== undefined ? armorIdx : idx;
-                      const armor = pc.armors && pc.armors[aIdx];
-                      CombatState.removePCArmor(aIdx);
-                      showToast(`🗑️ ${armor?.name || 'Armor'} removed from Stash.`);
-                      return;
-                    }
-                    const item = pc.items && pc.items[idx];
-                    CombatState.deletePCItem(idx);
-                    if (item) showToast(`🗑️ ${item.name} removed from Stash.`);
-                  }}
-                  onReorderItems={(from, to) => CombatState.reorderPCItems(from, to)}
-                  onOpenCompendium={() => setRightPanelMode('compendium')}
-                />
-              ) : (
-                <CompendiumPanel
-                  filteredCompendium={filteredCompendium}
-                  selectedTiers={selectedTiers}
-                  onSelectTier={handleSelectTier}
-                  onAddBackpack={handleAddBackpack}
-                  onAddAndEquip={handleAddAndEquip}
-                />
-              )}
-            </div>
-          </div>
-        </BaseCard>
+        <ArmoryStashCard
+          rightPanelMode={rightPanelMode}
+          setRightPanelMode={setRightPanelMode}
+          search={search}
+          setSearch={setSearch}
+          slotFilter={slotFilter}
+          setSlotFilter={setSlotFilter}
+          backpackCount={backpackEntries.length}
+          filteredBackpack={filteredBackpack}
+          filteredCompendium={filteredCompendium}
+          selectedTiers={selectedTiers}
+          draggedBackpackIdx={draggedBackpackIdx}
+          dragOverBackpackIdx={dragOverBackpackIdx}
+          setDraggedBackpackIdx={setDraggedBackpackIdx}
+          setDragOverBackpackIdx={setDragOverBackpackIdx}
+          onSelectTier={handleSelectTier}
+          onAddBackpack={handleAddBackpack}
+          onAddAndEquip={handleAddAndEquip}
+          onUseItem={handleUseItem}
+          onEquipItem={(idx, slot, isArmor, armorIdx) => {
+            if (isArmor) {
+              const aIdx = armorIdx !== undefined ? armorIdx : idx;
+              CombatState.togglePCArmorEquip(aIdx);
+              const armor = pc.armors && pc.armors[aIdx];
+              showToast(`⚡ ${armor?.name || 'Armor'} equipped to Body.`);
+              return;
+            }
+            const item = pc.items && pc.items[idx];
+            CombatState.equipPCItem(idx, slot);
+            if (item) {
+              const slotDef = (ITEM_SLOTS as any)[slot] || { nameEn: slot };
+              showToast(`⚡ ${item.name} equipped to ${slotDef.nameEn}.`);
+            }
+          }}
+          onEditItem={setEditingItemData}
+          onDeleteItem={(idx, isArmor, armorIdx) => {
+            if (isArmor) {
+              const aIdx = armorIdx !== undefined ? armorIdx : idx;
+              const armor = pc.armors && pc.armors[aIdx];
+              CombatState.removePCArmor(aIdx);
+              showToast(`🗑️ ${armor?.name || 'Armor'} removed from Stash.`);
+              return;
+            }
+            const item = pc.items && pc.items[idx];
+            CombatState.deletePCItem(idx);
+            if (item) showToast(`🗑️ ${item.name} removed from Stash.`);
+          }}
+          onReorderItems={(from, to) => CombatState.reorderPCItems(from, to)}
+          onOpenImportModal={() => setIsImportModalOpen(true)}
+          onExportGear={handleExportGear}
+        />
 
         {/* === MODALS (IF OPENED) === */}
         {activeEquipSlot && (

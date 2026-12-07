@@ -18,6 +18,7 @@ import {
   registerSessionChangedCallback,
   setRole,
   getRole,
+  isHostSession,
   getActivePC,
   setLocalPCId,
   updateSession
@@ -151,6 +152,7 @@ export {
   registerSessionChangedCallback,
   setRole,
   getRole,
+  isHostSession,
   getActivePC,
   setLocalPCId,
   updateSession,
@@ -270,6 +272,7 @@ export const CombatState = {
   applyLoadedState,
   setRole,
   getRole,
+  isHostSession,
   getActivePC,
   setLocalPCId,
   recalculatePCStats,

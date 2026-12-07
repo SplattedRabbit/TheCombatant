@@ -10,6 +10,7 @@ import { SKILL_TRICKS_REGISTRY } from '@core/data/skillTricks-data.js';
 import { getACF } from '@core/data/acf-data.js';
 import { CombatSpells } from '@core/spells.js';
 import { CLASSES_LIST } from '../../wizard/constants';
+import { normalizeFeatsList } from '../levelUpSaveHelper';
 
 export interface Step4ReviewProps {
   currentConfig: any;
@@ -46,10 +47,7 @@ export const Step4Review: React.FC<Step4ReviewProps> = ({
       };
     });
 
-  const rawFeats = Array.isArray(currentConfig.feats)
-    ? currentConfig.feats
-    : Object.values(currentConfig.feats || {});
-  const chosenFeats = rawFeats.filter(Boolean).map((fid: any) => {
+  const chosenFeats = normalizeFeatsList(currentConfig.feats).map((fid) => {
     const feat = (CombatFeats.REGISTRY as any)[fid];
     return feat ? (feat.name || feat.nameEn || feat.nameDe || fid) : fid;
   });
