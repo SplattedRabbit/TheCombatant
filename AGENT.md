@@ -248,6 +248,11 @@ Die autorisierte Regelbasis der CombatApp umfasst ausschließlich folgende offiz
   - Pfadbasierte `state_diff`-Pakete auf dem Client filtern `playerOwnedSheetFields` heraus, bewahren aber die Objekt-Identität von `s.combatants[localIdx]` sowie alle Host-Kampffelder (`hp`, `conditions`, `activeBuffs`, `init`, `isBlinded` etc.).
   - Strukturelle `pc_diff`-Pakete auf dem Host sichern `hp`, `conditions`, `activeBuffs`, `init` und `rawInit` rund um `recalculatePCStats(c)`.
   - `RealtimeManager.ts` prüft beim `CLOSED`-Event zwingend `channel === this.activeChannel` (verhindert Reconnect-Race-Conditions nach Channel-Wechsel; abgesichert in `SyncProtocol.test.ts`).
+  - **DM-Kampagnen-Laden & `getActivePC()` (`state-core.js`, `CampaignService.ts`, `SupabaseStorageAdapter.ts`, `DMScreen.tsx`):**
+    - `getActivePC()` in `state-core.js` muss bei `isHostSession(s) === true` **sofort am Funktionsanfang** `null` zurückgeben (niemals vorher `localPCId = allPCs[0].id` setzen, sonst löscht `updateSession(true, 'host', ...)` beim Kampagnen-Laden Index 0 der Kampagne!).
+    - `CampaignService.switchActiveCampaign()` ruft `CombatState.updateSession(true, 'host', roomCode)` **vor** `applyLoadedState()` auf und nutzt als `roomCode` zwingend den kanonischen `inviteCode` (niemals die `campaignId`-UUID).
+    - `SupabaseStorageAdapter.loadState()` prüft bei gesetzter `activeCampaignId` + DM-Cache zuerst `campaigns` (`loadCampaign`), bevor `loadActiveCharacterState()` abgefragt wird; `AuthContext` überspringt `autoLoadRecentCharacter()` im aktiven DM-Kontext.
+    - `RealtimeSyncBridge.ts` flusht eingehende `pc_sync`-Merges sofort (`flushPendingSaves()`); bei `conflict` auf dem DM-Screen erscheint ein expliziter Bestätigungs-Dialog (*Load Cloud State* vs. *Force Local Save*).
   - **Bekannte Alt-Themen (noch offen):** Bestandscharaktere mit historisch aufgeblähten `maxHP` oder früher verlorenen `levelIncreases` müssen manuell bereinigt werden.
 
 ---

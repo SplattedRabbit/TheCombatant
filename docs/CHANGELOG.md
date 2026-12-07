@@ -5,6 +5,24 @@ The project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+### Fixed (DM Campaign Sync, F5 Hydration & Index-0 Preservation)
+- **Prevented Index-0 Combatant Deletion on Campaign Load (`934b6a9`):**
+  - Added immediate `if (isHostSession(s)) return null;` guard at the top of `getActivePC()` in `js/state/state-core.js`, preventing `localPCId` from being bound to `combatants[0]` in DM/host sessions.
+  - Ordered `CombatState.updateSession(true, 'host', roomCode)` before `applyLoadedState()` in `CampaignService.switchActiveCampaign()`.
+- **DM Campaign Reload & Realtime Sync Hardening (`4a8bb14`):**
+  - Unified Realtime room joining in `CampaignService.switchActiveCampaign()` to always resolve and use `inviteCode` instead of the raw `campaignId` UUID, and removed the duplicate `joinCampaign` call in `CampaignManagerDialog.tsx`.
+  - Updated `SupabaseStorageAdapter.loadState()` to hydrate from `campaigns` when `activeCampaignId` and a DM cache exist, skipped `characterService.autoLoadRecentCharacter()` in `AuthContext.tsx` during active DM sessions, and ensured `DMScreen.tsx` hydrates `activeCampId` from Supabase on mount.
+  - Added immediate `storageService.flushPendingSaves()` after `pc_sync` merges in `RealtimeSyncBridge.ts` and proactive DM conflict resolution prompts (*Load Cloud State* vs. *Force Local Save*) in `DMScreen.tsx` and `SyncIndicator.tsx`.
+
+### Changed (Architecture, Token Optimization & Test Hygiene)
+- **Storage & Type Modularization (`74de7b0`, `285a8b7`):**
+  - Split `src/types/core-modules.d.ts` into layer-specific ambient files (`core-state.d.ts`, `core-rules.d.ts`, `core-models.d.ts`, `core-data.d.ts`, `core-ui.d.ts`) behind a slim `/// <reference>` facade.
+  - Extracted `DebouncedSaveQueue.ts`, `CharacterCloudRepo.ts`, and `CampaignCloudRepo.ts` from `SupabaseStorageAdapter.ts` with expanded mock safety-net tests in `src/__tests__/SupabaseStorageAdapter.test.ts`.
+- **UI Modularization & Helper Centralization (`5c4efcf`, `7111a12`):**
+  - Modularized 6 large React components (`ArmoryTab`, `PCFeaturesTab`, `LevelHeaderAndStats`, `FeatsTabContent`, `PCOffenseTab`, `SpellLibraryList`) so 100% of UI components in `src/components/` are `<= 450` lines.
+  - Centralized `isHostSession`, `isBuffTargetingCombatant`, `isClassSkillForClass`, and `normalizeFeatsList`; added `channel === this.activeChannel` guard in `RealtimeManager.ts`.
+  - Provided a synchronous `AuthContext.Provider` in `src/test/test-utils.tsx` to eliminate `act(...)` warnings in Vitest.
+
 ## [7.0.0] - 2026-12-07
 
 ### Added (Party Auras & Combat Event Log)
