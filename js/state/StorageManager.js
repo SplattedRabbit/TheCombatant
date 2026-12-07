@@ -156,7 +156,25 @@ export function migrateLoadedState(rawState) {
 
   if (Array.isArray(rawState.combatants)) {
     for (const pc of rawState.combatants) {
-      if (!pc || pc.type !== 'p' || !Array.isArray(pc.classes)) continue;
+      if (!pc || pc.type !== 'p') continue;
+
+      // Normalize legacy German stat & lore keys to canonical English
+      if (pc.baseFort === undefined && pc.baseZa !== undefined) pc.baseFort = pc.baseZa;
+      if (pc.baseWill === undefined && pc.baseWil !== undefined) pc.baseWill = pc.baseWil;
+      if (pc.baseSpeed === undefined && pc.baseBw !== undefined) pc.baseSpeed = pc.baseBw;
+      if (pc.speed === undefined && pc.bw !== undefined) pc.speed = pc.bw;
+      if (pc.fortMisc === undefined && pc.zaMisc !== undefined) pc.fortMisc = pc.zaMisc;
+      if (pc.willMisc === undefined && pc.wilMisc !== undefined) pc.willMisc = pc.wilMisc;
+      if (pc.initMisc === undefined && pc.iniMisc !== undefined) pc.initMisc = pc.iniMisc;
+      if (!pc.gender && pc.geschlecht) pc.gender = pc.geschlecht;
+      if (!pc.age && pc.alter) pc.age = pc.alter;
+      if (!pc.height && pc.groesse) pc.height = pc.groesse;
+      if (!pc.weight && pc.gewicht) pc.weight = pc.gewicht;
+      if (!pc.eyes && pc.augen) pc.eyes = pc.augen;
+      if (!pc.hair && pc.haare) pc.hair = pc.haare;
+      if (!pc.deity && pc.gottheit) pc.deity = pc.gottheit;
+
+      if (!Array.isArray(pc.classes)) continue;
       const casters = pc.classes.filter(cls => BASE_CASTERS.includes(cls.classType));
       if (casters.length > 0) {
         for (const c of pc.classes) {

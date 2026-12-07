@@ -1,12 +1,15 @@
 import React, { useState, useMemo } from 'react';
 import { checkFeatPrerequisites, CombatFeats } from '@core/data/feats-data.js';
 import { translatePrereq, PRESTIGE_PREREQS, CLASSES_LIST } from './constants';
-import { getFeatSlotsAtLevel } from './helpers';
 import { DRAGON_TOTEMS } from '@core/rules/data/dragonTotems.js';
 import type { DragonTotemDef } from '@core/rules/data/dragonTotems.js';
-import { SKILLS_REGISTRY } from '@core/data/skills-data.js';
-import { WeaponRegistry } from '@core/models/Weapon.js';
-import { isSkillFeat, isTotemFeat, getTotemSkills, getDragonShamanClassSkills, formatSkillName } from '../feats/skillFeatsHelper';
+import { isTotemFeat, getTotemSkills, formatSkillName } from '../feats/skillFeatsHelper';
+import {
+  collectClassGrantedFeatIds,
+  buildFeatTree,
+  filterDisplayFeats,
+  getOptionsForFeat,
+} from './featTreeHelpers';
 
 interface FeatsTabContentProps {
   currentConfig: any;
@@ -43,25 +46,10 @@ export const FeatsTabContent: React.FC<FeatsTabContentProps> = ({
 }) => {
   const [expandedParents, setExpandedParents] = useState<Set<string>>(new Set());
 
-  const classGrantedFeatIds = useMemo(() => {
-    const ids = new Set<string>();
-    if (Array.isArray(levelConfigs)) {
-      levelConfigs.forEach((cfg, lvl) => {
-        if (cfg?.classType) {
-          const slots = getFeatSlotsAtLevel(lvl, cfg.classType, '', levelConfigs);
-          slots.forEach(s => {
-            if (s.defaultFeat) ids.add(s.defaultFeat);
-          });
-        }
-      });
-    }
-    if (Array.isArray(currentFeatSlots)) {
-      currentFeatSlots.forEach(s => {
-        if (s.defaultFeat) ids.add(s.defaultFeat);
-      });
-    }
-    return ids;
-  }, [levelConfigs, currentFeatSlots]);
+  const classGrantedFeatIds = useMemo(
+    () => collectClassGrantedFeatIds(levelConfigs, currentFeatSlots),
+    [levelConfigs, currentFeatSlots]
+  );
 
   const reqFeats = targetPrestigeClass ? (PRESTIGE_PREREQS[targetPrestigeClass]?.feats || []) : [];
   const targetClassDef = targetPrestigeClass ? CLASSES_LIST.find(c => c.key === targetPrestigeClass) : null;
@@ -80,101 +68,25 @@ export const FeatsTabContent: React.FC<FeatsTabContentProps> = ({
   };
 
   // Build hierarchical tree identical to Playerscreen's CompendiumFeatsList
-  const treeList = useMemo(() => {
-    const list: Array<{ feat: any; depth: number }> = [];
-    const visited = new Set<string>();
-
-    const featsMap = new Map<string, any>();
-    filteredFeats.forEach((item: any) => {
-      const f = item?.feat || item;
-      if (f?.id) featsMap.set(f.id, f);
-    });
-
-    const addFeatWithChildren = (featId: string, depth: number) => {
-      if (visited.has(featId)) return;
-      visited.add(featId);
-
-      const feat = featsMap.get(featId) || CombatFeats.REGISTRY[featId];
-      if (!feat) return;
-
-      list.push({ feat, depth });
-
-      Object.keys(CombatFeats.REGISTRY).forEach((childId) => {
-        const child = CombatFeats.REGISTRY[childId];
-        if (child.parent === featId && featsMap.has(childId)) {
-          addFeatWithChildren(childId, depth + 1);
-        }
-      });
-    };
-
-    featsMap.forEach((feat, featId) => {
-      if (!feat.parent || !featsMap.has(feat.parent)) {
-        addFeatWithChildren(featId, 0);
-      }
-    });
-
-    featsMap.forEach((_feat, featId) => {
-      if (!visited.has(featId)) {
-        addFeatWithChildren(featId, 0);
-      }
-    });
-
-    return list;
-  }, [filteredFeats]);
+  const treeList = useMemo(() => buildFeatTree(filteredFeats), [filteredFeats]);
 
   const totemKey: string | undefined = activeFeatSlot?.totemKey || currentConfig?.dragonTotem || (levelConfigs?.find((c: { dragonTotem?: string }) => c.dragonTotem)?.dragonTotem) || undefined;
   const totemDef: DragonTotemDef | undefined = totemKey ? DRAGON_TOTEMS[totemKey] : undefined;
   const totemName = totemDef ? (totemDef.name || totemDef.nameDe) : 'Totem';
 
-  const displayFeats = useMemo(() => {
-    const isSearching = featSearch.trim().length > 0;
-    const isTargetPrCFilter = featFilter === 'prc_target';
-
-    const visibleList: Array<{ feat: any; depth: number }> = [];
-
-    treeList.forEach(item => {
-      const feat = item.feat;
-      let showItem = true;
-
-      if (!isSearching && !isTargetPrCFilter && item.depth > 0) {
-        let currentParentId = feat.parent;
-        while (currentParentId) {
-          if (!expandedParents.has(currentParentId)) {
-            showItem = false;
-            break;
-          }
-          const parentFeat = CombatFeats.REGISTRY[currentParentId];
-          currentParentId = parentFeat ? parentFeat.parent : null;
-        }
-      }
-
-      if (showItem) {
-        visibleList.push(item);
-      }
-    });
-
-    if (isTargetPrCFilter) {
-      return visibleList.filter(item => reqFeats.includes(item.feat.id));
-    }
-
-    if (activeFeatSlot?.allowedFeats && activeFeatSlot.allowedFeats.length > 0) {
-      return visibleList.filter(item => activeFeatSlot.allowedFeats.includes(item.feat.id));
-    }
-
-    if (featFilter === 'skill') {
-      return visibleList.filter(item => isSkillFeat(item.feat));
-    }
-
-    if (featFilter === 'totem') {
-      return visibleList.filter(item => isTotemFeat(item.feat, totemKey));
-    }
-
-    if (featFilter !== 'all' && ['combat', 'metamagic', 'item_creation', 'general'].includes(featFilter)) {
-      return visibleList.filter(item => item.feat.category === featFilter);
-    }
-
-    return visibleList;
-  }, [treeList, featSearch, featFilter, expandedParents, reqFeats, activeFeatSlot, totemKey]);
+  const displayFeats = useMemo(
+    () =>
+      filterDisplayFeats({
+        treeList,
+        featSearch,
+        featFilter,
+        expandedParents,
+        reqFeats,
+        activeFeatSlot,
+        totemKey,
+      }),
+    [treeList, featSearch, featFilter, expandedParents, reqFeats, activeFeatSlot, totemKey]
+  );
 
   const rawSlotVal = featSelectSlotIndex !== null ? (currentConfig?.feats?.[featSelectSlotIndex] || activeFeatSlot?.defaultFeat) : null;
   const currentSlotFeatId = typeof rawSlotVal === 'object' ? rawSlotVal?.id : rawSlotVal;
@@ -184,39 +96,9 @@ export const FeatsTabContent: React.FC<FeatsTabContentProps> = ({
 
   const effectiveOptionType = currentSlotFeatDef?.optionType || activeFeatSlot?.optionType || (activeFeatSlot?.optionScope ? 'skill' : (activeFeatSlot?.defaultFeat === 'skill_focus' ? 'skill' : undefined));
 
-  const getOptionsForFeat = (featDef: any, slotDef?: any): string[] => {
-    const optType = featDef?.optionType || slotDef?.optionType || (slotDef?.optionScope ? 'skill' : (slotDef?.defaultFeat === 'skill_focus' ? 'skill' : undefined));
-    if (optType === 'weapon') {
-      const weaponNames = Object.values(WeaponRegistry)
-        .filter((w: any) => !w.key?.startsWith('other_'))
-        .map((w: any) => w.nameEn || w.name);
-      return Array.from(new Set(weaponNames)).sort((a: string, b: string) => a.localeCompare(b));
-    }
-    if (optType === 'school') {
-      return [
-        'Abjuration', 'Conjuration', 'Divination', 'Enchantment',
-        'Evocation', 'Illusion', 'Necromancy', 'Transmutation'
-      ];
-    }
-    if (optType === 'armor') {
-      return ['Light Armor', 'Medium Armor', 'Heavy Armor', 'Shield', 'Tower Shield'];
-    }
-    if (optType === 'shield') {
-      return ['Buckler', 'Heavy shield', 'Light shield', 'Tower shield'];
-    }
-    const tKey = totemKey || 'red';
-    if (slotDef?.optionScope === 'totem') {
-      return getTotemSkills(tKey).map(formatSkillName);
-    }
-    if (slotDef?.optionScope === 'class') {
-      return getDragonShamanClassSkills(tKey).map(formatSkillName).sort((a: string, b: string) => a.localeCompare(b));
-    }
-    return Object.keys(SKILLS_REGISTRY).map(formatSkillName).sort((a, b) => a.localeCompare(b));
-  };
-
   const availableOptionsForSlot = useMemo(() => {
     if (!needsOption) return [];
-    return getOptionsForFeat(currentSlotFeatDef, activeFeatSlot);
+    return getOptionsForFeat(currentSlotFeatDef, activeFeatSlot, totemKey);
   }, [needsOption, currentSlotFeatDef, activeFeatSlot, totemKey]);
 
   return (
@@ -319,7 +201,7 @@ export const FeatsTabContent: React.FC<FeatsTabContentProps> = ({
                   {effectiveOptionType === 'skill' && totemKey && activeFeatSlot?.optionScope === 'class' ? (
                     <>
                       <optgroup label={`Totem Skills (${totemName})`}>
-                        {getTotemSkills(totemKey).map(formatSkillName).map((opt) => (
+                        {getTotemSkills(totemKey).map(formatSkillName).map((opt: string) => (
                           <option key={opt} value={opt}>{opt}</option>
                         ))}
                       </optgroup>
@@ -459,7 +341,7 @@ export const FeatsTabContent: React.FC<FeatsTabContentProps> = ({
                           const nextFeats = [...(currentConfig.feats || [])];
                           const featDef = CombatFeats.REGISTRY[feat.id];
                           if (featDef?.hasOption || activeFeatSlot?.hasOption) {
-                            const options = getOptionsForFeat(featDef, activeFeatSlot);
+                            const options = getOptionsForFeat(featDef, activeFeatSlot, totemKey);
                             const defaultOpt = (currentSlotOption && options.includes(currentSlotOption)) ? currentSlotOption : (options[0] || '');
                             nextFeats[featSelectSlotIndex] = { id: feat.id, option: defaultOpt };
                             const nextOptions = { ...(currentConfig.featOptions || {}) };
