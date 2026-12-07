@@ -3,14 +3,18 @@
  * @summary   Header presence dropdown showing live connected players and DM at the virtual table.
  */
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import type { TablePresenceUser, RealtimeConnectionStatus } from '../../types/realtime.ts';
 import { realtimeManager } from '../../services/network/RealtimeManager.ts';
+
+const DROPDOWN_WIDTH = 240;
+const VIEWPORT_MARGIN = 8;
 
 export const TablePresenceBar: React.FC = () => {
   const [users, setUsers] = useState<TablePresenceUser[]>([]);
   const [status, setStatus] = useState<RealtimeConnectionStatus>(realtimeManager.getStatus());
   const [isOpen, setIsOpen] = useState(false);
+  const [align, setAlign] = useState<'left' | 'right'>('right');
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -38,6 +42,37 @@ export const TablePresenceBar: React.FC = () => {
     document.addEventListener('mousedown', handleOutsideClick);
     return () => document.removeEventListener('mousedown', handleOutsideClick);
   }, []);
+
+  // Keep the dropdown within viewport bounds regardless of whether the button sits left or right
+  useLayoutEffect(() => {
+    if (!isOpen || !dropdownRef.current) return;
+
+    const updateAlignment = () => {
+      if (!dropdownRef.current) return;
+      const rect = dropdownRef.current.getBoundingClientRect();
+      const rawScale = parseFloat(
+        getComputedStyle(document.documentElement).getPropertyValue('--app-scale')
+      );
+      const scale = Number.isFinite(rawScale) && rawScale > 0 ? rawScale : 1;
+      const scaledWidth = DROPDOWN_WIDTH * scale;
+
+      const fitsRightAligned = rect.right - scaledWidth >= VIEWPORT_MARGIN;
+      const fitsLeftAligned = rect.left + scaledWidth <= window.innerWidth - VIEWPORT_MARGIN;
+
+      if (!fitsRightAligned && fitsLeftAligned) {
+        setAlign('left');
+      } else if (fitsRightAligned) {
+        setAlign('right');
+      } else {
+        const spaceIfLeftAligned = window.innerWidth - rect.left;
+        setAlign(spaceIfLeftAligned > rect.right ? 'left' : 'right');
+      }
+    };
+
+    updateAlignment();
+    window.addEventListener('resize', updateAlignment);
+    return () => window.removeEventListener('resize', updateAlignment);
+  }, [isOpen]);
 
   if (status === 'disconnected' || users.length === 0) {
     return null;
@@ -73,8 +108,8 @@ export const TablePresenceBar: React.FC = () => {
           style={{
             position: 'absolute',
             top: 'calc(100% + 4px)',
-            right: 0,
-            width: '240px',
+            ...(align === 'left' ? { left: 0 } : { right: 0 }),
+            width: `${DROPDOWN_WIDTH}px`,
             backgroundColor: '#f4e8c1',
             background: 'var(--p, #f4e8c1)',
             border: '1.5px solid var(--pb)',
