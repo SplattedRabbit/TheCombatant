@@ -404,6 +404,7 @@ declare module '*js/network/SyncProtocol.js' {
   export const getPCStateDiff: (...args: any[]) => any;
   export const clearCachedEncounterState: () => void;
   export const clearCachedPCState: () => void;
+  export const isAuthorizedPCSender: (pcId: any, senderId: any) => boolean;
   export let isProcessingNetworkIncoming: boolean;
 }
 

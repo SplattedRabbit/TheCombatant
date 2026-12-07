@@ -8,7 +8,7 @@ import { realtimeManager } from './RealtimeManager.ts';
 import { getState, StateEvents, getActivePC } from '../../../js/state/state-core.js';
 import { onStateSave, saveToStorage } from '../../../js/state/StorageManager.js';
 import * as EncounterManager from '../../../js/state/EncounterManager.js';
-import { applyIncomingDelta, getEncounterStateDiff, getPCStateDiff, isProcessingNetworkIncoming, clearCachedEncounterState, clearCachedPCState } from '../../../js/network/SyncProtocol.js';
+import { applyIncomingDelta, getEncounterStateDiff, getPCStateDiff, isProcessingNetworkIncoming, clearCachedEncounterState, clearCachedPCState, isAuthorizedPCSender } from '../../../js/network/SyncProtocol.js';
 import { logger } from '../../utils/logger.ts';
 
 export function clearSyncCaches(): void {
@@ -40,7 +40,11 @@ export function initRealtimeSyncBridge(): void {
         logger.log('%c[RealtimeSyncBridge] Received dm_message:', 'color: #d97706;', packet.text, 'target:', packet.targetPCId, packet.targetPCName);
       }
 
-      applyIncomingDelta(packet, role);
+      applyIncomingDelta(packet, role, {
+        senderId: envelope.senderId,
+        senderRole: realtimeManager.getSenderRole(envelope.senderId),
+        hasPresenceHost: realtimeManager.hasPresenceHost(),
+      });
       StateEvents.emit('pc_changed', getActivePC());
       StateEvents.emit('state_changed', getState());
     } catch (err) {
@@ -51,6 +55,10 @@ export function initRealtimeSyncBridge(): void {
   // 2. Listen for incoming turn / round advancements
   realtimeManager.onEvent('turn_change', (envelope) => {
     if (!envelope || !envelope.payload) return;
+    if (realtimeManager.hasPresenceHost() && realtimeManager.getSenderRole(envelope.senderId) !== 'host') {
+      logger.warn('[RealtimeSyncBridge] Rejected turn_change from non-host sender:', envelope.senderId);
+      return;
+    }
 
     try {
       const state = getState();
@@ -74,6 +82,10 @@ export function initRealtimeSyncBridge(): void {
       const state = getState();
       const isHost = state?.session?.role === 'host' || state?.mode === 'dm';
       if (isHost) {
+        if (!isAuthorizedPCSender(envelope.payload.pc?.id, envelope.senderId)) {
+          logger.warn('[RealtimeSyncBridge] Rejected pc_sync for foreign PC:', envelope.payload.pc?.id, 'from:', envelope.senderId);
+          return;
+        }
         logger.log('%c[RealtimeSyncBridge] Received pc_sync on DM for player:', 'color: #059669;', envelope.payload.pc?.name);
         EncounterManager.mergeIncomingPC(envelope.payload.pc);
         saveToStorage();

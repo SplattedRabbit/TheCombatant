@@ -120,3 +120,57 @@ test('Phase 3 Guarantee: clearCachedEncounterState resets diff baseline to preve
   // Since cache was cleared, it seeds fresh and returns null (no delta diffing against Campaign A)
   assert.strictEqual(initialBDiff, null, 'First diff after clearing cache must initialize cleanly without emitting ghost deletions');
 });
+
+test('Security: applyObjectDiff blocks prototype pollution keys (__proto__, constructor, prototype)', () => {
+  const s = getState();
+  s.session = { active: true, role: 'client', roomCode: 'ROOM-1' };
+  const clientPC = createCombatant({ id: 'pc-1', name: 'Valeros', type: 'p', maxHP: 50, hp: 50 });
+  s.combatants = [clientPC];
+
+  const maliciousPacket = {
+    type: 'state_diff',
+    diff: {
+      '__proto__.polluted': true,
+      'constructor.prototype.isAdmin': true,
+      'combatants.0.prototype.hacked': 'yes',
+    },
+  };
+
+  applyIncomingDelta(maliciousPacket, 'client');
+
+  assert.strictEqual(({}).polluted, undefined, '__proto__ must not be polluted');
+  assert.strictEqual(({}).isAdmin, undefined, 'constructor.prototype must not be polluted');
+  assert.strictEqual(Object.prototype.hacked, undefined, 'nested prototype key must be blocked');
+});
+
+test('Security: applyIncomingDelta rejects host-only packets from non-host senders and foreign pc_diff', () => {
+  const s = getState();
+  s.session = { active: true, role: 'client', roomCode: 'ROOM-1' };
+  const clientPC = createCombatant({ id: 'pc-1', name: 'Valeros', type: 'p', maxHP: 50, hp: 50 });
+  const goblin = createCombatant({ id: 'mob-1', name: 'Goblin', type: 'e', maxHP: 15, hp: 15 });
+  s.combatants = [clientPC, goblin];
+
+  // Player tries to spoof a host state_diff
+  applyIncomingDelta(
+    { type: 'state_diff', diff: { 'combatant_hp_by_id.mob-1': 0 } },
+    'client',
+    { senderId: 'rogue-player-1', senderRole: 'player', hasPresenceHost: true }
+  );
+  assert.strictEqual(goblin.hp, 15, 'Client must reject state_diff from a player sender');
+
+  // Host side: bind pc-1 to player-1, then reject player-2 trying to mutate pc-1
+  s.session = { active: true, role: 'host', roomCode: 'ROOM-1' };
+  applyIncomingDelta(
+    { type: 'pc_diff', id: 'pc-1', diff: { name: 'Valeros Updated' } },
+    'host',
+    { senderId: 'player-1', senderRole: 'player', hasPresenceHost: true }
+  );
+  assert.strictEqual(clientPC.name, 'Valeros Updated');
+
+  applyIncomingDelta(
+    { type: 'pc_diff', id: 'pc-1', diff: { name: 'Hijacked' } },
+    'host',
+    { senderId: 'player-2', senderRole: 'player', hasPresenceHost: true }
+  );
+  assert.strictEqual(clientPC.name, 'Valeros Updated', 'Host must reject pc_diff from a different player');
+});

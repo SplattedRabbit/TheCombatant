@@ -3,6 +3,13 @@
  * @summary   Facade/test fallback for BaseDialogs. Delegates to React bridge.
  */
 
+const escapeHtml = (str) => String(str ?? '')
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;')
+  .replace(/'/g, '&#39;');
+
 const getBridge = () => {
   if (typeof window !== 'undefined' && window.__REACT_DIALOG_BRIDGE__) {
     return window.__REACT_DIALOG_BRIDGE__;
@@ -28,7 +35,7 @@ export function showParchmentMessage(text, sender = 'Spielleiter') {
     overlay.id = 'parchmentMessageOverlay';
     overlay.innerHTML = `
       <div class="parchment-box">
-        <span class="message-text">${text}</span>
+        <span class="message-text">${escapeHtml(text)}</span>
         <button class="parchment-close-btn">Schließen</button>
       </div>
     `;
@@ -66,7 +73,7 @@ export function showLootRevealDialog(item, category = 'items', onAcknowledge) {
     overlay.id = 'lootRevealOverlay';
     overlay.innerHTML = `
       <div class="loot-reveal-box">
-        <span class="item-name">${item?.name || 'Gegenstand'}</span>
+        <span class="item-name">${escapeHtml(item?.name || 'Gegenstand')}</span>
         <button class="loot-claim-btn">In Empfang nehmen</button>
       </div>
     `;

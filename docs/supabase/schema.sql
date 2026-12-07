@@ -78,9 +78,9 @@ $$;
 -- --------------------------------------------------------------------
 ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "profiles_select_all" ON public.profiles
+CREATE POLICY "profiles_select_own" ON public.profiles
 FOR SELECT TO authenticated
-USING (true);
+USING (id = auth.uid());
 
 CREATE POLICY "profiles_insert_own" ON public.profiles
 FOR INSERT TO authenticated
@@ -118,10 +118,44 @@ USING (user_id = auth.uid());
 -- --------------------------------------------------------------------
 ALTER TABLE public.campaigns ENABLE ROW LEVEL SECURITY;
 
--- 1. All users (including guest players looking up invite codes) can SELECT campaigns
-CREATE POLICY "campaigns_select_all" ON public.campaigns
-FOR SELECT TO anon, authenticated
-USING (true);
+CREATE OR REPLACE FUNCTION public.is_campaign_member(target_campaign_id uuid, target_user_id uuid)
+RETURNS boolean
+LANGUAGE sql
+SECURITY DEFINER
+SET search_path = public
+STABLE
+AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM public.campaign_members
+    WHERE campaign_id = target_campaign_id
+      AND user_id = target_user_id
+  );
+$$;
+
+CREATE OR REPLACE FUNCTION public.lookup_campaign_by_invite(p_invite_code text)
+RETURNS TABLE(id uuid, name text)
+LANGUAGE sql
+SECURITY DEFINER
+SET search_path = public
+STABLE
+AS $$
+  SELECT c.id, c.name
+  FROM public.campaigns c
+  WHERE upper(trim(c.invite_code)) = upper(trim(p_invite_code))
+    AND c.is_active = true
+  LIMIT 1;
+$$;
+
+REVOKE ALL ON FUNCTION public.lookup_campaign_by_invite(text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.lookup_campaign_by_invite(text) TO anon, authenticated;
+
+-- 1. Only the DM or joined members can SELECT campaigns (invite lookups use lookup_campaign_by_invite RPC)
+CREATE POLICY "campaigns_select_authorized" ON public.campaigns
+FOR SELECT TO authenticated
+USING (
+  dm_user_id = auth.uid()
+  OR public.is_campaign_member(id, auth.uid())
+);
 
 -- 2. Only the DM can INSERT campaigns
 CREATE POLICY "campaigns_insert_dm" ON public.campaigns

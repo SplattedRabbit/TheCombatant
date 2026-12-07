@@ -4,6 +4,13 @@
  *            and falls back to simple DOM-based overlays in JSDOM tests.
  */
 
+const escapeHtml = (str) => String(str ?? '')
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;')
+  .replace(/'/g, '&#39;');
+
 const getBridge = () => {
   if (typeof window !== 'undefined' && window.__REACT_DIALOG_BRIDGE__) {
     return window.__REACT_DIALOG_BRIDGE__;
@@ -83,7 +90,7 @@ export function showCustomPrompt(title, message, value, buttonText, onConfirm) {
   if (typeof document !== 'undefined') {
     const overlay = document.createElement('div');
     overlay.id = 'customPromptOverlay';
-    overlay.innerHTML = `<input class="pc-prompt-input" value="${value || ''}"/><button class="pc-prompt-ok-btn">Speichern</button>`;
+    overlay.innerHTML = `<input class="pc-prompt-input" value="${escapeHtml(value || '')}"/><button class="pc-prompt-ok-btn">Speichern</button>`;
     document.body.appendChild(overlay);
     const okBtn = overlay.querySelector('.pc-prompt-ok-btn');
     const input = overlay.querySelector('.pc-prompt-input');

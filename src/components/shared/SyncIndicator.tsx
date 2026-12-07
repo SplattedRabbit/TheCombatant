@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useSyncStatus } from '../../hooks/useSyncStatus.ts';
-import { showCustomAlert } from '@core/ui/components/dialogs.js';
+import { showCustomAlert, showCustomConfirm } from '@core/ui/components/dialogs.js';
 
 export const SyncIndicator: React.FC = () => {
   const { status, adapterName, lastSyncedAt, error, flushPendingSaves } = useSyncStatus();
@@ -13,6 +13,17 @@ export const SyncIndicator: React.FC = () => {
           showCustomAlert(
             'Local Storage Mode',
             'Your characters and encounters are saved safely in your local browser storage. To sync across multiple devices and access live DM campaigns, click "Sign In" with Google.'
+          );
+        }
+        return;
+      }
+
+      if (status === 'conflict') {
+        if (typeof showCustomConfirm === 'function') {
+          showCustomConfirm(
+            'Sync Conflict Detected',
+            'Another tab or device saved newer changes to the cloud.<br/><br/>Reload now to load the latest cloud state and avoid overwriting newer data?',
+            () => window.location.reload()
           );
         }
         return;
@@ -64,6 +75,10 @@ export const SyncIndicator: React.FC = () => {
     icon = '✓';
     label = 'Saved';
     title = timeStr ? `Saved to cloud (${timeStr}). Click to force sync.` : 'Saved to cloud. Click to force sync.';
+  } else if (status === 'conflict') {
+    icon = '⚠️';
+    label = 'Conflict';
+    title = 'Sync conflict: newer changes exist in the cloud. Click to resolve.';
   } else if (status === 'error') {
     icon = '⚠️';
     label = 'Offline';

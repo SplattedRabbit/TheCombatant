@@ -134,6 +134,12 @@ export interface Database {
         };
       };
     };
+    Functions: {
+      lookup_campaign_by_invite: {
+        Args: { p_invite_code: string };
+        Returns: { id: string; name: string }[];
+      };
+    };
   };
 }
 

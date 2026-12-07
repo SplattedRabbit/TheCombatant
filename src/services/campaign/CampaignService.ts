@@ -266,19 +266,27 @@ export class CampaignService {
       const currentUserId = storageService.getCurrentUserId();
       const client = defaultSupabaseClient;
 
-      // 1. Try to search campaign in cloud DB if available and configured
+      // 1. Try to search campaign in cloud DB via secure RPC (falls back to table query during rollout)
       let cloudCampaign: any = null;
       if (isSupabaseConfigured()) {
         try {
-          const { data: campaign, error } = await client
-            .from('campaigns')
-            .select('id, name')
-            .eq('invite_code', cleanCode)
-            .eq('is_active', true)
-            .maybeSingle();
+          const { data: rpcRows, error: rpcError } = await (client as any).rpc('lookup_campaign_by_invite', {
+            p_invite_code: cleanCode,
+          });
 
-          if (!error && campaign) {
-            cloudCampaign = campaign;
+          if (!rpcError && Array.isArray(rpcRows) && rpcRows.length > 0) {
+            cloudCampaign = rpcRows[0];
+          } else if (rpcError) {
+            const { data: campaign, error } = await client
+              .from('campaigns')
+              .select('id, name')
+              .eq('invite_code', cleanCode)
+              .eq('is_active', true)
+              .maybeSingle();
+
+            if (!error && campaign) {
+              cloudCampaign = campaign;
+            }
           }
         } catch (cloudErr) {
           console.warn('[CampaignService] Cloud campaign lookup skipped/failed:', cloudErr);

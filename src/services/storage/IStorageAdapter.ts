@@ -8,7 +8,7 @@
 import type { CharacterSummary } from '../../types/character.ts';
 import type { CampaignSummary } from '../../types/campaign.ts';
 
-export type SyncStatus = 'idle' | 'saving' | 'saved' | 'error';
+export type SyncStatus = 'idle' | 'saving' | 'saved' | 'error' | 'conflict';
 
 export interface SyncStatusEvent {
   status: SyncStatus;

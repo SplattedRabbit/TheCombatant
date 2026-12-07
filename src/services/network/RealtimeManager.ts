@@ -42,6 +42,7 @@ export class RealtimeManager {
 
   private seqNumber = 0;
   private processedEventIds = new Set<string>();
+  private presenceRoles = new Map<string, 'host' | 'player'>();
 
   private presenceListeners = new Set<RealtimePresenceListener>();
   private eventListeners = new Map<RealtimeEventType | '*', Set<RealtimeEventListener>>();
@@ -97,6 +98,18 @@ export class RealtimeManager {
    */
   public getCurrentRole(): 'host' | 'player' {
     return this.currentRole;
+  }
+
+  public getSenderRole(senderId: string): 'host' | 'player' | null {
+    if (!senderId) return null;
+    return this.presenceRoles.get(senderId) ?? null;
+  }
+
+  public hasPresenceHost(): boolean {
+    for (const role of this.presenceRoles.values()) {
+      if (role === 'host') return true;
+    }
+    return false;
   }
 
   /**
@@ -275,6 +288,7 @@ export class RealtimeManager {
     }
 
     this.currentCampaignId = null;
+    this.presenceRoles.clear();
     this.updateStatus('disconnected');
     this.notifyPresence([]);
     clearCachedEncounterState();
@@ -449,16 +463,20 @@ export class RealtimeManager {
     try {
       const state = channel.presenceState();
       const users: TablePresenceUser[] = [];
+      this.presenceRoles.clear();
 
       for (const key of Object.keys(state)) {
         const presences = state[key];
         if (Array.isArray(presences) && presences.length > 0) {
           const p = presences[0] as TablePresenceUser;
+          const userId = p.userId || key;
+          const role = p.role === 'host' ? 'host' : 'player';
+          this.presenceRoles.set(userId, role);
           users.push({
-            userId: p.userId || key,
+            userId,
             userName: p.userName || 'Abenteurer',
             userAvatarUrl: p.userAvatarUrl,
-            role: p.role || 'player',
+            role,
             characterId: p.characterId,
             characterName: p.characterName,
             joinedAt: p.joinedAt || new Date().toISOString(),

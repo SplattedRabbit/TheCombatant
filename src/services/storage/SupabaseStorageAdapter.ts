@@ -32,6 +32,7 @@ export class SupabaseStorageAdapter implements IStorageAdapter {
   private listeners: Set<SyncStatusListener> = new Set();
   private lastSyncedAt: Date | null = null;
   private idleResetTimer: any = null;
+  private knownUpdatedAt = new Map<string, string>();
 
   constructor(
     userId: string,
@@ -237,53 +238,43 @@ export class SupabaseStorageAdapter implements IStorageAdapter {
         const encounterName = state?.meta?.begegnung || 'Campaign';
 
         if (!this.activeCampaignId) {
-          // Check if an existing campaign by this name exists before inserting
-          const { data: existingCamp } = await this.client
-            .from('campaigns')
-            .select('id')
-            .eq('dm_user_id', this.userId)
-            .eq('name', encounterName)
-            .eq('is_active', true)
-            .order('updated_at', { ascending: false })
-            .limit(1)
-            .maybeSingle();
-
-          if (existingCamp?.id) {
-            this.setActiveCampaignId(existingCamp.id);
-          } else {
-            // Fallback: If DM has an active campaign, auto-bind to the most recent active one
-            const { data: recentCamp } = await this.client
-              .from('campaigns')
-              .select('id')
-              .eq('dm_user_id', this.userId)
-              .eq('is_active', true)
-              .order('updated_at', { ascending: false })
-              .limit(1)
-              .maybeSingle();
-
-            if (recentCamp?.id) {
-              this.setActiveCampaignId(recentCamp.id);
-            }
-          }
-        }
-
-        if (this.activeCampaignId) {
-          const { error } = await this.client
-            .from('campaigns')
-            .update({
-              name: encounterName,
-              active_encounter_state: state,
-              updated_at: new Date().toISOString(),
-            })
-            .eq('id', this.activeCampaignId)
-            .eq('dm_user_id', this.userId);
-
-          if (error) throw error;
-          logger.log('%c[SupabaseStorage] Updated active campaign successfully:', 'color: #059669;', this.activeCampaignId);
-        } else {
-          logger.warn('[SupabaseStorage] No active campaign selected, skipping cloud save');
+          logger.warn('[SupabaseStorage] No active campaign selected, skipping cloud save to prevent overwriting another campaign.');
           return;
         }
+
+        const campVersionKey = `camp:${this.activeCampaignId}`;
+        const expectedUpdatedAt = this.knownUpdatedAt.get(campVersionKey);
+        const nextUpdatedAt = new Date().toISOString();
+
+        const query: any = this.client
+          .from('campaigns')
+          .update({
+            name: encounterName,
+            active_encounter_state: state,
+            updated_at: nextUpdatedAt,
+          })
+          .eq('id', this.activeCampaignId)
+          .eq('dm_user_id', this.userId);
+
+        if (expectedUpdatedAt && typeof query.select === 'function') {
+          const { data: updatedRow, error } = await query
+            .eq('updated_at', expectedUpdatedAt)
+            .select('updated_at')
+            .maybeSingle();
+
+          if (error) throw error;
+          if (!updatedRow) {
+            logger.warn('[SupabaseStorage] Optimistic locking conflict for campaign:', this.activeCampaignId);
+            this.notify('conflict', new Error('Newer campaign changes exist in the cloud.'));
+            return;
+          }
+          this.knownUpdatedAt.set(campVersionKey, updatedRow?.updated_at || nextUpdatedAt);
+        } else {
+          const { error } = await query;
+          if (error) throw error;
+          this.knownUpdatedAt.set(campVersionKey, nextUpdatedAt);
+        }
+        logger.log('%c[SupabaseStorage] Updated active campaign successfully:', 'color: #059669;', this.activeCampaignId);
       } else {
         // Player Character Mode: safely find the LOCAL player's PC
         let localId: string | null = null;
@@ -331,23 +322,45 @@ export class SupabaseStorageAdapter implements IStorageAdapter {
         };
 
         if (this.activeCharacterId) {
-          const { error } = await this.client
+          const charVersionKey = `char:${this.activeCharacterId}`;
+          const expectedUpdatedAt = this.knownUpdatedAt.get(charVersionKey);
+          const nextUpdatedAt = new Date().toISOString();
+
+          const query: any = this.client
             .from('characters')
             .update({
               name: charName,
               level: charLevel,
               class_summary: classSummary,
               character_data: isolatedCharacterState,
-              updated_at: new Date().toISOString(),
+              updated_at: nextUpdatedAt,
             })
             .eq('id', this.activeCharacterId)
             .eq('user_id', this.userId);
 
-          if (error) throw error;
+          if (expectedUpdatedAt && typeof query.select === 'function') {
+            const { data: updatedRow, error } = await query
+              .eq('updated_at', expectedUpdatedAt)
+              .select('updated_at')
+              .maybeSingle();
+
+            if (error) throw error;
+            if (!updatedRow) {
+              logger.warn('[SupabaseStorage] Optimistic locking conflict for character:', this.activeCharacterId);
+              this.notify('conflict', new Error('Newer character changes exist in the cloud.'));
+              return;
+            }
+            this.knownUpdatedAt.set(charVersionKey, updatedRow?.updated_at || nextUpdatedAt);
+          } else {
+            const { error } = await query;
+            if (error) throw error;
+            this.knownUpdatedAt.set(charVersionKey, nextUpdatedAt);
+          }
           logger.log('%c[SupabaseStorage] Updated character successfully:', 'color: #059669;', this.activeCharacterId);
         } else {
           // Upsert character with consistent unique ID
           const newCharId = generateUUID();
+          const nextUpdatedAt = new Date().toISOString();
           const { data, error } = await this.client
             .from('characters')
             .upsert(
@@ -359,16 +372,17 @@ export class SupabaseStorageAdapter implements IStorageAdapter {
                 class_summary: classSummary,
                 character_data: isolatedCharacterState,
                 is_active: true,
-                updated_at: new Date().toISOString(),
+                updated_at: nextUpdatedAt,
               },
               { onConflict: 'id' }
             )
-            .select('id')
+            .select('id, updated_at')
             .single();
 
           if (error) throw error;
           if (data?.id) {
             this.setActiveCharacterId(data.id);
+            this.knownUpdatedAt.set(`char:${data.id}`, data.updated_at || nextUpdatedAt);
           }
           logger.log('%c[SupabaseStorage] Created/saved character successfully:', 'color: #059669;', this.activeCharacterId);
         }
@@ -388,12 +402,15 @@ export class SupabaseStorageAdapter implements IStorageAdapter {
       if (this.activeCharacterId) {
         const { data, error } = await this.client
           .from('characters')
-          .select('character_data')
+          .select('character_data, updated_at')
           .eq('id', this.activeCharacterId)
           .eq('user_id', this.userId)
           .single();
 
         if (!error && data?.character_data) {
+          if (data.updated_at) {
+            this.knownUpdatedAt.set(`char:${this.activeCharacterId}`, data.updated_at);
+          }
           this.saveToLocalCache(data.character_data);
           this.notify('saved');
           return data.character_data;
@@ -403,7 +420,7 @@ export class SupabaseStorageAdapter implements IStorageAdapter {
       // Fetch most recently updated character for this user
       const { data, error } = await this.client
         .from('characters')
-        .select('id, character_data')
+        .select('id, character_data, updated_at')
         .eq('user_id', this.userId)
         .eq('is_active', true)
         .order('updated_at', { ascending: false })
@@ -412,6 +429,9 @@ export class SupabaseStorageAdapter implements IStorageAdapter {
 
       if (!error && data?.character_data) {
         this.activeCharacterId = data.id;
+        if (data.updated_at) {
+          this.knownUpdatedAt.set(`char:${data.id}`, data.updated_at);
+        }
         this.saveToLocalCache(data.character_data);
         this.notify('saved');
         return data.character_data;
@@ -491,6 +511,7 @@ export class SupabaseStorageAdapter implements IStorageAdapter {
           }
         : characterData;
 
+      const nextUpdatedAt = new Date().toISOString();
       const { error } = await this.client
         .from('characters')
         .upsert(
@@ -502,12 +523,13 @@ export class SupabaseStorageAdapter implements IStorageAdapter {
             class_summary: classSummary,
             character_data: isolatedState,
             is_active: true,
-            updated_at: new Date().toISOString(),
+            updated_at: nextUpdatedAt,
           },
           { onConflict: 'id' }
         );
 
       if (error) throw error;
+      this.knownUpdatedAt.set(`char:${validId}`, nextUpdatedAt);
       if (!this.activeCharacterId) {
         this.setActiveCharacterId(validId);
       }
@@ -523,12 +545,15 @@ export class SupabaseStorageAdapter implements IStorageAdapter {
     try {
       const { data, error } = await this.client
         .from('characters')
-        .select('character_data')
+        .select('character_data, updated_at')
         .eq('id', characterId)
         .eq('user_id', this.userId)
         .single();
 
       if (error) throw error;
+      if (data?.updated_at) {
+        this.knownUpdatedAt.set(`char:${characterId}`, data.updated_at);
+      }
       return data?.character_data ?? null;
     } catch (err) {
       console.error(`[SupabaseStorageAdapter] Failed to load character ${characterId}:`, err);
@@ -615,6 +640,7 @@ export class SupabaseStorageAdapter implements IStorageAdapter {
       const description = metadata?.description ?? (encounterState?.meta?.description || '');
 
       logger.log(`%c[SupabaseStorage] Saving campaign ${validId} ("${encounterName}" | ${cleanInviteCode}) for DM: ${this.userId}`, 'color: #0284c7;');
+      const nextUpdatedAt = new Date().toISOString();
       const { error } = await this.client
         .from('campaigns')
         .upsert(
@@ -626,12 +652,13 @@ export class SupabaseStorageAdapter implements IStorageAdapter {
             invite_code: cleanInviteCode,
             active_encounter_state: encounterState,
             is_active: true,
-            updated_at: new Date().toISOString(),
+            updated_at: nextUpdatedAt,
           },
           { onConflict: 'id' }
         );
 
       if (error) throw error;
+      this.knownUpdatedAt.set(`camp:${validId}`, nextUpdatedAt);
       logger.log('%c[SupabaseStorage] Campaign saved successfully:', 'color: #059669;', validId);
       this.notify('saved');
     } catch (err: any) {
@@ -646,12 +673,15 @@ export class SupabaseStorageAdapter implements IStorageAdapter {
       logger.log(`%c[SupabaseStorage] Loading campaign ${campaignId} for DM: ${this.userId}`, 'color: #0284c7;');
       const { data, error } = await this.client
         .from('campaigns')
-        .select('active_encounter_state')
+        .select('active_encounter_state, updated_at')
         .eq('id', campaignId)
         .eq('dm_user_id', this.userId)
         .single();
 
       if (error) throw error;
+      if (data?.updated_at) {
+        this.knownUpdatedAt.set(`camp:${campaignId}`, data.updated_at);
+      }
       logger.log('%c[SupabaseStorage] Campaign loaded successfully:', 'color: #059669;', campaignId);
       return data?.active_encounter_state ?? null;
     } catch (err: any) {

@@ -23,6 +23,29 @@ export let isProcessingNetworkIncoming = false;
 // Cached copies of the last synced states to compute changes (deltas)
 let cachedPCState = null;
 let cachedEncounterState = null;
+const pcOwnerById = new Map();
+
+const FORBIDDEN_DIFF_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+const MAX_DIFF_DEPTH = 12;
+
+function isSafeDiffPath(parts) {
+  if (!Array.isArray(parts) || parts.length === 0 || parts.length > MAX_DIFF_DEPTH) {
+    return false;
+  }
+  return parts.every(part => part.length > 0 && !FORBIDDEN_DIFF_KEYS.has(part));
+}
+
+export function isAuthorizedPCSender(pcId, senderId) {
+  if (!pcId || !senderId) return true;
+  const existingOwner = pcOwnerById.get(pcId);
+  if (existingOwner && existingOwner !== senderId) {
+    return false;
+  }
+  if (!existingOwner) {
+    pcOwnerById.set(pcId, senderId);
+  }
+  return true;
+}
 
 /**
  * deepClone - Helper to clone state objects safely for caching
@@ -122,18 +145,32 @@ export function getObjectDiff(oldObj, newObj, path = '') {
  * applyObjectDiff - Applies path-based diffs to a target object
  */
 export function applyObjectDiff(target, diff) {
+  if (!target || typeof target !== 'object' || !diff || typeof diff !== 'object') return;
+
   for (const [path, value] of Object.entries(diff)) {
     const parts = path.split('.');
+    if (!isSafeDiffPath(parts)) {
+      console.warn('[SyncProtocol] Blocked unsafe diff path:', path);
+      continue;
+    }
+
     let curr = target;
-    
+    let invalidParent = false;
+
     for (let i = 0; i < parts.length - 1; i++) {
       const part = parts[i];
-      if (!(part in curr) || curr[part] === null) {
+      if (!Object.prototype.hasOwnProperty.call(curr, part) || curr[part] === null || typeof curr[part] !== 'object') {
         curr[part] = isNaN(Number(parts[i + 1])) ? {} : [];
       }
       curr = curr[part];
+      if (!curr || typeof curr !== 'object') {
+        invalidParent = true;
+        break;
+      }
     }
-    
+
+    if (invalidParent) continue;
+
     const lastKey = parts[parts.length - 1];
     let hydratedValue = value;
 
@@ -210,6 +247,7 @@ export function clearCachedPCState() {
 
 export function clearCachedEncounterState() {
   cachedEncounterState = null;
+  pcOwnerById.clear();
 }
 
 /**
@@ -295,11 +333,22 @@ export function getEncounterStateDiff() {
 /**
  * applyIncomingDelta - Entry point for processing network packets (Option B)
  */
-export function applyIncomingDelta(packet, role, conn = null) {
+export function applyIncomingDelta(packet, role, senderMeta = null) {
+  if (!packet || typeof packet !== 'object') return;
   isProcessingNetworkIncoming = true;
   
   try {
     const s = getState();
+
+    // Authorization check for host-only packets received on client
+    const hostOnlyTypes = new Set(['state_diff', 'dm_message', 'item_gift', 'full_sync_response']);
+    const isHostOnlyOnClient = role === 'client' && (hostOnlyTypes.has(packet.type) || packet.type === 'hp_change');
+    if (isHostOnlyOnClient && senderMeta) {
+      if (senderMeta.senderRole === 'player' || (senderMeta.hasPresenceHost && senderMeta.senderRole !== 'host')) {
+        console.warn(`[SyncProtocol] Rejected unauthorized ${packet.type} from non-host sender:`, senderMeta.senderId);
+        return;
+      }
+    }
 
     // 1. Version Handshake
     if (packet.type === 'hello') {
@@ -336,6 +385,10 @@ export function applyIncomingDelta(packet, role, conn = null) {
 
     // 3. Client PC Diff applying on Host
     if (packet.type === 'pc_diff' && role === 'host') {
+      if (!isAuthorizedPCSender(packet.id, senderMeta?.senderId)) {
+        console.warn('[SyncProtocol] Rejected pc_diff for foreign PC:', packet.id, 'from:', senderMeta?.senderId);
+        return;
+      }
       const c = s.combatants.find(x => x.id === packet.id);
       if (c) {
         applyObjectDiff(c, packet.diff);
@@ -358,6 +411,10 @@ export function applyIncomingDelta(packet, role, conn = null) {
 
     // 3b. Client registers/replaces entire PC on Host
     if (packet.type === 'update_pc' && role === 'host') {
+      if (!isAuthorizedPCSender(packet.pc?.id, senderMeta?.senderId)) {
+        console.warn('[SyncProtocol] Rejected update_pc for foreign PC:', packet.pc?.id, 'from:', senderMeta?.senderId);
+        return;
+      }
       const success = EncounterManager.mergeIncomingPC(packet.pc);
       if (success) {
         StateEvents.emit('state_changed', s);
