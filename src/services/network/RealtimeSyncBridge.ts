@@ -5,8 +5,7 @@
  */
 
 import { realtimeManager } from './RealtimeManager.ts';
-import { getState, StateEvents, getActivePC } from '../../../js/state/state-core.js';
-import { onStateSave, saveToStorage } from '../../../js/state/StorageManager.js';
+import { getState, StateEvents, getActivePC, onStateSave, saveToStorage } from '../../../js/state.js';
 import * as EncounterManager from '../../../js/state/EncounterManager.js';
 import { applyIncomingDelta, getEncounterStateDiff, getPCStateDiff, isProcessingNetworkIncoming, clearCachedEncounterState, clearCachedPCState, isAuthorizedPCSender } from '../../../js/network/SyncProtocol.js';
 import { logger } from '../../utils/logger.ts';

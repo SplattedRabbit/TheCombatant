@@ -18,6 +18,12 @@ declare module '@core/state.js' {
   export const StorageService: any;
   export const getState: () => any;
   export const getActivePC: () => any;
+  export const setLocalPCId: (id: any) => void;
+  export const applyLoadedState: (loadedState: any, preserveRole?: boolean) => boolean;
+  export const saveToStorage: () => void;
+  export const onStateSave: (listener: (state: any) => void) => () => void;
+  export const migrateLoadedState: (rawState: any) => any;
+  export const hydrateMissingCantrips: (targetState?: any) => boolean;
 }
 
 declare module '@core/state/StorageManager.js' {
@@ -40,6 +46,12 @@ declare module '@core/state/state-core.js' {
   export const CombatState: any;
   export const getState: () => any;
   export const getActivePC: () => any;
+  export const setLocalPCId: (id: any) => void;
+  export const applyLoadedState: (loadedState: any, preserveRole?: boolean) => boolean;
+  export const saveToStorage: () => void;
+  export const onStateSave: (listener: (state: any) => void) => () => void;
+  export const migrateLoadedState: (rawState: any) => any;
+  export const hydrateMissingCantrips: (targetState?: any) => boolean;
 }
 
 declare module '@core/state/pc/PCClasses.js' {
@@ -150,7 +162,7 @@ declare module '@core/rules.js' {
 
 declare module '@core/rules/AttackEngine.js' {
   export const AttackEngine: {
-    calculateAttackSequence: (pc: any, weapon: any, isFullAttack?: boolean, options?: any) => any[];
+    calculateAttackSequence: (pc: any, weapon: any, isFullAttack?: boolean, options?: any, allCombatants?: any[]) => any[];
     rollAttack: (pc: any, weapon: any, options?: any) => any;
     rollDamage: (pc: any, weapon: any, options?: any) => any;
     [key: string]: any;
@@ -395,6 +407,12 @@ declare module '*js/models/model-core.js' {
 declare module '*js/state/state-core.js' {
   export const getState: () => any;
   export const getActivePC: () => any;
+  export const setLocalPCId: (id: any) => void;
+  export const applyLoadedState: (loadedState: any, preserveRole?: boolean) => boolean;
+  export const saveToStorage: () => void;
+  export const onStateSave: (listener: (state: any) => void) => () => void;
+  export const migrateLoadedState: (rawState: any) => any;
+  export const hydrateMissingCantrips: (targetState?: any) => boolean;
   export const setLocalPCId: (id: string | null) => void;
   export const updateSession: (active: boolean, role: string, roomCode?: string) => void;
   export const StateEvents: any;
@@ -457,6 +475,12 @@ declare module '*js/state.js' {
   export const StorageService: any;
   export const getState: () => any;
   export const getActivePC: () => any;
+  export const setLocalPCId: (id: any) => void;
+  export const applyLoadedState: (loadedState: any, preserveRole?: boolean) => boolean;
+  export const saveToStorage: () => void;
+  export const onStateSave: (listener: (state: any) => void) => () => void;
+  export const migrateLoadedState: (rawState: any) => any;
+  export const hydrateMissingCantrips: (targetState?: any) => boolean;
 }
 
 declare module '*js/rules/RulesData.js' {

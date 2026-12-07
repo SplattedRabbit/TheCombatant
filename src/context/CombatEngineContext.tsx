@@ -11,10 +11,8 @@
 
 import { createContext, useContext, useState, useEffect, useMemo, useCallback, ReactNode } from 'react';
 import { storageService } from '../services/storage/StorageService.ts';
-import { getState, getActivePC, StateEvents } from '@core/state/state-core.js';
-import { hydrateMissingCantrips } from '@core/state/StorageManager.js';
+import { CombatState, getState, getActivePC, StateEvents, hydrateMissingCantrips } from '@core/state.js';
 import { CombatSpells } from '@core/spells.js';
-import { CombatState } from '@core/state.js';
 import { realtimeManager } from '../services/network/RealtimeManager.ts';
 import { logger } from '../utils/logger';
 

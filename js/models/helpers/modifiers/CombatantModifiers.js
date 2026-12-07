@@ -1,11 +1,11 @@
 /**
  * @module    CombatantModifiers
  * @summary   Orchestriert das Leeren und Neuberechnen aller temporären Modifikatoren auf den Stat-Instanzen des Charakters.
- * @exports   rebuildCombatantModifiers(pc)
- * @reads     pc.str, pc.dex, pc.con, pc.int, pc.wis, pc.cha, pc.baseZa, pc.baseRef, pc.baseWil, pc.bab, pc.ac, pc.acTouch, pc.acFlat, pc.za, pc.ref, pc.wil, CombatState.getState().combatants (für geteilte Verbündeten-Buffs, wird an SpellModifierApplier.js durchgereicht)
- * @stateOps  keine — liest CombatState nur, um es als Parameter an applySpellModifiers() zu übergeben
- * @depends   ItemModifierApplier, BaseSavingThrowModifierApplier, SpellModifierApplier, ClassModifierApplier, FeatModifierApplier, SpeedRecalculator, CombatState
- * @notHere   Konkrete Boni-Berechnungen -> Sub-Helper Dateien (ItemModifierApplier etc.)
+ * @exports   rebuildCombatantModifiers(pc, allCombatants)
+ * @reads     pc.str, pc.dex, pc.con, pc.int, pc.wis, pc.cha, pc.baseZa, pc.baseRef, pc.baseWil, pc.bab, pc.ac, pc.acTouch, pc.acFlat, pc.za, pc.ref, pc.wil, allCombatants (optionaler Parameter für geteilte Verbündeten-Buffs)
+ * @stateOps  keine (kein State-Import)
+ * @depends   ItemModifierApplier, BaseSavingThrowModifierApplier, SpellModifierApplier, ClassModifierApplier, FeatModifierApplier, SpeedRecalculator
+ * @notHere   Konkrete Boni-Berechnungen -> Sub-Helper Dateien (ItemModifierApplier etc.) | State-Zugriff -> js/state/
  */
 
 import { applyItemModifiers } from './ItemModifierApplier.js';
@@ -14,9 +14,8 @@ import { applySpellModifiers } from './SpellModifierApplier.js';
 import { applyClassModifiers } from './ClassModifierApplier.js';
 import { applyFeatModifiers } from './FeatModifierApplier.js';
 import { recalculateSpeed } from './SpeedRecalculator.js';
-import { CombatState } from '../../../state.js';
 
-export function rebuildCombatantModifiers(pc) {
+export function rebuildCombatantModifiers(pc, allCombatants = []) {
   const statsList = [
     pc.str, pc.dex, pc.con, pc.int, pc.wis, pc.cha,
     pc.baseZa, pc.baseRef, pc.baseWil, pc.bab,
@@ -49,9 +48,8 @@ export function rebuildCombatantModifiers(pc) {
     return Math.floor((s - 10) / 2);
   };
 
-  const state = CombatState.getState();
-  const allCombatants = (state && Array.isArray(state.combatants)) ? state.combatants : [];
-  applySpellModifiers(pc, allCombatants);
+  const combatantsList = Array.isArray(allCombatants) ? allCombatants : [];
+  applySpellModifiers(pc, combatantsList);
   applyClassModifiers(pc, getMod);
   applyFeatModifiers(pc, getMod);
   applyBaseSavingThrowModifiers(pc, getMod);

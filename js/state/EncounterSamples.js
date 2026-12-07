@@ -52,7 +52,7 @@ export function loadSampleData(choice) {
       currentPC.id = currentId;
       
       if (typeof currentPC.rebuildStatModifiers === 'function') {
-        currentPC.rebuildStatModifiers();
+        currentPC.rebuildStatModifiers(getState().combatants);
       }
       
       saveToStorage();

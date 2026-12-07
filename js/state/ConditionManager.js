@@ -81,7 +81,7 @@ export function tickConditionTimers() {
 
       if (c.activeBuffs.length !== beforeLen) {
         if (typeof c.rebuildStatModifiers === 'function') {
-          c.rebuildStatModifiers();
+          c.rebuildStatModifiers(s.combatants);
         }
       }
     }

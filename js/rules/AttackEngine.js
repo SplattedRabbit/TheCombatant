@@ -2,14 +2,13 @@
  * @module    AttackEngine
  * @summary   Fassade — Orchestriert die Angriffs- und Schadensberechnungssequenzen für Spieler, Gegner und Tiergestalten.
  * @exports   AttackEngine (object)
- * @reads     CombatState.getState().combatants (für geteilte Verbündeten-Buffs, wird an buildContext() durchgereicht)
- * @stateOps  keine (pure Berechnungslogik) — liest CombatState nur, um es als Parameter an AttackContext.js zu übergeben
- * @depends   AttackContext, BaseAttackCalculator, ModifierCalculator, SequenceBuilder, CombatState
- * @notHere   Konkrete Teilberechnungen -> js/rules/attack/*
+ * @reads     allCombatants (optionaler Parameter für geteilte Verbündeten-Buffs, wird an buildContext() durchgereicht)
+ * @stateOps  keine (pure Berechnungslogik, kein State-Import)
+ * @depends   AttackContext, BaseAttackCalculator, ModifierCalculator, SequenceBuilder
+ * @notHere   Konkrete Teilberechnungen -> js/rules/attack/* | State-Zugriff -> js/state/
  */
 
 import { buildContext } from './attack/AttackContext.js';
-import { CombatState } from '../state.js';
 import {
   calculateBaseAttacks,
   calculateTWFPenalties,
@@ -37,14 +36,15 @@ export const AttackEngine = {
    * @param {Object} options Active options, e.g. { smite: true, favoredEnemy: true }
    * @returns {Array<Object>} List of attacks, each with rolls, modifiers, and breakdowns
    */
-  calculateAttackSequence(pc, weapon, isFullAttack, options = {}) {
+  calculateAttackSequence(pc, weapon, isFullAttack, options = {}, allCombatants = []) {
     const sequence = [];
     if (!pc || !weapon) return sequence;
 
     // 1. Gather all baseline attributes & statuses
-    const state = CombatState.getState();
-    const allCombatants = (state && Array.isArray(state.combatants)) ? state.combatants : [];
-    const ctx = buildContext(pc, weapon, options, allCombatants);
+    const combatantsList = Array.isArray(options?.allCombatants)
+      ? options.allCombatants
+      : (Array.isArray(allCombatants) ? allCombatants : []);
+    const ctx = buildContext(pc, weapon, options, combatantsList);
 
     // 2. Resolve basic BAB/natural attack counts
     const baseAttacks = calculateBaseAttacks(ctx, isFullAttack);

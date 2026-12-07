@@ -1,5 +1,5 @@
 import { uiRegistry } from '../ui/ui-shared.js';
-import { getState } from '../state/state-core.js';
+import { getState } from '../state.js';
 
 /**
  * Focus-Preservation Engine (Focus Guard)

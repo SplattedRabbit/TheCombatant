@@ -11,7 +11,7 @@
  * @notHere   Mutations-Logik → js/state/ | Typen → src/types/combat.ts
  */
 
-import { useState, useEffect, useContext } from 'react';
+import { useContext, useSyncExternalStore, useCallback } from 'react';
 import { CombatEngineContext } from '../context/CombatEngineContext';
 import type { CombatStateSnapshot, Combatant, UseCombatStateReturn } from '../types/combat';
 import { Stat, Weapon, Armor, Item, Combatant as CombatantClass } from '@core/models/model-core.js';
@@ -127,73 +127,118 @@ function createSnapshot(raw: unknown): CombatStateSnapshot {
 }
 
 // ---------------------------------------------------------------------------
+// Shared snapshot cache + useSyncExternalStore bridge
+// Rehydrates at most once per state_changed / pc_changed emission across all subscribers
+// ---------------------------------------------------------------------------
+
+const EMPTY_SNAPSHOT: CombatStateSnapshot = {
+  combatants: [],
+  meta: {
+    round: 1,
+    currentTurn: 0,
+    begegnung: '',
+    ort: '',
+    xpBudget: '',
+    xpVerteilt: '',
+    sitzung: '',
+    dmStash: { weapons: [], armors: [], items: [] },
+  },
+  session: { active: false, role: 'choice', roomCode: '' },
+  concentrations: [],
+};
+
+interface CachedBridgeStore {
+  version: number;
+  lastStateRef: any;
+  lastPCRef: any;
+  snapshot: CombatStateSnapshot;
+  activePC: Combatant | null;
+}
+
+const bridgeStore: CachedBridgeStore = {
+  version: 0,
+  lastStateRef: null,
+  lastPCRef: null,
+  snapshot: EMPTY_SNAPSHOT,
+  activePC: null,
+};
+
+const subscribedBuses = new WeakSet<object>();
+
+function ensureBusVersionTracking(StateEvents: any) {
+  if (!StateEvents || subscribedBuses.has(StateEvents)) return;
+  subscribedBuses.add(StateEvents);
+  const bump = () => {
+    bridgeStore.version += 1;
+  };
+  StateEvents.on('state_changed', bump);
+  StateEvents.on('pc_changed', bump);
+}
+
+// ---------------------------------------------------------------------------
 // useCombatState — Der State-Bridge Hook
 // ---------------------------------------------------------------------------
 
 export function useCombatState(): UseCombatStateReturn {
   const { isReady, getState, getActivePC, StateEvents } = useContext(CombatEngineContext);
 
-  // Initial state: eagerly initialize from engine state if available
-  const [snapshot, setSnapshot] = useState<CombatStateSnapshot>(() => {
-    if (typeof getState === 'function') {
-      try {
-        const s = getState();
-        if (s) return createSnapshot(s);
-      } catch {}
+  const subscribe = useCallback(
+    (onStoreChange: () => void) => {
+      if (!StateEvents) return () => {};
+      ensureBusVersionTracking(StateEvents);
+      StateEvents.on('state_changed', onStoreChange);
+      StateEvents.on('pc_changed', onStoreChange);
+      return () => {
+        StateEvents.off('state_changed', onStoreChange);
+        StateEvents.off('pc_changed', onStoreChange);
+      };
+    },
+    [StateEvents]
+  );
+
+  const getStoreVersion = useCallback(() => {
+    if (!isReady || typeof getState !== 'function' || typeof getActivePC !== 'function') {
+      return -1;
     }
-    return {
-      combatants: [],
-      meta: {
-        round: 1,
-        currentTurn: 0,
-        begegnung: '',
-        ort: '',
-        xpBudget: '',
-        xpVerteilt: '',
-        sitzung: '',
-        dmStash: { weapons: [], armors: [], items: [] },
-      },
-      session: { active: false, role: 'choice', roomCode: '' },
-      concentrations: [],
-    };
-  });
-
-  const [activePC, setActivePC] = useState<Combatant | null>(() => {
-    if (typeof getActivePC === 'function') {
-      try {
-        const pc = getActivePC();
-        if (pc) return hydrateCombatant(pc);
-      } catch {}
-    }
-    return null;
-  });
-
-  useEffect(() => {
-    if (!isReady || !getState || !getActivePC || !StateEvents) return;
-
-    const syncState = () => {
-      const state = getState();
-      const pc = getActivePC();
-      setSnapshot(createSnapshot(state));
-      setActivePC(pc ? hydrateCombatant(pc) : null);
-    };
-
-    // Sync on ready transition
-    syncState();
-
-    // Single subscription for state & pc changes
-    StateEvents.on('state_changed', syncState);
-    StateEvents.on('pc_changed', syncState);
-
-    return () => {
-      StateEvents.off('state_changed', syncState);
-      StateEvents.off('pc_changed', syncState);
-    };
+    ensureBusVersionTracking(StateEvents);
+    return bridgeStore.version;
   }, [isReady, getState, getActivePC, StateEvents]);
 
+  const currentVersion = useSyncExternalStore(subscribe, getStoreVersion, getStoreVersion);
+
+  if (currentVersion === -1 || typeof getState !== 'function' || typeof getActivePC !== 'function') {
+    return {
+      state: EMPTY_SNAPSHOT,
+      activePC: null,
+      isReady,
+    };
+  }
+
+  // Rehydrate once per version across all hook consumers
+  if (bridgeStore.lastStateRef !== currentVersion) {
+    try {
+      const rawState = getState();
+      const rawPC = getActivePC();
+      bridgeStore.snapshot = rawState ? createSnapshot(rawState) : EMPTY_SNAPSHOT;
+      bridgeStore.activePC = rawPC ? hydrateCombatant(rawPC) : null;
+      bridgeStore.lastStateRef = currentVersion;
+    } catch {
+      bridgeStore.snapshot = EMPTY_SNAPSHOT;
+      bridgeStore.activePC = null;
+    }
+  }
+
   return {
-    state: snapshot,
-    activePC,
+    state: bridgeStore.snapshot,
+    activePC: bridgeStore.activePC,
     isReady,
   };
+}
+
+export function useActivePC(): Combatant | null {
+  return useCombatState().activePC;
+}
+
+export function useEncounterMeta() {
+  return useCombatState().state.meta;
 }

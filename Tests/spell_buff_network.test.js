@@ -41,8 +41,8 @@ test('WebRTC Buff Propagation - Remote Attribute Buff', () => {
   state.combatants = [charA, charB];
 
   // 1. Initially both have Str 10
-  charA.rebuildStatModifiers();
-  charB.rebuildStatModifiers();
+  charA.rebuildStatModifiers(CombatState.getState().combatants);
+  charB.rebuildStatModifiers(CombatState.getState().combatants);
   assert.strictEqual(charA.str.getValue(), 10);
   assert.strictEqual(charB.str.getValue(), 10);
 
@@ -58,8 +58,8 @@ test('WebRTC Buff Propagation - Remote Attribute Buff', () => {
   });
 
   // 3. Rebuild modifiers
-  charA.rebuildStatModifiers();
-  charB.rebuildStatModifiers();
+  charA.rebuildStatModifiers(CombatState.getState().combatants);
+  charB.rebuildStatModifiers(CombatState.getState().combatants);
 
   // Alistair did not target himself -> Str remains 10
   assert.strictEqual(charA.str.getValue(), 10, 'Caster should not receive the buff if not in sharedWith');
@@ -104,8 +104,8 @@ test('WebRTC Buff Propagation - Remote Attack Buff & Source Breakdown', () => {
     sharedWith: [charB.id]
   });
 
-  charA.rebuildStatModifiers();
-  charB.rebuildStatModifiers();
+  charA.rebuildStatModifiers(CombatState.getState().combatants);
+  charB.rebuildStatModifiers(CombatState.getState().combatants);
 
   const weapon = new Weapon({
     name: 'Langschwert',
@@ -162,14 +162,14 @@ test('WebRTC Buff Propagation - Self-healing on removal', () => {
     sharedWith: [charB.id]
   });
 
-  charB.rebuildStatModifiers();
+  charB.rebuildStatModifiers(CombatState.getState().combatants);
   assert.strictEqual(charB.str.getValue(), 14, 'Bari should have Str 14');
 
   // Now, A removes the buff
   charA.activeBuffs = [];
 
   // Bari's sheet rebuilds (triggered by state sync)
-  charB.rebuildStatModifiers();
+  charB.rebuildStatModifiers(CombatState.getState().combatants);
 
   // Bari's Str should go back to 10
   assert.strictEqual(charB.str.getValue(), 10, 'Bari’s Str should revert back to 10 after buff removal');

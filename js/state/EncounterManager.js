@@ -112,7 +112,7 @@ export function updateCombatantNumber(id, field, val) {
       c.baseBw = num - ((c.bw || 30) - (c.baseBw || 30));
       c.bw = num;
       if (typeof c.rebuildStatModifiers === 'function') {
-        c.rebuildStatModifiers();
+        c.rebuildStatModifiers(s.combatants);
       }
     } else {
       c[field] = num;
@@ -213,7 +213,7 @@ export function importEncounterState(loadedState, isNetworkSync = false) {
           currentPC.id = currentId;
           
           if (typeof currentPC.rebuildStatModifiers === 'function') {
-            currentPC.rebuildStatModifiers();
+            currentPC.rebuildStatModifiers(getState().combatants);
           }
           
           recalculatePCStats(currentPC);

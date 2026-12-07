@@ -8,7 +8,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../../context/AuthContext';
 import { characterService } from '../../../services/character/CharacterService';
 import { CharacterRosterDialog } from '../CharacterRosterDialog';
-import { StateEvents, getActivePC } from '@core/state/state-core.js';
+import { StateEvents, getActivePC } from '@core/state.js';
 
 export const UnlinkedCharacterBanner: React.FC = () => {
   const { isAuthenticated, user, isLoading } = useAuth();

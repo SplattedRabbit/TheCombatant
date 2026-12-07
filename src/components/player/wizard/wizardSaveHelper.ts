@@ -3,11 +3,10 @@
  * @summary   Applies completed Wizard character draft configuration to CombatState.
  */
 
-import { CombatState } from '../../../../js/state.js';
+import { CombatState, setLocalPCId, getActivePC } from '../../../../js/state.js';
 import { getFeatSlotsAtLevel } from './helpers.feats.ts';
 import { getAllCompendiumSpells } from '../../../../js/rules.js';
 import { generateUUID } from '../../../utils/uuid.ts';
-import { setLocalPCId, getActivePC } from '../../../../js/state/state-core.js';
 import { storageService } from '../../../services/storage/StorageService.ts';
 
 export interface WizardStatMods {

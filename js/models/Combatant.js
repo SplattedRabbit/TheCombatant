@@ -228,8 +228,8 @@ export class Combatant {
   /**
    * Scans active buffs and dynamically injects modifiers into the target Stat objects.
    */
-  rebuildStatModifiers() {
-    rebuildCombatantModifiers(this);
+  rebuildStatModifiers(allCombatants = []) {
+    rebuildCombatantModifiers(this, allCombatants);
   }
 
   getAutomaticFeats() {

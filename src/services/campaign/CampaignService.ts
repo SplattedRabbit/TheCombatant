@@ -9,9 +9,8 @@ import type { CampaignSummary, CampaignMember, CampaignCreateInput, CampaignFilt
 import { storageService } from '../storage/StorageService.ts';
 import { supabase as defaultSupabaseClient, isSupabaseConfigured } from '../supabase/supabaseClient.ts';
 import { generateUUID } from '../../utils/uuid.ts';
-import { applyLoadedState } from '../../../js/state/StorageManager.js';
+import { applyLoadedState, getState, StateEvents } from '../../../js/state.js';
 import { createInitialState } from '../../../js/models/model-core.js';
-import { getState, StateEvents } from '../../../js/state/state-core.js';
 import { clearSyncCaches } from '../network/RealtimeSyncBridge.ts';
 import { realtimeManager } from '../network/RealtimeManager.ts';
 

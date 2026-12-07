@@ -12,6 +12,7 @@
 
 import {
   getState,
+  StateEvents,
   registerStateChangedCallback,
   registerPCChangedCallback,
   registerSessionChangedCallback,
@@ -28,7 +29,10 @@ import {
   clearState,
   setStorageAdapter,
   getStorageAdapter,
-  applyLoadedState
+  applyLoadedState,
+  onStateSave,
+  migrateLoadedState,
+  hydrateMissingCantrips
 } from './state/StorageManager.js';
 
 import {
@@ -139,12 +143,14 @@ export {
   exportStashPackage,
   importStashPackage,
   getState,
+  StateEvents,
   registerStateChangedCallback,
   registerPCChangedCallback,
   registerSessionChangedCallback,
   setRole,
   getRole,
   getActivePC,
+  setLocalPCId,
   updateSession,
   
   saveToStorage,
@@ -153,6 +159,9 @@ export {
   setStorageAdapter,
   getStorageAdapter,
   applyLoadedState,
+  onStateSave,
+  migrateLoadedState,
+  hydrateMissingCantrips,
   
   recalculatePCStats,
   recalculateDailyAbilities,

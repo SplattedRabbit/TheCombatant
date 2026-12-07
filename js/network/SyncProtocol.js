@@ -7,8 +7,7 @@
  * @depends   CombatState (state.js), state-core, EncounterManager, model-core, DeltaRenderer, NetworkManager
  * @notHere   Verbindungsaufbau → NetworkManager.js | DOM-Updates → DeltaRenderer.js | PC-Mutationen → PCManager.js
  */
-import { CombatState } from '../state.js';
-import { getState, StateEvents, setLocalPCId } from '../state/state-core.js';
+import { CombatState, getState, StateEvents, setLocalPCId } from '../state.js';
 import * as EncounterManager from '../state/EncounterManager.js';
 import { Stat, createCombatant, createConcentration } from '../models/model-core.js';
 import { DeltaRenderer } from './DeltaRenderer.js';
@@ -393,7 +392,7 @@ export function applyIncomingDelta(packet, role, senderMeta = null) {
       if (c) {
         applyObjectDiff(c, packet.diff);
         if (typeof c.rebuildStatModifiers === 'function') {
-          c.rebuildStatModifiers();
+          c.rebuildStatModifiers(s.combatants);
         }
         DeltaRenderer.updateCombatantNameAndStats(packet.id, packet.diff);
 
@@ -523,7 +522,7 @@ export function applyIncomingDelta(packet, role, senderMeta = null) {
       // Rebuild modifiers on all client combatants to keep total AC / Saves in perfect sync
       s.combatants.forEach(c => {
         if (typeof c.rebuildStatModifiers === 'function') {
-          c.rebuildStatModifiers();
+          c.rebuildStatModifiers(s.combatants);
         }
       });
 
@@ -544,7 +543,7 @@ export function applyIncomingDelta(packet, role, senderMeta = null) {
       if (success) {
         s.combatants.forEach(c => {
           if (typeof c.rebuildStatModifiers === 'function') {
-            c.rebuildStatModifiers();
+            c.rebuildStatModifiers(s.combatants);
           }
         });
         CombatState.saveToStorage();

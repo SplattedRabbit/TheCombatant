@@ -8,9 +8,8 @@
 import type { CharacterSummary, CharacterCreateInput, CharacterFilterOptions } from '../../types/character.ts';
 import { storageService } from '../storage/StorageService.ts';
 import { generateUUID } from '../../utils/uuid.ts';
-import { applyLoadedState } from '../../../js/state/StorageManager.js';
+import { applyLoadedState, getState, StateEvents, getActivePC, setLocalPCId } from '../../../js/state.js';
 import { createInitialState, createCombatant } from '../../../js/models/model-core.js';
-import { getState, StateEvents, getActivePC, setLocalPCId } from '../../../js/state/state-core.js';
 import { broadcastActivePC } from '../network/RealtimeSyncBridge.ts';
 // @ts-ignore - legacy JS imports without declaration files
 import {

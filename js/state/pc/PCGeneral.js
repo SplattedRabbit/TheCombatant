@@ -195,7 +195,7 @@ export function recalculatePCStats(pc) {
   }
 
   if (typeof pc.rebuildStatModifiers === 'function') {
-    pc.rebuildStatModifiers();
+    pc.rebuildStatModifiers(getState()?.combatants || []);
   }
 
   recalculateDailyAbilities(pc);
