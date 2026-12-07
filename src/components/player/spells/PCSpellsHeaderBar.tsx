@@ -76,18 +76,41 @@ export const PCSpellsHeaderBar: React.FC<PCSpellsHeaderBarProps> = ({
 
   // Calculate total slot usage across all levels
   const slotStats = useMemo(() => {
+    const casters = hasClasses
+      ? pc.classes.filter((c: any) =>
+          ['cleric', 'wizard', 'sorcerer', 'bard', 'druid', 'paladin', 'ranger', 'duskblade', 'beguiler', 'assassin'].includes(c.classType)
+        )
+      : [];
+    const hasPrepared = casters.some((c: any) =>
+      ['wizard', 'cleric', 'druid', 'paladin', 'ranger', 'duskblade'].includes(c.classType)
+    );
+    const hasSpontaneous = casters.some((c: any) =>
+      ['sorcerer', 'bard', 'beguiler', 'assassin'].includes(c.classType)
+    );
+
     let maxTotal = 0;
     let usedTotal = 0;
     for (let lvl = 0; lvl <= 9; lvl++) {
       const slot = pc.spellSlots?.[lvl];
       if (slot) {
         maxTotal += slot.max || 0;
-        usedTotal += slot.used || 0;
+        if (hasPrepared && !hasSpontaneous) {
+          const preps = Array.isArray(pc.preparedSpells) ? pc.preparedSpells : [];
+          const spentAtLvl = preps.filter((p: any) => {
+            if (!p.isUsed || p.isDomain) return false;
+            if (p.preparedLevel !== undefined) return p.preparedLevel === lvl;
+            const sp = findSpell(pc, p.spellKey || p.id);
+            return sp ? sp.level === lvl : false;
+          }).length;
+          usedTotal += Math.min(slot.max || 0, spentAtLvl);
+        } else {
+          usedTotal += slot.used || 0;
+        }
       }
     }
     const remaining = Math.max(0, maxTotal - usedTotal);
     return { maxTotal, usedTotal, remaining };
-  }, [pc.spellSlots]);
+  }, [pc, hasClasses]);
 
   const prohibitedList = useMemo(() => {
     return [pc.wizardProhibited1, pc.wizardProhibited2]

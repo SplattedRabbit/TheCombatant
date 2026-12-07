@@ -43,14 +43,19 @@ export function castPreparedSpell(pc: any, prepId: string) {
       p.isUsed = true;
       castPrep = JSON.parse(JSON.stringify(p));
 
-      const spell = findSpell(freshPc, p.spellKey);
-      if (spell) {
+      if (!p.isDomain) {
+        const spell = findSpell(freshPc, p.spellKey);
         const metamagicAdjustment = (p.metamagic || []).reduce(
           (sum: number, fId: string) => sum + (METAMAGIC_COSTS[fId] || 0),
           0
         );
-        const finalLevel = spell.level + metamagicAdjustment;
-        if (freshPc.spellSlots?.[finalLevel]) {
+        const finalLevel =
+          p.preparedLevel !== undefined
+            ? p.preparedLevel
+            : spell
+            ? spell.level + metamagicAdjustment
+            : undefined;
+        if (finalLevel !== undefined && freshPc.spellSlots?.[finalLevel]) {
           freshPc.spellSlots[finalLevel].used = Math.min(
             freshPc.spellSlots[finalLevel].max || 0,
             (freshPc.spellSlots[finalLevel].used || 0) + 1
@@ -118,10 +123,20 @@ export function unprepareSpell(prepId: string) {
   CombatState.updatePCBatch((freshPc: any) => {
     const prep = freshPc.preparedSpells?.find((s: any) => s.id === prepId);
     if (prep) {
-      if (prep.isUsed) {
+      if (prep.isUsed && !prep.isDomain) {
         const spell = findSpell(freshPc, prep.spellKey);
-        if (spell && freshPc.spellSlots?.[spell.level]) {
-          freshPc.spellSlots[spell.level].used = Math.max(0, (freshPc.spellSlots[spell.level].used || 0) - 1);
+        const metamagicAdjustment = (prep.metamagic || []).reduce(
+          (sum: number, fId: string) => sum + (METAMAGIC_COSTS[fId] || 0),
+          0
+        );
+        const slotLvl =
+          prep.preparedLevel !== undefined
+            ? prep.preparedLevel
+            : spell
+            ? spell.level + metamagicAdjustment
+            : undefined;
+        if (slotLvl !== undefined && freshPc.spellSlots?.[slotLvl]) {
+          freshPc.spellSlots[slotLvl].used = Math.max(0, (freshPc.spellSlots[slotLvl].used || 0) - 1);
         }
       }
       freshPc.preparedSpells = freshPc.preparedSpells.filter((s: any) => s.id !== prepId);

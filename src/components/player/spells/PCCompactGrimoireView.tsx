@@ -181,10 +181,7 @@ export const PCCompactGrimoireView: React.FC<PCCompactGrimoireViewProps> = ({
 
       const slot = pc.spellSlots?.[lvl] || { max: 0, used: 0 };
       const maxSlots = slot.max || 0;
-      const usedSlots = slot.used || 0;
-      const remainingSlots = Math.max(0, maxSlots - usedSlots);
-      totalMaxSlots += maxSlots;
-      totalRemainingSlots += remainingSlots;
+      let usedSlots = slot.used || 0;
 
       let activePrepCount = 0;
       let spentPrepCount = 0;
@@ -200,11 +197,18 @@ export const PCCompactGrimoireView: React.FC<PCCompactGrimoireViewProps> = ({
         const spentPreps = levelPreps.filter((p: any) => p.isUsed);
         activePrepCount = activePreps.length;
         spentPrepCount = spentPreps.length;
+        const spentRegularCount = spentPreps.filter((p: any) => !p.isDomain).length;
         const regularPreparedCount =
-          activePreps.filter((p: any) => !p.isDomain).length +
-          spentPreps.filter((p: any) => !p.isDomain).length;
+          activePreps.filter((p: any) => !p.isDomain).length + spentRegularCount;
         emptySlots = Math.max(0, maxSlots - regularPreparedCount);
+        if (!hasSpontaneous) {
+          usedSlots = spentRegularCount;
+        }
       }
+
+      const remainingSlots = Math.max(0, maxSlots - usedSlots);
+      totalMaxSlots += maxSlots;
+      totalRemainingSlots += remainingSlots;
 
       stats[lvl] = {
         count: countAtLvl,

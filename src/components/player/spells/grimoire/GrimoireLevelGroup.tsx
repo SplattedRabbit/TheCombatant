@@ -42,8 +42,7 @@ export const GrimoireLevelGroup: React.FC<GrimoireLevelGroupProps> = ({
   onOpenCompendium,
 }) => {
   const max = pc.spellSlots?.[lvl]?.max || 0;
-  const used = pc.spellSlots?.[lvl]?.used || 0;
-  const remaining = Math.max(0, max - used);
+  const rawUsed = pc.spellSlots?.[lvl]?.used || 0;
 
   const preparedSpells: any[] = Array.isArray(pc.preparedSpells) ? pc.preparedSpells : [];
   const learnedSpells: any[] = Array.isArray(pc.learnedSpells) ? pc.learnedSpells : [];
@@ -115,9 +114,12 @@ export const GrimoireLevelGroup: React.FC<GrimoireLevelGroupProps> = ({
     return null;
   }
 
-  // Calculate empty slots for prepared casters (excluding domain spells which do not consume normal slots)
-  const regularPreparedCount = activeLevelSpells.filter((p: any) => !p.isDomain).length + spentLevelSpells.filter((p: any) => !p.isDomain).length;
+  // Calculate empty slots & true remaining slots for prepared casters (excluding domain spells which do not consume normal slots)
+  const spentRegularCount = spentLevelSpells.filter((p: any) => !p.isDomain).length;
+  const regularPreparedCount = activeLevelSpells.filter((p: any) => !p.isDomain).length + spentRegularCount;
   const emptySlotCount = hasPrepared && !searchQuery ? Math.max(0, max - regularPreparedCount) : 0;
+  const effectiveUsed = hasPrepared && !hasSpontaneous ? spentRegularCount : rawUsed;
+  const remaining = Math.max(0, max - effectiveUsed);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', marginBottom: '3px' }}>
