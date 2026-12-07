@@ -269,7 +269,7 @@ Das Projekt nutzt bewusst nur **5 zentrale Markdown-Dokumente**, um Redundanzen 
 
 1. **Navigation vor Suche:** Zuerst `AGENT.md` §3 (Feature-Index) & §4 (State-API) prüfen, statt das gesamte 420+-Dateien-Repo blind zu durchsuchen.
 2. **Header-First-Read:** Bei größeren Dateien (`> 150` Zeilen) zuerst nur Zeilen `1–15` (`@module`-Header) lesen, um `@exports`, `@depends` und `@notHere` zu prüfen.
-3. **Gezielte Ausschnitte statt Voll-Reads:** Große Dateien (`js/data/*` bis ~1.440Z, `src/types/core-modules.d.ts` ~675Z, `SupabaseStorageAdapter.ts` ~710Z) **niemals komplett laden** — per Textsuche (`Select-String` / `rg`) lokalisieren und nur den relevanten Bereich lesen.
+3. **Gezielte Ausschnitte statt Voll-Reads:** Große Dateien (`js/data/*` bis ~1.440Z, `SupabaseStorageAdapter.ts` ~710Z) **niemals komplett laden** — per Textsuche (`Select-String` / `rg`) lokalisieren und nur den relevanten Bereich lesen. Für Core-Typen gezielt das passende Schicht-Modul (`src/types/core-state.d.ts`, `core-rules.d.ts`, `core-models.d.ts`, `core-data.d.ts`, `core-ui.d.ts`) statt der Fassade `core-modules.d.ts` öffnen.
 4. **Zentrale Helper nutzen (keine Duplikate):** Immer `isHostSession`, `isBuffTargetingCombatant`, `isClassSkillForClass`, `normalizeFeatsList` und `isShieldItem` importieren statt lokal nachzubauen.
 
 ### 8.1 Datei-Header
