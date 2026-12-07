@@ -42,24 +42,24 @@ export const Step4Review: React.FC<Step4ReviewProps> = ({
       const def = (SKILLS_REGISTRY as any)[key];
       return {
         key,
-        name: def?.name || def?.nameEn || def?.nameDe || key,
+        name: def?.name || key,
         points: String(pts),
       };
     });
 
   const chosenFeats = normalizeFeatsList(currentConfig.feats).map((fid) => {
     const feat = (CombatFeats.REGISTRY as any)[fid];
-    return feat ? (feat.name || feat.nameEn || feat.nameDe || fid) : fid;
+    return feat ? (feat.name || fid) : fid;
   });
 
   const chosenSkillTricks = (currentConfig.skillTricks || []).map((tKey: string) => {
     const trick = (SKILL_TRICKS_REGISTRY as any)[tKey];
-    return trick ? (trick.name || trick.nameEn || trick.nameDe || tKey) : tKey;
+    return trick ? (trick.name || tKey) : tKey;
   });
 
   const chosenACFs = (currentConfig.acfs || []).map((aId: string) => {
     const acf = getACF(aId);
-    return acf ? (acf.name || acf.nameEn || acf.nameDe || aId) : aId;
+    return acf ? (acf.name || aId) : aId;
   });
 
   return (
@@ -187,7 +187,7 @@ export const Step4Review: React.FC<Step4ReviewProps> = ({
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', marginTop: '4px' }}>
                 {currentConfig.spells.map((sKey: string) => {
                   const sp = (CombatSpells.REGISTRY as any)?.[sKey];
-                  const name = sp?.nameDe || sp?.name || sp?.nameEn || sKey;
+                  const name = sp?.name || sKey;
                   return (
                     <span
                       key={sKey}

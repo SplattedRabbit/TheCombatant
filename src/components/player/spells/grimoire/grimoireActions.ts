@@ -87,7 +87,7 @@ export function castPreparedSpell(pc: any, prepId: string) {
           'Spell Cast! ✨',
           `<div style="font-family:var(--font-body); font-size:10px; text-align:left; color:var(--ink); line-height:1.35;">
             <div style="border-bottom: 0.5px solid var(--pb); padding-bottom: 2px; margin-bottom: 4px; font-weight: bold; text-align: center; font-family:var(--font-title); color: var(--red); font-size: 11px;">
-              ${pc.name} casts: ${spell.name || spell.nameEn}!
+              ${pc.name} casts: ${spell.name}!
             </div>
             • <strong>School:</strong> ${spell.school}<br>
             • <strong>Level:</strong> Level ${spell.level}<br>

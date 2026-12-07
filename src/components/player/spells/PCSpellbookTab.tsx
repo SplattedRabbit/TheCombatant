@@ -29,7 +29,7 @@ export const findSpell = (pc: any, key: string) => {
     return CombatSpells.REGISTRY[key];
   }
   if (Array.isArray(pc.customSpells)) {
-    const found = pc.customSpells.find((s: any) => s.id === key || s.nameDe === key || s.nameEn === key);
+    const found = pc.customSpells.find((s: any) => s.id === key || s.name === key || s.name === key);
     if (found) return found;
   }
   return null;
@@ -215,8 +215,8 @@ export const PCSpellbookTab: React.FC<PCSpellbookTabProps> = ({ pc }) => {
 
   sortedSpells.sort((a, b) => {
     if (a.level !== b.level) return a.level - b.level;
-    const nameA = a.name || a.nameEn || '';
-    const nameB = b.name || b.nameEn || '';
+    const nameA = a.name || '';
+    const nameB = b.name || '';
     return nameA.localeCompare(nameB);
   });
 
@@ -390,9 +390,9 @@ export const PCSpellbookTab: React.FC<PCSpellbookTabProps> = ({ pc }) => {
                         <span
                           onClick={() => handleSpellDetails(s, s.id)}
                           style={{ fontWeight: 600, cursor: 'pointer', color: 'var(--red)', fontFamily: 'var(--font-body)', fontSize: '10px', flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginRight: '4px' }}
-                          title={`${s.name || s.nameEn} (${s.school})`}
+                          title={`${s.name} (${s.school})`}
                         >
-                          📜 {s.name || s.nameEn} <span style={{ fontSize: '8px', fontWeight: 'normal', color: 'var(--inkl)', fontStyle: 'italic' }}>({s.school})</span>
+                          📜 {s.name} <span style={{ fontSize: '8px', fontWeight: 'normal', color: 'var(--inkl)', fontStyle: 'italic' }}>({s.school})</span>
                         </span>
                         <div style={{ display: 'flex', gap: '3px', alignItems: 'center', flexShrink: 0, position: 'relative', zIndex: 1 }}>
                           {hasPrepared && (

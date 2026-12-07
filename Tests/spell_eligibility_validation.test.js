@@ -22,7 +22,7 @@ test('Spell Eligibility - Non-caster character is not eligible for any spell', (
 
   const fireball = {
     id: 'fireball',
-    nameEn: 'Fireball',
+    name: 'Fireball',
     school: 'Evocation',
     classLevels: [{ class: 'sorcerer', level: 3 }, { class: 'wizard', level: 3 }]
   };
@@ -42,21 +42,21 @@ test('Spell Eligibility - Cleric cannot learn Sorc/Wiz-exclusive spells', () => 
 
   const arcaneTurmoil = {
     id: 'arcane_turmoil',
-    nameEn: 'Arcane Turmoil',
+    name: 'Arcane Turmoil',
     school: 'Abjuration',
     classLevels: [{ class: 'sorcerer', level: 2 }, { class: 'wizard', level: 2 }]
   };
 
   const dimensionHop = {
     id: 'dimension_hop',
-    nameEn: 'Dimension Hop',
+    name: 'Dimension Hop',
     school: 'Conjuration',
     classLevels: [{ class: 'sorcerer', level: 2 }, { class: 'wizard', level: 2 }]
   };
 
   const cureModerateWounds = {
     id: 'cure_moderate_wounds',
-    nameEn: 'Cure Moderate Wounds',
+    name: 'Cure Moderate Wounds',
     school: 'Conjuration (Healing)',
     classLevels: [{ class: 'cleric', level: 2 }]
   };
@@ -86,21 +86,21 @@ test('Spell Eligibility - Wizard cannot learn Cleric/Druid spells or prohibited 
 
   const animateDead = {
     id: 'animate_dead',
-    nameEn: 'Animate Dead',
+    name: 'Animate Dead',
     school: 'Nekromantie',
     classLevels: [{ class: 'cleric', level: 3 }, { class: 'wizard', level: 4 }]
   };
 
   const cureLightWounds = {
     id: 'cure_light_wounds',
-    nameEn: 'Cure Light Wounds',
+    name: 'Cure Light Wounds',
     school: 'Conjuration (Healing)',
     classLevels: [{ class: 'cleric', level: 1 }, { class: 'druid', level: 1 }]
   };
 
   const fireball = {
     id: 'fireball',
-    nameEn: 'Fireball',
+    name: 'Fireball',
     school: 'Evocation',
     classLevels: [{ class: 'sorcerer', level: 3 }, { class: 'wizard', level: 3 }]
   };
@@ -133,7 +133,7 @@ test('Spell Eligibility - Spell level exceeding maximum caster level is blocked'
 
   const fireball = {
     id: 'fireball',
-    nameEn: 'Fireball',
+    name: 'Fireball',
     school: 'Evocation',
     classLevels: [{ class: 'sorcerer', level: 3 }, { class: 'wizard', level: 3 }]
   };

@@ -198,16 +198,15 @@ Format: `dnd-combatsheet-vX.Y.Z-cache-vN`
 
 ## 6.4 ARPG Tactical Loadout Grid (5-Zonen-Standard)
 
-Die 4 taktischen Slots im Combat-Tab (`MainHandSlot.tsx`, `OffHandSlot.tsx`, `ArmorSlot.tsx`, `StrikeAbilitySlot.tsx`) unterliegen einem strikten 5-Zonen-Raster zur Vermeidung von Deadspace und vertikalem Springen:
+Die 3 aktiven taktischen Slots im Combat-Tab (`MainHandSlot.tsx`, `OffHandSlot.tsx`, `StrikeAbilitySlot.tsx`) unterliegen einem strikten 5-Zonen-Raster zur Vermeidung von Deadspace und vertikalem Springen *(passive Körperrüstung wird in `ArmoryTab.tsx` / `PaperdollPanel.tsx` verwaltet)*:
 1. **Zone 1 (Header):** Einheitliches Slot-Label in Versalien (`var(--font-title)`, 6.5–7px) mit Schnell-Ablage (`✕`).
-2. **Zone 2 (Titel):** Durchgehend `var(--font-title)` (Cinzel serif, 9.5px, bold, `var(--red)`). Niemals gemischte Fonts zwischen Waffen und Rüstung.
-3. **Zone 3 (Badges):** Kompakte Eigenschafts-Pills (Schaden/Crit, AC/Shield, Strike-Typ).
-4. **Zone 4 (Mitte):** Einzeilige taktische Kurzübersicht (Iterativ-Angriffe, ACP/Fail, Speed/MaxDex). Keine schweren Mehrspalten-Tabellen, die benachbarte Kacheln vertikal verzerren.
+2. **Zone 2 (Titel):** Durchgehend `var(--font-title)` (Cinzel serif, 9.5px, bold, `var(--red)`). Niemals gemischte Fonts zwischen Waffen und Schild/Strikes.
+3. **Zone 3 (Badges):** Kompakte Eigenschafts-Pills (Schaden/Crit, Shield AC, Strike-Typ).
+4. **Zone 4 (Mitte):** Einzeilige taktische Kurzübersicht (Iterativ-Angriffe, ACP/Fail). Keine schweren Mehrspalten-Tabellen, die benachbarte Kacheln vertikal verzerren.
 5. **Zone 5 (Aktionsleiste):** Alle Buttons und Statusanzeigen schließen auf einer exakt ausgerichteten **18px-Basislinie** ab.
 - **Leere Slot-Navigation:**
   - Main Hand (leer): Klick aktiviert sofort das Waffen-Arsenal.
   - Off-Hand (leer): Zwei getrennte Schnell-Buttons: `[🛡️ Shield]` (Armor & Shields) und `[⚔️ Weapon]` (Weapons).
-  - Body Armor (leer): Klick aktiviert sofort das Rüstungs-Arsenal.
   - Class Ability (leer): Hat eine Klasse keine Strike-Features (z. B. reiner Kleriker), rendert die Kachel eine ruhige Leerdarstellung (`🎯 Class Ability` • `No class attacks available`) **ohne** redundante Standard-Angriffsbuttons.
 
 ---
@@ -319,7 +318,7 @@ An **nicht-offensichtlichen Stellen** (Feature-Logik in generischer Datei, Cross
 ### 9.1 UI-Komponenten (`src/components/`) — Harter Standard
 | Größe | Bedeutung | Status |
 |---|---|---|
-| **<= 450Z** | **Harter Standard für alle UI-Komponenten in `src/components/`** | **100% eingehalten** (Ausnahme nur statische Daten-Registry `phbCoreMartial.ts` mit 466Z) |
+| **<= 450Z** | **Harter Standard für alle UI-Komponenten in `src/components/`** | **Weitgehend eingehalten** (5 Bestandskomponenten bei 454–471Z in `Planned_Features.md` §2.3 + statische Daten-Registry `phbCoreMartial.ts` mit 466Z) |
 | < 300Z | Ideal — modular, lesbar ohne Scroll, agent-freundlich. | Standard für extrahierte Subviews |
 | > 450Z | **Unzulässig:** Sofort in Domain-Subkomponenten im passenden Subfolder aufteilen. | — |
 

@@ -136,7 +136,7 @@ export const BackpackGrid: React.FC<BackpackGridProps> = ({
           </div>
         ) : (
           filteredEntries.map(({ item, idx }: { item: any; idx: number }) => {
-            const slotDef = (ITEM_SLOTS as any)[item.slot] || { icon: '🎒', nameEn: item.slot || 'Slotless' };
+            const slotDef = (ITEM_SLOTS as any)[item.slot] || { icon: '🎒', name: item.slot || 'Slotless' };
             const rawEffects = Array.isArray(item.effects) ? item.effects : [];
             const activeEffects = rawEffects.filter((e: any) => (parseInt(e.value) || 0) !== 0);
 
@@ -162,7 +162,7 @@ export const BackpackGrid: React.FC<BackpackGridProps> = ({
                       {item.name || 'Item'}
                     </span>
                     <span style={{ fontSize: '7.5px', background: 'rgba(0,0,0,0.05)', color: 'var(--inkm)', padding: '0 3px', borderRadius: '2px' }}>
-                      {slotDef.nameEn}
+                      {slotDef.name}
                     </span>
                   </div>
 

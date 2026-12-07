@@ -332,7 +332,7 @@ export function usePCItemAction(itemIdx, customHealAmount) {
     if (!isAlreadyActive) {
       const classBuff = CLASS_BUFFS.find(b => b.key === buffKey);
       const spell = CombatSpells.REGISTRY?.[buffKey];
-      const buffDisplayName = classBuff?.name || spell?.nameEn || spell?.nameDe || buffKey.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+      const buffDisplayName = classBuff?.name || spell?.name || buffKey.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
 
       pc.activeBuffs.push({
         id: 'item_buff_' + Date.now(),

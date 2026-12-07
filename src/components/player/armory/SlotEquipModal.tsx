@@ -27,7 +27,7 @@ export const SlotEquipModal: React.FC<SlotEquipModalProps> = ({
   const [search, setSearch] = useState('');
   const [selectedTiers, setSelectedTiers] = useState<Record<string, string>>({});
 
-  const slotDef = (ITEM_SLOTS as any)[slotKey] || { nameEn: slotKey, icon: '🎒' };
+  const slotDef = (ITEM_SLOTS as any)[slotKey] || { name: slotKey, icon: '🎒' };
   const items = Array.isArray(pc.items) ? pc.items : [];
 
   // 1. Matching backpack items
@@ -82,7 +82,7 @@ export const SlotEquipModal: React.FC<SlotEquipModalProps> = ({
       CombatState.togglePCArmorEquip(aIdx);
       onClose();
       if (onFeedback) {
-        onFeedback(`⚡ ${candidate.item?.name || 'Armor'} equipped to ${slotDef.nameEn}.`);
+        onFeedback(`⚡ ${candidate.item?.name || 'Armor'} equipped to ${slotDef.name}.`);
       }
       return;
     }
@@ -91,7 +91,7 @@ export const SlotEquipModal: React.FC<SlotEquipModalProps> = ({
     CombatState.equipPCItem(idx, slotKey);
     onClose();
     if (onFeedback && item) {
-      onFeedback(`⚡ ${item.name} equipped to ${slotDef.nameEn}.`);
+      onFeedback(`⚡ ${item.name} equipped to ${slotDef.name}.`);
     }
   };
 
@@ -100,8 +100,8 @@ export const SlotEquipModal: React.FC<SlotEquipModalProps> = ({
     onClose();
     if (onFeedback) {
       const preset = (MAGIC_ITEMS_REGISTRY as any)[presetKey];
-      const name = preset?.nameEn || preset?.name || 'Item';
-      onFeedback(`⚡ ${name} equipped to ${slotDef.nameEn}.`);
+      const name = preset?.name || 'Item';
+      onFeedback(`⚡ ${name} equipped to ${slotDef.name}.`);
     }
   };
 
@@ -113,7 +113,7 @@ export const SlotEquipModal: React.FC<SlotEquipModalProps> = ({
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span style={{ fontSize: '18px' }}>{slotDef.icon}</span>
             <span style={{ fontFamily: 'var(--font-title)', fontSize: '15px', fontWeight: 'bold', color: 'var(--red)', letterSpacing: '0.02em' }}>
-              Equip Slot: {slotDef.nameEn}
+              Equip Slot: {slotDef.name}
             </span>
           </div>
           <button
@@ -137,7 +137,7 @@ export const SlotEquipModal: React.FC<SlotEquipModalProps> = ({
         {/* Search */}
         <input
           type="text"
-          placeholder={`Search ${slotDef.nameEn} items...`}
+          placeholder={`Search ${slotDef.name} items...`}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="cinput"

@@ -29,10 +29,10 @@ export function cleanProhibitedSpells(pc) {
   pc.learnedSpells.forEach(key => {
     const spell = findSpell(pc, key);
     if (spell) {
-      const schoolCode = getSpellSchoolCode(spell.school, spell.id, spell.nameDe || spell.nameEn);
+      const schoolCode = getSpellSchoolCode(spell.school, spell.id, spell.name);
       if (schoolCode && schoolCode !== 'univ') {
         if (schoolCode === prob1 || schoolCode === prob2) {
-          removedNames.push(spell.nameDe || spell.nameEn || key);
+          removedNames.push(spell.name || key);
           return;
         }
       }

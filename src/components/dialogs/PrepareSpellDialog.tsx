@@ -11,7 +11,7 @@ function findSpell(pc: any, key: string) {
     return CombatSpells.REGISTRY[key];
   }
   if (Array.isArray(pc.customSpells)) {
-    const found = pc.customSpells.find((s: any) => s.id === key || s.nameDe === key || s.nameEn === key);
+    const found = pc.customSpells.find((s: any) => s.id === key || s.name === key || s.name === key);
     if (found) return found;
   }
   return null;
@@ -60,8 +60,8 @@ export const PrepareSpellDialog: React.FC<PrepareSpellDialogProps> = ({
       const lvlA = SpellSlotCalculator.getAdjustedSpellLevel(a, [], pc);
       const lvlB = SpellSlotCalculator.getAdjustedSpellLevel(b, [], pc);
       if (lvlA !== lvlB) return lvlA - lvlB;
-      const nameA = a.name || a.nameEn || '';
-      const nameB = b.name || b.nameEn || '';
+      const nameA = a.name || '';
+      const nameB = b.name || '';
       return nameA.localeCompare(nameB);
     });
 
@@ -89,7 +89,7 @@ export const PrepareSpellDialog: React.FC<PrepareSpellDialogProps> = ({
   const isWizard = pc.classes && pc.classes.some((c: any) => c.classType === 'wizard');
   const wizardSpecialization = pc.wizardSpecialization || 'none';
   const hasSpecSlot = isWizard && wizardSpecialization !== 'none';
-  const schoolCode = getSpellSchoolCode(spell.school, spell.id, spell.name || spell.nameEn);
+  const schoolCode = getSpellSchoolCode(spell.school, spell.id, spell.name);
 
   const metamagicFeats = [
     { id: 'extend_spell', label: 'Extend Spell (+1 Level)', cost: 1, name: 'Extended' },
@@ -140,11 +140,11 @@ export const PrepareSpellDialog: React.FC<PrepareSpellDialogProps> = ({
     const currentPrepsCount = SpellSlotCalculator.countPreparedSpellsAtLevel(pc, finalLevel);
 
     if (maxSlots === 0) {
-      showCustomConfirm("No Slots!", `You have no spell slots of level ${finalLevel}. Do you want to prepare "${spell.name || spell.nameEn}" anyway?`, () => {
+      showCustomConfirm("No Slots!", `You have no spell slots of level ${finalLevel}. Do you want to prepare "${spell.name}" anyway?`, () => {
         performPrep();
       });
     } else if (currentPrepsCount >= maxSlots) {
-      showCustomConfirm("All Slots Filled!", `You have already filled ${currentPrepsCount} out of ${maxSlots} slots of level ${finalLevel}. Do you want to prepare "${spell.name || spell.nameEn}" anyway?`, () => {
+      showCustomConfirm("All Slots Filled!", `You have already filled ${currentPrepsCount} out of ${maxSlots} slots of level ${finalLevel}. Do you want to prepare "${spell.name}" anyway?`, () => {
         performPrep();
       });
     } else {
@@ -210,13 +210,13 @@ export const PrepareSpellDialog: React.FC<PrepareSpellDialogProps> = ({
                 const sLvl = SpellSlotCalculator.getAdjustedSpellLevel(s, [], pc);
                 return (
                   <option key={s.id || s.spellKey} value={s.id || s.spellKey}>
-                    {s.name || s.nameEn} (Lvl {sLvl} - {s.school})
+                    {s.name} (Lvl {sLvl} - {s.school})
                   </option>
                 );
               })}
             </select>
           ) : (
-            <>{spell.name || spell.nameEn} <span style={{ fontSize: '8px', fontWeight: 'normal', color: 'var(--inkl)', fontStyle: 'italic' }}>({spell.school})</span></>
+            <>{spell.name} <span style={{ fontSize: '8px', fontWeight: 'normal', color: 'var(--inkl)', fontStyle: 'italic' }}>({spell.school})</span></>
           )}
         </div>
         <div style={{ fontSize: '8px', color: 'var(--inkl)', textAlign: 'center', marginBottom: '10px' }}>

@@ -81,7 +81,7 @@ export const WizardFeatRow: React.FC<WizardFeatRowProps> = ({
   const hasChildren = childCount > 0;
   const isExpanded = expandedParents.has(feat.id);
   const parentFeatDef = feat.parent ? CombatFeats.REGISTRY[feat.parent] : null;
-  const parentName = parentFeatDef ? (parentFeatDef.nameEn || parentFeatDef.nameDe || parentFeatDef.name) : feat.parent;
+  const parentName = parentFeatDef ? (parentFeatDef.name) : feat.parent;
 
   let borderStyle = '0.5px dashed rgba(140, 130, 120, 0.35)';
   let borderLeftStyle = '2.5px solid rgba(140, 130, 120, 0.4)';
@@ -189,7 +189,7 @@ export const WizardFeatRow: React.FC<WizardFeatRowProps> = ({
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', minWidth: 0, gap: '4px', flexWrap: 'wrap' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '5px', minWidth: 0 }}>
               <strong style={{ fontFamily: 'var(--font-title)', fontSize: '11px', color: titleColor, whiteSpace: 'nowrap' }}>
-                {feat.name || feat.nameEn || feat.nameDe || feat.id}
+                {feat.name || feat.id}
               </strong>
               {totemKey && isTotemFeat(feat, totemKey) && (
                 <span
@@ -248,7 +248,7 @@ export const WizardFeatRow: React.FC<WizardFeatRowProps> = ({
           </div>
 
           <div style={{ fontFamily: 'var(--font-body)', fontSize: '10px', color: isEligible || isAlreadyLearned || isAlreadySelected ? 'var(--inkm)' : 'var(--inkl)', lineHeight: 1.3, marginTop: '2px' }}>
-            {feat.benefit || feat.benefitRaw || feat.benefitEn || feat.benefitDe || feat.description}
+            {feat.benefit || feat.description}
           </div>
 
           {feat.prereqs && feat.prereqs.length > 0 && (

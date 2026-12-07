@@ -8,7 +8,7 @@
 import type { CharacterSummary, CharacterCreateInput, CharacterFilterOptions } from '../../types/character.ts';
 import { storageService } from '../storage/StorageService.ts';
 import { generateUUID } from '../../utils/uuid.ts';
-import { applyLoadedState, getState, StateEvents, getActivePC, setLocalPCId } from '../../../js/state.js';
+import { applyLoadedState, migrateLoadedState, getState, StateEvents, getActivePC, setLocalPCId } from '../../../js/state.js';
 import { createInitialState, createCombatant } from '../../../js/models/model-core.js';
 import { broadcastActivePC } from '../network/RealtimeSyncBridge.ts';
 // @ts-ignore - legacy JS imports without declaration files
@@ -262,6 +262,7 @@ export class CharacterService {
     const newPcId = 'pc-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
 
     const cleanState = JSON.parse(JSON.stringify(stateData));
+    migrateLoadedState(cleanState);
     const targetPC = (cleanState.combatants || []).find((c: any) => c.type === 'p') || cleanState.combatants?.[0];
     if (targetPC) {
       targetPC.id = newPcId;

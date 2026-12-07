@@ -32,7 +32,7 @@ export const OffHandShieldView: React.FC<OffHandShieldViewProps> = ({
   handleRollDamage,
 }) => {
   const typeDef = ARMOR_REGISTRY[sh.type] || {};
-  const baseName = sh.name || typeDef.nameEn || typeDef.name || 'Shield';
+  const baseName = sh.name || typeDef.name || 'Shield';
   const totalAC = (sh.armorBonus !== undefined ? sh.armorBonus : (typeDef.armorBonus || 0)) + (parseInt(sh.enhancement) || 0);
   const maxDex = sh.maxDex !== undefined ? sh.maxDex : typeDef.maxDex;
   const checkPenalty = sh.checkPenalty !== undefined ? sh.checkPenalty : (typeDef.checkPenalty || 0);

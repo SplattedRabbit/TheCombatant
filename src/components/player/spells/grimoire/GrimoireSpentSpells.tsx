@@ -24,7 +24,7 @@ export const GrimoireSpentSpells: React.FC<GrimoireSpentSpellsProps> = ({
     <div style={{ display: 'flex', gap: '2px', flexWrap: 'wrap', padding: '1px 2px' }}>
       {spentSpells.map((item: any) => {
         const sp = findSpell(pc, item.spellKey);
-        const sName = sp?.name || sp?.nameEn || item.spellKey;
+        const sName = sp?.name || item.spellKey;
         return (
           <span
             key={item.id}

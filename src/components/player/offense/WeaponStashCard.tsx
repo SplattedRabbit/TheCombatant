@@ -36,7 +36,7 @@ export const WeaponStashCard: React.FC<WeaponStashCardProps> = ({
   const [isEditorOpen, setIsEditorOpen] = useState(false);
   const rStyle = getRarityStyle(w.enhancement);
   const typeDef = WeaponRegistry[w.type] || {};
-  const typeName = typeDef.nameEn || typeDef.name || w.type || 'Weapon';
+  const typeName = typeDef.name || w.type || 'Weapon';
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1px' }}>

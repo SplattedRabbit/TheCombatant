@@ -24,14 +24,14 @@ export const SkillTricksSubPanel: React.FC<SkillTricksSubPanelProps> = ({ pc }) 
   const filteredTricks = useMemo(() => {
     return Object.values(SKILL_TRICKS_REGISTRY).filter((trick: any) => {
       const q = tricksSearchQuery.toLowerCase().trim();
-      const name = trick.nameEn || trick.name || trick.nameDe || '';
+      const name = trick.name || '';
       const matchesQuery =
         name.toLowerCase().includes(q) ||
         trick.key.includes(q);
       const matchesCategory =
         tricksFilterCategory === 'all' || trick.category === tricksFilterCategory;
       return matchesQuery && matchesCategory;
-    }).sort((a: any, b: any) => (a.nameEn || a.name || a.nameDe || '').localeCompare(b.nameEn || b.name || b.nameDe || ''));
+    }).sort((a: any, b: any) => (a.name || '').localeCompare(b.name || ''));
   }, [tricksSearchQuery, tricksFilterCategory]);
 
   return (
@@ -115,7 +115,7 @@ export const SkillTricksSubPanel: React.FC<SkillTricksSubPanelProps> = ({ pc }) 
                   onClick={() => setSelectedTrick({ ...trickDef, isLearned: true, isBonus })}
                 >
                   <span style={{ fontWeight: 'bold', color: '#245e28' }}>
-                    {trickDef.nameEn || trickDef.name || trickDef.nameDe}
+                    {trickDef.name}
                   </span>
                   {isBonus && (
                     <span style={{ fontSize: '6.5px', color: '#2e7d32', fontWeight: 'bold' }}>
@@ -277,7 +277,7 @@ export const SkillTricksSubPanel: React.FC<SkillTricksSubPanelProps> = ({ pc }) 
                     whiteSpace: 'nowrap',
                   }}
                 >
-                  {trick.nameEn || trick.name || trick.nameDe}
+                  {trick.name}
                 </span>
                 <span style={{ fontSize: '6.5px', color: met || isLearned ? 'var(--inkm)' : 'var(--inkl)' }}>
                   {trick.category.toUpperCase()}

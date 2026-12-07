@@ -160,7 +160,7 @@ export const DMStashTab: React.FC<DMStashTabProps> = ({ state }) => {
                 filteredWeapons.map((w) => {
                   const originalIdx = weapons.indexOf(w);
                   const typeDef = (WeaponRegistry as any)[w.type] || {};
-                  const typeName = typeDef.nameEn || typeDef.name || w.type || 'Weapon';
+                  const typeName = typeDef.name || w.type || 'Weapon';
 
                   return (
                     <div key={w.id || originalIdx} style={cardItemStyle}>
@@ -248,7 +248,7 @@ export const DMStashTab: React.FC<DMStashTabProps> = ({ state }) => {
                 filteredArmors.map((a) => {
                   const originalIdx = armors.indexOf(a);
                   const typeDef = (ARMOR_REGISTRY as any)[a.type || a.presetKey] || {};
-                  const typeName = typeDef.nameEn || typeDef.name || a.type || 'Armor';
+                  const typeName = typeDef.name || a.type || 'Armor';
                   const acBonus = (a.armorBonus !== undefined ? a.armorBonus : (typeDef.armorBonus || 0)) + (parseInt(a.enhancement || a.magicBonus) || 0);
 
                   return (

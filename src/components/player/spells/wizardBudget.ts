@@ -115,7 +115,7 @@ export function computeWizardBudget(
     if (wizCL < unlockLevel) {
       return {
         allowed: false,
-        reason: `Zaubergrad ${level} wird erst ab Zaubererstufe ${unlockLevel} freigeschaltet (aktuell: ${wizCL}).`,
+        reason: `Spell level ${level} unlocks at Wizard caster level ${unlockLevel} (current: ${wizCL}).`,
       };
     }
     const cap = perLevelCaps[level] ?? 0;
@@ -123,13 +123,13 @@ export function computeWizardBudget(
     if (used >= cap) {
       return {
         allowed: false,
-        reason: `Limit für Grad ${level} erreicht (${used}/${cap} Zauber aus Levelups erlaubt).`,
+        reason: `Level ${level} spellbook limit reached (${used}/${cap} spells from level-ups allowed).`,
       };
     }
     if (currentNonCantrip >= maxFromLevelUps) {
       return {
         allowed: false,
-        reason: `Gesamtbudget für Zauber erreicht (${currentNonCantrip}/${maxFromLevelUps} Zauber aus Levelups).`,
+        reason: `Total spellbook budget reached (${currentNonCantrip}/${maxFromLevelUps} spells from level-ups).`,
       };
     }
     return { allowed: true };

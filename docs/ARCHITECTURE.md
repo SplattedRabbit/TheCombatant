@@ -151,8 +151,8 @@ graph TD
 
 ### Tier 2: Storage & Service Layer (`src/services/storage/`, `src/services/character/`, `src/services/campaign/`)
 - **Local-First Architecture:** State is saved synchronously to `LocalStorageAdapter`.
-- **Supabase Cloud Sync:** `SupabaseStorageAdapter` buffers state locally and debounces cloud saves (800ms window) with automatic offline recovery.
-- **Strict Identity & Roster Isolation:** Multiplayer client sessions lock onto `localPCId` (`dd_local_pc_id`) and `activeCharacterId` so foreign party members never overwrite the local player's roster entry.
+- **Supabase Cloud Sync:** `SupabaseStorageAdapter` coordinates `DebouncedSaveQueue.ts` (800ms debounce + optimistic locking), `CharacterCloudRepo.ts`, and `CampaignCloudRepo.ts` with automatic offline recovery.
+- **Strict Identity & Roster Isolation:** Multiplayer client sessions lock onto `localPCId` (`dd_local_pc_id`) and `activeCharacterId` so foreign party members never overwrite the local player's roster entry. `CharacterService` adds a 60s in-memory roster cache and in-flight request pooling.
 
 ### Tier 3: Realtime Communication Layer (`src/services/network/`)
 - Uses low-latency (<30ms) **Supabase Realtime Channels** (`campaign:<inviteCode>`).
@@ -169,10 +169,11 @@ graph TD
   - `js/models/` contains data structures without HTML or rule logic.
   - `js/rules/` contains pure, stateless D&D 3.5e rule functions (receiving state slices like `allCombatants` as explicit parameters rather than importing `CombatState`).
   - `Stat.js` & `ModifierStacking.js` encapsulate RAW bonus stacking (Dodge, Circumstance from distinct sources, and Untyped stack; named bonuses take the maximum).
-- **Token-Optimized Data Facades:**
+- **Token-Optimized Data & Type Facades:**
   - `js/data/magicItems-data.js` → `js/data/magicItems/`
   - `js/rules/RulesData.js` → `js/rules/data/`
   - `js/state/pc/PCEquipment.js` → `js/state/pc/equipment/`
+  - `src/types/core-modules.d.ts` → `core-state.d.ts`, `core-rules.d.ts`, `core-models.d.ts`, `core-data.d.ts`, `core-ui.d.ts`
 
 ---
 
@@ -206,5 +207,5 @@ The test suite is built on a **dual-runner architecture**:
 1. **Tier 1 — Deterministic Domain & Rules Tests (`Tests/*.test.js` via Node.js Test Runner):**
    - Verifies D&D 3.5e RAW math (`attribute_modifiers_raw.test.js`, `modifier_stacking_raw.test.js`, `weapons.test.js`, `armor_shield_dual_equip.test.js`, `saving-throws.test.js`, `skills.test.js`, `feat_prerequisites.test.js`, `wizard.test.js`, `spell_slots.test.js`, `prestigeClassEngine.test.js`, `wildshape.test.js`).
    - Verifies storage adapters, offline resilience, and multiplayer sync isolation (`multiplayer_roster_isolation.test.js`, `sync_protocol_entity_and_merge.test.js`, `storage_*.test.js`).
-2. **Tier 2 — Component & Interaction Invariants (`src/__tests__/*.test.tsx` via Vitest + RTL):**
-   - Verifies real user workflows across `PlayerSheet`, `CharacterWizard`, `LevelUp`, `PrintableCharacterSheet`, `CharacterRosterDialog`, `ACFRestrictions`, `PrestigeGuidance`, and `Modals` (including DOMPurify XSS sanitization via `sanitizeHtml()`).
+2. **Tier 2 — Component, Sync & Storage Invariants (`src/__tests__/*.test.ts(x)` via Vitest + RTL):**
+   - Verifies real user workflows across `PlayerSheet`, `CharacterWizard`, `LevelUp`, `PrintableCharacterSheet`, `CharacterRosterDialog`, `EncounterBuilder`, `ACFRestrictions`, `PrestigeGuidance`, and `Modals`, as well as `SyncProtocol`, `SupabaseStorageAdapter`, `TempHP`, and DOMPurify XSS sanitization (`sanitize.test.ts`).

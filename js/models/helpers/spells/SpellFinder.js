@@ -15,7 +15,7 @@ export function findSpell(pc, key) {
     return CombatSpells.REGISTRY[key];
   }
   if (Array.isArray(pc.customSpells)) {
-    const found = pc.customSpells.find(s => s.id === key || s.nameDe === key);
+    const found = pc.customSpells.find(s => s.id === key || s.name === key);
     if (found) return found;
   }
   return null;

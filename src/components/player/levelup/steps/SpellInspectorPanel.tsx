@@ -40,11 +40,11 @@ export const SpellInspectorPanel: React.FC<SpellInspectorPanelProps> = ({
         <>
           <div style={{ borderBottom: '1px solid var(--pb)', paddingBottom: '6px', marginBottom: '4px' }}>
             <div style={{ fontFamily: 'var(--font-title)', fontSize: '14px', fontWeight: 'bold', color: 'var(--red)' }}>
-              {previewSpell.nameDe || previewSpell.name || previewSpell.nameEn}
+              {previewSpell.name}
             </div>
-            {previewSpell.nameEn && previewSpell.nameEn !== previewSpell.nameDe && (
+            {previewSpell.name && previewSpell.name !== previewSpell.name && (
               <div style={{ fontSize: '10.5px', color: 'var(--inkm)', fontStyle: 'italic' }}>
-                {previewSpell.nameEn}
+                {previewSpell.name}
               </div>
             )}
             <div style={{ fontSize: '10px', color: 'var(--red)', marginTop: '2px', fontWeight: 'bold' }}>

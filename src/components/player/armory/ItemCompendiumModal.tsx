@@ -28,7 +28,7 @@ export const ItemCompendiumModal: React.FC<ItemCompendiumModalProps> = ({
     }
     if (search.trim()) {
       const q = search.toLowerCase();
-      const matchName = (entry.baseName || entry.nameEn || '').toLowerCase().includes(q);
+      const matchName = (entry.baseName || entry.name || '').toLowerCase().includes(q);
       const matchDesc = entry.description && entry.description.toLowerCase().includes(q);
       return matchName || matchDesc;
     }
@@ -147,7 +147,7 @@ export const ItemCompendiumModal: React.FC<ItemCompendiumModalProps> = ({
             filteredConsolidated.map((entry: any) => {
               const activeKey = getEffectivePresetKey(entry);
               const activePreset = MAGIC_ITEMS_REGISTRY[activeKey] || {};
-              const slotInfo = (ITEM_SLOTS as any)[entry.slot] || { icon: '🎒', nameEn: entry.slot };
+              const slotInfo = (ITEM_SLOTS as any)[entry.slot] || { icon: '🎒', name: entry.slot };
               const effects = Array.isArray(activePreset.effects) ? activePreset.effects : [];
 
               return (
@@ -171,7 +171,7 @@ export const ItemCompendiumModal: React.FC<ItemCompendiumModalProps> = ({
                         {activePreset.name || entry.baseName}
                       </span>
                       <span style={{ fontSize: '7.5px', background: 'rgba(200, 169, 110, 0.15)', color: 'var(--inkm)', padding: '0 4px', borderRadius: '2px', fontFamily: 'var(--font-title)' }}>
-                        {isConsumableItem(activePreset) ? 'Consumable' : slotInfo.nameEn}
+                        {isConsumableItem(activePreset) ? 'Consumable' : slotInfo.name}
                       </span>
                     </div>
 

@@ -17,7 +17,7 @@ function findSpell(pc: any, key: string) {
     return CombatSpells.REGISTRY[key];
   }
   if (Array.isArray(pc.customSpells)) {
-    const found = pc.customSpells.find((s: any) => s.id === key || s.nameDe === key);
+    const found = pc.customSpells.find((s: any) => s.id === key || s.name === key);
     if (found) return found;
   }
   return null;
@@ -88,7 +88,7 @@ export const CastSpontaneousSpellDialog: React.FC<CastSpontaneousSpellDialogProp
         showCustomAlert("Spell cast! ✨", `
           <div style="font-family:var(--font-body); font-size:10px; text-align:left; color:var(--ink); line-height:1.35;">
             <div style="border-bottom: 0.5px solid var(--pb); padding-bottom: 2px; margin-bottom: 4px; font-weight: bold; text-align: center; font-family:var(--font-title); color: var(--red); font-size: 11px;">
-              ${pc.name} casts ${spell.name || spell.nameEn}${metaSuffix}!
+              ${pc.name} casts ${spell.name}${metaSuffix}!
             </div>
             • <strong>School:</strong> ${spell.school}<br>
             • <strong>Level:</strong> Level ${finalLevel} (Base ${spell.level})<br>
@@ -108,11 +108,11 @@ export const CastSpontaneousSpellDialog: React.FC<CastSpontaneousSpellDialogProp
     const usedSlots = pc.spellSlots[finalLevel]?.used || 0;
 
     if (maxSlots === 0) {
-      showCustomConfirm("No Slots!", `You have no spell slots of level ${finalLevel}. Do you want to cast "${spell.name || spell.nameEn}" anyway?`, () => {
+      showCustomConfirm("No Slots!", `You have no spell slots of level ${finalLevel}. Do you want to cast "${spell.name}" anyway?`, () => {
         performCast();
       });
     } else if (usedSlots >= maxSlots) {
-      showCustomConfirm("No Free Slots!", `You have expended all spell slots of level ${finalLevel}. Do you want to cast "${spell.name || spell.nameEn}" anyway?`, () => {
+      showCustomConfirm("No Free Slots!", `You have expended all spell slots of level ${finalLevel}. Do you want to cast "${spell.name}" anyway?`, () => {
         performCast();
       });
     } else {
@@ -159,7 +159,7 @@ export const CastSpontaneousSpellDialog: React.FC<CastSpontaneousSpellDialogProp
         <hr style={{ border: 'none', borderTop: '0.5px solid rgba(200, 169, 110, 0.4)', margin: '4px 0 8px' }} />
 
         <div style={{ fontSize: '10px', fontWeight: 'bold', color: 'var(--ink)', marginBottom: '2px', textAlign: 'center' }}>
-          {spell.name || spell.nameEn} <span style={{ fontSize: '8px', fontWeight: 'normal', color: 'var(--inkl)', fontStyle: 'italic' }}>({spell.school})</span>
+          {spell.name} <span style={{ fontSize: '8px', fontWeight: 'normal', color: 'var(--inkl)', fontStyle: 'italic' }}>({spell.school})</span>
         </div>
         <div style={{ fontSize: '8px', color: 'var(--inkl)', textAlign: 'center', marginBottom: '10px' }}>
           Base Level: Level {spell.level}

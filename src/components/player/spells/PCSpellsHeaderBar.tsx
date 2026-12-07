@@ -122,18 +122,18 @@ export const PCSpellsHeaderBar: React.FC<PCSpellsHeaderBarProps> = ({
     if (!quotaStats.wizBudget) return '';
     const wb = quotaStats.wizBudget;
     const lines = [
-      `Zauberbuch (D&D 3.5e RAW):`,
-      `• Gesamt: ${wb.currentNonCantrip} / ${wb.maxFromLevelUps} Zauber (Levelups: 3+INT bei Lvl 1, +2 pro Stufe)`,
-      `• Cantrips: ${wb.currentCantrips} (zählen nicht zum Budget)`,
-      `• Max. Zaubergrad: ${quotaStats.maxWizLvl >= 0 ? quotaStats.maxWizLvl : '-'}`,
-      `--- Aufschlüsselung pro Grad ---`,
+      `Spellbook (D&D 3.5e RAW):`,
+      `• Total: ${wb.currentNonCantrip} / ${wb.maxFromLevelUps} spells (Level-ups: 3+INT at Lvl 1, +2 per level)`,
+      `• Cantrips: ${wb.currentCantrips} (do not count toward budget)`,
+      `• Max Spell Level: ${quotaStats.maxWizLvl >= 0 ? quotaStats.maxWizLvl : '-'}`,
+      `--- Breakdown by Level ---`,
     ];
     for (let g = 1; g <= Math.max(1, quotaStats.maxWizLvl); g++) {
       const used = wb.perLevelUsed[g] || 0;
       const cap = wb.perLevelCaps[g];
       const isOver = wb.isLevelOverCap(g);
       const capStr = cap !== undefined && cap !== Infinity ? ` / ${cap}` : '';
-      lines.push(`• Grad ${g}: ${used}${capStr} Zauber${isOver ? ' ⚠️ Limit überschritten!' : ''}`);
+      lines.push(`• Level ${g}: ${used}${capStr} spells${isOver ? ' ⚠️ Limit exceeded!' : ''}`);
     }
     return lines.join('\n');
   }, [quotaStats.wizBudget, quotaStats.maxWizLvl]);
@@ -297,7 +297,7 @@ export const PCSpellsHeaderBar: React.FC<PCSpellsHeaderBarProps> = ({
             title={wizTooltip}
             style={{ cursor: 'help' }}
           >
-            📖 <strong>Zauberbuch:</strong>{' '}
+            📖 <strong>Spellbook:</strong>{' '}
             <strong style={{
               color: (quotaStats.wizBudget.overCap || quotaStats.wizBudget.anyLevelOverCap) ? '#c0392b'
                 : quotaStats.wizBudget.atCap ? '#1a6b1a'
@@ -305,14 +305,14 @@ export const PCSpellsHeaderBar: React.FC<PCSpellsHeaderBarProps> = ({
             }}>
               {quotaStats.wizBudget.currentNonCantrip}
             </strong>{' '}/ {quotaStats.wizBudget.maxFromLevelUps}{' '}
-            <span style={{ fontWeight: 'normal', color: 'var(--inkm)' }}>Zauber</span>
+            <span style={{ fontWeight: 'normal', color: 'var(--inkm)' }}>Spells</span>
             {quotaStats.wizBudget.currentCantrips > 0 && (
               <span style={{ marginLeft: '5px', fontSize: '7.5px', color: 'var(--inkl)', fontWeight: 'normal' }}>
                 +{quotaStats.wizBudget.currentCantrips} Cantrips
               </span>
             )}
             {(quotaStats.wizBudget.overCap || quotaStats.wizBudget.anyLevelOverCap) && (
-              <span style={{ marginLeft: '4px', color: '#c0392b', fontWeight: 'bold' }} title="Ein oder mehrere Zaubergrade oder das Gesamtbudget überschreiten das Limit!">
+              <span style={{ marginLeft: '4px', color: '#c0392b', fontWeight: 'bold' }} title="One or more spell levels or the total spellbook budget exceed the RAW limit!">
                 ⚠️
               </span>
             )}

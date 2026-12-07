@@ -40,7 +40,7 @@ export const PaperdollPanel: React.FC<PaperdollPanelProps> = ({
         {/* 3-Column Compact Grid */}
         <div className="paperdoll-grid">
           {BODY_SLOTS_ORDER.map(slotKey => {
-            const slotDef = (ITEM_SLOTS as any)[slotKey] || { nameEn: slotKey, icon: '🎒' };
+            const slotDef = (ITEM_SLOTS as any)[slotKey] || { name: slotKey, icon: '🎒' };
             const equippedEntry = equippedMap[slotKey];
 
             if (equippedEntry) {

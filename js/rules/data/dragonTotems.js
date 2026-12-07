@@ -9,7 +9,6 @@ export const DRAGON_TOTEMS = {
   black: {
     id: 'black',
     name: 'Black Dragon',
-    nameDe: 'Schwarzer Drache',
     alignments: ['NE', 'CE', 'CN'],
     energy: 'acid',
     shape: 'line',
@@ -23,7 +22,6 @@ export const DRAGON_TOTEMS = {
   blue: {
     id: 'blue',
     name: 'Blue Dragon',
-    nameDe: 'Blauer Drache',
     alignments: ['NE', 'LE', 'LN'],
     energy: 'electricity',
     shape: 'line',
@@ -37,7 +35,6 @@ export const DRAGON_TOTEMS = {
   brass: {
     id: 'brass',
     name: 'Brass Dragon',
-    nameDe: 'Messingdrache',
     alignments: ['NG', 'CG', 'CN'],
     energy: 'fire',
     shape: 'line',
@@ -51,7 +48,6 @@ export const DRAGON_TOTEMS = {
   bronze: {
     id: 'bronze',
     name: 'Bronze Dragon',
-    nameDe: 'Bronzedrache',
     alignments: ['NG', 'LG', 'LN'],
     energy: 'electricity',
     shape: 'line',
@@ -65,7 +61,6 @@ export const DRAGON_TOTEMS = {
   copper: {
     id: 'copper',
     name: 'Copper Dragon',
-    nameDe: 'Kupferdrache',
     alignments: ['NG', 'CG', 'CN'],
     energy: 'acid',
     shape: 'line',
@@ -79,7 +74,6 @@ export const DRAGON_TOTEMS = {
   gold: {
     id: 'gold',
     name: 'Gold Dragon',
-    nameDe: 'Golddrache',
     alignments: ['NG', 'LG', 'LN'],
     energy: 'fire',
     shape: 'cone',
@@ -93,7 +87,6 @@ export const DRAGON_TOTEMS = {
   green: {
     id: 'green',
     name: 'Green Dragon',
-    nameDe: 'Grüner Drache',
     alignments: ['NE', 'LE', 'LN'],
     energy: 'acid',
     shape: 'cone',
@@ -107,7 +100,6 @@ export const DRAGON_TOTEMS = {
   red: {
     id: 'red',
     name: 'Red Dragon',
-    nameDe: 'Roter Drache',
     alignments: ['NE', 'CE', 'CN'],
     energy: 'fire',
     shape: 'cone',
@@ -121,7 +113,6 @@ export const DRAGON_TOTEMS = {
   silver: {
     id: 'silver',
     name: 'Silver Dragon',
-    nameDe: 'Silberdrache',
     alignments: ['NG', 'LG', 'LN'],
     energy: 'cold',
     shape: 'cone',
@@ -135,7 +126,6 @@ export const DRAGON_TOTEMS = {
   white: {
     id: 'white',
     name: 'White Dragon',
-    nameDe: 'Weißer Drache',
     alignments: ['NE', 'CE', 'CN'],
     energy: 'cold',
     shape: 'cone',

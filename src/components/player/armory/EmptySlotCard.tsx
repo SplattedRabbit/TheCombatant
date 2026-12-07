@@ -2,7 +2,7 @@ import React from 'react';
 
 interface EmptySlotCardProps {
   slotKey: string;
-  slotDef: { nameEn: string; nameDe: string; icon: string };
+  slotDef: { name: string; icon: string };
   onClick: () => void;
 }
 
@@ -29,12 +29,12 @@ export const EmptySlotCard: React.FC<EmptySlotCardProps> = ({
         transition: 'all 0.15s ease'
       }}
       className="empty-slot-card"
-      title={`Click to equip an item into ${slotDef.nameEn}`}
+      title={`Click to equip an item into ${slotDef.name}`}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: '4px', lineHeight: 1 }}>
         <span style={{ fontSize: '13px', opacity: 0.8 }}>{slotDef.icon}</span>
         <span style={{ fontFamily: 'var(--font-title)', fontSize: '10px', color: 'var(--inkm)', fontWeight: 'bold' }}>
-          {slotDef.nameEn}
+          {slotDef.name}
         </span>
       </div>
       <span style={{ fontSize: '8.5px', color: 'var(--red)', fontWeight: 'bold', fontFamily: 'var(--font-title)' }}>

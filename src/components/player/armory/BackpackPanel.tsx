@@ -72,7 +72,7 @@ export const BackpackPanel: React.FC<BackpackPanelProps> = ({
     <>
       {filteredBackpack.map((entry: { item: any; idx: number; isArmor?: boolean; armorIdx?: number }) => {
         const { item, idx, isArmor, armorIdx } = entry;
-        const slotDef = (ITEM_SLOTS as any)[item.slot] || { icon: isArmor ? '🥋' : '🎒', nameEn: isArmor ? 'Body' : (item.slot || 'Slotless') };
+        const slotDef = (ITEM_SLOTS as any)[item.slot] || { icon: isArmor ? '🥋' : '🎒', name: isArmor ? 'Body' : (item.slot || 'Slotless') };
         const rawEffects = Array.isArray(item.effects) ? item.effects : [];
         const activeEffects = rawEffects.filter((e: any) => (parseInt(e.value) || 0) !== 0);
 
@@ -141,7 +141,7 @@ export const BackpackPanel: React.FC<BackpackPanelProps> = ({
                   {item.name || 'Item'}
                 </span>
                 <span style={{ fontSize: '7.5px', color: 'var(--inkm)', background: 'rgba(0,0,0,0.04)', padding: '0 3px', borderRadius: '2px' }}>
-                  {slotDef.nameEn}
+                  {slotDef.name}
                 </span>
                 {item.charges && (
                   <span style={{ fontSize: '7.5px', background: 'rgba(0,0,0,0.06)', padding: '0 3px', borderRadius: '2px' }}>

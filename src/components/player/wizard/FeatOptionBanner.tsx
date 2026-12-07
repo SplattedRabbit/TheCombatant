@@ -68,7 +68,7 @@ export const FeatOptionBanner: React.FC<FeatOptionBannerProps> = ({
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <strong style={{ color: 'var(--red)', fontFamily: 'var(--font-title)', fontSize: '11.5px' }}>
-          🎯 Select {optionLabel} for {currentSlotFeatDef?.nameEn || currentSlotFeatDef?.name || currentSlotFeatId}:
+          🎯 Select {optionLabel} for {currentSlotFeatDef?.name || currentSlotFeatId}:
         </strong>
         {effectiveOptionType === 'skill' && activeFeatSlot?.optionScope === 'totem' && (
           <span style={{ fontSize: '9px', color: 'var(--red)', fontWeight: 'bold' }}>Totem Class Skills</span>

@@ -127,7 +127,7 @@ export function hydrateMissingCantrips(targetState = null) {
         : (sp.level === 0 && Array.isArray(sp.classes) && sp.classes.includes(cls))));
 
       if (matchesWiz && !matchesOther) {
-        const schoolCode = getSpellSchoolCode(sp.school, spellId, sp.nameEn || sp.name);
+        const schoolCode = getSpellSchoolCode(sp.school, spellId, sp.name);
         if (schoolCode && schoolCode !== 'univ' && (schoolCode === prob1 || schoolCode === prob2)) {
           continue;
         }
@@ -146,6 +146,53 @@ export function hydrateMissingCantrips(targetState = null) {
   return anyUpdated;
 }
 
+const LEGACY_ABILITY_NAME_MAP = {
+  'Böses niederstrecken': 'Smite Evil',
+  'Hände auflegen': 'Lay on Hands',
+  'Unbefleckter Körper (Empty Body)': 'Empty Body',
+  'Unbefleckter Körper': 'Empty Body',
+  'Manuelle Reparatur': 'Manual Repair',
+};
+
+function normalizeLegacyNamedEntity(entity) {
+  if (!entity || typeof entity !== 'object') return;
+  if (!entity.name && (entity.nameEn || entity.nameDe)) {
+    entity.name = entity.nameEn || entity.nameDe;
+  }
+  if (!entity.benefit && (entity.benefitRaw || entity.benefitDe)) {
+    entity.benefit = entity.benefitRaw || entity.benefitDe;
+  }
+  if (!entity.description && (entity.descriptionDe || entity.descDe)) {
+    entity.description = entity.descriptionDe || entity.descDe;
+  }
+  if ('nameDe' in entity) delete entity.nameDe;
+  if ('nameEn' in entity) delete entity.nameEn;
+  if ('benefitDe' in entity) delete entity.benefitDe;
+  if ('benefitRaw' in entity) delete entity.benefitRaw;
+  if ('descDe' in entity) delete entity.descDe;
+  if ('descriptionDe' in entity) delete entity.descriptionDe;
+}
+
+function normalizeLegacyPCCollections(pc) {
+  const namedArrays = ['customSpells', 'items', 'weapons', 'armors', 'armor', 'activeBuffs', 'feats', 'skillTricks'];
+  for (const key of namedArrays) {
+    if (Array.isArray(pc[key])) {
+      for (const entry of pc[key]) {
+        normalizeLegacyNamedEntity(entry);
+      }
+    }
+  }
+  if (Array.isArray(pc.dailyAbilities)) {
+    for (const ab of pc.dailyAbilities) {
+      if (!ab || typeof ab !== 'object') continue;
+      normalizeLegacyNamedEntity(ab);
+      if (ab.name && LEGACY_ABILITY_NAME_MAP[ab.name]) {
+        ab.name = LEGACY_ABILITY_NAME_MAP[ab.name];
+      }
+    }
+  }
+}
+
 /**
  * Central state migration pipeline for backward-compatible loading of older saves.
  * @param {object} rawState
@@ -153,6 +200,16 @@ export function hydrateMissingCantrips(targetState = null) {
  */
 export function migrateLoadedState(rawState) {
   if (!rawState || typeof rawState !== 'object') return rawState;
+
+  if (rawState.meta && rawState.meta.dmStash) {
+    for (const bucket of ['weapons', 'armors', 'items']) {
+      if (Array.isArray(rawState.meta.dmStash[bucket])) {
+        for (const entry of rawState.meta.dmStash[bucket]) {
+          normalizeLegacyNamedEntity(entry);
+        }
+      }
+    }
+  }
 
   if (Array.isArray(rawState.combatants)) {
     for (const pc of rawState.combatants) {
@@ -173,6 +230,8 @@ export function migrateLoadedState(rawState) {
       if (!pc.eyes && pc.augen) pc.eyes = pc.augen;
       if (!pc.hair && pc.haare) pc.hair = pc.haare;
       if (!pc.deity && pc.gottheit) pc.deity = pc.gottheit;
+
+      normalizeLegacyPCCollections(pc);
 
       if (!Array.isArray(pc.classes)) continue;
       const casters = pc.classes.filter(cls => BASE_CASTERS.includes(cls.classType));

@@ -175,8 +175,8 @@ export const SpellLibraryList: React.FC<SpellLibraryListProps> = ({ pc, onOpenCo
       if (lvlA !== lvlB) {
         return lvlA - lvlB;
       }
-      const nameA = a.name || a.nameEn || '';
-      const nameB = b.name || b.nameEn || '';
+      const nameA = a.name || '';
+      const nameB = b.name || '';
       return nameA.localeCompare(nameB);
     });
   }, [learnedSpells, pc]);
@@ -189,7 +189,7 @@ export const SpellLibraryList: React.FC<SpellLibraryListProps> = ({ pc, onOpenCo
     if (searchQuery) {
       const q = searchQuery.toLowerCase().trim();
       list = list.filter((s) => {
-        const name = (s.name || s.nameEn || '').toLowerCase();
+        const name = (s.name || '').toLowerCase();
         const school = (s.school || '').toLowerCase();
         return name.includes(q) || school.includes(q);
       });
@@ -224,18 +224,18 @@ export const SpellLibraryList: React.FC<SpellLibraryListProps> = ({ pc, onOpenCo
     if (!quotaStats.wizBudget) return '';
     const wb = quotaStats.wizBudget;
     const lines = [
-      `Zauberbuch (D&D 3.5e RAW):`,
-      `• Gesamt: ${wb.currentNonCantrip} / ${wb.maxFromLevelUps} Zauber (Levelups: 3+INT bei Lvl 1, +2 pro Stufe)`,
-      `• Cantrips: ${wb.currentCantrips} (zählen nicht zum Budget)`,
-      `• Max. Zaubergrad: ${quotaStats.maxWizLvl >= 0 ? quotaStats.maxWizLvl : '-'}`,
-      `--- Aufschlüsselung pro Grad ---`,
+      `Spellbook (D&D 3.5e RAW):`,
+      `• Total: ${wb.currentNonCantrip} / ${wb.maxFromLevelUps} spells (Level-ups: 3+INT at Lvl 1, +2 per level)`,
+      `• Cantrips: ${wb.currentCantrips} (do not count toward budget)`,
+      `• Max Spell Level: ${quotaStats.maxWizLvl >= 0 ? quotaStats.maxWizLvl : '-'}`,
+      `--- Breakdown by Level ---`,
     ];
     for (let g = 1; g <= Math.max(1, quotaStats.maxWizLvl); g++) {
       const used = wb.perLevelUsed[g] || 0;
       const cap = wb.perLevelCaps[g];
       const isOver = wb.isLevelOverCap(g);
       const capStr = cap !== undefined && cap !== Infinity ? ` / ${cap}` : '';
-      lines.push(`• Grad ${g}: ${used}${capStr} Zauber${isOver ? ' ⚠️ Limit überschritten!' : ''}`);
+      lines.push(`• Level ${g}: ${used}${capStr} spells${isOver ? ' ⚠️ Limit exceeded!' : ''}`);
     }
     return lines.join('\n');
   }, [quotaStats.wizBudget, quotaStats.maxWizLvl]);
@@ -301,9 +301,9 @@ export const SpellLibraryList: React.FC<SpellLibraryListProps> = ({ pc, onOpenCo
             let overCapReason: string | undefined;
             if (isWizOver && quotaStats.wizBudget) {
               if (quotaStats.wizBudget.isLevelOverCap(s.level)) {
-                overCapReason = `Limit für Grad ${s.level} überschritten (${quotaStats.wizBudget.perLevelUsed[s.level]}/${quotaStats.wizBudget.perLevelCaps[s.level]} Zauber aus Levelups)!`;
+                overCapReason = `Level ${s.level} limit exceeded (${quotaStats.wizBudget.perLevelUsed[s.level]}/${quotaStats.wizBudget.perLevelCaps[s.level]} spells from level-ups)!`;
               } else {
-                overCapReason = `Gesamtbudget überschritten (${quotaStats.wizBudget.currentNonCantrip}/${quotaStats.wizBudget.maxFromLevelUps} Zauber aus Levelups)!`;
+                overCapReason = `Total spellbook budget exceeded (${quotaStats.wizBudget.currentNonCantrip}/${quotaStats.wizBudget.maxFromLevelUps} spells from level-ups)!`;
               }
             }
 

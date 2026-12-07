@@ -34,7 +34,7 @@ export function addPCDailyAbility(name, max) {
   const pc = getActivePC();
   if (pc && pc.dailyAbilities) {
     pc.dailyAbilities.push({
-      name: name || 'Fähigkeit',
+      name: name || 'Ability',
       max: Math.max(1, parseInt(max) || 1),
       used: 0
     });
@@ -196,12 +196,12 @@ export function addPCFeat(featId, option = '') {
     if (hasFeat) {
       const isStackable = featDef.hasOption || (featDef.specialRaw && featDef.specialRaw.toLowerCase().includes('multiple times'));
       if (!isStackable) {
-        return { success: false, error: `The feat "${featDef.name || featDef.nameEn}" has already been selected and cannot be chosen multiple times.` };
+        return { success: false, error: `The feat "${featDef.name}" has already been selected and cannot be chosen multiple times.` };
       }
       
       const hasExactOption = pc.feats.some(f => f.id === featId && f.option === option);
       if (hasExactOption) {
-        return { success: false, error: `The feat "${featDef.name || featDef.nameEn} (${option})" has already been selected.` };
+        return { success: false, error: `The feat "${featDef.name} (${option})" has already been selected.` };
       }
     }
   }
@@ -316,7 +316,7 @@ export function addPCSkillTrick(trickId, isBonus = false) {
   if (!pc) return { success: false, error: 'Kein aktiver Charakter.' };
 
   const trickDef = SKILL_TRICKS_REGISTRY[trickId];
-  if (!trickDef) return { success: false, error: 'Ungültiger Skill Trick.' };
+  if (!trickDef) return { success: false, error: 'Invalid Skill Trick.' };
 
   const alreadyLearned = Array.isArray(pc.skillTricks) && pc.skillTricks.some(t => {
     if (typeof t === 'object') {
@@ -326,7 +326,7 @@ export function addPCSkillTrick(trickId, isBonus = false) {
   });
 
   if (alreadyLearned) {
-    return { success: false, error: `The skill trick "${trickDef.name || trickDef.nameEn}" has already been learned.` };
+    return { success: false, error: `The skill trick "${trickDef.name}" has already been learned.` };
   }
 
   if (!isBonus) {

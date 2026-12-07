@@ -87,7 +87,7 @@ export const PCSkillsTab: React.FC = () => {
     e: React.MouseEvent,
   ) => {
     const breakdown = getSkillModifierBreakdown(pc, key);
-    showRollBreakdown(`Skill check: ${skill.nameEn || skill.name || skill.nameDe || ''}`, '1d20', breakdown, e.nativeEvent);
+    showRollBreakdown(`Skill check: ${skill.name || ''}`, '1d20', breakdown, e.nativeEvent);
   };
 
   const handleRanksChange = (key: string, val: string) => {
@@ -156,7 +156,7 @@ export const PCSkillsTab: React.FC = () => {
       .filter((key) => {
         const skill = SKILLS_REGISTRY[key];
         const q = searchQuery.toLowerCase().trim();
-        const name = skill.nameEn || skill.name || skill.nameDe || '';
+        const name = skill.name || '';
         const matchesQuery = name.toLowerCase().includes(q) || key.includes(q);
 
         let matchesFilter = true;
@@ -169,8 +169,8 @@ export const PCSkillsTab: React.FC = () => {
         return matchesQuery && matchesFilter;
       })
       .sort((a, b) => {
-        const nameA = SKILLS_REGISTRY[a].nameEn || SKILLS_REGISTRY[a].name || SKILLS_REGISTRY[a].nameDe || '';
-        const nameB = SKILLS_REGISTRY[b].nameEn || SKILLS_REGISTRY[b].name || SKILLS_REGISTRY[b].nameDe || '';
+        const nameA = SKILLS_REGISTRY[a].name || SKILLS_REGISTRY[a].name || SKILLS_REGISTRY[a].name || '';
+        const nameB = SKILLS_REGISTRY[b].name || SKILLS_REGISTRY[b].name || SKILLS_REGISTRY[b].name || '';
         return nameA.localeCompare(nameB);
       });
   }, [searchQuery, filterType, pc]);

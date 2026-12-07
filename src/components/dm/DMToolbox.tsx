@@ -66,7 +66,7 @@ export const DMToolbox: React.FC<DMToolboxProps> = ({ concentrations, combatants
     if (!text) return;
 
     if (realtimeManager.getStatus() !== 'connected') {
-      showCustomAlert('Nicht verbunden', 'Du bist aktuell mit keinem Live-Spieltisch verbunden. Bitte überprüfe den Raum-Code.', 'OK', '⚠️');
+      showCustomAlert('Not Connected', 'You are not currently connected to a live game table. Please check your room code.', 'OK', '⚠️');
       return;
     }
 
@@ -83,9 +83,9 @@ export const DMToolbox: React.FC<DMToolboxProps> = ({ concentrations, combatants
     const success = await realtimeManager.broadcastDiff(packet);
     if (success) {
       setMessageText('');
-      showCustomAlert('Nachricht gesendet', 'Die Nachricht wurde erfolgreich übermittelt.', 'OK', '✉️');
+      showCustomAlert('Message Sent', 'The message was delivered successfully.', 'OK', '✉️');
     } else {
-      showCustomAlert('Übertragungsfehler', 'Die Nachricht konnte nicht übermittelt werden. Bitte Verbindung prüfen.', 'OK', '⚠️');
+      showCustomAlert('Transmission Error', 'The message could not be delivered. Please check your connection.', 'OK', '⚠️');
     }
   };
 

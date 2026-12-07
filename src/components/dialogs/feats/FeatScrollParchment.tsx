@@ -44,7 +44,7 @@ export const FeatScrollParchment: React.FC<FeatScrollParchmentProps> = ({
   );
   const totemKey: string | undefined = pc?.dragonTotem || (hasDragonShaman ? 'red' : undefined);
   const totemDef: DragonTotemDef | undefined = totemKey ? DRAGON_TOTEMS[totemKey] : undefined;
-  const totemName = totemDef ? (totemDef.name || totemDef.nameDe) : 'Totem';
+  const totemName = totemDef ? (totemDef.name) : 'Totem';
 
   const isSkillOption = feat.hasOption && feat.optionType === 'skill';
 
@@ -117,7 +117,7 @@ export const FeatScrollParchment: React.FC<FeatScrollParchmentProps> = ({
           fontWeight: 'bold'
         }}
       >
-        {feat.name || feat.nameEn}
+        {feat.name}
       </h3>
 
       <div
@@ -166,7 +166,7 @@ export const FeatScrollParchment: React.FC<FeatScrollParchmentProps> = ({
 
       <div style={{ fontSize: '9.5px', marginBottom: '6px', lineHeight: 1.35 }}>
         <strong style={{ color: '#8b1a1a', fontFamily: 'var(--font-title)' }}>Benefit (RAW):</strong>
-        <div style={{ fontStyle: 'italic', color: '#2a1b0a', paddingLeft: '4px' }}>{feat.benefit || feat.benefitRaw || feat.benefitEn}</div>
+        <div style={{ fontStyle: 'italic', color: '#2a1b0a', paddingLeft: '4px' }}>{feat.benefit}</div>
       </div>
 
       {(feat.normal || feat.normalRaw) && (
@@ -339,7 +339,7 @@ export const FeatScrollParchment: React.FC<FeatScrollParchmentProps> = ({
               return (
                 <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(0,0,0,0.03)', border: '0.5px solid rgba(0,0,0,0.1)', borderRadius: '2px', padding: '2px 4px', fontSize: '8.5px' }}>
                   <span style={{ fontWeight: 'bold', color: 'var(--red)' }}>
-                    {(feat.nameEn || feat.nameDe)} {optText}
+                    {(feat.name)} {optText}
                   </span>
                   <button
                     onClick={(e) => {

@@ -76,8 +76,8 @@ export const SkillTricksTabContent: React.FC<SkillTricksTabContentProps> = ({
     if (categoryFilter !== 'all' && trick.category !== categoryFilter) return false;
     if (search.trim()) {
       const q = search.toLowerCase();
-      const matchName = (trick.name || trick.nameEn || trick.nameDe || '').toLowerCase().includes(q);
-      const matchDesc = (trick.benefit || trick.benefitEn || trick.benefitDe || trick.description || '').toLowerCase().includes(q);
+      const matchName = (trick.name || '').toLowerCase().includes(q);
+      const matchDesc = (trick.benefit || trick.description || '').toLowerCase().includes(q);
       return matchName || matchDesc;
     }
     return true;
@@ -235,7 +235,7 @@ export const SkillTricksTabContent: React.FC<SkillTricksTabContentProps> = ({
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                         <span style={{ fontFamily: 'var(--font-title)', fontSize: '11px', fontWeight: 'bold', color: titleColor }}>
-                          🎭 {trick.name || trick.nameEn || trick.nameDe}
+                          🎭 {trick.name}
                         </span>
                         <span style={{ fontSize: '7.5px', background: 'rgba(0,0,0,0.05)', color: met || isCurrent || isPrior ? 'var(--inkm)' : 'var(--inkl)', padding: '0 4px', borderRadius: '1px' }}>
                           {categoryLabel}
@@ -274,7 +274,7 @@ export const SkillTricksTabContent: React.FC<SkillTricksTabContentProps> = ({
                                 const unmetList = details.filter((d: any) => !d.met).map((d: any) => `• ${d.desc}`).join('<br/>');
                                 showCustomAlert(
                                   "Prerequisites Missing",
-                                  `<div style="text-align:left;">Prerequisites for <strong>${trick.name || trick.nameEn || trick.nameDe}</strong>:<br/><br/>${unmetList}</div>`,
+                                  `<div style="text-align:left;">Prerequisites for <strong>${trick.name}</strong>:<br/><br/>${unmetList}</div>`,
                                   "Understood",
                                   "🔒"
                                 );
@@ -321,7 +321,7 @@ export const SkillTricksTabContent: React.FC<SkillTricksTabContentProps> = ({
 
                     {/* Benefit description */}
                     <div style={{ fontSize: '9px', color: 'var(--inkm)', fontFamily: 'var(--font-body)', lineHeight: 1.25 }}>
-                      {trick.benefit || trick.benefitEn || trick.benefitDe || trick.description}
+                      {trick.benefit || trick.description}
                     </div>
                   </div>
                 );

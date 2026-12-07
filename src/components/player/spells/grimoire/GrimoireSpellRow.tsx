@@ -34,7 +34,7 @@ export const GrimoireSpellRow: React.FC<GrimoireSpellRowProps> = ({
   const sp = findSpell(pc, item.spellKey || item.id);
   if (!sp) return null;
 
-  const sName = sp.name || sp.nameEn || item.spellKey;
+  const sName = sp.name || item.spellKey;
   const preferredClass = item.casterClass || item.classKey || (isDomainSlot ? 'cleric' : null);
   const dc = getSpellSaveDC(pc, sp, sp.level ?? lvl, preferredClass);
   const isSpec = item.isSpecialistSlot;

@@ -221,7 +221,7 @@ test('CombatRules - checkSpellKnownLimit enforces spontaneous spells limit but a
   // Try to learn a 3rd level 1 spell (grease) - should be blocked
   const check1 = CombatRules.checkSpellKnownLimit(pcSorc, spellsDB['grease'], findSpellFn);
   assert.strictEqual(check1.success, false, 'Sollte das Limit blockieren');
-  assert.ok(check1.error.includes('Limit'), 'Fehlermeldung sollte Limit erwähnen');
+  assert.ok(check1.error.toLowerCase().includes('limit'), 'Error message should mention limit');
 
   // Wizard multiclass (has unlimited caster Wizard) - should pass despite sorcerer limit
   const pcMulti = {

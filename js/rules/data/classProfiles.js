@@ -10,7 +10,7 @@ import { getAblMod } from '../RulesMath.js';
 
 export const CLASS_PROFILES = {
   barbarian: {
-    nameDe: "Barbarian",
+    name: "Barbarian",
     getResources(level, stats) {
       return [
         {
@@ -23,7 +23,7 @@ export const CLASS_PROFILES = {
     }
   },
   paladin: {
-    nameDe: "Paladin",
+    name: "Paladin",
     getResources(level, stats) {
       const score = stats.cha ? stats.cha.getValue() : 10;
       const chaMod = getAblMod(score);
@@ -44,7 +44,7 @@ export const CLASS_PROFILES = {
     }
   },
   cleric: {
-    nameDe: "Cleric",
+    name: "Cleric",
     getResources(level, stats) {
       const score = stats.cha ? stats.cha.getValue() : 10;
       const chaMod = getAblMod(score);
@@ -59,7 +59,7 @@ export const CLASS_PROFILES = {
     }
   },
   bard: {
-    nameDe: "Bard",
+    name: "Bard",
     getResources(level, stats) {
       return [
         {
@@ -72,7 +72,7 @@ export const CLASS_PROFILES = {
     }
   },
   druid: {
-    nameDe: "Druid",
+    name: "Druid",
     getResources(level, stats) {
       let maxWildShape = 0;
       if (level >= 18) maxWildShape = 6;
@@ -95,7 +95,7 @@ export const CLASS_PROFILES = {
     }
   },
   knight: {
-    nameDe: 'Knight',
+    name: 'Knight',
     getResources(level, stats) {
       const score = stats.cha ? stats.cha.getValue() : 10;
       const chaMod = getAblMod(score);
@@ -110,7 +110,7 @@ export const CLASS_PROFILES = {
     }
   },
   ninja: {
-    nameDe: 'Ninja',
+    name: 'Ninja',
     getResources(level, stats) {
       const score = stats.wis ? stats.wis.getValue() : 10;
       const wisMod = getAblMod(score);
@@ -125,7 +125,7 @@ export const CLASS_PROFILES = {
     }
   },
   dragon_shaman: {
-    nameDe: 'Dragon Shaman',
+    name: 'Dragon Shaman',
     getResources(level, stats) {
       // Touch of Vitality pool starting at level 6: 2 * level * Cha bonus
       if (level < 6) return [];

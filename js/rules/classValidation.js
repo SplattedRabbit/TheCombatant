@@ -110,7 +110,7 @@ export function validatePrestigeClassPrereqs(pc, classKey) {
         featDef.prereqs.forEach(fp => {
           if (fp.type === 'stat' && fp.name && fp.value) {
             const statKey = fp.name.toLowerCase();
-            const featName = featDef.nameEn || featDef.nameDe || featId.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+            const featName = featDef.name || featId.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
             if (!requiredStats[statKey]) {
               requiredStats[statKey] = {
                 minVal: fp.value,

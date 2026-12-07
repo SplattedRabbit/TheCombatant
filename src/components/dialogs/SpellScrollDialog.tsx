@@ -101,7 +101,7 @@ export const SpellScrollDialog: React.FC<SpellScrollDialogProps> = ({
               fontWeight: 'bold'
             }}
           >
-            {spell.name || spell.nameEn}
+            {spell.name}
           </h3>
 
           <div

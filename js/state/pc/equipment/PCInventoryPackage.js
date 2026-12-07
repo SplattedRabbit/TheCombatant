@@ -91,7 +91,7 @@ export function resolveWeaponEntry(entry) {
     ? {
         type: key,
         presetKey: key,
-        name: preset.nameEn || preset.name,
+        name: preset.name,
         ...raw,
         enhancement
       }
@@ -118,7 +118,7 @@ export function resolveArmorEntry(entry) {
     ? {
         type: preset.key || key,
         presetKey: preset.key || key,
-        name: preset.nameEn || preset.name,
+        name: preset.name,
         isShield: Boolean(preset.isShield),
         ...raw,
         enhancement
@@ -144,7 +144,7 @@ export function resolveItemEntry(entry) {
     ? {
         ...JSON.parse(JSON.stringify(preset)),
         presetKey: preset.key || key,
-        name: preset.nameEn || preset.name,
+        name: preset.name,
         slot: preset.slot || 'slotless',
         ...raw
       }

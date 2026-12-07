@@ -71,13 +71,13 @@ export const PCClassesManager: React.FC<PCClassesManagerProps> = ({ pc }) => {
       const lines = formatPrereqLines(validation);
       if (CombatRules.isOnlySpecialTextUnmet(validation)) {
         showCustomConfirm(
-          `Prerequisites for ${clsDef?.nameEn || newClassKey}`,
+          `Prerequisites for ${clsDef?.name || newClassKey}`,
           `<div style="text-align: left; max-height: 300px; overflow-y: auto; padding: 4px;"><p style="margin-bottom: 12px; color: var(--ink);">All requirements are met except for one special condition that must be manually confirmed:</p>${lines}<p style="margin-top: 12px; color: var(--ink);">Do you confirm that this condition is met?</p></div>`,
           () => addClassNow(true)
         );
       } else {
         showCustomAlert(
-          `Prerequisites for ${clsDef?.nameEn || newClassKey}`,
+          `Prerequisites for ${clsDef?.name || newClassKey}`,
           `<div style="text-align: left; max-height: 300px; overflow-y: auto; padding: 4px;"><p style="margin-bottom: 12px; color: var(--ink);">You do not yet meet the prerequisites for this prestige class:</p>${lines}</div>`,
           "OK",
           "🔒"
@@ -109,7 +109,7 @@ export const PCClassesManager: React.FC<PCClassesManagerProps> = ({ pc }) => {
     if (classFilter !== 'all' && cat !== classFilter) return false;
     if (classSearch.trim()) {
       const q = classSearch.toLowerCase();
-      return (cls.nameEn || '').toLowerCase().includes(q) || (cls.nameDe || '').toLowerCase().includes(q);
+      return (cls.name || '').toLowerCase().includes(q) || (cls.name || '').toLowerCase().includes(q);
     }
     return true;
   });
@@ -199,7 +199,7 @@ export const PCClassesManager: React.FC<PCClassesManagerProps> = ({ pc }) => {
                     const lines = formatPrereqLines(validation);
                     if (CombatRules.isOnlySpecialTextUnmet(validation)) {
                       showCustomConfirm(
-                        `Prerequisites for ${clsDef?.nameEn || newType}`,
+                        `Prerequisites for ${clsDef?.name || newType}`,
                         `<div style="text-align: left; max-height: 300px; overflow-y: auto; padding: 4px;"><p style="margin-bottom: 12px; color: var(--ink);">All requirements are met except for one special condition that must be manually confirmed:</p>${lines}<p style="margin-top: 12px; color: var(--ink);">Do you confirm that this condition is met?</p></div>`,
                         () => {
                           CombatState.updatePCBatch((freshPC: any) => {
@@ -210,7 +210,7 @@ export const PCClassesManager: React.FC<PCClassesManagerProps> = ({ pc }) => {
                       );
                     } else {
                       showCustomAlert(
-                        `Prerequisites for ${clsDef?.nameEn || newType}`,
+                        `Prerequisites for ${clsDef?.name || newType}`,
                         `<div style="text-align: left; max-height: 300px; overflow-y: auto; padding: 4px;"><p style="margin-bottom: 12px; color: var(--ink);">You do not yet meet the prerequisites for this prestige class:</p>${lines}</div>`,
                         "OK",
                         "🔒"
@@ -226,14 +226,14 @@ export const PCClassesManager: React.FC<PCClassesManagerProps> = ({ pc }) => {
                   {availableClasses
                     .filter((x: any) => !x.isPrestige && (x.source === 'phb' || !x.source) && x.key !== 'custom')
                     .map((cls: any) => (
-                      <option key={cls.key} value={cls.key}>{cls.nameEn || cls.nameDe}</option>
+                      <option key={cls.key} value={cls.key}>{cls.name}</option>
                     ))}
                 </optgroup>
                 <optgroup label="── Erweiterungen ──">
                   {availableClasses
                     .filter((x: any) => !x.isPrestige && (x.source === 'phb2' || x.source === 'ca'))
                     .map((cls: any) => (
-                      <option key={cls.key} value={cls.key}>{cls.nameEn || cls.nameDe} [{cls.source?.toUpperCase()}]</option>
+                      <option key={cls.key} value={cls.key}>{cls.name} [{cls.source?.toUpperCase()}]</option>
                     ))}
                 </optgroup>
                 <optgroup label="── Prestige ──">
@@ -245,7 +245,7 @@ export const PCClassesManager: React.FC<PCClassesManagerProps> = ({ pc }) => {
                       const isAvailable = isAlreadyChosen || validation.success;
                       const hardLocked = !isAvailable && !CombatRules.isOnlySpecialTextUnmet(validation);
                       const suffix = hardLocked ? ' (Locked)' : (!isAvailable ? ' (Confirm Required)' : '');
-                      return (<option key={cls.key} value={cls.key}>{cls.nameEn || cls.nameDe}{suffix}</option>);
+                      return (<option key={cls.key} value={cls.key}>{cls.name}{suffix}</option>);
                     })}
                 </optgroup>
               </select>
@@ -322,7 +322,7 @@ export const PCClassesManager: React.FC<PCClassesManagerProps> = ({ pc }) => {
                 const srcBadge = cls.source && cls.source !== 'phb' ? ` [${cls.source.toUpperCase()}]` : '';
                 return (
                   <option key={cls.key} value={cls.key}>
-                    {cls.nameEn || cls.nameDe}{srcBadge}{suffix}
+                    {cls.name}{srcBadge}{suffix}
                   </option>
                 );
               })}

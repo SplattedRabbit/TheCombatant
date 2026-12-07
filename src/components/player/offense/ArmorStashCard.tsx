@@ -28,7 +28,7 @@ export const ArmorStashCard: React.FC<ArmorStashCardProps> = ({
   const [isEditorOpen, setIsEditorOpen] = useState(false);
   const rStyle = getRarityStyle(a.enhancement);
   const typeDef = ARMOR_REGISTRY[a.type] || {};
-  const typeName = typeDef.nameEn || typeDef.name || a.type || 'Armor';
+  const typeName = typeDef.name || a.type || 'Armor';
   const totalAC = (a.armorBonus !== undefined ? a.armorBonus : (typeDef.armorBonus || 0)) + (parseInt(a.enhancement) || 0);
 
   return (

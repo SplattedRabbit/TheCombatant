@@ -78,9 +78,9 @@ describe('Printable D&D 3.5e Character Sheet Folio Suite', () => {
       familiarType: 'raven',
       familiarName: 'Kallisto',
       spellbook: [
-        { level: 1, nameEn: 'Magic Missile', school: 'Evocation', range: 'Medium', desc: '1d4+1 force dmg per missile' },
-        { level: 2, nameEn: 'Invisibility', school: 'Illusion', range: 'Touch', desc: 'Target invisible 1 min/lvl' },
-        { level: 3, nameEn: 'Fireball', school: 'Evocation', range: 'Long', desc: '1d6 fire dmg per lvl in 20-ft radius' }
+        { level: 1, name: 'Magic Missile', school: 'Evocation', range: 'Medium', desc: '1d4+1 force dmg per missile' },
+        { level: 2, name: 'Invisibility', school: 'Illusion', range: 'Touch', desc: 'Target invisible 1 min/lvl' },
+        { level: 3, name: 'Fireball', school: 'Evocation', range: 'Long', desc: '1d6 fire dmg per lvl in 20-ft radius' }
       ]
     });
   });

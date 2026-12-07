@@ -82,7 +82,7 @@ export const CompendiumFeatsList: React.FC<CompendiumFeatsListProps> = ({
   }, [pc?.dragonTotem, pc?.classes]);
 
   const totemDef: DragonTotemDef | undefined = totemKey ? DRAGON_TOTEMS[totemKey] : undefined;
-  const totemName = totemDef ? (totemDef.name || totemDef.nameDe) : 'Totem';
+  const totemName = totemDef ? (totemDef.name) : 'Totem';
 
   const compendiumFiltered = useMemo(() => {
     const visibleList: Array<{ feat: any; depth: number }> = [];
@@ -112,9 +112,9 @@ export const CompendiumFeatsList: React.FC<CompendiumFeatsListProps> = ({
       const feat = item.feat;
       
       const matchesSearch =
-        (feat.name || feat.nameEn || feat.nameDe || '').toLowerCase().includes(q) ||
+        (feat.name || '').toLowerCase().includes(q) ||
         feat.id.toLowerCase().includes(q) ||
-        (feat.benefit || feat.benefitRaw || feat.benefitEn || feat.benefitDe || '').toLowerCase().includes(q);
+        (feat.benefit || '').toLowerCase().includes(q);
 
       if (!matchesSearch) return false;
 
@@ -265,7 +265,7 @@ export const CompendiumFeatsList: React.FC<CompendiumFeatsListProps> = ({
               const hasChildren = childCount > 0;
               const isExpanded = expandedParents.has(feat.id);
               const parentFeatDef = feat.parent ? CombatFeats.REGISTRY[feat.parent] : null;
-              const parentName = parentFeatDef ? (parentFeatDef.nameEn || parentFeatDef.nameDe) : feat.parent;
+              const parentName = parentFeatDef ? (parentFeatDef.name) : feat.parent;
 
               let borderStyle = '0.5px dashed rgba(140, 130, 120, 0.35)';
               let borderLeftStyle = '2.5px solid rgba(140, 130, 120, 0.4)';
@@ -367,7 +367,7 @@ export const CompendiumFeatsList: React.FC<CompendiumFeatsListProps> = ({
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', minWidth: 0, gap: '4px' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '4px', minWidth: 0, overflow: 'hidden' }}>
                           <span style={{ fontFamily: 'var(--font-title)', fontSize: '10.5px', fontWeight: isEligible || isAlreadyLearned ? 'bold' : '600', color: titleColor, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                            {feat.name || feat.nameEn || feat.nameDe}
+                            {feat.name}
                           </span>
                           {totemKey && isTotemFeat(feat, totemKey) && (
                             <span
@@ -406,8 +406,8 @@ export const CompendiumFeatsList: React.FC<CompendiumFeatsListProps> = ({
                           <span style={{ fontSize: '7px', color: 'var(--inkm)', background: 'rgba(0,0,0,0.05)', padding: '0 3px', borderRadius: '1px', whiteSpace: 'nowrap' }}>{categoryEn}</span>
                         </div>
                       </div>
-                      <div style={{ fontFamily: 'var(--font-body)', fontSize: '10.5px', color: isEligible || isAlreadyLearned ? 'var(--inkm)' : 'var(--inkl)', lineHeight: 1.3, overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis', minWidth: 0 }} title={feat.benefit || feat.benefitRaw || feat.benefitEn || feat.benefitDe}>
-                        {feat.benefit || feat.benefitRaw || feat.benefitEn || feat.benefitDe}
+                      <div style={{ fontFamily: 'var(--font-body)', fontSize: '10.5px', color: isEligible || isAlreadyLearned ? 'var(--inkm)' : 'var(--inkl)', lineHeight: 1.3, overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis', minWidth: 0 }} title={feat.benefit}>
+                        {feat.benefit}
                       </div>
                     </div>
                   </div>

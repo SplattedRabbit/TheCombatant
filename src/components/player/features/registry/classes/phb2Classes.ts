@@ -197,7 +197,7 @@ At 3rd level (Bulwark of Defense), an opponent that begins its turn in your thre
       typeLabel: 'Draconic Pact',
       summary: `Pledged to the ${totem.name}. Energy: ${totem.energy.toUpperCase()} (${totem.breathName}) • Class Skills: ${totem.skills.map((s: string) => s.replace(/_/g, ' ')).join(', ')}.`,
       rawRules: `By choosing a totem dragon, you partake of a true dragon's power.
-• Chosen Totem: ${totem.name} (${totem.nameDe})
+• Chosen Totem: ${totem.name} (${totem.name})
 • Acceptable Alignments: ${totem.alignments.join(', ')}
 • Granted Class Skills: ${totem.skills.map((s: string) => s.replace(/_/g, ' ')).join(', ')}
 • Breath Weapon: ${totem.breathName} (${totem.energy})

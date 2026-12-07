@@ -1,8 +1,6 @@
 {
   "alter_fortune": {
     "id": "alter_fortune",
-    "nameDe": "Alter Fortune",
-    "nameEn": "Alter Fortune",
     "level": 3,
     "school": "Divination",
     "classes": [
@@ -41,8 +39,6 @@
   },
   "blade_brothers": {
     "id": "blade_brothers",
-    "nameDe": "Blade Brothers",
-    "nameEn": "Blade Brothers",
     "level": 1,
     "school": "Abjuration",
     "classes": [
@@ -71,8 +67,6 @@
   },
   "celerity": {
     "id": "celerity",
-    "nameDe": "Celerity",
-    "nameEn": "Celerity",
     "level": 4,
     "school": "Transmutation",
     "classes": [
@@ -106,8 +100,6 @@
   },
   "chasing_perfection": {
     "id": "chasing_perfection",
-    "nameDe": "Chasing Perfection",
-    "nameEn": "Chasing Perfection",
     "level": 6,
     "school": "Transmutation",
     "classes": [
@@ -146,8 +138,6 @@
   },
   "deflect": {
     "id": "deflect",
-    "nameDe": "Deflect",
-    "nameEn": "Deflect",
     "level": 2,
     "school": "Abjuration [Force]",
     "classes": [
@@ -181,8 +171,6 @@
   },
   "dimension_hop": {
     "id": "dimension_hop",
-    "nameDe": "Dimension Hop",
-    "nameEn": "Dimension Hop",
     "level": 2,
     "school": "Transmutation",
     "classes": [
@@ -213,8 +201,6 @@
   },
   "energy_aegis": {
     "id": "energy_aegis",
-    "nameDe": "Energy Aegis",
-    "nameEn": "Energy Aegis",
     "level": 3,
     "school": "Abjuration",
     "classes": [
@@ -253,8 +239,6 @@
   },
   "evards_menacing_tentacles": {
     "id": "evards_menacing_tentacles",
-    "nameDe": "Evard's Menacing Tentacles",
-    "nameEn": "Evard's Menacing Tentacles",
     "level": 3,
     "school": "Transmutation",
     "classes": [
@@ -280,8 +264,6 @@
   },
   "greater_celerity": {
     "id": "greater_celerity",
-    "nameDe": "Greater Celerity",
-    "nameEn": "Greater Celerity",
     "level": 8,
     "school": "Transmutation",
     "classes": [
@@ -310,8 +292,6 @@
   },
   "hesitate": {
     "id": "hesitate",
-    "nameDe": "Hesitate",
-    "nameEn": "Hesitate",
     "level": 3,
     "school": "Enchantment (Compulsion) [Mind-Affecting]",
     "classes": [
@@ -350,8 +330,6 @@
   },
   "kelgores_fire_bolt": {
     "id": "kelgores_fire_bolt",
-    "nameDe": "Kelgore's Fire Bolt",
-    "nameEn": "Kelgore's Fire Bolt",
     "level": 1,
     "school": "Conjuration/Evocation [Fire]",
     "classes": [
@@ -385,8 +363,6 @@
   },
   "kelgores_grave_mist": {
     "id": "kelgores_grave_mist",
-    "nameDe": "Kelgore's Grave Mist",
-    "nameEn": "Kelgore's Grave Mist",
     "level": 2,
     "school": "Necromancy/Conjuration [Cold]",
     "classes": [
@@ -416,8 +392,6 @@
   },
   "legion_of_sentinels": {
     "id": "legion_of_sentinels",
-    "nameDe": "Legion of Sentinels",
-    "nameEn": "Legion of Sentinels",
     "level": 3,
     "school": "Illusion (Shadow)",
     "classes": [
@@ -456,8 +430,6 @@
   },
   "lesser_celerity": {
     "id": "lesser_celerity",
-    "nameDe": "Lesser Celerity",
-    "nameEn": "Lesser Celerity",
     "level": 2,
     "school": "Transmutation",
     "classes": [
@@ -491,8 +463,6 @@
   },
   "lesser_deflect": {
     "id": "lesser_deflect",
-    "nameDe": "Lesser Deflect",
-    "nameEn": "Lesser Deflect",
     "level": 1,
     "school": "Abjuration [Force]",
     "classes": [
@@ -526,8 +496,6 @@
   },
   "seeking_ray": {
     "id": "seeking_ray",
-    "nameDe": "Seeking Ray",
-    "nameEn": "Seeking Ray",
     "level": 2,
     "school": "Evocation",
     "classes": [
@@ -558,8 +526,6 @@
   },
   "stay_the_hand": {
     "id": "stay_the_hand",
-    "nameDe": "Stay the Hand",
-    "nameEn": "Stay the Hand",
     "level": 2,
     "school": "Enchantment (Compulsion) [Mind-Affecting]",
     "classes": [
@@ -598,8 +564,6 @@
   },
   "sure_strike": {
     "id": "sure_strike",
-    "nameDe": "Sure Strike",
-    "nameEn": "Sure Strike",
     "level": 2,
     "school": "Divination",
     "classes": [
@@ -633,8 +597,6 @@
   },
   "vertigo_field": {
     "id": "vertigo_field",
-    "nameDe": "Vertigo Field",
-    "nameEn": "Vertigo Field",
     "level": 3,
     "school": "Illusion (Shadow)",
     "classes": [

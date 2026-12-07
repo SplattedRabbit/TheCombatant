@@ -73,7 +73,7 @@ export const FeatsTabContent: React.FC<FeatsTabContentProps> = ({
 
   const totemKey: string | undefined = activeFeatSlot?.totemKey || currentConfig?.dragonTotem || (levelConfigs?.find((c: { dragonTotem?: string }) => c.dragonTotem)?.dragonTotem) || undefined;
   const totemDef: DragonTotemDef | undefined = totemKey ? DRAGON_TOTEMS[totemKey] : undefined;
-  const totemName = totemDef ? (totemDef.name || totemDef.nameDe) : 'Totem';
+  const totemName = totemDef ? (totemDef.name) : 'Totem';
 
   const displayFeats = useMemo(
     () =>

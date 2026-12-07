@@ -62,12 +62,11 @@ export const BuffSearchSection: React.FC<BuffSearchSectionProps> = ({
       for (const key of Object.keys(CombatSpells.REGISTRY)) {
         const spell = CombatSpells.REGISTRY[key];
         if (spell && Array.isArray(spell.effects) && isBuffEligible(pc, key, false)) {
-          const nameDe = (spell.nameDe || '').toLowerCase();
-          const nameEn = (spell.nameEn || '').toLowerCase();
-          if (nameDe.includes(q) || nameEn.includes(q) || key.toLowerCase().includes(q)) {
+          const spellName = (spell.name || '').toLowerCase();
+          if (spellName.includes(q) || key.toLowerCase().includes(q)) {
             matchedSpellBuffs.push({
               key: key,
-              name: spell.nameEn || spell.nameDe || key,
+              name: spell.name || key,
               school: spell.school || 'Spell',
               duration: spell.duration || '—',
               isClass: false

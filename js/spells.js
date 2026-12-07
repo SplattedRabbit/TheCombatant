@@ -37,7 +37,7 @@ export const CombatSpells = {
         const data = result.value;
         Object.keys(data).forEach(spellKey => {
           const sp = data[spellKey];
-          const name = sp.nameEn || sp.name || sp.nameDe || spellKey;
+          const name = sp.name || spellKey;
           const desc = sp.description || sp.desc || '';
           const save = sp.savingThrow || sp.save || 'None';
           const sr = sp.spellResistance || sp.sr || 'No';
@@ -47,8 +47,6 @@ export const CombatSpells = {
             key: spellKey,
             id: spellKey,
             name,
-            nameEn: name,
-            nameDe: sp.nameDe || name,
             description: desc,
             desc: desc,
             savingThrow: save,
@@ -137,7 +135,7 @@ export function findSpell(pc, key) {
     return CombatSpells.REGISTRY[key];
   }
   if (pc && Array.isArray(pc.customSpells)) {
-    const found = pc.customSpells.find(s => s.id === key || s.nameEn === key || s.nameDe === key);
+    const found = pc.customSpells.find(s => s.id === key || s.name === key);
     if (found) return found;
   }
   return null;

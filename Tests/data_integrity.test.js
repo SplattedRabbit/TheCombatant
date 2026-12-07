@@ -44,14 +44,14 @@ test('RAW Integrity Audit - All Spells strictly belong to the 4 allowed sourcebo
 
     for (const [id, sp] of Object.entries(data)) {
       // rage_spell uses (Spell) disambiguation suffix, mass_heal uses inverted naming in PHB
-      let target = clean(sp.nameEn || id);
+      let target = clean(sp.name || id);
       if (id === 'rage_spell') target = 'rage';
       if (id === 'mass_heal') target = 'healmass';
       if (id === 'greater_celerity') target = 'celeritygreater';
 
       assert.ok(
         allowedText.includes(target) || allowedText.includes(clean(id)),
-        `Spell "${id}" (${sp.nameEn}) in ${sb.file} must be verified in ${sb.src} sourcebook text`
+        `Spell "${id}" (${sp.name}) in ${sb.file} must be verified in ${sb.src} sourcebook text`
       );
     }
   }
@@ -71,10 +71,10 @@ test('RAW Integrity Audit - All Feats strictly belong to the 4 allowed sourceboo
     const allowedText = bookTexts[src];
     assert.ok(allowedText, `Book text for source "${src}" must exist`);
 
-    const target = clean(feat.nameEn || id);
+    const target = clean(feat.name || id);
     assert.ok(
       allowedText.includes(target) || allowedText.includes(clean(id)),
-      `Feat "${id}" (${feat.nameEn}) must be verified in ${src} sourcebook text`
+      `Feat "${id}" (${feat.name}) must be verified in ${src} sourcebook text`
     );
   }
 });
@@ -84,10 +84,10 @@ test('RAW Integrity Audit - All Skill Tricks strictly belong to Complete Scoundr
   const csText = bookTexts.cs;
 
   for (const [id, trick] of Object.entries(SKILL_TRICKS_REGISTRY)) {
-    const target = clean(trick.nameEn || id);
+    const target = clean(trick.name || id);
     assert.ok(
       csText.includes(target) || csText.includes(clean(id)),
-      `Skill trick "${id}" (${trick.nameEn}) must be verified in Complete Scoundrel text`
+      `Skill trick "${id}" (${trick.name}) must be verified in Complete Scoundrel text`
     );
   }
 });
@@ -123,7 +123,7 @@ test('Spellbook Audit - Player Handbook (PHB) Completeness & Health', () => {
 
   for (const id of requiredPhbSpells) {
     assert.ok(phb[id], `PHB spell ${id} must be registered`);
-    assert.ok(phb[id].nameEn, `${id} must have nameEn`);
+    assert.ok(phb[id].name, `${id} must have name`);
     assert.ok(typeof phb[id].level === 'number', `${id} must have level`);
     assert.ok(phb[id].school, `${id} must have school`);
     assert.ok(phb[id].description, `${id} must have description`);
@@ -164,7 +164,7 @@ test('Spellbook Audit - Player Handbook II (PHB II) Completeness & Health', () =
 
   for (const id of requiredPhb2Spells) {
     assert.ok(phb2[id], `PHB2 spell ${id} must be registered`);
-    assert.ok(phb2[id].nameEn, `${id} must have nameEn`);
+    assert.ok(phb2[id].name, `${id} must have name`);
     assert.ok(typeof phb2[id].level === 'number', `${id} must have level`);
     assert.ok(phb2[id].description, `${id} must have description`);
   }
@@ -191,7 +191,7 @@ test('Spellbook Audit - Complete Adventurer (CA) Completeness & Health', () => {
 
   for (const id of requiredCaSpells) {
     assert.ok(ca[id], `CA spell ${id} must be registered`);
-    assert.ok(ca[id].nameEn, `${id} must have nameEn`);
+    assert.ok(ca[id].name, `${id} must have name`);
     assert.ok(typeof ca[id].level === 'number', `${id} must have level`);
     assert.ok(ca[id].description, `${id} must have description`);
   }
@@ -236,8 +236,7 @@ test('Spellbook Audit - Complete Scoundrel (CS) Completeness & Health', () => {
 
   for (const id of requiredCsSpells) {
     assert.ok(cs[id], `CS spell ${id} must be registered`);
-    assert.ok(cs[id].nameEn, `${id} must have nameEn`);
-    assert.ok(cs[id].nameDe, `${id} must have nameDe`);
+    assert.ok(cs[id].name, `${id} must have name`);
     assert.ok(typeof cs[id].level === 'number', `${id} must have level`);
     assert.ok(cs[id].school, `${id} must have school`);
     assert.ok(cs[id].description, `${id} must have description`);

@@ -63,7 +63,7 @@ export const PCSpellCompendium: React.FC<PCSpellCompendiumProps> = ({ pc, custom
     const showAll = !filterClassAndLevel;
 
     const list = allSpells.filter(s => {
-      const matchName = (s.name || s.nameEn || '').toLowerCase().includes(q);
+      const matchName = (s.name || '').toLowerCase().includes(q);
       const matchLevel = levelFilter === 'all' || String(s.level) === levelFilter;
       const matchClass = showAll || !isCaster || isSpellEligibleForPC(s, pc);
       const matchSource = sourceFilter === 'all' || s.source === sourceFilter;
@@ -72,8 +72,8 @@ export const PCSpellCompendium: React.FC<PCSpellCompendiumProps> = ({ pc, custom
 
     list.sort((a, b) => {
       if (a.level !== b.level) return a.level - b.level;
-      const nameA = a.name || a.nameEn || '';
-      const nameB = b.name || b.nameEn || '';
+      const nameA = a.name || '';
+      const nameB = b.name || '';
       return nameA.localeCompare(nameB);
     });
 
@@ -95,7 +95,7 @@ export const PCSpellCompendium: React.FC<PCSpellCompendiumProps> = ({ pc, custom
         const budget = computeWizardBudget(pc, resolved);
         const check = budget.canAddSpell(spell.level);
         if (!check.allowed) {
-          showCustomAlert("Zauberbuch-Limit erreicht", check.reason || "Du kannst keinen weiteren Zauber dieses Grades lernen.");
+          showCustomAlert("Spellbook Limit Reached", check.reason || "You cannot learn another spell of this level.");
           return;
         }
       }
@@ -119,7 +119,7 @@ export const PCSpellCompendium: React.FC<PCSpellCompendiumProps> = ({ pc, custom
     const spell = findSpell(pc, key);
     if (!spell) return;
 
-    showCustomConfirm("Delete Spell?", `Do you want to permanently delete your custom spell "${spell.name || spell.nameEn}" from the database?`, () => {
+    showCustomConfirm("Delete Spell?", `Do you want to permanently delete your custom spell "${spell.name}" from the database?`, () => {
       CombatState.updatePCBatch((freshPc: any) => {
         if (Array.isArray(freshPc.customSpells)) {
           freshPc.customSpells = freshPc.customSpells.filter((s: any) => s.id !== key);
@@ -306,23 +306,23 @@ export const PCSpellCompendium: React.FC<PCSpellCompendiumProps> = ({ pc, custom
             >
               {quotaInfo.type === 'spontaneous' ? (
                 <span>
-                  Lvl {levelFilter}: {quotaInfo.count} / {quotaInfo.maxKnown} bekannt
-                  {quotaInfo.full ? ' — voll!' : ''}
+                  Lvl {levelFilter}: {quotaInfo.count} / {quotaInfo.maxKnown} known
+                  {quotaInfo.full ? ' — full!' : ''}
                 </span>
               ) : quotaInfo.type === 'wizard' && quotaInfo.wizBudget ? (
                 quotaInfo.targetLvl !== null ? (
                   quotaInfo.isCantrip ? (
-                    <span>Cantrips: {quotaInfo.count} im Buch (kein Limit)</span>
+                    <span>Cantrips: {quotaInfo.count} in book (no limit)</span>
                   ) : (
-                    <span title={`Grad ${quotaInfo.targetLvl}: ${quotaInfo.count} / ${quotaInfo.maxKnown} Zauber aus Levelups (Gesamt: ${quotaInfo.wizBudget.currentNonCantrip}/${quotaInfo.wizBudget.maxFromLevelUps})`}>
-                      Lvl {quotaInfo.targetLvl}: {quotaInfo.count} / {quotaInfo.maxKnown} Zauber im Buch
-                      {quotaInfo.full ? ' — voll!' : ''}
+                    <span title={`Level ${quotaInfo.targetLvl}: ${quotaInfo.count} / ${quotaInfo.maxKnown} spells from level-ups (Total: ${quotaInfo.wizBudget.currentNonCantrip}/${quotaInfo.wizBudget.maxFromLevelUps})`}>
+                      Lvl {quotaInfo.targetLvl}: {quotaInfo.count} / {quotaInfo.maxKnown} in spellbook
+                      {quotaInfo.full ? ' — full!' : ''}
                     </span>
                   )
                 ) : (
-                  <span title={`Zauber aus Levelups: (3+INT) bei Stufe 1, +2 pro Stufe. Gesamt: ${quotaInfo.wizBudget.currentNonCantrip}/${quotaInfo.wizBudget.maxFromLevelUps}`}>
-                    Zauberbuch: {quotaInfo.wizBudget.currentNonCantrip} / {quotaInfo.wizBudget.maxFromLevelUps} Zauber
-                    {quotaInfo.full ? ' — Budget voll!' : ''}
+                  <span title={`Spells from level-ups: (3+INT) at Level 1, +2 per level. Total: ${quotaInfo.wizBudget.currentNonCantrip}/${quotaInfo.wizBudget.maxFromLevelUps}`}>
+                    Spellbook: {quotaInfo.wizBudget.currentNonCantrip} / {quotaInfo.wizBudget.maxFromLevelUps} spells
+                    {quotaInfo.full ? ' — budget full!' : ''}
                   </span>
                 )
               ) : null}
@@ -374,7 +374,7 @@ export const PCSpellCompendium: React.FC<PCSpellCompendiumProps> = ({ pc, custom
                   }}
                 >
                   <span style={{ fontWeight: 600, color: 'var(--red)', fontFamily: 'var(--font-body)', fontSize: '9.5px', whiteSpace: 'nowrap' }}>
-                    📜 {s.name || s.nameEn}
+                    📜 {s.name}
                   </span>
                   <span style={{ fontSize: '8px', fontWeight: 'normal', color: 'var(--inkl)', fontStyle: 'italic', whiteSpace: 'nowrap' }}>
                     [Level {s.level} - {s.school}]
@@ -401,7 +401,7 @@ export const PCSpellCompendium: React.FC<PCSpellCompendiumProps> = ({ pc, custom
                 </div>
                 <div style={{ display: 'flex', gap: '2.5px', alignItems: 'center' }}>
                   {isLearned ? (
-                    <span style={{ fontSize: '8px', color: '#1a5c1a', fontWeight: 'bold', padding: '1px 4px' }}>Im Buch ✓</span>
+                    <span style={{ fontSize: '8px', color: '#1a5c1a', fontWeight: 'bold', padding: '1px 4px' }}>In Book ✓</span>
                   ) : (() => {
                     // Wizard: check canAddSpell per level and total budget
                     const wizCheck = quotaInfo?.type === 'wizard' && quotaInfo.wizBudget
@@ -423,13 +423,13 @@ export const PCSpellCompendium: React.FC<PCSpellCompendiumProps> = ({ pc, custom
                           cursor: blocked ? 'not-allowed' : 'pointer',
                         }}
                         title={
-                          !isEligible ? 'Nicht auf deiner Klassenliste'
-                          : isWizBlocked ? (wizCheck.reason || 'Zauberbuch-Budget erreicht')
-                          : 'Ins Zauberbuch eintragen'
+                          !isEligible ? 'Not on your class spell list'
+                          : isWizBlocked ? (wizCheck.reason || 'Spellbook budget reached')
+                          : 'Add to spellbook'
                         }
                         disabled={blocked}
                       >
-                        + Buch
+                        + Book
                       </button>
                     );
                   })()}

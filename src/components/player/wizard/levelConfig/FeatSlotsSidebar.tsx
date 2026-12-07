@@ -36,7 +36,7 @@ export const FeatSlotsSidebar: React.FC<FeatSlotsSidebarProps> = ({
           const isConfigured = !!selectedFeat && (!hasOption || !!selectedOption);
           const isActive = featSelectSlotIndex === slotIdx;
 
-          const featName = selectedFeat ? (selectedFeat.nameEn || selectedFeat.name || selectedFeat.nameDe) : (slot.defaultFeat ? slot.defaultFeat : '— Select —');
+          const featName = selectedFeat ? (selectedFeat.name) : (slot.defaultFeat ? slot.defaultFeat : '— Select —');
           const displayLabel = selectedOption ? `${featName} (${selectedOption})` : (hasOption && selectedFeat ? `${featName} (Select Option)` : featName);
 
           return (

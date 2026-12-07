@@ -84,7 +84,7 @@ export const PreparedSlotRow: React.FC<PreparedSlotRowProps> = ({
           onClick={() => showSpellDetails(prep.spell, prep.spellKey, pc)}
           style={{ fontWeight: 600, cursor: 'pointer', color: 'var(--red)', fontFamily: 'var(--font-body)', fontSize: '9.5px', flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginRight: '4px' }}
         >
-          {prefix}{prep.spell.name || prep.spell.nameEn || prep.spell.nameDe} {badge}{prep.metamagic?.length > 0 && <span style={{ fontSize: '8px', color: 'var(--red)', fontWeight: 'bold' }}>[M]</span>}
+          {prefix}{prep.spell.name} {badge}{prep.metamagic?.length > 0 && <span style={{ fontSize: '8px', color: 'var(--red)', fontWeight: 'bold' }}>[M]</span>}
         </span>
         <div style={{ display: 'flex', gap: '3px', alignItems: 'center', flexShrink: 0, whiteSpace: 'nowrap' }}>
           {prep.isUsed ? (

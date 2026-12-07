@@ -47,7 +47,7 @@ export const ClassSelector: React.FC<ClassSelectorProps> = ({
   };
 
   const handleLockedClassClick = (c: any) => {
-    const className = c.nameEn || c.name || c.key;
+    const className = c.name || c.key;
     const title = `Prerequisites for ${className}`;
     const activeDraft = completedDraft || prevDraft;
     const detailValidation = activeDraft

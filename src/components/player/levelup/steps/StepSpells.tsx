@@ -87,15 +87,14 @@ export const StepSpells: React.FC<StepSpellsProps> = ({
       }
 
       if (schoolFilter !== 'all') {
-        const scCode = getSpellSchoolCode(spell.school, spell.id, spell.name || spell.nameEn);
+        const scCode = getSpellSchoolCode(spell.school, spell.id, spell.name);
         if (scCode !== schoolFilter) return false;
       }
 
       if (q) {
-        const nameDe = (spell.nameDe || spell.name || '').toLowerCase();
-        const nameEn = (spell.nameEn || spell.name || '').toLowerCase();
+        const spellName = (spell.name || '').toLowerCase();
         const desc = (spell.description || spell.desc || '').toLowerCase();
-        if (!nameDe.includes(q) && !nameEn.includes(q) && !desc.includes(q)) {
+        if (!spellName.includes(q) && !desc.includes(q)) {
           return false;
         }
       }
@@ -104,8 +103,8 @@ export const StepSpells: React.FC<StepSpellsProps> = ({
       const clA = (a.classLevels || []).find((c: any) => c.class === quota.casterClass)?.level ?? a.level;
       const clB = (b.classLevels || []).find((c: any) => c.class === quota.casterClass)?.level ?? b.level;
       if (clA !== clB) return clA - clB;
-      const nameA = a.nameDe || a.name || a.nameEn || '';
-      const nameB = b.nameDe || b.name || b.nameEn || '';
+      const nameA = a.name || '';
+      const nameB = b.name || '';
       return nameA.localeCompare(nameB);
     });
   }, [eligibleSpells, searchQuery, levelFilter, schoolFilter, quota.casterClass]);
@@ -342,7 +341,7 @@ export const StepSpells: React.FC<StepSpellsProps> = ({
                       </span>
                       <div style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         <div style={{ fontWeight: isSelected ? 'bold' : 'normal', fontSize: '12px', color: 'var(--ink)' }}>
-                          {spell.nameDe || spell.name || spell.nameEn}
+                          {spell.name}
                         </div>
                         {spell.school && (
                           <div style={{ fontSize: '9.5px', color: 'var(--inkm)' }}>

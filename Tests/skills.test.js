@@ -142,11 +142,11 @@ test('Feats - Skill bonuses calculation and retrieval (Acrobatic & Skill Focus)'
   });
 
   // Acrobatic gives +2 to jump and tumble
-  const jumpBonus = applyFeatSkillBonuses(pc, 'jump', { nameDe: 'Springen' });
+  const jumpBonus = applyFeatSkillBonuses(pc, 'jump', { name: 'Jump' });
   assert.strictEqual(jumpBonus, 2, 'Jump should get +2 from Acrobatic');
 
   // Tumble gets +2 from Acrobatic and +3 from Skill Focus (total +5)
-  const tumbleBonus = applyFeatSkillBonuses(pc, 'tumble', { nameDe: 'Akrobatik (Tumble)' });
+  const tumbleBonus = applyFeatSkillBonuses(pc, 'tumble', { name: 'Tumble' });
   assert.strictEqual(tumbleBonus, 5, 'Tumble should get +5 from Acrobatic and Skill Focus');
 });
 

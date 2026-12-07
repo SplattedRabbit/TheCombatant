@@ -27,7 +27,6 @@ export class Item {
     this.id = data.id || 'item_' + Math.random().toString(36).substr(2, 9);
     this.key = data.key || '';
     this.name = data.name || 'Neuer Gegenstand';
-    this.nameDe = data.nameDe || '';
     this.slot = data.slot || 'slotless'; // 'head', 'face', 'neck', 'shoulders', 'torso', 'body', 'wrists', 'hands', 'waist', 'feet', 'ring1', 'ring2', 'slotless'
     this.isEquipped = data.isEquipped !== undefined ? !!data.isEquipped : false;
 
@@ -144,7 +143,6 @@ export class Item {
       effects: this.effects
     };
     if (this.key) json.key = this.key;
-    if (this.nameDe) json.nameDe = this.nameDe;
     if (this.charges) json.charges = this.charges;
     if (this.dailyUses) json.dailyUses = this.dailyUses;
     if (this.activation) json.activation = this.activation;

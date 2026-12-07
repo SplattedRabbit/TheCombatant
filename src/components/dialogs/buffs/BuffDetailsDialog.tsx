@@ -60,7 +60,7 @@ export const BuffDetailsDialog: React.FC<BuffDetailsDialogProps> = ({
     } else {
       spell = CombatSpells.REGISTRY?.[spellKey];
       if (spell) {
-        displayName = spell.name || spell.nameEn || spellKey;
+        displayName = spell.name || spellKey;
         effectsList = spell.effects || [];
         durationStr = spell.duration || '—';
         description = spell.description || '';

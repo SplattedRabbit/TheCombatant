@@ -7,53 +7,36 @@ Dieses Dokument ist die **zentrale Single Source of Truth** für alle offenen Bu
 
 ## 🐛 1. Offene Bugs & Mechanische Regellücken (D&D 3.5e RAW)
 
-Alle früheren System-, Sync- und Klassen-Audits (Bugs #1–#33, #35, #37, #39–#45) sind behoben. Aktuell verbleiben nur noch **3 spezifische Punkte**:
+**Status:** ✅ **Alle 45 historischen Audit-Bugs (#1–#45, inkl. #34, #36 und #38) sind seit v7.0.0 behoben.**
 
-### 🔮 1.1 Multiclass Spell-DC Attribut-Hijack & Spell Focus Anbindung (ehem. Bug #34)
-- **Status:** ⬜ `Offen` | **Priorität:** `Hoch`
-- **Betroffene Dateien:** `src/components/player/spells/PCCompactGrimoireView.tsx`, `src/components/player/spells/grimoire/GrimoireLevelGroup.tsx`
-- **Problem:**
-  1. **Multiclass Caster-Mod:** `PCCompactGrimoireView.tsx` ermittelt `casterMod` global anhand der ersten gefundenen Zauberklasse (`wizard` → INT, `cleric` → WIS, `sorcerer` → CHA). Bei Multiclass-Zauberern (z. B. Wizard/Cleric oder Paladin/Sorcerer) wird dadurch das Attribut der ersten Klasse auf alle Zauber im Grimoire erzwungen.
-  2. **Fehlende Talent-Anbindung:** Die Talente `spell_focus` (+1 DC) und `greater_spell_focus` (+2 DC für die gewählte Zauberschule) sind in `js/data/feats/general/phb.js` angelegt, werden aber bei der DC-Berechnung (`10 + lvl + casterMod`) im Grimoire noch nicht addiert.
-- **Geplante Lösung:** Caster-Attribut pro Zauber/Klasse auflösen und `spell_focus` / `greater_spell_focus` anhand der Zauberschule (`spell.school`) in die DC-Formel einrechnen.
-
-### ⚔️ 1.2 Shadowbane Inquisitor: `Turn Undead` Level-Stacking (ehem. Bug #36)
-- **Status:** ⬜ `Offen` | **Priorität:** `Mittel`
-- **Betroffene Dateien:** `src/components/player/features/registry/cumulativeFeatures.ts`, `js/rules/classes/PaladinRules.js`, `js/state/pc/PCGeneral.js`
-- **Problem:**
-  - Gemäß *Complete Adventurer* S. 69 stacken Shadowbane-Inquisitor-Stufen mit Paladin-Stufen für *Turn Undead*.
-  - Aktuell prüft `PaladinRules.js` nur `paladinLevel >= 4` und entfernt andernfalls `Turn Undead` aktiv aus `pc.dailyAbilities` (z. B. bei Paladin 3 / Inquisitor 5). Zudem fehlt das Stacking in `cumulativeFeatures.ts`.
-- **Geplante Lösung:** Effektive Paladinstufe für *Turn Undead* als `paladinLevel + shadowbaneInquisitorLevel` berechnen und ab effektiver Stufe 4 freischalten.
-
-### 🎭 1.3 Battle Trickster: Stufe-2 Bonus-Feat & kostenlose Bonus Skill Tricks (ehem. Bug #38)
-- **Status:** ⬜ `Offen` | **Priorität:** `Mittel`
-- **Betroffene Dateien:** `src/components/player/wizard/helpers.feats.ts`, `src/components/player/CharacterWizardDialog.tsx`, `src/components/player/levelup/levelUpSaveHelper.ts`, `js/rules/classes/BattleTricksterRules.js`
-- **Problem:**
-  1. **Stufe 2 Bonus Feat:** In `helpers.feats.ts` fehlt der Bonus-Talentslot für `battle_trickster` auf Klassenstufe 2 (*Fighter Bonus Feat* oder *Skill Trick Feat*, *Complete Scoundrel* S. 28).
-  2. **Kostenlose Bonus Tricks (Stufe 1 & 3):** Im Wizard werden für jeden gewählten Skill Trick pauschal 2 Fertigkeitspunkte abgezogen und kein `{ isBonus: true }` Flag gesetzt, sodass die kostenlosen Klassen-Tricks Punkte kosten und gegen das Trick-Limit zählen.
-  3. **Tricky Fighting Schwelle:** `BattleTricksterRules.js` gewährt *Tricky Fighting* (+1 Attack) bereits ab Stufe 2 statt RAW ab Stufe 3.
+### 🧹 1.1 Bestandsdaten-Hinweis (Pre-v7.0.0 Charaktere)
+- **Status:** 🟨 `Betriebshinweis (manuelle Datenpflege)` | **Priorität:** `Niedrig`
+- **Kontext:** Charaktere, die vor `v7.0.0` mit den alten Temp-HP- oder Level-Up-Bugs gespeichert wurden, können vereinzelt noch historisch erhöhte `maxHP`-Werte oder fehlende `levelIncreases` im JSON/Cloud-Datensatz enthalten (`AGENT.md` §6.6). Neue Saves und Level-Ups sind vollständig geschützt; betroffene Bestandscharaktere müssen bei Bedarf einmalig manuell korrigiert werden.
 
 ---
 
 ## 🧹 2. Geplante Refactorings & Technische Schulden
 
 ### 🔤 2.1 Vereinheitlichung auf rein englische Entity-Modelle (Legacy Cleanup)
-- **Status:** 🟨 `Teilweise umgesetzt (~20 % erledigt)` | **Priorität:** `Hoch` | **Aufwand:** 🟡 Mittel (~1–2 Tage)
-- **Bereits umgesetzt:**
-  - Alle Angriffs- und Schadens-Breakdowns (`AttackEngine.js`, `SequenceBuilder.js`, `ModifierCalculator.js`, `AttackContext.js`) sind komplett auf Englisch umgestellt.
-  - Englische Save-Felder (`fort`, `will`, `baseFort`, `baseWill`) werden bei der Hydrierung unterstützt.
-- **Noch offen:**
-  - Bereinigung der verbleibenden zweisprachigen Felder (`nameDe`, `nameEn`, `benefitDe`) in `data/spells-*.json`, `js/data/feats/**/*.js`, `js/data/skillTricks-data.js`, `js/data/armor-data.js`, `js/data/skills-data.js`, `js/models/Weapon.js` und `js/rules/data/classes.js` auf kanonische englische Felder (`id`, `name`, `benefit`, `description`).
-  - Entfernung von Fallback-Ketten (`item.nameEn || item.nameDe || item.name`) in den React-Komponenten und `src/types/combat.ts` sowie restlicher deutscher UI-Strings (z. B. in `DMToolbox.tsx`, `AddCombatantForm.tsx`, `BuffRules.js`).
-  - Migrationslayer in `CombatState.importPC()` für Abwärtskompatibilität alter Charakter-JSON-Exporte.
+- **Status:** ✅ `Abgeschlossen`
+- **Umgesetzt:**
+  - Alle statischen Daten-Registries (`data/spells-*.json`, alle 12 `js/data/feats/`-Dateien, `skillTricks-data.js`, `armor-data.js`, `skills-data.js`, `Weapon.js`, `classes.js`, `itemSlots.js`, `classProfiles.js`, `dragonTotems.js`) auf kanonische englische Felder (`name`, `benefit`, `description`) bereinigt (~2.700 redundante DE/EN-Duplikate entfernt).
+  - Alle `nameDe`/`nameEn`/`benefitDe`/`benefitEn`/`benefitRaw`-Fallback-Ketten in `src/`, `js/`, `src/types/` und `Tests/` entfernt.
+  - Verbleibende sichtbare deutsche UI-Strings, Tooltips und Modifier-Breakdowns (`ItemEffectsEditor`, `SpellLibraryHeader`/`List`, `PCSpellsHeaderBar`, `PCCompactGrimoireView`, `PCSpellCompendium`, `DMToolbox`, `ArmorEditorModal`, `WizardSpecializationDialog`, `RacialTraitsCard`, `LevelUpDialog`, `StrikeCardSpecialViews`, `BaseSavingThrowModifierApplier`, `FeatModifierApplier`, `ClassModifierApplier`) komplett auf Englisch umgestellt.
+  - `StorageManager.migrateLoadedState()` (auch beim JSON-Import in `CharacterService.importCharacterFromJson`) migriert Alt-Saves mit `nameDe`/`nameEn`/`benefitDe` und Alt-Fähigkeitsnamen abwärtskompatibel beim Laden.
 
 ### ⚛️ 2.2 Reduzierung von Props-Drilling über `PCContext` (ehem. WP9d Teil 2)
-- **Status:** 🟨 `Teilweise umgesetzt (Tab-Reorganisation zu 100 % erledigt)` | **Priorität:** `Niedrig` | **Aufwand:** 🟢 Gering
+- **Status:** 🟨 `Teilweise umgesetzt (PCContext & useSyncExternalStore aktiv)` | **Priorität:** `Niedrig` | **Aufwand:** 🟢 Gering
 - **Bereits umgesetzt:**
-  - Alle ~20 Spieler-Tab-Komponenten in `src/components/player/` wurden vollständig in thematische Domain-Unterordner (`armory/`, `attributes/`, `buffs/`, `companion/`, `defenses/`, `feats/`, `features/`, `levelup/`, `offense/`, `print/`, `roster/`, `skills/`, `spells/`, `wizard/`) strukturiert.
-  - `src/context/PCContext.tsx` ist angelegt.
+  - Alle ~20 Spieler-Tab-Komponenten in `src/components/player/` wurden vollständig in thematische Domain-Unterordner strukturiert.
+  - `src/context/PCContext.tsx` ist bereinigt und `useCombatState.ts` nutzt `useSyncExternalStore`.
 - **Noch offen:**
   - Schrittweiser Ersatz von tiefem Props-Drilling (`pc`, `onUpdate`) durch direkten `usePC()`-Konsum in tief verschachtelten Subkomponenten sowie gezieltes `React.memo` bei teuren Listen-Komponenten.
+
+### 📏 2.3 UI-Komponenten-Limit (`<= 450 Zeilen`) nachschärfen
+- **Status:** ⬜ `Offen (5 Dateien leicht über Limit)` | **Priorität:** `Niedrig` | **Aufwand:** 🟢 Gering
+- **Betroffene Dateien:** `FavoredEnemyDialog.tsx` (471Z), `CharacterWizardDialog.tsx` (470Z), `DMStashTab.tsx` (457Z), `PCSpellCompendium.tsx` (454Z), `Step3LevelConfig.tsx` (454Z).
+- **Geplante Lösung:** Bei der nächsten funktionalen Änderung an einer dieser Dateien jeweils einen kleinen Teilblock in eine Subkomponente extrahieren.
 
 ---
 
@@ -82,6 +65,7 @@ Alle früheren System-, Sync- und Klassen-Audits (Bugs #1–#33, #35, #37, #39�
 - **Status:** 🟨 `Teilweise umgesetzt (~50 %)` | **Zielgruppe:** Spieler & DM
 - **Bereits umgesetzt:**
   - **Eigene Zauber:** `SpellCreatorDialog.tsx` (`pc.customSpells`).
+  - **Eigene Monster:** `CustomMonsterPanel.tsx` im Encounter Builder.
   - **Eigene Waffen, Rüstungen & Magische Gegenstände:** `WeaponEditorModal.tsx`, `ArmorEditorModal.tsx`, `ItemEditorModal.tsx` (mit freien Effekt-Modifikatoren).
 - **Noch offen:**
   - In-App-Editoren für **eigene Talente (Custom Feats)** und **eigene Klassen (Custom Classes)** sowie ein dedizierter Export/Import für Homebrew-Pakete.
@@ -93,25 +77,19 @@ Alle früheren System-, Sync- und Klassen-Audits (Bugs #1–#33, #35, #37, #39�
   - Globaler `RulebookContext` bzw. Speicherung erlaubter Quellen in `pc.settings.allowedSources` (oder kampagnenweit durch den DM).
   - Konsequente Filterung aller Registries (`CLASSES_LIST`, `FEATS_LIST`, Zauber-JSONs, `SKILLS_DATA`, `ACFS`) anhand der freigeschalteten Regelwerke im Charakter-Wizard, Level-Up und Sheet.
 
-### ⚔️ 3.5 Encounter Builder & Herausforderungsgrad (CR)-Rechner
-- **Status:** ⬜ `Offen` | **Zielgruppe:** DM
-- **Beschreibung:**
-  - Werkzeug zur schnellen Zusammenstellung von Begegnungen basierend auf Gruppengröße und durchschnittlicher Gruppenstufe (APL).
-  - Automatische Berechnung des effektiven Encounter-Levels (EL) und der XP-Vergabe nach D&D 3.5e DMG-Tabellen.
-
-### 📜 3.6 Realtime Combat Event Log (Tabletop-First)
-- **Status:** ⬜ `Offen` | **Zielgruppe:** Spieler & DM
-- **Beschreibung:**
-  - *Hinweis zum Tabletop-First-Prinzip:* Da in der App bewusst **keine digitalen Zufallswürfelbots** verwendet werden (physisches Würfeln am Tisch), wird kein digitaler Würfel-Log benötigt.
-  - Optionaler, schlanker **Kampf-Ereignis-Ticker**: Chronologische Anzeige von Runden-/Zugwechseln, gewirkten Zaubern/Buffs, aktivierten Klassenfähigkeiten (z. B. *Smite*, *Rage*) und HP-Änderungen.
-
 ---
 
 ## ✅ 4. Zuletzt Abgeschlossene Meilensteine (Kurzübersicht)
 
 *(Details siehe [docs/CHANGELOG.md](docs/CHANGELOG.md))*
-- **Post-v6.9.3 Stabilisierung & Modularisierung:** Behebung der Audit-Bugs #10–#31, #35, #37, #39–#45 (`isFinessable`-Trennung, separate Smite-Slots, Multiplayer-Sync-Härtung mit Entity-ID-Diffs & Smart-Merge, Entfernung aller digitalen Würfelbots zugunsten reiner Formelanzeigen, Modularisierung von `ClassCombatAbilitiesCard.tsx` und `featPrerequisites.js`).
-- **v6.9.3:** Gleichzeitiges Tragen von Rüstung & Schild (`isShieldItem`), 4. ARPG Tactical Slot (Body Armor), Shield Bash, symmetrisches 5-Zonen-Grid, Sticky Action Toasts.
+- **Post-v7.0.0 DM-Sync, Hardening & Modularisierung:** Fix für DM-Campaign-Laden ohne Index-0-Verlust (`getActivePC` Host-Guard), vereinheitlichter Invite-Code-Room, F5-Hydration & Konflikt-Dialog, Extraktion von `DebouncedSaveQueue`/`CharacterCloudRepo`/`CampaignCloudRepo`, Split von `core-modules.d.ts` in schichtspezifische `.d.ts`-Dateien sowie Aufsplittung von 6 großen UI-Komponenten.
+- **v7.0.0 (2026-12-07):**
+  - **Party Auras (`sharedWithAllies`)** mit Live DM-Screen Aura-Badges & **Combat Event Log** (`DMToolbox.tsx`).
+  - **Encounter Builder & CR/XP-Rechner** (`EncounterBuilderTab.tsx`, `CustomMonsterPanel.tsx`, `EncounterRules.js`, `monsters-data.js`).
+  - **RAW-Bugfixes #34, #36 & #38:** Multiclass Spell-DC + *Spell Focus*/*Greater Spell Focus*, Shadowbane Inquisitor *Turn Undead* Stacking, Battle Trickster Bonus-Feat/Skill-Tricks/*Tricky Fighting*.
+  - **Level-Up-Persistenz & Temp-HP RAW:** `levelIncreases`-Serialisierung, RAW Temp-HP ohne `maxHP`-Inflation, PHB/PHB2 Spell-Levels & Prepared-Slot-Tracking, Daily Magic-Item Charge Reset.
+  - **Security, Performance & Sync:** DOMPurify-Sanitizing, Optimistic Locking, Supabase RLS-Hardening-Skripte & Invite-RPC, Roster-In-Memory-Cache, Request-Pooling & Auth-Deduplizierung, `schemaVersion`-Migrationspipeline.
+- **v6.9.3:** Gleichzeitiges Tragen von Rüstung & Schild (`isShieldItem`, inkl. *Animated Shields*), Paperdoll-Body-Slot-Bridge, Shield Bash, Draconic-Auras-Party-Koexistenz, `dnd35e-inventory-package` Import/Export, Sticky Action Toasts.
 - **v6.9.2:** Theatrical Loot Reveal Animation (`LootRevealModal.tsx`), Safe Character Import, Session Join Sync per Invite-Code.
 - **v6.9.1:** Wizard RAW Per-Level Zauberbuch-Caps (`wizardBudget.ts`) & Assassin Spells Known Tabelle.
 - **v6.9.0:** Inline Zauberauswahl im Charakter-Wizard (`Step3SpellSelectionView.tsx`) & Wizard-Schul-Spezialisierung.

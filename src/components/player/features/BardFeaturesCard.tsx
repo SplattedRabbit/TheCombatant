@@ -14,72 +14,63 @@ interface BardFeaturesCardProps {
 const BARD_SONGS = [
   {
     key: 'countersong',
-    nameDe: 'Gegengesang',
-    nameEn: 'Countersong',
+    name: 'Countersong',
     minLvl: 1,
     desc: '• Range: 30 ft. radius\n• Effect: Counters sound-based magical effects. Allies can use your Perform check result for saving throws.',
     effect: '🎵 Countersong active!\nAllies within 30 ft. can use your Perform check result for sound-based saving throws for the next 10 rounds.'
   },
   {
     key: 'fascinate',
-    nameDe: 'Fascinate',
-    nameEn: 'Fascinate',
+    name: 'Fascinate',
     minLvl: 1,
     desc: '• Range: 90 ft. radius | Duration: 1 rd./level\n• Effect: Captivates targets. Will DC = your Perform check. Targets sit quietly.',
     effect: '🎵 Fascinate started!\nTarget(s) must succeed on a Will save against your Perform check result. Any obvious threat breaks the effect immediately.'
   },
   {
     key: 'inspire_courage',
-    nameDe: 'Inspire Courage',
-    nameEn: 'Inspire Courage',
+    name: 'Inspire Courage',
     minLvl: 1,
     desc: '• Bonuses: +1 morale bonus on saving throws against fear/charm and attack/damage rolls.\n• Scaling: +2 at level 8, +3 at 14, +4 at 20.',
     effect: '🎵 Inspire Courage started!\nAll allies receive a +[BONUS] morale bonus on attack and weapon damage rolls, and saving throws against fear/charm. Lasts for the duration of the song plus 5 rounds after.'
   },
   {
     key: 'inspire_competence',
-    nameDe: 'Inspire Competence',
-    nameEn: 'Inspire Competence',
+    name: 'Inspire Competence',
     minLvl: 3,
     desc: '• Range: 30 ft. (1 ally) | Duration: up to 2 min. (concentration)\n• Effect: Grants +2 competence bonus on all skill checks.',
     effect: '🎵 Inspire Competence started!\nAn ally within 30 ft. receives a +2 competence bonus on checks with a designated skill (Duration: up to 2 min. concentration).'
   },
   {
     key: 'suggestion',
-    nameDe: 'Suggestion',
-    nameEn: 'Suggestion',
+    name: 'Suggestion',
     minLvl: 6,
     desc: '• Target: 1 fascinated creature | Will DC: 10 + 1/2 bard level + CHA mod\n• Effect: Casts suggestion. Costs 0 additional music uses (RAW!).',
     effect: '🎵 Suggestion cast!\nCasts suggestion on an already fascinated target. \n• Save DC: Will DC = [SG] (Will negates).'
   },
   {
     key: 'inspire_greatness',
-    nameDe: 'Inspire Greatness',
-    nameEn: 'Inspire Greatness',
+    name: 'Inspire Greatness',
     minLvl: 9,
     desc: '• Targets: 1 ally (+1 per 3 levels above 9)\n• Effect: +2d10 Hit Dice, temporary HP, +2 competence on attacks, +1 competence on Fortitude.',
     effect: '🎵 Inspire Greatness started!\nTarget(s) receive +2 temporary Hit Dice (2d10), temporary HP, a +2 competence bonus on attacks, and a +1 competence bonus on Fortitude saves.'
   },
   {
     key: 'song_of_freedom',
-    nameDe: 'Song of Freedom',
-    nameEn: 'Song of Freedom',
+    name: 'Song of Freedom',
     minLvl: 12,
     desc: '• Range: 30 ft. | Activation: Perform for 1 minute\n• Effect: Acts like break enchantment (caster level = bard level).',
     effect: '🎵 Song of Freedom started!\nAfter 1 minute of singing, acts like break enchantment (caster level = bard level) on a target within 30 ft.'
   },
   {
     key: 'inspire_heroics',
-    nameDe: 'Inspire Heroics',
-    nameEn: 'Inspire Heroics',
+    name: 'Inspire Heroics',
     minLvl: 15,
     desc: '• Targets: 1 ally (+1 per 3 levels above 15) | Activation: Perform for 1 round\n• Effect: +4 morale bonus on saving throws, +4 dodge bonus to AC.',
     effect: '🎵 Inspire Heroics started!\nGrants target(s) a +4 morale bonus on all saving throws and a +4 dodge bonus to Armor Class (AC). Lasts as long as they hear it plus 5 rounds after.'
   },
   {
     key: 'mass_suggestion',
-    nameDe: 'Mass Suggestion',
-    nameEn: 'Mass Suggestion',
+    name: 'Mass Suggestion',
     minLvl: 18,
     desc: '• Will DC: 10 + 1/2 bard level + CHA mod\n• Effect: Like suggestion, but affects all fascinated creatures within range simultaneously.',
     effect: '🎵 Mass Suggestion cast!\nCasts suggestion on all fascinated creatures within range simultaneously.\n• Save DC: Will DC = [SG] (Will negates).'
@@ -245,7 +236,7 @@ export const BardFeaturesCard: React.FC<BardFeaturesCardProps> = ({ pc, level })
         `
         <div style="font-family:var(--font-body); font-size:10px; text-align:left; color:var(--ink); line-height:1.4;">
           <div style="border-bottom: 0.5px solid var(--pb); padding-bottom: 2px; margin-bottom: 4px; font-weight: bold; text-align: center; font-family:var(--font-title); color: var(--red); font-size: 11px;">
-            ${pc.name} plays ${song.nameEn || song.nameDe}!
+            ${pc.name} plays ${song.name}!
           </div>
           <div style="font-size: 8.5px; background: rgba(200, 169, 110, 0.05); border: 0.5px solid rgba(200, 169, 110, 0.3); padding: 5px; border-radius: 2px; line-height: 1.3;">
             ${effectHtml.replace(/\n/g, '<br>')}
@@ -380,7 +371,7 @@ export const BardFeaturesCard: React.FC<BardFeaturesCardProps> = ({ pc, level })
                 return (
                   <div key={song.key} className={`bard-song-item ${songClass}`} style={{ background: isLocked ? 'rgba(0,0,0,0.03)' : 'rgba(200,169,110,0.05)', border: `0.5px solid ${isLocked ? 'rgba(0,0,0,0.08)' : 'rgba(200,169,110,0.2)'}`, borderRadius: '2px', padding: '3px', display: 'flex', flexDirection: 'column', gap: '1.5px', fontSize: '7.5px', marginBottom: '2px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontWeight: 'bold', color: isLocked ? 'var(--inkl)' : 'var(--red)' }}>
-                      <span>{lockIcon} {song.nameEn || song.nameDe}{courageBonusText}</span>
+                      <span>{lockIcon} {song.name}{courageBonusText}</span>
                       {isLocked ? (
                         <span style={{ fontSize: '6.5px', color: 'var(--inkl)', fontStyle: 'italic' }}>Level {song.minLvl}</span>
                       ) : (

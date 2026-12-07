@@ -40,16 +40,16 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
 
   const handleTypeChange = (newType: string) => {
     setType(newType);
-    if (!name || name === (WeaponRegistry[type]?.nameEn || WeaponRegistry[type]?.name || '')) {
+    if (!name || name === (WeaponRegistry[type]?.name || WeaponRegistry[type]?.name || '')) {
       const def = WeaponRegistry[newType];
       if (def) {
-        setName(def.nameEn || def.name || '');
+        setName(def.name || '');
       }
     }
   };
 
   const handleSave = () => {
-    const finalName = name.trim() || (WeaponRegistry[type]?.nameEn || 'Weapon');
+    const finalName = name.trim() || (WeaponRegistry[type]?.name || 'Weapon');
     const weaponData = {
       ...(weapon || {}),
       name: finalName,
@@ -152,7 +152,7 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
               >
                 {Object.values(WeaponRegistry).map((def: any) => (
                   <option key={def.key} value={def.key}>
-                    {def.nameEn || def.name || def.nameDe} ({def.damageDice}, {def.crit})
+                    {def.name} ({def.damageDice}, {def.crit})
                   </option>
                 ))}
               </select>

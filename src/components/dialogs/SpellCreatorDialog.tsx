@@ -8,7 +8,7 @@ function findSpell(pc: any, key: string) {
     return CombatSpells.REGISTRY[key];
   }
   if (Array.isArray(pc.customSpells)) {
-    const found = pc.customSpells.find((s: any) => s.id === key || s.nameDe === key || s.nameEn === key);
+    const found = pc.customSpells.find((s: any) => s.id === key || s.name === key);
     if (found) return found;
   }
   return null;
@@ -23,7 +23,7 @@ interface SpellCreatorDialogProps {
 
 export const SpellCreatorDialog: React.FC<SpellCreatorDialogProps> = ({ pc: _pc, onClose }) => {
   const { showAlert } = useDialog();
-  const [nameEn, setNameEn] = useState('');
+  const [spellName, setSpellName] = useState('');
   const [level, setLevel] = useState(1);
   const [school, setSchool] = useState('');
   const [castingTime, setCastingTime] = useState('1 standard action');
@@ -34,7 +34,7 @@ export const SpellCreatorDialog: React.FC<SpellCreatorDialogProps> = ({ pc: _pc,
   const [description, setDescription] = useState('');
 
   const handleSave = () => {
-    if (!nameEn.trim() || !school.trim() || !description.trim()) {
+    if (!spellName.trim() || !school.trim() || !description.trim()) {
       showAlert('Error', 'Please fill in all required fields (*)!');
       return;
     }
@@ -53,9 +53,7 @@ export const SpellCreatorDialog: React.FC<SpellCreatorDialogProps> = ({ pc: _pc,
 
     const newSpell = {
       id: 'custom_' + Date.now(),
-      name: nameEn.trim(),
-      nameDe: nameEn.trim(),
-      nameEn: nameEn.trim(),
+      name: spellName.trim(),
       level,
       school: school.trim(),
       castingTime,
@@ -83,7 +81,7 @@ export const SpellCreatorDialog: React.FC<SpellCreatorDialogProps> = ({ pc: _pc,
       }
     });
 
-    showAlert('Success!', `"${nameEn}" was successfully created and added to your spellbook!`);
+    showAlert('Success!', `"${spellName}" was successfully created and added to your spellbook!`);
     onClose();
   };
 
@@ -137,7 +135,7 @@ export const SpellCreatorDialog: React.FC<SpellCreatorDialogProps> = ({ pc: _pc,
           <div>
             <label style={labelStyle}>Spell Name *</label>
             <input className="cinput" style={inputStyle} placeholder="e.g. Fireball"
-              value={nameEn} onChange={e => setNameEn(e.target.value)} />
+              value={spellName} onChange={e => setSpellName(e.target.value)} />
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>

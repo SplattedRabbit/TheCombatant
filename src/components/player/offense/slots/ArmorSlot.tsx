@@ -56,7 +56,7 @@ export const ArmorSlot: React.FC<ArmorSlotProps> = ({
   }
 
   const typeDef = ARMOR_REGISTRY[arm.type] || {};
-  const baseName = arm.name || typeDef.nameEn || typeDef.name || arm.type || 'Armor';
+  const baseName = arm.name || typeDef.name || arm.type || 'Armor';
   const totalAC = (arm.armorBonus !== undefined ? arm.armorBonus : (typeDef.armorBonus || 0)) + (parseInt(arm.enhancement) || 0);
   const maxDex = arm.maxDex !== undefined ? arm.maxDex : typeDef.maxDex;
   const checkPenalty = arm.checkPenalty !== undefined ? arm.checkPenalty : (typeDef.checkPenalty || 0);

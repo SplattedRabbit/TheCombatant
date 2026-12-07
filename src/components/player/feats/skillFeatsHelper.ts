@@ -114,10 +114,10 @@ export function normalizeSkillKey(opt?: string): string {
 export function formatSkillName(skillKey: string): string {
   const def = SKILLS_REGISTRY[skillKey];
   if (def && typeof def === 'object') {
-    const rawDef = def as { nameEn?: string; nameDe?: string; name?: string };
-    if (rawDef.nameEn) return rawDef.nameEn;
+    const rawDef = def as { name?: string };
     if (rawDef.name) return rawDef.name;
-    if (rawDef.nameDe) return rawDef.nameDe;
+    if (rawDef.name) return rawDef.name;
+    if (rawDef.name) return rawDef.name;
   }
   return skillKey
     .split('_')

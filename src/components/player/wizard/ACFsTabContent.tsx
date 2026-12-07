@@ -77,8 +77,8 @@ export const ACFsTabContent: React.FC<ACFsTabContentProps> = ({
     if (search.trim()) {
       const q = search.toLowerCase();
       const matchName = (acf.name && acf.name.toLowerCase().includes(q)) ||
-                        (acf.nameEn && acf.nameEn.toLowerCase().includes(q)) ||
-                        (acf.nameDe && acf.nameDe.toLowerCase().includes(q));
+                        (acf.name && acf.name.toLowerCase().includes(q)) ||
+                        (acf.name && acf.name.toLowerCase().includes(q));
       const matchDesc = (acf.description && acf.description.toLowerCase().includes(q)) ||
                         (acf.desc && acf.desc.toLowerCase().includes(q));
       const matchReplaces = acf.replaces && acf.replaces.toLowerCase().includes(q);
@@ -196,7 +196,7 @@ export const ACFsTabContent: React.FC<ACFsTabContentProps> = ({
                         <span style={{ fontSize: '12px' }}>🎭</span>
                         <div>
                           <strong style={{ fontSize: '11px', color: 'var(--red)', fontFamily: 'var(--font-title)' }}>
-                            {acf.name || acf.nameEn || acf.nameDe}
+                            {acf.name}
                           </strong>
                           <span style={{ fontSize: '9px', color: 'var(--inkl)', marginLeft: '6px', fontFamily: 'var(--font-title)' }}>
                             ({acf.classKey.toUpperCase()} • Min Level {acf.minLevel} • {acf.source?.toUpperCase() || ''})

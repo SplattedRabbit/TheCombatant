@@ -14,7 +14,7 @@ interface PrestigeClassFeaturesCardProps {
 const formatClassName = (key: string) => {
   if (!key) return 'Not selected';
   const cls = CLASSES.find((c: any) => c.key === key);
-  if (cls) return cls.nameEn || cls.name || cls.nameDe || key;
+  if (cls) return cls.name || key;
   const prc = PRESTIGE_CLASSES_REGISTRY[key];
   if (prc?.name) return prc.name;
   return key
@@ -67,7 +67,7 @@ export const PrestigeClassFeaturesCard: React.FC<PrestigeClassFeaturesCardProps>
   const features = getPrestigeClassFeatures(pc, classKey);
   const ui = classDef.ui;
   const clsInfo = CLASSES.find((c: any) => c.key === classKey);
-  const displayName = clsInfo?.nameEn || formatClassName(classKey);
+  const displayName = clsInfo?.name || formatClassName(classKey);
 
   const hasSneakAttackPool = Object.values(classDef.features || {}).some(
     (f: any) => f.type === 'diceStack' && f.pool === 'sneakAttack'

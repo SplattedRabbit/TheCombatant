@@ -43,10 +43,10 @@ export function applySpellTemplate(pc, name) {
         spellKey: item.spellKey,
         metamagic: item.metamagic || [],
         school: spell.school,
-        nameDe: spell.nameDe || spell.nameEn || item.spellKey
+        name: spell.name || item.spellKey
       });
     } else {
-      unplaced.push(spell.nameDe || spell.nameEn || item.spellKey);
+      unplaced.push(spell.name || item.spellKey);
     }
   });
 
@@ -60,7 +60,7 @@ export function applySpellTemplate(pc, name) {
     const regularSlotCount = Math.max(0, maxSlots - specialistSlotCount);
 
     const matchesSpecialization = (spell) => {
-      const code = getSpellSchoolCode(spell.school, spell.spellKey || '', spell.nameDe || '');
+      const code = getSpellSchoolCode(spell.school, spell.spellKey || '', spell.name || '');
       return code === specSchool;
     };
 
@@ -95,7 +95,7 @@ export function applySpellTemplate(pc, name) {
 
     const remaining = spellsToAlloc.slice(numToPrep);
     remaining.forEach(s => {
-      unplaced.push(s.nameDe);
+      unplaced.push(s.name);
     });
   }
 

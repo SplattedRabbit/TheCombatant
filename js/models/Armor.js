@@ -34,7 +34,7 @@ export function matchesShieldFeatOption(shield, option) {
   const type = (shield.type || '').toLowerCase();
   const name = (shield.name || '').toLowerCase();
   const def = ARMOR_REGISTRY[shield.type];
-  const defName = def ? (def.name || def.nameEn || def.nameDe || '').toLowerCase() : '';
+  const defName = def ? (def.name || '').toLowerCase() : '';
 
   if (opt.includes('buckler')) {
     return type === 'buckler' || name.includes('buckler') || defName.includes('buckler');

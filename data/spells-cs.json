@@ -1,8 +1,6 @@
 {
   "animate_instrument": {
     "id": "animate_instrument",
-    "nameDe": "Animate Instrument",
-    "nameEn": "Animate Instrument",
     "level": 2,
     "school": "Transmutation",
     "classes": [
@@ -23,8 +21,6 @@
   },
   "aquatic_escape": {
     "id": "aquatic_escape",
-    "nameDe": "Aquatic Escape",
-    "nameEn": "Aquatic Escape",
     "level": 1,
     "school": "Transmutation",
     "classes": [
@@ -45,8 +41,6 @@
   },
   "armor_lock": {
     "id": "armor_lock",
-    "nameDe": "Armor Lock",
-    "nameEn": "Armor Lock",
     "level": 1,
     "school": "Transmutation",
     "classes": [
@@ -82,8 +76,6 @@
   },
   "assassins_darkness": {
     "id": "assassins_darkness",
-    "nameDe": "Assassin's Darkness",
-    "nameEn": "Assassin's Darkness",
     "level": 4,
     "school": "Illusion",
     "classes": [
@@ -114,8 +106,6 @@
   },
   "blockade": {
     "id": "blockade",
-    "nameDe": "Blockade",
-    "nameEn": "Blockade",
     "level": 1,
     "school": "Conjuration",
     "classes": [
@@ -151,8 +141,6 @@
   },
   "catapult": {
     "id": "catapult",
-    "nameDe": "Catapult",
-    "nameEn": "Catapult",
     "level": 2,
     "school": "Transmutation",
     "classes": [
@@ -183,8 +171,6 @@
   },
   "create_fetch": {
     "id": "create_fetch",
-    "nameDe": "Create Fetch",
-    "nameEn": "Create Fetch",
     "level": 3,
     "school": "Conjuration",
     "classes": [
@@ -220,8 +206,6 @@
   },
   "disobedience": {
     "id": "disobedience",
-    "nameDe": "Disobedience",
-    "nameEn": "Disobedience",
     "level": 3,
     "school": "Abjuration",
     "classes": [
@@ -252,8 +236,6 @@
   },
   "enlarge_weapon": {
     "id": "enlarge_weapon",
-    "nameDe": "Enlarge Weapon",
-    "nameEn": "Enlarge Weapon",
     "level": 2,
     "school": "Transmutation",
     "classes": [
@@ -279,8 +261,6 @@
   },
   "evacuation_rune": {
     "id": "evacuation_rune",
-    "nameDe": "Evacuation Rune",
-    "nameEn": "Evacuation Rune",
     "level": 5,
     "school": "Conjuration",
     "classes": [
@@ -311,8 +291,6 @@
   },
   "fatal_flame": {
     "id": "fatal_flame",
-    "nameDe": "Fatal Flame",
-    "nameEn": "Fatal Flame",
     "level": 2,
     "school": "Evocation",
     "classes": [
@@ -338,8 +316,6 @@
   },
   "grasping_wall": {
     "id": "grasping_wall",
-    "nameDe": "Grasping Wall",
-    "nameEn": "Grasping Wall",
     "level": 3,
     "school": "Conjuration",
     "classes": [
@@ -365,8 +341,6 @@
   },
   "harmonic_void": {
     "id": "harmonic_void",
-    "nameDe": "Harmonic Void",
-    "nameEn": "Harmonic Void",
     "level": 5,
     "school": "Abjuration",
     "classes": [
@@ -387,8 +361,6 @@
   },
   "healers_vision": {
     "id": "healers_vision",
-    "nameDe": "Healer's Vision",
-    "nameEn": "Healer's Vision",
     "level": 1,
     "school": "Divination",
     "classes": [
@@ -414,8 +386,6 @@
   },
   "lucky_streak": {
     "id": "lucky_streak",
-    "nameDe": "Lucky Streak",
-    "nameEn": "Lucky Streak",
     "level": 1,
     "school": "Divination",
     "classes": [
@@ -446,8 +416,6 @@
   },
   "mage_burr": {
     "id": "mage_burr",
-    "nameDe": "Mage Burr",
-    "nameEn": "Mage Burr",
     "level": 1,
     "school": "Transmutation",
     "classes": [
@@ -483,8 +451,6 @@
   },
   "manifestation_of_the_deity": {
     "id": "manifestation_of_the_deity",
-    "nameDe": "Manifestation of the Deity",
-    "nameEn": "Manifestation of the Deity",
     "level": 2,
     "school": "Illusion",
     "classes": [
@@ -505,8 +471,6 @@
   },
   "mimicry": {
     "id": "mimicry",
-    "nameDe": "Mimicry",
-    "nameEn": "Mimicry",
     "level": 1,
     "school": "Transmutation",
     "classes": [
@@ -532,8 +496,6 @@
   },
   "opportune_dodge": {
     "id": "opportune_dodge",
-    "nameDe": "Opportune Dodge",
-    "nameEn": "Opportune Dodge",
     "level": 2,
     "school": "Abjuration",
     "classes": [
@@ -554,8 +516,6 @@
   },
   "scry_location": {
     "id": "scry_location",
-    "nameDe": "Scry Location",
-    "nameEn": "Scry Location",
     "level": 5,
     "school": "Divination",
     "classes": [
@@ -596,8 +556,6 @@
   },
   "siphon": {
     "id": "siphon",
-    "nameDe": "Siphon",
-    "nameEn": "Siphon",
     "level": 3,
     "school": "Transmutation",
     "classes": [
@@ -623,8 +581,6 @@
   },
   "smoke_stairs": {
     "id": "smoke_stairs",
-    "nameDe": "Smoke Stairs",
-    "nameEn": "Smoke Stairs",
     "level": 2,
     "school": "Transmutation",
     "classes": [
@@ -650,8 +606,6 @@
   },
   "spell_theft": {
     "id": "spell_theft",
-    "nameDe": "Spell Theft",
-    "nameEn": "Spell Theft",
     "level": 4,
     "school": "Abjuration",
     "classes": [
@@ -687,8 +641,6 @@
   },
   "spore_field": {
     "id": "spore_field",
-    "nameDe": "Spore Field",
-    "nameEn": "Spore Field",
     "level": 1,
     "school": "Transmutation",
     "classes": [
@@ -714,8 +666,6 @@
   },
   "spymasters_coin": {
     "id": "spymasters_coin",
-    "nameDe": "Spymaster's Coin",
-    "nameEn": "Spymaster's Coin",
     "level": 2,
     "school": "Divination",
     "classes": [
@@ -746,8 +696,6 @@
   },
   "wall_of_vermin": {
     "id": "wall_of_vermin",
-    "nameDe": "Wall of Vermin",
-    "nameEn": "Wall of Vermin",
     "level": 3,
     "school": "Conjuration",
     "classes": [
@@ -768,8 +716,6 @@
   },
   "wand_modulation": {
     "id": "wand_modulation",
-    "nameDe": "Wand Modulation",
-    "nameEn": "Wand Modulation",
     "level": 3,
     "school": "Transmutation",
     "classes": [
@@ -795,8 +741,6 @@
   },
   "winged_watcher": {
     "id": "winged_watcher",
-    "nameDe": "Winged Watcher",
-    "nameEn": "Winged Watcher",
     "level": 1,
     "school": "Transmutation",
     "classes": [

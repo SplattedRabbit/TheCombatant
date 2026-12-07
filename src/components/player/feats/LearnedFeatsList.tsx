@@ -71,7 +71,7 @@ export const LearnedFeatsList: React.FC<LearnedFeatsListProps> = ({
   const learnedFeatsFiltered = useMemo(() => {
     return combinedFeats.filter((f: any) => {
       const reg = CombatFeats.REGISTRY[f.id];
-      const name = (reg?.name || reg?.nameEn) ?? f.id;
+      const name = (reg?.name) ?? f.id;
       return name.toLowerCase().includes(learnedSearch.toLowerCase().trim());
     });
   }, [combinedFeats, learnedSearch]);
@@ -157,7 +157,7 @@ export const LearnedFeatsList: React.FC<LearnedFeatsListProps> = ({
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', minWidth: 0, gap: '4px' }}>
                   <span style={{ fontFamily: 'var(--font-title)', fontSize: '10.5px', fontWeight: 'bold', color: '#245e28', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 }}>
-                    {feat.name || feat.nameEn}{optionLabel}
+                    {feat.name}{optionLabel}
                     {!prereqsResult.met && (
                       <span style={{ color: 'var(--red)', marginLeft: '3px', fontSize: '8px' }} title={`Prerequisites not met!\n` + prereqsResult.details.map((d: any) => `${d.met ? '✓' : '✗'} ${d.desc}`).join('\n')}>
                         ⚠️
@@ -178,8 +178,8 @@ export const LearnedFeatsList: React.FC<LearnedFeatsListProps> = ({
                     <span style={{ fontSize: '7.5px', color: 'var(--inkm)', background: 'rgba(0,0,0,0.05)', padding: '0 4px', borderRadius: '1px', whiteSpace: 'nowrap' }}>{categoryEn}</span>
                   </div>
                 </div>
-                <div style={{ fontFamily: 'var(--font-body)', fontSize: '10.5px', color: 'var(--inkm)', lineHeight: 1.3, overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis', minWidth: 0 }} title={feat.benefit || feat.benefitRaw || feat.benefitEn || feat.benefitDe}>
-                  {feat.benefit || feat.benefitRaw || feat.benefitEn || feat.benefitDe}
+                <div style={{ fontFamily: 'var(--font-body)', fontSize: '10.5px', color: 'var(--inkm)', lineHeight: 1.3, overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis', minWidth: 0 }} title={feat.benefit}>
+                  {feat.benefit}
                 </div>
               </div>
             );

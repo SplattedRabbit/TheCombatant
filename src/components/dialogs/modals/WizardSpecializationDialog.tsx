@@ -19,14 +19,14 @@ export interface WizardSpecializationDialogProps {
 
 export const SPECIALIST_SCHOOLS = [
   { value: 'none', label: 'Universalist / Generalist (No prohibited schools)' },
-  { value: 'abj', label: 'Abjuration (Abwehrzauber)' },
-  { value: 'con', label: 'Conjuration (Beschwörung)' },
-  { value: 'div', label: 'Divination (Erkenntniszauber) [1 Prohibited School]' },
-  { value: 'enc', label: 'Enchantment (Verzauberung)' },
-  { value: 'evo', label: 'Evocation (Hervorrufung)' },
-  { value: 'ill', label: 'Illusion (Täuschung)' },
-  { value: 'nec', label: 'Necromancy (Nekromantie)' },
-  { value: 'tra', label: 'Transmutation (Verwandlung)' },
+  { value: 'abj', label: 'Abjuration' },
+  { value: 'con', label: 'Conjuration' },
+  { value: 'div', label: 'Divination [1 Prohibited School]' },
+  { value: 'enc', label: 'Enchantment' },
+  { value: 'evo', label: 'Evocation' },
+  { value: 'ill', label: 'Illusion' },
+  { value: 'nec', label: 'Necromancy' },
+  { value: 'tra', label: 'Transmutation' },
 ];
 
 export const PROHIBITABLE_SCHOOLS = [

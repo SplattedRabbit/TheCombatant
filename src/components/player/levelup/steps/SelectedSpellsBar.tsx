@@ -94,7 +94,7 @@ export const SelectedSpellsBar: React.FC<SelectedSpellsBarProps> = ({
                 Lvl {spLvl ?? '?'}
               </span>
               <span style={{ fontWeight: 600, color: 'var(--ink)' }}>
-                {sp.nameDe || sp.name || sp.nameEn}
+                {sp.name}
               </span>
               <button
                 type="button"

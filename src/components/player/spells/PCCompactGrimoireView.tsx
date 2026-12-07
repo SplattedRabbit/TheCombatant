@@ -264,8 +264,8 @@ export const PCCompactGrimoireView: React.FC<PCCompactGrimoireViewProps> = ({
             }}
             title={
               levelStats.totalMaxSlots > 0
-                ? `Alle Grade: ${levelStats.totalRemainingSlots} von ${levelStats.totalMaxSlots} Slots verfügbar`
-                : `Alle Grade (${levelStats.totalCount} Zauber)`
+                ? `All Levels: ${levelStats.totalRemainingSlots} of ${levelStats.totalMaxSlots} slots available`
+                : `All Levels (${levelStats.totalCount} spells)`
             }
           >
             <span style={{ fontSize: '7.5px' }}>All</span>
@@ -295,9 +295,9 @@ export const PCCompactGrimoireView: React.FC<PCCompactGrimoireViewProps> = ({
             const tooltip =
               maxSlots > 0
                 ? hasPrepared
-                  ? `Grad ${lvl}: ${remainingSlots}/${maxSlots} Slots verfügbar (${st?.activePrepCount || 0} vorbereitet, ${emptySlots} leer, ${st?.spentPrepCount || 0} gewirkt)`
-                  : `Grad ${lvl}: ${remainingSlots}/${maxSlots} Slots verfügbar`
-                : `Grad ${lvl}: ${countAtLvl} Zauber im Zauberbuch`;
+                  ? `Level ${lvl}: ${remainingSlots}/${maxSlots} slots available (${st?.activePrepCount || 0} prepared, ${emptySlots} empty, ${st?.spentPrepCount || 0} cast)`
+                  : `Level ${lvl}: ${remainingSlots}/${maxSlots} slots available`
+                : `Level ${lvl}: ${countAtLvl} spells in spellbook`;
 
             return (
               <button
@@ -336,7 +336,7 @@ export const PCCompactGrimoireView: React.FC<PCCompactGrimoireViewProps> = ({
                 }}
                 title={tooltip}
               >
-                <span style={{ fontSize: '7.5px' }}>Grad {lvl}</span>
+                <span style={{ fontSize: '7.5px' }}>Lvl {lvl}</span>
                 <span
                   style={{
                     fontSize: '7px',

@@ -114,7 +114,7 @@ test('Cleric Domain Access - Travel Cleric can learn and prepare Fly, non-Travel
 
   const flySpell = {
     id: 'fly',
-    nameEn: 'Fly',
+    name: 'Fly',
     school: 'Transmutation',
     level: 3,
     classLevels: [{ class: 'wizard', level: 3 }, { class: 'sorcerer', level: 3 }]

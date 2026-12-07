@@ -156,8 +156,8 @@ const LevelUpDialogContent: React.FC<LevelUpDialogContentProps> = ({ activePC, o
       if (activeFeatSlot.allowedCategories && !activeFeatSlot.allowedCategories.includes(feat.category)) return false;
       if (activeFeatSlot.allowedFeats && !activeFeatSlot.allowedFeats.includes(feat.id)) return false;
       if (q) {
-        const name = (feat.name || feat.nameEn || feat.nameDe || '').toLowerCase();
-        const benefit = (feat.benefit || feat.benefitRaw || feat.benefitDe || '').toLowerCase();
+        const name = (feat.name || '').toLowerCase();
+        const benefit = (feat.benefit || '').toLowerCase();
         const isSkillQuery = q.includes('skill') || q.includes('fertigkeit');
         const matchesSkill = isSkillQuery && isSkillFeat(feat);
         if (!name.includes(q) && !benefit.includes(q) && !matchesSkill) return false;
@@ -245,8 +245,8 @@ const LevelUpDialogContent: React.FC<LevelUpDialogContentProps> = ({ activePC, o
       if (storageService.getLastSyncStatus() === 'conflict') {
         setIsSaving(false);
         showCustomConfirm(
-          'Cloud-Konflikt beim Speichern',
-          'Das Level-Up ist auf diesem Gerät bereits gespeichert. In der Cloud liegt aber eine neuere Version deines Charakters.<br/><br/>Cloud-Version mit deinem lokalen Stand überschreiben?<br/><br/>Bei „Nein“ bleibt das Level-Up nur lokal, und der nächste Cloud-Sync meldet den Konflikt erneut.',
+          'Cloud Save Conflict',
+          'Your level-up is already saved on this device, but a newer version of your character exists in the cloud.<br/><br/>Overwrite the cloud version with your local progress?<br/><br/>Choosing "No" keeps the level-up local only, and the next cloud sync will report the conflict again.',
           async () => {
             setIsSaving(true);
             try {

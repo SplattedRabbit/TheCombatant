@@ -200,12 +200,11 @@ export const CharacterWizardDialog: React.FC<CharacterWizardDialogProps> = ({ on
       }
       if (activeFeatSlot.allowedCategories && !activeFeatSlot.allowedCategories.includes(feat.category)) return false;
       if (q) {
-        const nameDe = (feat.nameDe || '').toLowerCase();
-        const nameEn = (feat.nameEn || '').toLowerCase();
-        const benefit = (feat.benefitDe || feat.benefitRaw || '').toLowerCase();
+        const featName = (feat.name || '').toLowerCase();
+        const benefit = (feat.benefit || '').toLowerCase();
         const isSkillQuery = q.includes('skill') || q.includes('fertigkeit');
         const matchesSkill = isSkillQuery && isSkillFeat(feat);
-        if (!nameDe.includes(q) && !nameEn.includes(q) && !benefit.includes(q) && !matchesSkill) return false;
+        if (!featName.includes(q) && !benefit.includes(q) && !matchesSkill) return false;
       }
       return true;
     });

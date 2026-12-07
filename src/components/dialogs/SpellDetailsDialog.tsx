@@ -8,7 +8,7 @@ function findSpell(pc: any, key: string) {
     return CombatSpells.REGISTRY[key];
   }
   if (Array.isArray(pc.customSpells)) {
-    const found = pc.customSpells.find((s: any) => s.id === key || s.nameDe === key || s.nameEn === key);
+    const found = pc.customSpells.find((s: any) => s.id === key || s.name === key || s.name === key);
     if (found) return found;
   }
   return null;
@@ -218,7 +218,7 @@ export const SpellDetailsDialog: React.FC<SpellDetailsDialogProps> = ({ spell, s
               fontWeight: 'bold'
             }}
           >
-            {spell.name || spell.nameEn}
+            {spell.name}
           </h3>
 
           <div

@@ -162,12 +162,12 @@ export const Step4Review: React.FC<Step4ReviewProps> = ({
               const option = typeof featVal === 'object' ? featVal?.option : cfg.featOptions?.[fIdx];
               const feat = CombatFeats.REGISTRY[featId];
               if (!feat) return null;
-              const name = feat.nameEn || feat.name || feat.nameDe;
+              const name = feat.name;
               return (
                 <div 
                   key={`${idx}-${fIdx}`} 
                   style={{ padding: '3px 8px', background: 'rgba(139,26,26,0.06)', border: '1px solid var(--pb)', borderRadius: '3px', fontSize: '11px' }}
-                  title={feat.benefitRaw || feat.benefit || feat.benefitDe}
+                  title={feat.benefit}
                 >
                   {option ? `${name} (${option})` : name}
                 </div>
@@ -195,7 +195,7 @@ export const Step4Review: React.FC<Step4ReviewProps> = ({
                     key={spId}
                     style={{ padding: '3px 8px', background: 'rgba(46,125,50,0.08)', border: '1px solid rgba(46,125,50,0.3)', borderRadius: '3px', fontSize: '11px', color: '#1b5e20' }}
                   >
-                    📜 {spObj ? spObj.nameEn || spObj.nameDe || spId : spId} {spObj ? `(Lv. ${spObj.level})` : ''}
+                    📜 {spObj ? spObj.name || spId : spId} {spObj ? `(Lv. ${spObj.level})` : ''}
                   </div>
                 );
               })}

@@ -100,7 +100,7 @@ export const PCSpellPreparation: React.FC<PCSpellPreparationProps> = ({ pc }) =>
             "Spell Cast! ✨",
             `<div style="font-family:var(--font-body); font-size:10px; text-align:left; color:var(--ink); line-height:1.35;">
               <div style="border-bottom: 0.5px solid var(--pb); padding-bottom: 2px; margin-bottom: 4px; font-weight: bold; text-align: center; font-family:var(--font-title); color: var(--red); font-size: 11px;">
-                ${pc.name} casts prepared spell: ${spell.name || spell.nameEn}${metaSuffix}!
+                ${pc.name} casts prepared spell: ${spell.name}${metaSuffix}!
               </div>
               • <strong>School:</strong> ${spell.school}<br>
               • <strong>Effective Level:</strong> Level ${finalLevel} (Base ${spell.level})<br>

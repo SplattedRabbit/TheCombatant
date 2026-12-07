@@ -688,9 +688,9 @@ test('Feat Automation - Polymorphism supports string arrays and object arrays se
   assert.strictEqual(pc.acTouch.getValue(), 11, 'Dodge adds +1 dodge bonus to Touch AC');
 
   // SkillFeatApplier
-  const spotBonus = applyFeatSkillBonuses(pc, 'spot', { nameDe: 'Entdecken' });
+  const spotBonus = applyFeatSkillBonuses(pc, 'spot', { name: 'Spot' });
   assert.strictEqual(spotBonus, 2, 'Alertness string feat grants +2 to spot');
-  const listenBonus = applyFeatSkillBonuses(pc, 'listen', { nameDe: 'Lauschen' });
+  const listenBonus = applyFeatSkillBonuses(pc, 'listen', { name: 'Listen' });
   assert.strictEqual(listenBonus, 2, 'Alertness string feat grants +2 to listen');
 
   // Object feats still work (backward compatibility)

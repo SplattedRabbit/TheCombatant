@@ -103,7 +103,7 @@ export const GrimoireLevelGroup: React.FC<GrimoireLevelGroupProps> = ({
   if (searchQuery) {
     const q = searchQuery.toLowerCase().trim();
     activeLevelSpells = activeLevelSpells.filter((item: any) => {
-      const name = (item.name || item.nameEn || item.spellKey || '').toLowerCase();
+      const name = (item.name || item.spellKey || '').toLowerCase();
       const school = (item.school || '').toLowerCase();
       return name.includes(q) || school.includes(q);
     });

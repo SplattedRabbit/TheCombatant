@@ -158,7 +158,7 @@ export function checkBuffConflict(pc, spellKey, customEffects = null) {
       const spell = CombatSpells.REGISTRY?.[spellKey];
       if (!spell) return { status: 'ok' };
       newEffects = spell.effects || [];
-      buffName = spell.nameDe || spell.nameEn || spellKey;
+      buffName = spell.name || spellKey;
     }
   } else if (customEffects) {
     newEffects = customEffects;
@@ -203,7 +203,7 @@ export function checkBuffConflict(pc, spellKey, customEffects = null) {
           const actSpell = CombatSpells.REGISTRY?.[activeBuff.spellKey];
           if (actSpell) {
             activeEffects = activeBuff.effects || actSpell.effects || [];
-            activeName = actSpell.nameDe || actSpell.nameEn || activeBuff.spellKey;
+            activeName = actSpell.name || activeBuff.spellKey;
           }
         }
       } else {
@@ -301,7 +301,7 @@ export function activateBuffByKey(pc, key, isClass, dialogs = {}) {
   } = dialogs;
 
   if (typeof updatePCBatch !== 'function') {
-    throw new Error('activateBuffByKey: dialogs.updatePCBatch (CombatState.updatePCBatch) muss übergeben werden.');
+    throw new Error('activateBuffByKey: dialogs.updatePCBatch (CombatState.updatePCBatch) must be provided.');
   }
 
   let hasScaling = false;
@@ -322,7 +322,7 @@ export function activateBuffByKey(pc, key, isClass, dialogs = {}) {
     const spell = CombatSpells.REGISTRY?.[key];
     if (spell) {
       effects = spell.effects || [];
-      buffName = spell.nameDe || spell.nameEn || key;
+      buffName = spell.name || key;
       durationFormula = spell.duration || '';
       hasScaling = effects.some(eff => !!eff.valueFormula);
     }

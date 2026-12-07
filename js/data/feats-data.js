@@ -21,8 +21,8 @@ const RAW_FEATS_REGISTRY = {
 // Normalize all feats to canonical English properties (RAW)
 const NORMALIZED_FEATS_REGISTRY = {};
 Object.entries(RAW_FEATS_REGISTRY).forEach(([id, f]) => {
-  const name = f.nameEn || f.name || f.nameDe || id;
-  const benefit = f.benefitRaw || f.benefit || f.benefitDe || '';
+  const name = f.name || id;
+  const benefit = f.benefit || '';
   const special = f.specialRaw || f.special || '';
   const normal = f.normalRaw || f.normal || '';
 
@@ -30,11 +30,7 @@ Object.entries(RAW_FEATS_REGISTRY).forEach(([id, f]) => {
     ...f,
     id: f.id || id,
     name,
-    nameEn: name,
-    nameDe: f.nameDe || name,
     benefit,
-    benefitRaw: f.benefitRaw || benefit,
-    benefitDe: f.benefitDe || benefit,
     special,
     specialRaw: f.specialRaw || special,
     normal,
@@ -74,7 +70,7 @@ export function checkFeatPrerequisites(featId, pc) {
     } else if (pr.type === 'feat') {
       prMet = learnedIds.includes(pr.id);
       const pf = CombatFeats.REGISTRY[pr.id];
-      desc  = `Feat: ${pf ? (pf.name || pf.nameEn || pf.nameDe) : pr.id}`;
+      desc  = `Feat: ${pf ? pf.name : pr.id}`;
     } else if (pr.type === 'classLevel') {
       const cls = Array.isArray(pc.classes) ? pc.classes.find(c => c.classType === pr.class) : null;
       const lvl = cls ? cls.level : 0;

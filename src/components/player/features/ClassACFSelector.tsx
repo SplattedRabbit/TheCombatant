@@ -68,7 +68,7 @@ export const ClassACFSelector: React.FC<ClassACFSelectorProps> = ({ pc, classKey
               <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minWidth: 0 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                   <span style={{ fontSize: '8.5px', fontWeight: 'bold', color: isActive ? 'var(--red)' : 'var(--ink)' }}>
-                    {acf.name || acf.nameEn || acf.nameDe}
+                    {acf.name}
                   </span>
                   <span style={{ fontSize: '6.5px', padding: '0 2px', background: 'rgba(200, 169, 110, 0.2)', borderRadius: '1px', color: 'var(--inkm)', fontFamily: 'var(--font-title)' }}>
                     {acf.source?.toUpperCase() || ''} • Lvl {acf.minLevel}

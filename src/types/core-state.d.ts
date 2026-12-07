@@ -19,6 +19,7 @@ declare module '@core/state.js' {
   export const isHostSession: (state?: any) => boolean;
   export const setLocalPCId: (id: any) => void;
   export const applyLoadedState: (loadedState: any, preserveRole?: boolean) => boolean;
+  export const migrateLoadedState: (rawState: any) => any;
   export const saveToStorage: () => void;
   export const onStateSave: (listener: (state: any) => void) => () => void;
   export const migrateLoadedState: (rawState: any) => any;
@@ -39,6 +40,7 @@ declare module '*js/state.js' {
   export const isHostSession: (state?: any) => boolean;
   export const setLocalPCId: (id: any) => void;
   export const applyLoadedState: (loadedState: any, preserveRole?: boolean) => boolean;
+  export const migrateLoadedState: (rawState: any) => any;
   export const saveToStorage: () => void;
   export const onStateSave: (listener: (state: any) => void) => () => void;
   export const migrateLoadedState: (rawState: any) => any;
@@ -59,6 +61,7 @@ declare module '@core/state/state-core.js' {
   export const isHostSession: (state?: any) => boolean;
   export const setLocalPCId: (id: any) => void;
   export const applyLoadedState: (loadedState: any, preserveRole?: boolean) => boolean;
+  export const migrateLoadedState: (rawState: any) => any;
   export const saveToStorage: () => void;
   export const onStateSave: (listener: (state: any) => void) => () => void;
   export const migrateLoadedState: (rawState: any) => any;
@@ -71,6 +74,7 @@ declare module '*js/state/state-core.js' {
   export const isHostSession: (state?: any) => boolean;
   export const setLocalPCId: (id: string | null | any) => void;
   export const applyLoadedState: (loadedState: any, preserveRole?: boolean) => boolean;
+  export const migrateLoadedState: (rawState: any) => any;
   export const saveToStorage: () => void;
   export const onStateSave: (listener: (state: any) => void) => () => void;
   export const migrateLoadedState: (rawState: any) => any;
@@ -94,6 +98,7 @@ declare module '@core/state/StorageManager.js' {
 declare module '*js/state/StorageManager.js' {
   export const StorageManager: any;
   export const applyLoadedState: (...args: any[]) => any;
+  export const migrateLoadedState: (rawState: any) => any;
   export const onStateSave: (cb: () => void) => void;
   export const saveToStorage: (...args: any[]) => any;
   export const getStorageAdapter: () => any;

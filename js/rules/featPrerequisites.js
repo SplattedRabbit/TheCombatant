@@ -232,7 +232,7 @@ export const PREREQ_HANDLERS = {
   feat: (pr, pc, context) => {
     const prMet = context.learnedIds.includes(pr.id);
     const parentFeat = context.registry?.[pr.id];
-    const parentName = parentFeat ? (parentFeat.nameEn || parentFeat.nameDe) : pr.id;
+    const parentName = parentFeat ? parentFeat.name : pr.id;
     return {
       met: prMet,
       desc: `Feat: ${parentName}`

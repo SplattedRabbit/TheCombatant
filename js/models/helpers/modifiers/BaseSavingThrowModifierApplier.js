@@ -16,27 +16,27 @@ export function applyBaseSavingThrowModifiers(pc, getMod) {
   if (pc.type === 'p') {
     const hasFeat = (id) => (typeof pc.hasFeat === 'function' ? pc.hasFeat(id) : (Array.isArray(pc.feats) && pc.feats.some(f => (typeof f === 'string' ? f === id : f?.id === id))));
 
-    pc.za.addModifier(getMod(pc.con), "untyped", "Konstitutions-Modifikator");
+    pc.za.addModifier(getMod(pc.con), "untyped", "Constitution Modifier");
     pc.za.modifiers[pc.za.modifiers.length - 1].isClass = true;
 
     // Reflex: Insightful Reflexes uses INT modifier instead of DEX
     if (hasFeat('insightful_reflexes')) {
-      pc.ref.addModifier(getMod(pc.int), "untyped", "Intelligenz-Modifikator (Insightful Reflexes)");
+      pc.ref.addModifier(getMod(pc.int), "untyped", "Intelligence Modifier (Insightful Reflexes)");
       pc.ref.modifiers[pc.ref.modifiers.length - 1].isFeat = true;
     } else {
-      pc.ref.addModifier(getMod(pc.dex), "untyped", "Geschicklichkeits-Modifikator");
+      pc.ref.addModifier(getMod(pc.dex), "untyped", "Dexterity Modifier");
       pc.ref.modifiers[pc.ref.modifiers.length - 1].isClass = true;
     }
 
     // Will: Force of Personality uses CHA modifier instead of WIS; Steadfast Determination uses CON modifier instead of WIS
     if (hasFeat('force_of_personality')) {
-      pc.wil.addModifier(getMod(pc.cha), "untyped", "Charisma-Modifikator (Force of Personality)");
+      pc.wil.addModifier(getMod(pc.cha), "untyped", "Charisma Modifier (Force of Personality)");
       pc.wil.modifiers[pc.wil.modifiers.length - 1].isFeat = true;
     } else if (hasFeat('steadfast_determination')) {
-      pc.wil.addModifier(getMod(pc.con), "untyped", "Konstitutions-Modifikator (Steadfast Determination)");
+      pc.wil.addModifier(getMod(pc.con), "untyped", "Constitution Modifier (Steadfast Determination)");
       pc.wil.modifiers[pc.wil.modifiers.length - 1].isFeat = true;
     } else {
-      pc.wil.addModifier(getMod(pc.wis), "untyped", "Weisheits-Modifikator");
+      pc.wil.addModifier(getMod(pc.wis), "untyped", "Wisdom Modifier");
       pc.wil.modifiers[pc.wil.modifiers.length - 1].isClass = true;
     }
 
@@ -47,12 +47,12 @@ export function applyBaseSavingThrowModifiers(pc, getMod) {
         const baseDexMod = getMod(pc.dex.base);
         const extraDexMod = currentDexMod - baseDexMod;
         if (extraDexMod !== 0) {
-          pc.ac.addModifier(extraDexMod, "untyped", "Geschicklichkeits-Modifikator");
+          pc.ac.addModifier(extraDexMod, "untyped", "Dexterity Modifier");
           pc.ac.modifiers[pc.ac.modifiers.length - 1].isClass = true;
-          pc.acTouch.addModifier(extraDexMod, "untyped", "Geschicklichkeits-Modifikator");
+          pc.acTouch.addModifier(extraDexMod, "untyped", "Dexterity Modifier");
           pc.acTouch.modifiers[pc.acTouch.modifiers.length - 1].isClass = true;
           if (extraDexMod < 0) {
-            pc.acFlat.addModifier(extraDexMod, "untyped", "Geschicklichkeits-Modifikator");
+            pc.acFlat.addModifier(extraDexMod, "untyped", "Dexterity Modifier");
             pc.acFlat.modifiers[pc.acFlat.modifiers.length - 1].isClass = true;
           }
         }
@@ -61,20 +61,20 @@ export function applyBaseSavingThrowModifiers(pc, getMod) {
 
 
         if (pc.acDeflection !== 0) {
-          pc.ac.addModifier(pc.acDeflection, "deflection", "Ablenkungs-Bonus");
+          pc.ac.addModifier(pc.acDeflection, "deflection", "Deflection Bonus");
           pc.ac.modifiers[pc.ac.modifiers.length - 1].isClass = true;
-          pc.acTouch.addModifier(pc.acDeflection, "deflection", "Ablenkungs-Bonus");
+          pc.acTouch.addModifier(pc.acDeflection, "deflection", "Deflection Bonus");
           pc.acTouch.modifiers[pc.acTouch.modifiers.length - 1].isClass = true;
-          pc.acFlat.addModifier(pc.acDeflection, "deflection", "Ablenkungs-Bonus");
+          pc.acFlat.addModifier(pc.acDeflection, "deflection", "Deflection Bonus");
           pc.acFlat.modifiers[pc.acFlat.modifiers.length - 1].isClass = true;
         }
 
         if (pc.acMisc !== 0) {
-          pc.ac.addModifier(pc.acMisc, "untyped", "Sonstiger RK-Bonus");
+          pc.ac.addModifier(pc.acMisc, "untyped", "Misc AC Bonus");
           pc.ac.modifiers[pc.ac.modifiers.length - 1].isClass = true;
-          pc.acTouch.addModifier(pc.acMisc, "untyped", "Sonstiger RK-Bonus");
+          pc.acTouch.addModifier(pc.acMisc, "untyped", "Misc AC Bonus");
           pc.acTouch.modifiers[pc.acTouch.modifiers.length - 1].isClass = true;
-          pc.acFlat.addModifier(pc.acMisc, "untyped", "Sonstiger RK-Bonus");
+          pc.acFlat.addModifier(pc.acMisc, "untyped", "Misc AC Bonus");
           pc.acFlat.modifiers[pc.acFlat.modifiers.length - 1].isClass = true;
         }
       } else {
@@ -99,19 +99,19 @@ export function applyBaseSavingThrowModifiers(pc, getMod) {
 
         const dexMod = maxDexCap !== null ? Math.min(baseDexMod, maxDexCap) : baseDexMod;
 
-        pc.ac.addModifier(dexMod, "untyped", "Geschicklichkeits-Modifikator");
+        pc.ac.addModifier(dexMod, "untyped", "Dexterity Modifier");
         pc.ac.modifiers[pc.ac.modifiers.length - 1].isClass = true;
 
-        pc.acTouch.addModifier(dexMod, "untyped", "Geschicklichkeits-Modifikator");
+        pc.acTouch.addModifier(dexMod, "untyped", "Dexterity Modifier");
         pc.acTouch.modifiers[pc.acTouch.modifiers.length - 1].isClass = true;
 
         if (dexMod < 0) {
-          pc.acFlat.addModifier(dexMod, "untyped", "Geschicklichkeits-Modifikator");
+          pc.acFlat.addModifier(dexMod, "untyped", "Dexterity Modifier");
           pc.acFlat.modifiers[pc.acFlat.modifiers.length - 1].isClass = true;
         }
 
         if (equippedArmor) {
-          const name = equippedArmor.name || "Rüstung";
+          const name = equippedArmor.name || "Armor";
           const armorBonus = (typeof equippedArmor.armorBonus === 'number') ? equippedArmor.armorBonus : (ARMOR_REGISTRY[equippedArmor.type]?.armorBonus || 0);
           pc.ac.addModifier(armorBonus, "armor", name);
           pc.ac.modifiers[pc.ac.modifiers.length - 1].isClass = true;
@@ -119,15 +119,15 @@ export function applyBaseSavingThrowModifiers(pc, getMod) {
           pc.acFlat.modifiers[pc.acFlat.modifiers.length - 1].isClass = true;
 
           if (equippedArmor.enhancement > 0) {
-            pc.ac.addModifier(equippedArmor.enhancement, "enhancement", `${name} (Magisch)`);
+            pc.ac.addModifier(equippedArmor.enhancement, "enhancement", `${name} (Magic)`);
             pc.ac.modifiers[pc.ac.modifiers.length - 1].isClass = true;
-            pc.acFlat.addModifier(equippedArmor.enhancement, "enhancement", `${name} (Magisch)`);
+            pc.acFlat.addModifier(equippedArmor.enhancement, "enhancement", `${name} (Magic)`);
             pc.acFlat.modifiers[pc.acFlat.modifiers.length - 1].isClass = true;
           }
         }
 
         if (equippedShield) {
-          const name = equippedShield.name || "Schild";
+          const name = equippedShield.name || "Shield";
           let shieldBonus = (typeof equippedShield.armorBonus === 'number') ? equippedShield.armorBonus : (ARMOR_REGISTRY[equippedShield.type]?.armorBonus || 0);
           const hasShieldSpec = Array.isArray(pc.feats) && pc.feats.some(f => {
             const featId = typeof f === 'string' ? f : f?.id;
@@ -139,80 +139,80 @@ export function applyBaseSavingThrowModifiers(pc, getMod) {
             shieldBonus += 1;
           }
 
-          const shieldLabel = hasShieldSpec ? `${name} (Schildspezialisierung)` : name;
+          const shieldLabel = hasShieldSpec ? `${name} (Shield Specialization)` : name;
           pc.ac.addModifier(shieldBonus, "shield", shieldLabel);
           pc.ac.modifiers[pc.ac.modifiers.length - 1].isClass = true;
           pc.acFlat.addModifier(shieldBonus, "shield", shieldLabel);
           pc.acFlat.modifiers[pc.acFlat.modifiers.length - 1].isClass = true;
 
           if (equippedShield.enhancement > 0) {
-            pc.ac.addModifier(equippedShield.enhancement, "enhancement", `${name} (Magisch)`);
+            pc.ac.addModifier(equippedShield.enhancement, "enhancement", `${name} (Magic)`);
             pc.ac.modifiers[pc.ac.modifiers.length - 1].isClass = true;
-            pc.acFlat.addModifier(equippedShield.enhancement, "enhancement", `${name} (Magisch)`);
+            pc.acFlat.addModifier(equippedShield.enhancement, "enhancement", `${name} (Magic)`);
             pc.acFlat.modifiers[pc.acFlat.modifiers.length - 1].isClass = true;
           }
         }
 
         if (pc.acNatural !== 0) {
-          pc.ac.addModifier(pc.acNatural, "natural", "Natürliche Rüstung");
+          pc.ac.addModifier(pc.acNatural, "natural", "Natural Armor");
           pc.ac.modifiers[pc.ac.modifiers.length - 1].isClass = true;
-          pc.acFlat.addModifier(pc.acNatural, "natural", "Natürliche Rüstung");
+          pc.acFlat.addModifier(pc.acNatural, "natural", "Natural Armor");
           pc.acFlat.modifiers[pc.acFlat.modifiers.length - 1].isClass = true;
         }
 
         if (pc.acDeflection !== 0) {
-          pc.ac.addModifier(pc.acDeflection, "deflection", "Ablenkungs-Bonus");
+          pc.ac.addModifier(pc.acDeflection, "deflection", "Deflection Bonus");
           pc.ac.modifiers[pc.ac.modifiers.length - 1].isClass = true;
-          pc.acTouch.addModifier(pc.acDeflection, "deflection", "Ablenkungs-Bonus");
+          pc.acTouch.addModifier(pc.acDeflection, "deflection", "Deflection Bonus");
           pc.acTouch.modifiers[pc.acTouch.modifiers.length - 1].isClass = true;
-          pc.acFlat.addModifier(pc.acDeflection, "deflection", "Ablenkungs-Bonus");
+          pc.acFlat.addModifier(pc.acDeflection, "deflection", "Deflection Bonus");
           pc.acFlat.modifiers[pc.acFlat.modifiers.length - 1].isClass = true;
         }
 
         if (pc.acMisc !== 0) {
-          pc.ac.addModifier(pc.acMisc, "untyped", "Sonstiger RK-Bonus");
+          pc.ac.addModifier(pc.acMisc, "untyped", "Misc AC Bonus");
           pc.ac.modifiers[pc.ac.modifiers.length - 1].isClass = true;
-          pc.acTouch.addModifier(pc.acMisc, "untyped", "Sonstiger RK-Bonus");
+          pc.acTouch.addModifier(pc.acMisc, "untyped", "Misc AC Bonus");
           pc.acTouch.modifiers[pc.acTouch.modifiers.length - 1].isClass = true;
-          pc.acFlat.addModifier(pc.acMisc, "untyped", "Sonstiger RK-Bonus");
+          pc.acFlat.addModifier(pc.acMisc, "untyped", "Misc AC Bonus");
           pc.acFlat.modifiers[pc.acFlat.modifiers.length - 1].isClass = true;
         }
       }
     } else {
       const dexMod = getMod(pc.dex.getValue());
       
-      pc.ac.addModifier(dexMod, "untyped", "Geschicklichkeits-Modifikator");
+      pc.ac.addModifier(dexMod, "untyped", "Dexterity Modifier");
       pc.ac.modifiers[pc.ac.modifiers.length - 1].isClass = true;
 
-      pc.acTouch.addModifier(dexMod, "untyped", "Geschicklichkeits-Modifikator");
+      pc.acTouch.addModifier(dexMod, "untyped", "Dexterity Modifier");
       pc.acTouch.modifiers[pc.acTouch.modifiers.length - 1].isClass = true;
 
       if (dexMod < 0) {
-        pc.acFlat.addModifier(dexMod, "untyped", "Geschicklichkeits-Modifikator");
+        pc.acFlat.addModifier(dexMod, "untyped", "Dexterity Modifier");
         pc.acFlat.modifiers[pc.acFlat.modifiers.length - 1].isClass = true;
       }
     }
 
     const sizeMod = (typeof pc.getSizeModifier === 'function') ? pc.getSizeModifier() : 0;
     if (sizeMod !== 0) {
-      pc.ac.addModifier(sizeMod, "untyped", "Größenmodifikator");
+      pc.ac.addModifier(sizeMod, "untyped", "Size Modifier");
       pc.ac.modifiers[pc.ac.modifiers.length - 1].isClass = true;
-      pc.acTouch.addModifier(sizeMod, "untyped", "Größenmodifikator");
+      pc.acTouch.addModifier(sizeMod, "untyped", "Size Modifier");
       pc.acTouch.modifiers[pc.acTouch.modifiers.length - 1].isClass = true;
-      pc.acFlat.addModifier(sizeMod, "untyped", "Größenmodifikator");
+      pc.acFlat.addModifier(sizeMod, "untyped", "Size Modifier");
       pc.acFlat.modifiers[pc.acFlat.modifiers.length - 1].isClass = true;
     }
 
     if (pc.zaMisc !== 0) {
-      pc.za.addModifier(pc.zaMisc, "untyped", "Sonstiges (Ausrüstung/Spezial)");
+      pc.za.addModifier(pc.zaMisc, "untyped", "Misc (Equipment/Special)");
       pc.za.modifiers[pc.za.modifiers.length - 1].isClass = true;
     }
     if (pc.refMisc !== 0) {
-      pc.ref.addModifier(pc.refMisc, "untyped", "Sonstiges (Ausrüstung/Spezial)");
+      pc.ref.addModifier(pc.refMisc, "untyped", "Misc (Equipment/Special)");
       pc.ref.modifiers[pc.ref.modifiers.length - 1].isClass = true;
     }
     if (pc.wilMisc !== 0) {
-      pc.wil.addModifier(pc.wilMisc, "untyped", "Sonstiges (Ausrüstung/Spezial)");
+      pc.wil.addModifier(pc.wilMisc, "untyped", "Misc (Equipment/Special)");
       pc.wil.modifiers[pc.wil.modifiers.length - 1].isClass = true;
     }
   }

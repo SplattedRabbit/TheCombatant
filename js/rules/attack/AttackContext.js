@@ -43,7 +43,7 @@ function resolveAtkDmgBuffs(pc, target, allCombatants) {
               effects.push({
                 value: parseInt(eff.value) || 0,
                 type: eff.type || 'untyped',
-                source: spell.nameEn || spell.nameDe || buff.name || 'Spell'
+                source: spell.name || buff.name || 'Spell'
               });
             }
           });

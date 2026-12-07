@@ -32,7 +32,7 @@ export function applyClassModifiers(pc, getMod) {
       const chaMod = getMod(pc.cha);
       const saves = [pc.za, pc.ref, pc.wil];
       saves.forEach(s => {
-        s.addModifier(Math.max(0, chaMod), "untyped", "Göttliche Gnade");
+        s.addModifier(Math.max(0, chaMod), "untyped", "Divine Grace");
         s.modifiers[s.modifiers.length - 1].isClass = true;
       });
     }

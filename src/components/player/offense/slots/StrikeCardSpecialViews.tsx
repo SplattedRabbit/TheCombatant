@@ -235,11 +235,11 @@ export const DragonBreathStrikeCard: React.FC<{
     e.stopPropagation();
     const msg = `<div style="text-align:center; line-height:1.5;">
       <div style="font-size:20px; font-weight:bold; color:var(--red); margin-bottom:6px;">${breathDice} ${energyUpper}</div>
-      <div><strong>Rettungswurf:</strong> Reflex DC <strong>${breathDC}</strong> (Halbiert)</div>
-      <div><strong>Wirkungsbereich:</strong> ${rangeText} (${shapeText})</div>
-      <div style="margin-top:8px; font-size:11px; color:var(--inkm);">Wiederaufladung: <strong>1d4 Runden</strong> (am Tisch auswürfeln)</div>
+      <div><strong>Saving Throw:</strong> Reflex DC <strong>${breathDC}</strong> (Half)</div>
+      <div><strong>Area:</strong> ${rangeText} (${shapeText})</div>
+      <div style="margin-top:8px; font-size:11px; color:var(--inkm);">Recharge: <strong>1d4 rounds</strong> (roll at the table)</div>
     </div>`;
-    showCustomAlert(`${totem?.name || 'Dragon Shaman'} Breath Weapon`, msg, 'Verstanden', '🔥');
+    showCustomAlert(`${totem?.name || 'Dragon Shaman'} Breath Weapon`, msg, 'Got it', '🔥');
   };
 
   return (

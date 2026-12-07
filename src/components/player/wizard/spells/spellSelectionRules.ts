@@ -150,7 +150,7 @@ export function resolveSpellLevelInfo(
     const maxSpellLvl = getMaxSpellLevel(targetCaster, effectiveCL);
     if (maxSpellLvl < 0) return empty;
 
-    const prcName = clsDef.nameEn || clsDef.nameDe || rawClassType;
+    const prcName = clsDef.name || rawClassType;
     const targetName = targetCaster.charAt(0).toUpperCase() + targetCaster.slice(1);
 
     if (targetCaster === 'wizard') {

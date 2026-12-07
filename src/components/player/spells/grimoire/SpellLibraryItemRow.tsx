@@ -31,7 +31,7 @@ export const SpellLibraryItemRow: React.FC<SpellLibraryItemRowProps> = ({
   onCastSpontaneous,
   onRemove,
 }) => {
-  const sName = s.name || s.nameEn || s.id;
+  const sName = s.name || s.id;
 
   return (
     <div
@@ -107,9 +107,9 @@ export const SpellLibraryItemRow: React.FC<SpellLibraryItemRowProps> = ({
               whiteSpace: 'nowrap',
               flexShrink: 0,
             }}
-            title={overCapReason || 'Über dem RAW-Limit!'}
+            title={overCapReason || 'Exceeds RAW limit!'}
           >
-            ⚠️ Über Limit
+            ⚠️ Over Limit
           </span>
         )}
       </div>

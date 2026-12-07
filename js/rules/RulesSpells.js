@@ -28,7 +28,7 @@ export function getSpellClassLevels(spell) {
 export function isWizardProhibitedSchool(spell, pc) {
   if (!pc?.classes?.some(c => c.classType === 'wizard') || !spell) return false;
 
-  const schoolCode = getSpellSchoolCode(spell.school, spell.id, spell.nameDe || spell.nameEn);
+  const schoolCode = getSpellSchoolCode(spell.school, spell.id, spell.name);
   if (!schoolCode || schoolCode === 'univ') return false;
 
   const prob1 = getSchoolCodeFromInput(pc.wizardProhibited1);
@@ -293,22 +293,22 @@ export function checkSpellKnownLimit(pc, spell, findSpellFn) {
 
     const errors = [];
     if (sorcClass && sorcMatch) {
-      errors.push(`Grad ${sorcLvl} (Hexenmeister: ${currentSorc}/${maxSorc})`);
+      errors.push(`Level ${sorcLvl} (Sorcerer: ${currentSorc}/${maxSorc})`);
     }
     if (bardClass && bardMatch) {
-      errors.push(`Grad ${bardLvl} (Barde: ${currentBard}/${maxBard})`);
+      errors.push(`Level ${bardLvl} (Bard: ${currentBard}/${maxBard})`);
     }
     if (assassinClass && assassinMatch) {
-      errors.push(`Grad ${assassinLvl} (Assassine: ${currentAssassin}/${maxAssassin})`);
+      errors.push(`Level ${assassinLvl} (Assassin: ${currentAssassin}/${maxAssassin})`);
     }
 
     return {
       success: false,
-      error: `Limit für bekannte Zauber überschritten! (${errors.join(', ')})`
+      error: `Spells known limit exceeded! (${errors.join(', ')})`
     };
   }
 
-  return { success: false, error: "Dieser Zauber befindet sich nicht auf deiner Klassenliste." };
+  return { success: false, error: "This spell is not on your class spell list." };
 }
 
 export function getAllCompendiumSpells(pc) {
@@ -377,7 +377,7 @@ export function isSpellEligibleForPC(spell, pc) {
 
 export function validateSpellLearnEligibility(pc, spell, findSpellFn) {
   if (!pc || !spell) {
-    return { allowed: false, title: 'Ungültige Anfrage', reason: 'Zauber- oder Charakterdaten fehlen.' };
+    return { allowed: false, title: 'Invalid Request', reason: 'Spell or character data is missing.' };
   }
 
   const activeClasses = Array.isArray(pc.classes) ? pc.classes : [];
@@ -396,12 +396,12 @@ export function validateSpellLearnEligibility(pc, spell, findSpellFn) {
   }
 
   if (isWizardProhibitedSchool(spell, pc)) {
-    const schoolCode = getSpellSchoolCode(spell.school, spell.id, spell.name || spell.nameEn);
+    const schoolCode = getSpellSchoolCode(spell.school, spell.id, spell.name);
     const label = getSchoolLabel ? getSchoolLabel(schoolCode) : schoolCode;
     return {
       allowed: false,
       title: 'Prohibited School',
-      reason: `You cannot learn "${spell.name || spell.nameEn}" because it belongs to your prohibited school "${label}"!`
+      reason: `You cannot learn "${spell.name}" because it belongs to your prohibited school "${label}"!`
     };
   }
 
@@ -409,7 +409,7 @@ export function validateSpellLearnEligibility(pc, spell, findSpellFn) {
     return {
       allowed: false,
       title: 'Cannot Learn Spell',
-      reason: `"${spell.name || spell.nameEn}" is not on your class spell list or exceeds your maximum available spell level!`
+      reason: `"${spell.name}" is not on your class spell list or exceeds your maximum available spell level!`
     };
   }
 
@@ -543,13 +543,13 @@ export function computeWizardBudget(pc, resolvedLearnedSpells) {
       return { allowed: true };
     }
     if (wizCL < 1) {
-      return { allowed: false, reason: 'Keine Zaubererstufen vorhanden.' };
+      return { allowed: false, reason: 'No Wizard caster levels present.' };
     }
     const unlockLevel = 2 * level - 1;
     if (wizCL < unlockLevel) {
       return {
         allowed: false,
-        reason: `Zaubergrad ${level} wird erst ab Zaubererstufe ${unlockLevel} freigeschaltet (aktuell: ${wizCL}).`,
+        reason: `Spell level ${level} unlocks at Wizard caster level ${unlockLevel} (current: ${wizCL}).`,
       };
     }
     const cap = perLevelCaps[level] ?? 0;
@@ -557,13 +557,13 @@ export function computeWizardBudget(pc, resolvedLearnedSpells) {
     if (used >= cap) {
       return {
         allowed: false,
-        reason: `Limit für Grad ${level} erreicht (${used}/${cap} Zauber aus Levelups erlaubt).`,
+        reason: `Level ${level} spellbook limit reached (${used}/${cap} spells from level-ups allowed).`,
       };
     }
     if (currentNonCantrip >= maxFromLevelUps) {
       return {
         allowed: false,
-        reason: `Gesamtbudget für Zauber erreicht (${currentNonCantrip}/${maxFromLevelUps} Zauber aus Levelups).`,
+        reason: `Total spellbook budget reached (${currentNonCantrip}/${maxFromLevelUps} spells from level-ups).`,
       };
     }
     return { allowed: true };
@@ -665,7 +665,7 @@ export function getSpellSaveDC(pc, spell, level = 0, preferredClass = null) {
   // Spell Focus (+1) & Greater Spell Focus (+1 stacking) per school
   let focusBonus = 0;
   if (spell && Array.isArray(pc.feats)) {
-    const spellSchool = getSpellSchoolCode(spell.school, spell.id, spell.nameDe || spell.nameEn);
+    const spellSchool = getSpellSchoolCode(spell.school, spell.id, spell.name);
     if (spellSchool && spellSchool !== 'univ') {
       const hasSF = pc.feats.some(f =>
         typeof f === 'object' && f !== null && f.id === 'spell_focus' && getSchoolCodeFromInput(f.option) === spellSchool

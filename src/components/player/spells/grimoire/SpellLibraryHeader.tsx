@@ -69,7 +69,7 @@ export const SpellLibraryHeader: React.FC<SpellLibraryHeaderProps> = ({
             </span>
           ) : quotaStats.isWizard && quotaStats.wizBudget ? (
             <span title={wizTooltip} style={{ cursor: 'help' }}>
-              📖 <strong>Zauberbuch:</strong>{' '}
+              📖 <strong>Spellbook:</strong>{' '}
               <strong style={{
                 color: (quotaStats.wizBudget.overCap || quotaStats.wizBudget.anyLevelOverCap) ? '#c0392b'
                   : quotaStats.wizBudget.atCap ? '#1a6b1a'
@@ -77,14 +77,14 @@ export const SpellLibraryHeader: React.FC<SpellLibraryHeaderProps> = ({
               }}>
                 {quotaStats.wizBudget.currentNonCantrip}
               </strong>{' '}/ {quotaStats.wizBudget.maxFromLevelUps}{' '}
-              <span style={{ fontWeight: 'normal', color: 'var(--inkm)', fontSize: '7px' }}>Zauber</span>
+              <span style={{ fontWeight: 'normal', color: 'var(--inkm)', fontSize: '7px' }}>Spells</span>
               {quotaStats.wizBudget.currentCantrips > 0 && (
                 <span style={{ marginLeft: '5px', fontSize: '7px', color: 'var(--inkl)', fontWeight: 'normal' }}>
                   +{quotaStats.wizBudget.currentCantrips} Cantrips
                 </span>
               )}
               {(quotaStats.wizBudget.overCap || quotaStats.wizBudget.anyLevelOverCap) && (
-                <span style={{ marginLeft: '4px', color: '#c0392b', fontWeight: 'bold' }} title="Limit überschritten!">
+                <span style={{ marginLeft: '4px', color: '#c0392b', fontWeight: 'bold' }} title="Limit exceeded!">
                   ⚠️
                 </span>
               )}
@@ -98,7 +98,7 @@ export const SpellLibraryHeader: React.FC<SpellLibraryHeaderProps> = ({
 
         {quotaStats.isWizard && quotaStats.maxWizLvl >= 0 && (
           <div style={{ fontSize: '7.5px', color: 'var(--inkm)' }}>
-            Max Grad {quotaStats.maxWizLvl}
+            Max Level {quotaStats.maxWizLvl}
           </div>
         )}
       </div>
@@ -125,7 +125,7 @@ export const SpellLibraryHeader: React.FC<SpellLibraryHeaderProps> = ({
               color: activeLevelFilter === 'all' ? '#ffffff' : 'var(--inkm)',
               cursor: 'pointer',
             }}
-            title={`Alle Grade: ${quotaStats.totalCurrent} Zauber im Zauberbuch`}
+            title={`All Levels: ${quotaStats.totalCurrent} spells in spellbook`}
           >
             <span style={{ fontSize: '7.5px' }}>All</span>
             <span style={{ fontSize: '7px', opacity: 0.85, fontFamily: 'var(--font-body)' }}>
@@ -146,8 +146,8 @@ export const SpellLibraryHeader: React.FC<SpellLibraryHeaderProps> = ({
               : isWizCap
               ? `${countAtLvl}/${stat.wizardCap}`
               : countAtLvl === 1
-              ? '1 Zauber'
-              : `${countAtLvl} Zauber`;
+              ? '1 Spell'
+              : `${countAtLvl} Spells`;
 
             const isWarning = isWizOver || (isSpont && countAtLvl > (stat.maxKnown || 0));
             const isSelected = activeLevelFilter === lvl;
@@ -191,15 +191,15 @@ export const SpellLibraryHeader: React.FC<SpellLibraryHeaderProps> = ({
                 }}
                 title={
                   isWarning
-                    ? `Limit für Grad ${lvl} überschritten (${countAtLvl}/${isWizCap ? stat.wizardCap : stat?.maxKnown})!`
+                    ? `Level ${lvl} limit exceeded (${countAtLvl}/${isWizCap ? stat.wizardCap : stat?.maxKnown})!`
                     : isWizCap
-                    ? `Grad ${lvl}: ${countAtLvl} / ${stat.wizardCap} Zauber im Buch`
+                    ? `Level ${lvl}: ${countAtLvl} / ${stat.wizardCap} spells in spellbook`
                     : isSpont
-                    ? `Grad ${lvl}: ${countAtLvl} / ${stat?.maxKnown} Zauber bekannt`
-                    : `Grad ${lvl}: ${countAtLvl} Zauber im Buch`
+                    ? `Level ${lvl}: ${countAtLvl} / ${stat?.maxKnown} spells known`
+                    : `Level ${lvl}: ${countAtLvl} spells in spellbook`
                 }
               >
-                <span style={{ fontSize: '7.5px' }}>Grad {lvl}</span>
+                <span style={{ fontSize: '7.5px' }}>Lvl {lvl}</span>
                 <span style={{ fontSize: '7px', fontFamily: 'var(--font-body)', opacity: isSelected ? 0.95 : 0.85 }}>
                   {subLabel}
                 </span>

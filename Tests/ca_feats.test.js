@@ -47,7 +47,7 @@ test('Complete Adventurer Feats - Registration Audit', () => {
     const feat = CombatFeats.REGISTRY[id];
     assert.ok(feat, `Feat "${id}" should be registered in CombatFeats.REGISTRY`);
     assert.strictEqual(feat.source, 'ca', `Feat "${id}" source should strictly be 'ca'`);
-    assert.ok(feat.nameDe && feat.nameEn, `Feat "${id}" should have German and English names`);
+    assert.ok(feat.name, `Feat "${id}" should have a canonical English name`);
   });
 });
 

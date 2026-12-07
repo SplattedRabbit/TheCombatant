@@ -1,7 +1,5 @@
 {
   "acid_fog": {
-    "nameDe": "Acid Fog",
-    "nameEn": "Acid Fog",
     "school": "Conjuration (Creation) [Acid]",
     "level": 6,
     "classLevels": [
@@ -25,8 +23,6 @@
     "name": "Acid Fog"
   },
   "acid_splash": {
-    "nameDe": "Acid Splash",
-    "nameEn": "Acid Splash",
     "school": "Conjuration (Creation) [Acid]",
     "level": 0,
     "classLevels": [
@@ -50,8 +46,6 @@
     "name": "Acid Splash"
   },
   "aid": {
-    "nameDe": "Aid",
-    "nameEn": "Aid",
     "school": "Enchantment (Compulsion) [Mind-Affecting]",
     "level": 2,
     "classLevels": [
@@ -71,8 +65,6 @@
     "name": "Aid"
   },
   "air_walk": {
-    "nameDe": "Air Walk",
-    "nameEn": "Air Walk",
     "school": "Transmutation [Air]",
     "level": 4,
     "classLevels": [
@@ -96,8 +88,6 @@
     "name": "Air Walk"
   },
   "alarm": {
-    "nameDe": "Alarm",
-    "nameEn": "Alarm",
     "school": "Abjuration",
     "level": 1,
     "classLevels": [
@@ -129,8 +119,6 @@
     "name": "Alarm"
   },
   "align_weapon": {
-    "nameDe": "Align Weapon",
-    "nameEn": "Align Weapon",
     "school": "Transmutation [see text]",
     "level": 2,
     "classLevels": [
@@ -150,8 +138,6 @@
     "name": "Align Weapon"
   },
   "analyze_dweomer": {
-    "nameDe": "Analyze Dweomer",
-    "nameEn": "Analyze Dweomer",
     "school": "Divination",
     "level": 6,
     "classLevels": [
@@ -179,8 +165,6 @@
     "name": "Analyze Dweomer"
   },
   "animal_growth": {
-    "nameDe": "Animal Growth",
-    "nameEn": "Animal Growth",
     "school": "Transmutation",
     "level": 4,
     "classLevels": [
@@ -212,8 +196,6 @@
     "name": "Animal Growth"
   },
   "animal_messenger": {
-    "nameDe": "Animal Messenger",
-    "nameEn": "Animal Messenger",
     "school": "Enchantment (Compulsion) [Mind-Affecting]",
     "level": 1,
     "classLevels": [
@@ -241,8 +223,6 @@
     "name": "Animal Messenger"
   },
   "animal_shapes": {
-    "nameDe": "Animal Shapes",
-    "nameEn": "Animal Shapes",
     "school": "Transmutation",
     "level": 8,
     "classLevels": [
@@ -262,8 +242,6 @@
     "name": "Animal Shapes"
   },
   "animate_dead": {
-    "nameDe": "Animate Dead",
-    "nameEn": "Animate Dead",
     "school": "Necromancy [Evil]",
     "level": 3,
     "classLevels": [
@@ -291,8 +269,6 @@
     "name": "Animate Dead"
   },
   "animate_objects": {
-    "nameDe": "Animate Objects",
-    "nameEn": "Animate Objects",
     "school": "Transmutation",
     "level": 6,
     "classLevels": [
@@ -316,8 +292,6 @@
     "name": "Animate Objects"
   },
   "animate_plants": {
-    "nameDe": "Animate Plants",
-    "nameEn": "Animate Plants",
     "school": "Transmutation",
     "level": 7,
     "classLevels": [
@@ -337,8 +311,6 @@
     "name": "Animate Plants"
   },
   "animate_rope": {
-    "nameDe": "Animate Rope",
-    "nameEn": "Animate Rope",
     "school": "Transmutation",
     "level": 1,
     "classLevels": [
@@ -366,8 +338,6 @@
     "name": "Animate Rope"
   },
   "antilife_shell": {
-    "nameDe": "Antilife Shell",
-    "nameEn": "Antilife Shell",
     "school": "Abjuration",
     "level": 6,
     "classLevels": [
@@ -391,8 +361,6 @@
     "name": "Antilife Shell"
   },
   "antimagic_field": {
-    "nameDe": "Antimagic Field",
-    "nameEn": "Antimagic Field",
     "school": "Abjuration",
     "level": 6,
     "classLevels": [
@@ -420,8 +388,6 @@
     "name": "Antimagic Field"
   },
   "antiplant_shell": {
-    "nameDe": "Antiplant Shell",
-    "nameEn": "Antiplant Shell",
     "school": "Abjuration",
     "level": 4,
     "classLevels": [
@@ -441,8 +407,6 @@
     "name": "Antiplant Shell"
   },
   "arcane_eye": {
-    "nameDe": "Arcane Eye",
-    "nameEn": "Arcane Eye",
     "school": "Divination (Scrying)",
     "level": 4,
     "classLevels": [
@@ -466,8 +430,6 @@
     "name": "Arcane Eye"
   },
   "arcane_mark": {
-    "nameDe": "Arcane Mark",
-    "nameEn": "Arcane Mark",
     "school": "Universal",
     "level": 0,
     "classLevels": [
@@ -491,8 +453,6 @@
     "name": "Arcane Mark"
   },
   "astral_projection": {
-    "nameDe": "Astral Projection",
-    "nameEn": "Astral Projection",
     "school": "Necromancy",
     "level": 9,
     "classLevels": [
@@ -520,8 +480,6 @@
     "name": "Astral Projection"
   },
   "atonement": {
-    "nameDe": "Atonement",
-    "nameEn": "Atonement",
     "school": "Abjuration",
     "level": 5,
     "classLevels": [
@@ -545,8 +503,6 @@
     "name": "Atonement"
   },
   "awaken": {
-    "nameDe": "Awaken",
-    "nameEn": "Awaken",
     "school": "Transmutation",
     "level": 5,
     "classLevels": [
@@ -566,8 +522,6 @@
     "name": "Awaken"
   },
   "baleful_polymorph": {
-    "nameDe": "Baleful Polymorph",
-    "nameEn": "Baleful Polymorph",
     "school": "Transmutation",
     "level": 5,
     "classLevels": [
@@ -595,8 +549,6 @@
     "name": "Baleful Polymorph"
   },
   "bane": {
-    "nameDe": "Bane",
-    "nameEn": "Bane",
     "school": "Enchantment (Compulsion) [Fear, Mind-Affecting]",
     "level": 1,
     "classLevels": [
@@ -616,8 +568,6 @@
     "name": "Bane"
   },
   "banishment": {
-    "nameDe": "Banishment",
-    "nameEn": "Banishment",
     "school": "Abjuration",
     "level": 6,
     "classLevels": [
@@ -645,8 +595,6 @@
     "name": "Banishment"
   },
   "barkskin": {
-    "nameDe": "Barkskin",
-    "nameEn": "Barkskin",
     "school": "Transmutation",
     "level": 2,
     "classLevels": [
@@ -679,8 +627,6 @@
     "name": "Barkskin"
   },
   "bears_endurance": {
-    "nameDe": "Bear's Endurance",
-    "nameEn": "Bear's Endurance",
     "school": "Transmutation",
     "level": 2,
     "duration": "1 min./level",
@@ -721,8 +667,6 @@
     "name": "Bear's Endurance"
   },
   "bestow_curse": {
-    "nameDe": "Bestow Curse",
-    "nameEn": "Bestow Curse",
     "school": "Necromancy",
     "level": 3,
     "classLevels": [
@@ -750,8 +694,6 @@
     "name": "Bestow Curse"
   },
   "bigby_s_interposing_hand": {
-    "nameDe": "Bigby’s Interposing Hand",
-    "nameEn": "Bigby’s Interposing Hand",
     "school": "Evocation [Force]",
     "level": 5,
     "classLevels": [
@@ -775,8 +717,6 @@
     "name": "Bigby’s Interposing Hand"
   },
   "blade_barrier": {
-    "nameDe": "Blade Barrier",
-    "nameEn": "Blade Barrier",
     "school": "Evocation [Force]",
     "level": 6,
     "classLevels": [
@@ -796,8 +736,6 @@
     "name": "Blade Barrier"
   },
   "blasphemy": {
-    "nameDe": "Blasphemy",
-    "nameEn": "Blasphemy",
     "school": "Evocation [Evil, Sonic]",
     "level": 7,
     "classLevels": [
@@ -817,8 +755,6 @@
     "name": "Blasphemy"
   },
   "bless": {
-    "nameDe": "Bless",
-    "nameEn": "Bless",
     "school": "Enchantment (Compulsion) [Mind-Affecting]",
     "level": 1,
     "duration": "1 min./level",
@@ -853,8 +789,6 @@
     "name": "Bless"
   },
   "bless_water": {
-    "nameDe": "Bless Water",
-    "nameEn": "Bless Water",
     "school": "Transmutation [Good]",
     "level": 1,
     "classLevels": [
@@ -878,8 +812,6 @@
     "name": "Bless Water"
   },
   "bless_weapon": {
-    "nameDe": "Bless Weapon",
-    "nameEn": "Bless Weapon",
     "school": "Transmutation",
     "level": 1,
     "classLevels": [
@@ -899,8 +831,6 @@
     "name": "Bless Weapon"
   },
   "blight": {
-    "nameDe": "Blight",
-    "nameEn": "Blight",
     "school": "Necromancy",
     "level": 4,
     "classLevels": [
@@ -928,8 +858,6 @@
     "name": "Blight"
   },
   "blindness_deafness": {
-    "nameDe": "Blindness/Deafness",
-    "nameEn": "Blindness/Deafness",
     "school": "Necromancy",
     "level": 2,
     "classLevels": [
@@ -961,8 +889,6 @@
     "name": "Blindness/Deafness"
   },
   "blur": {
-    "nameDe": "Blur",
-    "nameEn": "Blur",
     "school": "Illusion (Glamer)",
     "level": 2,
     "classLevels": [
@@ -990,8 +916,6 @@
     "name": "Blur"
   },
   "break_enchantment": {
-    "nameDe": "Break Enchantment",
-    "nameEn": "Break Enchantment",
     "school": "Abjuration",
     "level": 4,
     "classLevels": [
@@ -1027,8 +951,6 @@
     "name": "Break Enchantment"
   },
   "bulls_strength": {
-    "nameDe": "Bull's Strength",
-    "nameEn": "Bull's Strength",
     "school": "Transmutation",
     "level": 2,
     "duration": "1 min./level",
@@ -1069,8 +991,6 @@
     "name": "Bull's Strength"
   },
   "burning_hands": {
-    "nameDe": "Burning Hands",
-    "nameEn": "Burning Hands",
     "school": "Evocation [Fire]",
     "level": 1,
     "classLevels": [
@@ -1094,8 +1014,6 @@
     "name": "Burning Hands"
   },
   "call_lightning": {
-    "nameDe": "Call Lightning",
-    "nameEn": "Call Lightning",
     "school": "Evocation [Electricity]",
     "level": 3,
     "classLevels": [
@@ -1115,8 +1033,6 @@
     "name": "Call Lightning"
   },
   "cats_grace": {
-    "nameDe": "Cat's Grace",
-    "nameEn": "Cat's Grace",
     "school": "Transmutation",
     "level": 2,
     "duration": "1 min./level",
@@ -1157,8 +1073,6 @@
     "name": "Cat's Grace"
   },
   "cause_fear": {
-    "nameDe": "Cause Fear",
-    "nameEn": "Cause Fear",
     "school": "Necromancy [Fear, Mind-Affecting]",
     "level": 1,
     "classLevels": [
@@ -1190,8 +1104,6 @@
     "name": "Cause Fear"
   },
   "chain_lightning": {
-    "nameDe": "Chain Lightning",
-    "nameEn": "Chain Lightning",
     "school": "Evocation [Electricity]",
     "level": 6,
     "classLevels": [
@@ -1215,8 +1127,6 @@
     "name": "Chain Lightning"
   },
   "changestaff": {
-    "nameDe": "Changestaff",
-    "nameEn": "Changestaff",
     "school": "Transmutation",
     "level": 7,
     "classLevels": [
@@ -1236,8 +1146,6 @@
     "name": "Changestaff"
   },
   "chaos_hammer": {
-    "nameDe": "Chaos Hammer",
-    "nameEn": "Chaos Hammer",
     "school": "Evocation [Chaotic]",
     "level": 4,
     "classLevels": [
@@ -1257,8 +1165,6 @@
     "name": "Chaos Hammer"
   },
   "charm_person": {
-    "nameDe": "Charm Person",
-    "nameEn": "Charm Person",
     "school": "Enchantment (Charm) [Mind-Affecting]",
     "level": 1,
     "classLevels": [
@@ -1286,8 +1192,6 @@
     "name": "Charm Person"
   },
   "chill_metal": {
-    "nameDe": "Chill Metal",
-    "nameEn": "Chill Metal",
     "school": "Transmutation [Cold]",
     "level": 2,
     "classLevels": [
@@ -1307,8 +1211,6 @@
     "name": "Chill Metal"
   },
   "chill_touch": {
-    "nameDe": "Chill Touch",
-    "nameEn": "Chill Touch",
     "school": "Necromancy",
     "level": 1,
     "classLevels": [
@@ -1332,8 +1234,6 @@
     "name": "Chill Touch"
   },
   "circle_of_death": {
-    "nameDe": "Circle of Death",
-    "nameEn": "Circle of Death",
     "school": "Necromancy [Death]",
     "level": 6,
     "classLevels": [
@@ -1357,8 +1257,6 @@
     "name": "Circle of Death"
   },
   "clairaudience_clairvoyance": {
-    "nameDe": "Clairaudience/Clairvoyance",
-    "nameEn": "Clairaudience/Clairvoyance",
     "school": "Divination (Scrying)",
     "level": 3,
     "classLevels": [
@@ -1386,8 +1284,6 @@
     "name": "Clairaudience/Clairvoyance"
   },
   "cloak_of_chaos": {
-    "nameDe": "Cloak of Chaos",
-    "nameEn": "Cloak of Chaos",
     "school": "Abjuration [Chaotic]",
     "level": 8,
     "classLevels": [
@@ -1433,8 +1329,6 @@
     "name": "Cloak of Chaos"
   },
   "clone": {
-    "nameDe": "Clone",
-    "nameEn": "Clone",
     "school": "Necromancy",
     "level": 8,
     "classLevels": [
@@ -1458,8 +1352,6 @@
     "name": "Clone"
   },
   "cloudkill": {
-    "nameDe": "Cloudkill",
-    "nameEn": "Cloudkill",
     "school": "Conjuration (Creation)",
     "level": 5,
     "classLevels": [
@@ -1483,8 +1375,6 @@
     "name": "Cloudkill"
   },
   "color_spray": {
-    "nameDe": "Color Spray",
-    "nameEn": "Color Spray",
     "school": "Illusion (Pattern) [Mind-Affecting]",
     "level": 1,
     "classLevels": [
@@ -1508,8 +1398,6 @@
     "name": "Color Spray"
   },
   "command": {
-    "nameDe": "Command",
-    "nameEn": "Command",
     "school": "Enchantment (Compulsion) [Language-Dependent, Mind-Affecting]",
     "level": 1,
     "classLevels": [
@@ -1529,8 +1417,6 @@
     "name": "Command"
   },
   "command_plants": {
-    "nameDe": "Command Plants",
-    "nameEn": "Command Plants",
     "school": "Transmutation",
     "level": 3,
     "classLevels": [
@@ -1554,8 +1440,6 @@
     "name": "Command Plants"
   },
   "command_undead": {
-    "nameDe": "Command Undead",
-    "nameEn": "Command Undead",
     "school": "Necromancy",
     "level": 2,
     "classLevels": [
@@ -1579,8 +1463,6 @@
     "name": "Command Undead"
   },
   "comprehend_languages": {
-    "nameDe": "Comprehend Languages",
-    "nameEn": "Comprehend Languages",
     "school": "Divination",
     "level": 1,
     "classLevels": [
@@ -1612,8 +1494,6 @@
     "name": "Comprehend Languages"
   },
   "cone_of_cold": {
-    "nameDe": "Cone of Cold",
-    "nameEn": "Cone of Cold",
     "school": "Evocation [Cold]",
     "level": 5,
     "classLevels": [
@@ -1637,8 +1517,6 @@
     "name": "Cone of Cold"
   },
   "consecrate": {
-    "nameDe": "Consecrate",
-    "nameEn": "Consecrate",
     "school": "Evocation [Good]",
     "level": 2,
     "classLevels": [
@@ -1658,8 +1536,6 @@
     "name": "Consecrate"
   },
   "contagion": {
-    "nameDe": "Contagion",
-    "nameEn": "Contagion",
     "school": "Necromancy [Evil]",
     "level": 3,
     "classLevels": [
@@ -1691,8 +1567,6 @@
     "name": "Contagion"
   },
   "continual_flame": {
-    "nameDe": "Continual Flame",
-    "nameEn": "Continual Flame",
     "school": "Evocation [Light]",
     "level": 2,
     "classLevels": [
@@ -1720,8 +1594,6 @@
     "name": "Continual Flame"
   },
   "control_plants": {
-    "nameDe": "Control Plants",
-    "nameEn": "Control Plants",
     "school": "Transmutation",
     "level": 8,
     "classLevels": [
@@ -1741,8 +1613,6 @@
     "name": "Control Plants"
   },
   "control_undead": {
-    "nameDe": "Control Undead",
-    "nameEn": "Control Undead",
     "school": "Necromancy",
     "level": 7,
     "classLevels": [
@@ -1766,8 +1636,6 @@
     "name": "Control Undead"
   },
   "control_water": {
-    "nameDe": "Control Water",
-    "nameEn": "Control Water",
     "school": "Transmutation [Water]",
     "level": 4,
     "classLevels": [
@@ -1799,8 +1667,6 @@
     "name": "Control Water"
   },
   "control_weather": {
-    "nameDe": "Control Weather",
-    "nameEn": "Control Weather",
     "school": "Transmutation",
     "level": 7,
     "classLevels": [
@@ -1832,8 +1698,6 @@
     "name": "Control Weather"
   },
   "control_winds": {
-    "nameDe": "Control Winds",
-    "nameEn": "Control Winds",
     "school": "Transmutation [Air]",
     "level": 5,
     "classLevels": [
@@ -1853,8 +1717,6 @@
     "name": "Control Winds"
   },
   "create_undead": {
-    "nameDe": "Create Undead",
-    "nameEn": "Create Undead",
     "school": "Necromancy [Evil]",
     "level": 6,
     "classLevels": [
@@ -1882,8 +1744,6 @@
     "name": "Create Undead"
   },
   "create_water": {
-    "nameDe": "Create Water",
-    "nameEn": "Create Water",
     "school": "Conjuration (Creation) [Water]",
     "level": 0,
     "classLevels": [
@@ -1911,8 +1771,6 @@
     "name": "Create Water"
   },
   "creeping_doom": {
-    "nameDe": "Creeping Doom",
-    "nameEn": "Creeping Doom",
     "school": "Conjuration (Summoning)",
     "level": 7,
     "classLevels": [
@@ -1932,8 +1790,6 @@
     "name": "Creeping Doom"
   },
   "cure_light_wounds": {
-    "nameDe": "Cure Light Wounds",
-    "nameEn": "Cure Light Wounds",
     "school": "Conjuration (Healing)",
     "level": 1,
     "classLevels": [
@@ -1969,8 +1825,6 @@
     "name": "Cure Light Wounds"
   },
   "cure_light_wounds_mass": {
-    "nameDe": "Cure Light Wounds, Mass",
-    "nameEn": "Cure Light Wounds, Mass",
     "school": "Conjuration (Healing)",
     "level": 5,
     "classLevels": [
@@ -1998,8 +1852,6 @@
     "name": "Cure Light Wounds, Mass"
   },
   "cure_minor_wounds": {
-    "nameDe": "Cure Minor Wounds",
-    "nameEn": "Cure Minor Wounds",
     "school": "Conjuration (Healing)",
     "level": 0,
     "classLevels": [
@@ -2023,8 +1875,6 @@
     "name": "Cure Minor Wounds"
   },
   "cure_serious_wounds": {
-    "nameDe": "Cure Serious Wounds",
-    "nameEn": "Cure Serious Wounds",
     "school": "Conjuration (Healing)",
     "level": 3,
     "duration": "Instantaneous",
@@ -2057,8 +1907,6 @@
     "name": "Cure Serious Wounds"
   },
   "curse_water": {
-    "nameDe": "Curse Water",
-    "nameEn": "Curse Water",
     "school": "Necromancy [Evil]",
     "level": 1,
     "classLevels": [
@@ -2078,8 +1926,6 @@
     "name": "Curse Water"
   },
   "dancing_lights": {
-    "nameDe": "Dancing Lights",
-    "nameEn": "Dancing Lights",
     "school": "Evocation [Light]",
     "level": 0,
     "classLevels": [
@@ -2107,8 +1953,6 @@
     "name": "Dancing Lights"
   },
   "darkness": {
-    "nameDe": "Darkness",
-    "nameEn": "Darkness",
     "school": "Evocation [Darkness]",
     "level": 2,
     "classLevels": [
@@ -2140,8 +1984,6 @@
     "name": "Darkness"
   },
   "darkvision": {
-    "nameDe": "Darkvision",
-    "nameEn": "Darkvision",
     "school": "Transmutation",
     "level": 2,
     "classLevels": [
@@ -2169,8 +2011,6 @@
     "name": "Darkvision"
   },
   "daylight": {
-    "nameDe": "Daylight",
-    "nameEn": "Daylight",
     "school": "Evocation [Light]",
     "level": 3,
     "classLevels": [
@@ -2210,8 +2050,6 @@
     "name": "Daylight"
   },
   "daze": {
-    "nameDe": "Daze",
-    "nameEn": "Daze",
     "school": "Enchantment (Compulsion) [Mind-Affecting]",
     "level": 0,
     "classLevels": [
@@ -2239,8 +2077,6 @@
     "name": "Daze"
   },
   "death_knell": {
-    "nameDe": "Death Knell",
-    "nameEn": "Death Knell",
     "school": "Necromancy [Death, Evil]",
     "level": 2,
     "classLevels": [
@@ -2260,8 +2096,6 @@
     "name": "Death Knell"
   },
   "death_ward": {
-    "nameDe": "Death Ward",
-    "nameEn": "Death Ward",
     "school": "Necromancy",
     "level": 4,
     "classLevels": [
@@ -2289,8 +2123,6 @@
     "name": "Death Ward"
   },
   "deathwatch": {
-    "nameDe": "Deathwatch",
-    "nameEn": "Deathwatch",
     "school": "Necromancy [Evil]",
     "level": 1,
     "classLevels": [
@@ -2310,8 +2142,6 @@
     "name": "Deathwatch"
   },
   "delay_poison": {
-    "nameDe": "Delay Poison",
-    "nameEn": "Delay Poison",
     "school": "Conjuration (Healing)",
     "level": 1,
     "classLevels": [
@@ -2347,8 +2177,6 @@
     "name": "Delay Poison"
   },
   "desecrate": {
-    "nameDe": "Desecrate",
-    "nameEn": "Desecrate",
     "school": "Evocation [Evil]",
     "level": 2,
     "classLevels": [
@@ -2368,8 +2196,6 @@
     "name": "Desecrate"
   },
   "destruction": {
-    "nameDe": "Destruction",
-    "nameEn": "Destruction",
     "school": "Necromancy [Death]",
     "level": 7,
     "classLevels": [
@@ -2389,8 +2215,6 @@
     "name": "Destruction"
   },
   "detect_animals_or_plants": {
-    "nameDe": "Detect Animals or Plants",
-    "nameEn": "Detect Animals or Plants",
     "school": "Divination",
     "level": 1,
     "classLevels": [
@@ -2414,8 +2238,6 @@
     "name": "Detect Animals or Plants"
   },
   "detect_evil": {
-    "nameDe": "Detect Evil",
-    "nameEn": "Detect Evil",
     "school": "Divination",
     "level": 1,
     "classLevels": [
@@ -2435,8 +2257,6 @@
     "name": "Detect Evil"
   },
   "detect_magic": {
-    "nameDe": "Detect Magic",
-    "nameEn": "Detect Magic",
     "school": "Divination",
     "level": 0,
     "classLevels": [
@@ -2472,8 +2292,6 @@
     "name": "Detect Magic"
   },
   "detect_poison": {
-    "nameDe": "Detect Poison",
-    "nameEn": "Detect Poison",
     "school": "Divination",
     "level": 0,
     "classLevels": [
@@ -2513,8 +2331,6 @@
     "name": "Detect Poison"
   },
   "detect_scrying": {
-    "nameDe": "Detect Scrying",
-    "nameEn": "Detect Scrying",
     "school": "Divination",
     "level": 4,
     "classLevels": [
@@ -2542,8 +2358,6 @@
     "name": "Detect Scrying"
   },
   "detect_secret_doors": {
-    "nameDe": "Detect Secret Doors",
-    "nameEn": "Detect Secret Doors",
     "school": "Divination",
     "level": 1,
     "classLevels": [
@@ -2571,8 +2385,6 @@
     "name": "Detect Secret Doors"
   },
   "detect_snares_and_pits": {
-    "nameDe": "Detect Snares and Pits",
-    "nameEn": "Detect Snares and Pits",
     "school": "Divination",
     "level": 1,
     "classLevels": [
@@ -2596,8 +2408,6 @@
     "name": "Detect Snares and Pits"
   },
   "detect_thoughts": {
-    "nameDe": "Detect Thoughts",
-    "nameEn": "Detect Thoughts",
     "school": "Divination [Mind-Affecting]",
     "level": 2,
     "classLevels": [
@@ -2625,8 +2435,6 @@
     "name": "Detect Thoughts"
   },
   "detect_undead": {
-    "nameDe": "Detect Undead",
-    "nameEn": "Detect Undead",
     "school": "Divination",
     "level": 1,
     "classLevels": [
@@ -2658,8 +2466,6 @@
     "name": "Detect Undead"
   },
   "dimension_door": {
-    "nameDe": "Dimension Door",
-    "nameEn": "Dimension Door",
     "school": "Conjuration (Teleportation)",
     "level": 4,
     "classLevels": [
@@ -2687,8 +2493,6 @@
     "name": "Dimension Door"
   },
   "dimensional_anchor": {
-    "nameDe": "Dimensional Anchor",
-    "nameEn": "Dimensional Anchor",
     "school": "Abjuration",
     "level": 4,
     "classLevels": [
@@ -2716,8 +2520,6 @@
     "name": "Dimensional Anchor"
   },
   "dimensional_lock": {
-    "nameDe": "Dimensional Lock",
-    "nameEn": "Dimensional Lock",
     "school": "Abjuration",
     "level": 8,
     "classLevels": [
@@ -2745,8 +2547,6 @@
     "name": "Dimensional Lock"
   },
   "diminish_plants": {
-    "nameDe": "Diminish Plants",
-    "nameEn": "Diminish Plants",
     "school": "Transmutation",
     "level": 3,
     "classLevels": [
@@ -2770,8 +2570,6 @@
     "name": "Diminish Plants"
   },
   "discern_location": {
-    "nameDe": "Discern Location",
-    "nameEn": "Discern Location",
     "school": "Divination",
     "level": 8,
     "classLevels": [
@@ -2799,8 +2597,6 @@
     "name": "Discern Location"
   },
   "disintegrate": {
-    "nameDe": "Disintegrate",
-    "nameEn": "Disintegrate",
     "school": "Transmutation",
     "level": 6,
     "classLevels": [
@@ -2824,8 +2620,6 @@
     "name": "Disintegrate"
   },
   "dismissal": {
-    "nameDe": "Dismissal",
-    "nameEn": "Dismissal",
     "school": "Abjuration",
     "level": 4,
     "classLevels": [
@@ -2853,8 +2647,6 @@
     "name": "Dismissal"
   },
   "dispel_evil": {
-    "nameDe": "Dispel Evil",
-    "nameEn": "Dispel Evil",
     "school": "Abjuration [Good]",
     "level": 4,
     "classLevels": [
@@ -2878,8 +2670,6 @@
     "name": "Dispel Evil"
   },
   "dispel_magic": {
-    "nameDe": "Dispel Magic",
-    "nameEn": "Dispel Magic",
     "school": "Abjuration",
     "level": 3,
     "classLevels": [
@@ -2919,8 +2709,6 @@
     "name": "Dispel Magic"
   },
   "displacement": {
-    "nameDe": "Displacement",
-    "nameEn": "Displacement",
     "school": "Illusion (Glamer)",
     "level": 3,
     "classLevels": [
@@ -2948,8 +2736,6 @@
     "name": "Displacement"
   },
   "disrupt_undead": {
-    "nameDe": "Disrupt Undead",
-    "nameEn": "Disrupt Undead",
     "school": "Necromancy",
     "level": 0,
     "classLevels": [
@@ -2973,8 +2759,6 @@
     "name": "Disrupt Undead"
   },
   "disrupting_weapon": {
-    "nameDe": "Disrupting Weapon",
-    "nameEn": "Disrupting Weapon",
     "school": "Transmutation",
     "level": 5,
     "classLevels": [
@@ -2994,8 +2778,6 @@
     "name": "Disrupting Weapon"
   },
   "divine_favor": {
-    "nameDe": "Divine Favor",
-    "nameEn": "Divine Favor",
     "school": "Evocation",
     "level": 1,
     "classLevels": [
@@ -3035,8 +2817,6 @@
     "name": "Divine Favor"
   },
   "divine_power": {
-    "nameDe": "Divine Power",
-    "nameEn": "Divine Power",
     "school": "Evocation",
     "level": 4,
     "classLevels": [
@@ -3070,8 +2850,6 @@
     "name": "Divine Power"
   },
   "doom": {
-    "nameDe": "Doom",
-    "nameEn": "Doom",
     "school": "Necromancy [Fear, Mind-Affecting]",
     "level": 1,
     "classLevels": [
@@ -3091,8 +2869,6 @@
     "name": "Doom"
   },
   "drawmij_s_instant_summons": {
-    "nameDe": "Drawmij’s Instant Summons",
-    "nameEn": "Drawmij’s Instant Summons",
     "school": "Conjuration (Summoning)",
     "level": 7,
     "classLevels": [
@@ -3116,8 +2892,6 @@
     "name": "Drawmij’s Instant Summons"
   },
   "dream": {
-    "nameDe": "Dream",
-    "nameEn": "Dream",
     "school": "Illusion (Phantasm) [Mind-Affecting]",
     "level": 5,
     "classLevels": [
@@ -3145,8 +2919,6 @@
     "name": "Dream"
   },
   "eagle_s_splendor": {
-    "nameDe": "Eagle's Splendor",
-    "nameEn": "Eagle's Splendor",
     "school": "Transmutation",
     "level": 2,
     "classLevels": [
@@ -3190,8 +2962,6 @@
     "name": "Eagle's Splendor"
   },
   "earthquake": {
-    "nameDe": "Earthquake",
-    "nameEn": "Earthquake",
     "school": "Evocation [Earth]",
     "level": 8,
     "classLevels": [
@@ -3215,8 +2985,6 @@
     "name": "Earthquake"
   },
   "elemental_swarm": {
-    "nameDe": "Elemental Swarm",
-    "nameEn": "Elemental Swarm",
     "school": "Conjuration (Summoning) [see text]",
     "level": 9,
     "classLevels": [
@@ -3236,8 +3004,6 @@
     "name": "Elemental Swarm"
   },
   "enchantment_charm_language": {
-    "nameDe": "Enchantment (Charm) [Language",
-    "nameEn": "Enchantment (Charm) [Language",
     "school": "Dependent, Mind-Affecting, Sonic]",
     "level": 2,
     "classLevels": [
@@ -3261,8 +3027,6 @@
     "name": "Enchantment (Charm) [Language"
   },
   "endure_elements": {
-    "nameDe": "Endure Elements",
-    "nameEn": "Endure Elements",
     "school": "Abjuration",
     "level": 1,
     "classLevels": [
@@ -3302,8 +3066,6 @@
     "name": "Endure Elements"
   },
   "enervation": {
-    "nameDe": "Enervation",
-    "nameEn": "Enervation",
     "school": "Necromancy",
     "level": 4,
     "classLevels": [
@@ -3327,8 +3089,6 @@
     "name": "Enervation"
   },
   "enlarge_person": {
-    "nameDe": "Enlarge Person",
-    "nameEn": "Enlarge Person",
     "school": "Transmutation",
     "level": 1,
     "classLevels": [
@@ -3378,8 +3138,6 @@
     "name": "Enlarge Person"
   },
   "entangle": {
-    "nameDe": "Entangle",
-    "nameEn": "Entangle",
     "school": "Transmutation",
     "level": 1,
     "classLevels": [
@@ -3403,8 +3161,6 @@
     "name": "Entangle"
   },
   "erase": {
-    "nameDe": "Erase",
-    "nameEn": "Erase",
     "school": "Transmutation",
     "level": 1,
     "classLevels": [
@@ -3432,8 +3188,6 @@
     "name": "Erase"
   },
   "evard_s_black_tentacles": {
-    "nameDe": "Evard’s Black Tentacles",
-    "nameEn": "Evard’s Black Tentacles",
     "school": "Conjuration (Creation)",
     "level": 4,
     "classLevels": [
@@ -3457,8 +3211,6 @@
     "name": "Evard’s Black Tentacles"
   },
   "explosive_runes": {
-    "nameDe": "Explosive Runes",
-    "nameEn": "Explosive Runes",
     "school": "Abjuration [Force]",
     "level": 3,
     "classLevels": [
@@ -3482,8 +3234,6 @@
     "name": "Explosive Runes"
   },
   "eyebite": {
-    "nameDe": "Eyebite",
-    "nameEn": "Eyebite",
     "school": "Necromancy [Evil]",
     "level": 6,
     "classLevels": [
@@ -3511,8 +3261,6 @@
     "name": "Eyebite"
   },
   "fabricate": {
-    "nameDe": "Fabricate",
-    "nameEn": "Fabricate",
     "school": "Transmutation",
     "level": 5,
     "classLevels": [
@@ -3536,8 +3284,6 @@
     "name": "Fabricate"
   },
   "faerie_fire": {
-    "nameDe": "Faerie Fire",
-    "nameEn": "Faerie Fire",
     "school": "Evocation [Light]",
     "level": 1,
     "classLevels": [
@@ -3557,8 +3303,6 @@
     "name": "Faerie Fire"
   },
   "false_vision": {
-    "nameDe": "False Vision",
-    "nameEn": "False Vision",
     "school": "Illusion (Glamer)",
     "level": 5,
     "classLevels": [
@@ -3586,8 +3330,6 @@
     "name": "False Vision"
   },
   "fear": {
-    "nameDe": "Fear",
-    "nameEn": "Fear",
     "school": "Necromancy [Fear, Mind-Affecting]",
     "level": 3,
     "classLevels": [
@@ -3615,8 +3357,6 @@
     "name": "Fear"
   },
   "feather_fall": {
-    "nameDe": "Feather Fall",
-    "nameEn": "Feather Fall",
     "school": "Transmutation",
     "level": 1,
     "classLevels": [
@@ -3644,8 +3384,6 @@
     "name": "Feather Fall"
   },
   "find_the_path": {
-    "nameDe": "Find the Path",
-    "nameEn": "Find the Path",
     "school": "Divination",
     "level": 6,
     "classLevels": [
@@ -3673,8 +3411,6 @@
     "name": "Find the Path"
   },
   "finger_of_death": {
-    "nameDe": "Finger of Death",
-    "nameEn": "Finger of Death",
     "school": "Necromancy [Death]",
     "level": 7,
     "classLevels": [
@@ -3702,8 +3438,6 @@
     "name": "Finger of Death"
   },
   "fire_seeds": {
-    "nameDe": "Fire Seeds",
-    "nameEn": "Fire Seeds",
     "school": "Conjuration (Creation) [Fire]",
     "level": 6,
     "classLevels": [
@@ -3723,8 +3457,6 @@
     "name": "Fire Seeds"
   },
   "fire_storm": {
-    "nameDe": "Fire Storm",
-    "nameEn": "Fire Storm",
     "school": "Evocation [Fire]",
     "level": 7,
     "classLevels": [
@@ -3748,8 +3480,6 @@
     "name": "Fire Storm"
   },
   "fire_trap": {
-    "nameDe": "Fire Trap",
-    "nameEn": "Fire Trap",
     "school": "Abjuration [Fire]",
     "level": 2,
     "classLevels": [
@@ -3777,8 +3507,6 @@
     "name": "Fire Trap"
   },
   "fireball": {
-    "nameDe": "Fireball",
-    "nameEn": "Fireball",
     "school": "Evocation [Fire]",
     "level": 3,
     "classLevels": [
@@ -3802,8 +3530,6 @@
     "name": "Fireball"
   },
   "flame_arrow": {
-    "nameDe": "Flame Arrow",
-    "nameEn": "Flame Arrow",
     "school": "Transmutation [Fire]",
     "level": 3,
     "classLevels": [
@@ -3827,8 +3553,6 @@
     "name": "Flame Arrow"
   },
   "flame_blade": {
-    "nameDe": "Flame Blade",
-    "nameEn": "Flame Blade",
     "school": "Evocation [Fire]",
     "level": 2,
     "classLevels": [
@@ -3848,8 +3572,6 @@
     "name": "Flame Blade"
   },
   "flame_strike": {
-    "nameDe": "Flame Strike",
-    "nameEn": "Flame Strike",
     "school": "Evocation [Fire]",
     "level": 4,
     "classLevels": [
@@ -3873,8 +3595,6 @@
     "name": "Flame Strike"
   },
   "flaming_sphere": {
-    "nameDe": "Flaming Sphere",
-    "nameEn": "Flaming Sphere",
     "school": "Evocation [Fire]",
     "level": 2,
     "classLevels": [
@@ -3902,8 +3622,6 @@
     "name": "Flaming Sphere"
   },
   "flare": {
-    "nameDe": "Flare",
-    "nameEn": "Flare",
     "school": "Evocation [Light]",
     "level": 0,
     "classLevels": [
@@ -3935,8 +3653,6 @@
     "name": "Flare"
   },
   "flesh_to_stone": {
-    "nameDe": "Flesh to Stone",
-    "nameEn": "Flesh to Stone",
     "school": "Transmutation",
     "level": 6,
     "classLevels": [
@@ -3960,8 +3676,6 @@
     "name": "Flesh to Stone"
   },
   "fly": {
-    "nameDe": "Fly",
-    "nameEn": "Fly",
     "school": "Transmutation",
     "level": 3,
     "classLevels": [
@@ -3985,8 +3699,6 @@
     "name": "Fly"
   },
   "fog_cloud": {
-    "nameDe": "Fog Cloud",
-    "nameEn": "Fog Cloud",
     "school": "Conjuration (Creation)",
     "level": 2,
     "classLevels": [
@@ -4014,8 +3726,6 @@
     "name": "Fog Cloud"
   },
   "forbiddance": {
-    "nameDe": "Forbiddance",
-    "nameEn": "Forbiddance",
     "school": "Abjuration",
     "level": 6,
     "classLevels": [
@@ -4035,8 +3745,6 @@
     "name": "Forbiddance"
   },
   "forcecage": {
-    "nameDe": "Forcecage",
-    "nameEn": "Forcecage",
     "school": "Evocation [Force]",
     "level": 7,
     "classLevels": [
@@ -4060,8 +3768,6 @@
     "name": "Forcecage"
   },
   "foresight": {
-    "nameDe": "Foresight",
-    "nameEn": "Foresight",
     "school": "Divination",
     "level": 9,
     "classLevels": [
@@ -4103,8 +3809,6 @@
     "name": "Foresight"
   },
   "fox_s_cunning": {
-    "nameDe": "Fox's Cunning",
-    "nameEn": "Fox's Cunning",
     "school": "Transmutation",
     "level": 2,
     "classLevels": [
@@ -4140,8 +3844,6 @@
     "name": "Fox's Cunning"
   },
   "freedom": {
-    "nameDe": "Freedom",
-    "nameEn": "Freedom",
     "school": "Abjuration",
     "level": 9,
     "classLevels": [
@@ -4165,8 +3867,6 @@
     "name": "Freedom"
   },
   "freedom_of_movement": {
-    "nameDe": "Freedom of Movement",
-    "nameEn": "Freedom of Movement",
     "school": "Abjuration",
     "level": 4,
     "classLevels": [
@@ -4198,8 +3898,6 @@
     "name": "Freedom of Movement"
   },
   "gaseous_form": {
-    "nameDe": "Gaseous Form",
-    "nameEn": "Gaseous Form",
     "school": "Transmutation",
     "level": 3,
     "classLevels": [
@@ -4227,8 +3925,6 @@
     "name": "Gaseous Form"
   },
   "gate": {
-    "nameDe": "Gate",
-    "nameEn": "Gate",
     "school": "Conjuration (Creation or Calling)",
     "level": 9,
     "classLevels": [
@@ -4256,8 +3952,6 @@
     "name": "Gate"
   },
   "gentle_repose": {
-    "nameDe": "Gentle Repose",
-    "nameEn": "Gentle Repose",
     "school": "Necromancy",
     "level": 2,
     "classLevels": [
@@ -4285,8 +3979,6 @@
     "name": "Gentle Repose"
   },
   "ghost_sound": {
-    "nameDe": "Ghost Sound",
-    "nameEn": "Ghost Sound",
     "school": "Illusion (Figment)",
     "level": 0,
     "classLevels": [
@@ -4314,8 +4006,6 @@
     "name": "Ghost Sound"
   },
   "ghoul_touch": {
-    "nameDe": "Ghoul Touch",
-    "nameEn": "Ghoul Touch",
     "school": "Necromancy",
     "level": 2,
     "classLevels": [
@@ -4339,8 +4029,6 @@
     "name": "Ghoul Touch"
   },
   "giant_vermin": {
-    "nameDe": "Giant Vermin",
-    "nameEn": "Giant Vermin",
     "school": "Transmutation",
     "level": 4,
     "classLevels": [
@@ -4364,8 +4052,6 @@
     "name": "Giant Vermin"
   },
   "glitterdust": {
-    "nameDe": "Glitterdust",
-    "nameEn": "Glitterdust",
     "school": "Conjuration (Creation)",
     "level": 2,
     "classLevels": [
@@ -4393,8 +4079,6 @@
     "name": "Glitterdust"
   },
   "globe_of_invulnerability_lesser": {
-    "nameDe": "Globe of Invulnerability, Lesser",
-    "nameEn": "Globe of Invulnerability, Lesser",
     "school": "Abjuration",
     "level": 4,
     "classLevels": [
@@ -4418,8 +4102,6 @@
     "name": "Globe of Invulnerability, Lesser"
   },
   "glyph_of_warding": {
-    "nameDe": "Glyph of Warding",
-    "nameEn": "Glyph of Warding",
     "school": "Abjuration",
     "level": 3,
     "classLevels": [
@@ -4439,8 +4121,6 @@
     "name": "Glyph of Warding"
   },
   "good_hope": {
-    "nameDe": "Good Hope",
-    "nameEn": "Good Hope",
     "school": "Enchantment (Compulsion) [Mind-Affecting]",
     "level": 3,
     "classLevels": [
@@ -4492,8 +4172,6 @@
     "name": "Good Hope"
   },
   "goodberry": {
-    "nameDe": "Goodberry",
-    "nameEn": "Goodberry",
     "school": "Transmutation",
     "level": 1,
     "classLevels": [
@@ -4513,8 +4191,6 @@
     "name": "Goodberry"
   },
   "grease": {
-    "nameDe": "Grease",
-    "nameEn": "Grease",
     "school": "Conjuration (Creation)",
     "level": 1,
     "classLevels": [
@@ -4542,8 +4218,6 @@
     "name": "Grease"
   },
   "guards_and_wards": {
-    "nameDe": "Guards and Wards",
-    "nameEn": "Guards and Wards",
     "school": "Abjuration",
     "level": 6,
     "classLevels": [
@@ -4567,8 +4241,6 @@
     "name": "Guards and Wards"
   },
   "guidance": {
-    "nameDe": "Guidance",
-    "nameEn": "Guidance",
     "school": "Divination",
     "level": 0,
     "classLevels": [
@@ -4618,8 +4290,6 @@
     "name": "Guidance"
   },
   "gust_of_wind": {
-    "nameDe": "Gust of Wind",
-    "nameEn": "Gust of Wind",
     "school": "Evocation [Air]",
     "level": 2,
     "classLevels": [
@@ -4647,8 +4317,6 @@
     "name": "Gust of Wind"
   },
   "hallow": {
-    "nameDe": "Hallow",
-    "nameEn": "Hallow",
     "school": "Evocation [Good]",
     "level": 5,
     "classLevels": [
@@ -4672,8 +4340,6 @@
     "name": "Hallow"
   },
   "hallucinatory_terrain": {
-    "nameDe": "Hallucinatory Terrain",
-    "nameEn": "Hallucinatory Terrain",
     "school": "Illusion (Glamer)",
     "level": 4,
     "classLevels": [
@@ -4701,8 +4367,6 @@
     "name": "Hallucinatory Terrain"
   },
   "halt_undead": {
-    "nameDe": "Halt Undead",
-    "nameEn": "Halt Undead",
     "school": "Necromancy",
     "level": 3,
     "classLevels": [
@@ -4726,8 +4390,6 @@
     "name": "Halt Undead"
   },
   "harm": {
-    "nameDe": "Harm",
-    "nameEn": "Harm",
     "school": "Necromancy",
     "level": 6,
     "classLevels": [
@@ -4747,8 +4409,6 @@
     "name": "Harm"
   },
   "haste": {
-    "nameDe": "Haste",
-    "nameEn": "Haste",
     "school": "Transmutation",
     "level": 3,
     "classLevels": [
@@ -4796,8 +4456,6 @@
     "name": "Haste"
   },
   "heal": {
-    "nameDe": "Heal",
-    "nameEn": "Heal",
     "school": "Conjuration (Healing)",
     "level": 6,
     "classLevels": [
@@ -4821,8 +4479,6 @@
     "name": "Heal"
   },
   "heal_mount": {
-    "nameDe": "Heal Mount",
-    "nameEn": "Heal Mount",
     "school": "Conjuration (Healing)",
     "level": 3,
     "classLevels": [
@@ -4842,8 +4498,6 @@
     "name": "Heal Mount"
   },
   "heat_metal": {
-    "nameDe": "Heat Metal",
-    "nameEn": "Heat Metal",
     "school": "Transmutation [Fire]",
     "level": 2,
     "classLevels": [
@@ -4863,8 +4517,6 @@
     "name": "Heat Metal"
   },
   "helping_hand": {
-    "nameDe": "Helping Hand",
-    "nameEn": "Helping Hand",
     "school": "Evocation",
     "level": 3,
     "classLevels": [
@@ -4884,8 +4536,6 @@
     "name": "Helping Hand"
   },
   "heroes_feast": {
-    "nameDe": "Heroes’ Feast",
-    "nameEn": "Heroes’ Feast",
     "school": "Conjuration [Creation]",
     "level": 6,
     "classLevels": [
@@ -4909,8 +4559,6 @@
     "name": "Heroes’ Feast"
   },
   "heroism": {
-    "nameDe": "Heroism",
-    "nameEn": "Heroism",
     "school": "Enchantment (Compulsion) [Mind-Affecting]",
     "level": 3,
     "classLevels": [
@@ -4964,8 +4612,6 @@
     "name": "Heroism"
   },
   "heroism_greater": {
-    "nameDe": "Heroism, Greater",
-    "nameEn": "Heroism, Greater",
     "school": "Enchantment (Compulsion) [Mind-Affecting]",
     "level": 5,
     "classLevels": [
@@ -5019,8 +4665,6 @@
     "name": "Heroism, Greater"
   },
   "hide_from_animals": {
-    "nameDe": "Hide from Animals",
-    "nameEn": "Hide from Animals",
     "school": "Abjuration",
     "level": 1,
     "classLevels": [
@@ -5044,8 +4688,6 @@
     "name": "Hide from Animals"
   },
   "hide_from_undead": {
-    "nameDe": "Hide from Undead",
-    "nameEn": "Hide from Undead",
     "school": "Abjuration",
     "level": 1,
     "classLevels": [
@@ -5065,8 +4707,6 @@
     "name": "Hide from Undead"
   },
   "holy_aura": {
-    "nameDe": "Holy Aura",
-    "nameEn": "Holy Aura",
     "school": "Abjuration [Good]",
     "level": 8,
     "classLevels": [
@@ -5112,8 +4752,6 @@
     "name": "Holy Aura"
   },
   "holy_smite": {
-    "nameDe": "Holy Smite",
-    "nameEn": "Holy Smite",
     "school": "Evocation [Good]",
     "level": 4,
     "classLevels": [
@@ -5133,8 +4771,6 @@
     "name": "Holy Smite"
   },
   "holy_sword": {
-    "nameDe": "Holy Sword",
-    "nameEn": "Holy Sword",
     "school": "Evocation [Good]",
     "level": 4,
     "classLevels": [
@@ -5154,8 +4790,6 @@
     "name": "Holy Sword"
   },
   "holy_word": {
-    "nameDe": "Holy Word",
-    "nameEn": "Holy Word",
     "school": "Evocation [Good, Sonic]",
     "level": 7,
     "classLevels": [
@@ -5175,8 +4809,6 @@
     "name": "Holy Word"
   },
   "horrid_wilting": {
-    "nameDe": "Horrid Wilting",
-    "nameEn": "Horrid Wilting",
     "school": "Necromancy",
     "level": 8,
     "classLevels": [
@@ -5200,8 +4832,6 @@
     "name": "Horrid Wilting"
   },
   "hypnotic_pattern": {
-    "nameDe": "Hypnotic Pattern",
-    "nameEn": "Hypnotic Pattern",
     "school": "Illusion (Pattern) [Mind-Affecting]",
     "level": 2,
     "classLevels": [
@@ -5229,8 +4859,6 @@
     "name": "Hypnotic Pattern"
   },
   "ice_storm": {
-    "nameDe": "Ice Storm",
-    "nameEn": "Ice Storm",
     "school": "Evocation [Cold]",
     "level": 4,
     "classLevels": [
@@ -5258,8 +4886,6 @@
     "name": "Ice Storm"
   },
   "identify": {
-    "nameDe": "Identify",
-    "nameEn": "Identify",
     "school": "Divination",
     "level": 1,
     "classLevels": [
@@ -5287,8 +4913,6 @@
     "name": "Identify"
   },
   "illusory_script": {
-    "nameDe": "Illusory Script",
-    "nameEn": "Illusory Script",
     "school": "Illusion (Phantasm) [Mind-Affecting]",
     "level": 3,
     "classLevels": [
@@ -5316,8 +4940,6 @@
     "name": "Illusory Script"
   },
   "illusory_wall": {
-    "nameDe": "Illusory Wall",
-    "nameEn": "Illusory Wall",
     "school": "Illusion (Figment)",
     "level": 4,
     "classLevels": [
@@ -5341,8 +4963,6 @@
     "name": "Illusory Wall"
   },
   "imbue_with_spell_ability": {
-    "nameDe": "Imbue with Spell Ability",
-    "nameEn": "Imbue with Spell Ability",
     "school": "Evocation",
     "level": 4,
     "classLevels": [
@@ -5362,8 +4982,6 @@
     "name": "Imbue with Spell Ability"
   },
   "implosion": {
-    "nameDe": "Implosion",
-    "nameEn": "Implosion",
     "school": "Evocation",
     "level": 9,
     "classLevels": [
@@ -5383,8 +5001,6 @@
     "name": "Implosion"
   },
   "imprisonment": {
-    "nameDe": "Imprisonment",
-    "nameEn": "Imprisonment",
     "school": "Abjuration",
     "level": 9,
     "classLevels": [
@@ -5408,8 +5024,6 @@
     "name": "Imprisonment"
   },
   "incendiary_cloud": {
-    "nameDe": "Incendiary Cloud",
-    "nameEn": "Incendiary Cloud",
     "school": "Conjuration (Creation) [Fire]",
     "level": 8,
     "classLevels": [
@@ -5433,8 +5047,6 @@
     "name": "Incendiary Cloud"
   },
   "inflict_light_wounds": {
-    "nameDe": "Inflict Light Wounds",
-    "nameEn": "Inflict Light Wounds",
     "school": "Necromancy",
     "level": 1,
     "classLevels": [
@@ -5454,8 +5066,6 @@
     "name": "Inflict Light Wounds"
   },
   "inflict_light_wounds_mass": {
-    "nameDe": "Inflict Light Wounds, Mass",
-    "nameEn": "Inflict Light Wounds, Mass",
     "school": "Necromancy",
     "level": 5,
     "classLevels": [
@@ -5475,8 +5085,6 @@
     "name": "Inflict Light Wounds, Mass"
   },
   "inflict_minor_wounds": {
-    "nameDe": "Inflict Minor Wounds",
-    "nameEn": "Inflict Minor Wounds",
     "school": "Necromancy",
     "level": 0,
     "classLevels": [
@@ -5496,8 +5104,6 @@
     "name": "Inflict Minor Wounds"
   },
   "invisibility": {
-    "nameDe": "Invisibility",
-    "nameEn": "Invisibility",
     "school": "Illusion (Glamer)",
     "level": 2,
     "classLevels": [
@@ -5525,8 +5131,6 @@
     "name": "Invisibility"
   },
   "ironwood": {
-    "nameDe": "Ironwood",
-    "nameEn": "Ironwood",
     "school": "Transmutation",
     "level": 6,
     "classLevels": [
@@ -5546,8 +5150,6 @@
     "name": "Ironwood"
   },
   "jump": {
-    "nameDe": "Jump",
-    "nameEn": "Jump",
     "school": "Transmutation",
     "level": 1,
     "classLevels": [
@@ -5579,8 +5181,6 @@
     "name": "Jump"
   },
   "keen_edge": {
-    "nameDe": "Keen Edge",
-    "nameEn": "Keen Edge",
     "school": "Transmutation",
     "level": 3,
     "classLevels": [
@@ -5604,8 +5204,6 @@
     "name": "Keen Edge"
   },
   "knock": {
-    "nameDe": "Knock",
-    "nameEn": "Knock",
     "school": "Transmutation",
     "level": 2,
     "classLevels": [
@@ -5629,8 +5227,6 @@
     "name": "Knock"
   },
   "know_direction": {
-    "nameDe": "Know Direction",
-    "nameEn": "Know Direction",
     "school": "Divination",
     "level": 0,
     "classLevels": [
@@ -5654,8 +5250,6 @@
     "name": "Know Direction"
   },
   "leomund_s_secret_chest": {
-    "nameDe": "Leomund’s Secret Chest",
-    "nameEn": "Leomund’s Secret Chest",
     "school": "Conjuration (Summoning)",
     "level": 5,
     "classLevels": [
@@ -5679,8 +5273,6 @@
     "name": "Leomund’s Secret Chest"
   },
   "leomund_s_secure_shelter": {
-    "nameDe": "Leomund’s Secure Shelter",
-    "nameEn": "Leomund’s Secure Shelter",
     "school": "Conjuration (Creation)",
     "level": 4,
     "classLevels": [
@@ -5708,8 +5300,6 @@
     "name": "Leomund’s Secure Shelter"
   },
   "leomund_s_tiny_hut": {
-    "nameDe": "Leomund’s Tiny Hut",
-    "nameEn": "Leomund’s Tiny Hut",
     "school": "Evocation [Force]",
     "level": 3,
     "classLevels": [
@@ -5737,8 +5327,6 @@
     "name": "Leomund’s Tiny Hut"
   },
   "leomund_s_trap": {
-    "nameDe": "Leomund’s Trap",
-    "nameEn": "Leomund’s Trap",
     "school": "Illusion (Glamer)",
     "level": 2,
     "classLevels": [
@@ -5762,8 +5350,6 @@
     "name": "Leomund’s Trap"
   },
   "levitate": {
-    "nameDe": "Levitate",
-    "nameEn": "Levitate",
     "school": "Transmutation",
     "level": 2,
     "classLevels": [
@@ -5787,8 +5373,6 @@
     "name": "Levitate"
   },
   "light": {
-    "nameDe": "Light",
-    "nameEn": "Light",
     "school": "Evocation [Light]",
     "level": 0,
     "classLevels": [
@@ -5824,8 +5408,6 @@
     "name": "Light"
   },
   "lightning_bolt": {
-    "nameDe": "Lightning Bolt",
-    "nameEn": "Lightning Bolt",
     "school": "Evocation [Electricity]",
     "level": 3,
     "classLevels": [
@@ -5849,8 +5431,6 @@
     "name": "Lightning Bolt"
   },
   "limited_wish": {
-    "nameDe": "Limited Wish",
-    "nameEn": "Limited Wish",
     "school": "Universal",
     "level": 7,
     "classLevels": [
@@ -5874,8 +5454,6 @@
     "name": "Limited Wish"
   },
   "liveoak": {
-    "nameDe": "Liveoak",
-    "nameEn": "Liveoak",
     "school": "Transmutation",
     "level": 6,
     "classLevels": [
@@ -5895,8 +5473,6 @@
     "name": "Liveoak"
   },
   "locate_object": {
-    "nameDe": "Locate Object",
-    "nameEn": "Locate Object",
     "school": "Divination",
     "level": 2,
     "classLevels": [
@@ -5928,8 +5504,6 @@
     "name": "Locate Object"
   },
   "mage_armor": {
-    "nameDe": "Mage Armor",
-    "nameEn": "Mage Armor",
     "school": "Conjuration (Creation) [Force]",
     "level": 1,
     "classLevels": [
@@ -5961,8 +5535,6 @@
     "name": "Mage Armor"
   },
   "mage_hand": {
-    "nameDe": "Mage Hand",
-    "nameEn": "Mage Hand",
     "school": "Transmutation",
     "level": 0,
     "classLevels": [
@@ -5990,8 +5562,6 @@
     "name": "Mage Hand"
   },
   "magic_circle_against_evil": {
-    "nameDe": "Magic Circle against Evil",
-    "nameEn": "Magic Circle against Evil",
     "school": "Abjuration [Good]",
     "level": 3,
     "classLevels": [
@@ -6023,8 +5593,6 @@
     "name": "Magic Circle against Evil"
   },
   "magic_fang": {
-    "nameDe": "Magic Fang",
-    "nameEn": "Magic Fang",
     "school": "Transmutation",
     "level": 1,
     "classLevels": [
@@ -6048,8 +5616,6 @@
     "name": "Magic Fang"
   },
   "magic_jar": {
-    "nameDe": "Magic Jar",
-    "nameEn": "Magic Jar",
     "school": "Necromancy",
     "level": 5,
     "classLevels": [
@@ -6073,8 +5639,6 @@
     "name": "Magic Jar"
   },
   "magic_missile": {
-    "nameDe": "Magic Missile",
-    "nameEn": "Magic Missile",
     "school": "Evocation [Force]",
     "level": 1,
     "classLevels": [
@@ -6098,8 +5662,6 @@
     "name": "Magic Missile"
   },
   "magic_mouth": {
-    "nameDe": "Magic Mouth",
-    "nameEn": "Magic Mouth",
     "school": "Illusion (Glamer)",
     "level": 1,
     "classLevels": [
@@ -6127,8 +5689,6 @@
     "name": "Magic Mouth"
   },
   "magic_stone": {
-    "nameDe": "Magic Stone",
-    "nameEn": "Magic Stone",
     "school": "Transmutation",
     "level": 1,
     "classLevels": [
@@ -6152,8 +5712,6 @@
     "name": "Magic Stone"
   },
   "magic_vestment": {
-    "nameDe": "Magic Vestment",
-    "nameEn": "Magic Vestment",
     "school": "Transmutation",
     "level": 3,
     "classLevels": [
@@ -6182,8 +5740,6 @@
     "name": "Magic Vestment"
   },
   "magic_weapon": {
-    "nameDe": "Magic Weapon",
-    "nameEn": "Magic Weapon",
     "school": "Transmutation",
     "level": 1,
     "classLevels": [
@@ -6229,8 +5785,6 @@
     "name": "Magic Weapon"
   },
   "magic_weapon_greater": {
-    "nameDe": "Magic Weapon, Greater",
-    "nameEn": "Magic Weapon, Greater",
     "school": "Transmutation",
     "level": 3,
     "classLevels": [
@@ -6278,8 +5832,6 @@
     "name": "Magic Weapon, Greater"
   },
   "mansion": {
-    "nameDe": "Mansion",
-    "nameEn": "Mansion",
     "school": "Conjuration (Creation)",
     "level": 7,
     "classLevels": [
@@ -6303,8 +5855,6 @@
     "name": "Mansion"
   },
   "mark_of_justice": {
-    "nameDe": "Mark of Justice",
-    "nameEn": "Mark of Justice",
     "school": "Necromancy",
     "level": 4,
     "classLevels": [
@@ -6328,8 +5878,6 @@
     "name": "Mark of Justice"
   },
   "maze": {
-    "nameDe": "Maze",
-    "nameEn": "Maze",
     "school": "Conjuration (Teleportation)",
     "level": 8,
     "classLevels": [
@@ -6353,8 +5901,6 @@
     "name": "Maze"
   },
   "melf_s_acid_arrow": {
-    "nameDe": "Melf’s Acid Arrow",
-    "nameEn": "Melf’s Acid Arrow",
     "school": "Conjuration (Creation) [Acid]",
     "level": 2,
     "classLevels": [
@@ -6378,8 +5924,6 @@
     "name": "Melf’s Acid Arrow"
   },
   "mending": {
-    "nameDe": "Mending",
-    "nameEn": "Mending",
     "school": "Transmutation",
     "level": 0,
     "classLevels": [
@@ -6415,8 +5959,6 @@
     "name": "Mending"
   },
   "message": {
-    "nameDe": "Message",
-    "nameEn": "Message",
     "school": "Transmutation [Language-Dependent]",
     "level": 0,
     "classLevels": [
@@ -6444,8 +5986,6 @@
     "name": "Message"
   },
   "meteor_swarm": {
-    "nameDe": "Meteor Swarm",
-    "nameEn": "Meteor Swarm",
     "school": "Evocation [Fire]",
     "level": 9,
     "classLevels": [
@@ -6469,8 +6009,6 @@
     "name": "Meteor Swarm"
   },
   "mind_blank": {
-    "nameDe": "Mind Blank",
-    "nameEn": "Mind Blank",
     "school": "Abjuration",
     "level": 8,
     "classLevels": [
@@ -6494,8 +6032,6 @@
     "name": "Mind Blank"
   },
   "miracle": {
-    "nameDe": "Miracle",
-    "nameEn": "Miracle",
     "school": "Evocation",
     "level": 9,
     "classLevels": [
@@ -6515,8 +6051,6 @@
     "name": "Miracle"
   },
   "mirror_image": {
-    "nameDe": "Mirror Image",
-    "nameEn": "Mirror Image",
     "school": "Illusion (Figment)",
     "level": 2,
     "duration": "1 min./level (D)",
@@ -6541,8 +6075,6 @@
     "name": "Mirror Image"
   },
   "misdirection": {
-    "nameDe": "Misdirection",
-    "nameEn": "Misdirection",
     "school": "Illusion (Glamer)",
     "level": 2,
     "classLevels": [
@@ -6570,8 +6102,6 @@
     "name": "Misdirection"
   },
   "mislead": {
-    "nameDe": "Mislead",
-    "nameEn": "Mislead",
     "school": "Illusion (Figment, Glamer)",
     "level": 5,
     "classLevels": [
@@ -6599,8 +6129,6 @@
     "name": "Mislead"
   },
   "mordenkainen_s_disjunction": {
-    "nameDe": "Mordenkainen’s Disjunction",
-    "nameEn": "Mordenkainen’s Disjunction",
     "school": "Abjuration",
     "level": 9,
     "classLevels": [
@@ -6624,8 +6152,6 @@
     "name": "Mordenkainen’s Disjunction"
   },
   "mordenkainen_s_faithful_hound": {
-    "nameDe": "Mordenkainen’s Faithful Hound",
-    "nameEn": "Mordenkainen’s Faithful Hound",
     "school": "Conjuration (Creation)",
     "level": 5,
     "classLevels": [
@@ -6649,8 +6175,6 @@
     "name": "Mordenkainen’s Faithful Hound"
   },
   "mordenkainen_s_private_sanctum": {
-    "nameDe": "Mordenkainen’s Private Sanctum",
-    "nameEn": "Mordenkainen’s Private Sanctum",
     "school": "Abjuration",
     "level": 5,
     "classLevels": [
@@ -6674,8 +6198,6 @@
     "name": "Mordenkainen’s Private Sanctum"
   },
   "mordenkainen_s_sword": {
-    "nameDe": "Mordenkainen’s Sword",
-    "nameEn": "Mordenkainen’s Sword",
     "school": "Evocation [Force]",
     "level": 7,
     "classLevels": [
@@ -6699,8 +6221,6 @@
     "name": "Mordenkainen’s Sword"
   },
   "mount": {
-    "nameDe": "Mount",
-    "nameEn": "Mount",
     "school": "Conjuration (Summoning)",
     "level": 1,
     "classLevels": [
@@ -6724,8 +6244,6 @@
     "name": "Mount"
   },
   "move_earth": {
-    "nameDe": "Move Earth",
-    "nameEn": "Move Earth",
     "school": "Transmutation [Earth]",
     "level": 6,
     "classLevels": [
@@ -6753,8 +6271,6 @@
     "name": "Move Earth"
   },
   "neutralize_poison": {
-    "nameDe": "Neutralize Poison",
-    "nameEn": "Neutralize Poison",
     "school": "Conjuration (Healing)",
     "level": 3,
     "classLevels": [
@@ -6790,8 +6306,6 @@
     "name": "Neutralize Poison"
   },
   "nightmare": {
-    "nameDe": "Nightmare",
-    "nameEn": "Nightmare",
     "school": "Illusion (Phantasm) [Mind-Affecting, Evil]",
     "level": 5,
     "classLevels": [
@@ -6819,8 +6333,6 @@
     "name": "Nightmare"
   },
   "nondetection": {
-    "nameDe": "Nondetection",
-    "nameEn": "Nondetection",
     "school": "Abjuration",
     "level": 3,
     "classLevels": [
@@ -6848,8 +6360,6 @@
     "name": "Nondetection"
   },
   "nystul_s_magic_aura": {
-    "nameDe": "Nystul’s Magic Aura",
-    "nameEn": "Nystul’s Magic Aura",
     "school": "Illusion (Glamer)",
     "level": 1,
     "classLevels": [
@@ -6877,8 +6387,6 @@
     "name": "Nystul’s Magic Aura"
   },
   "obscure_object": {
-    "nameDe": "Obscure Object",
-    "nameEn": "Obscure Object",
     "school": "Abjuration",
     "level": 1,
     "classLevels": [
@@ -6910,8 +6418,6 @@
     "name": "Obscure Object"
   },
   "obscuring_mist": {
-    "nameDe": "Obscuring Mist",
-    "nameEn": "Obscuring Mist",
     "school": "Conjuration (Creation)",
     "level": 1,
     "classLevels": [
@@ -6943,8 +6449,6 @@
     "name": "Obscuring Mist"
   },
   "open_close": {
-    "nameDe": "Open/Close",
-    "nameEn": "Open/Close",
     "school": "Transmutation",
     "level": 0,
     "classLevels": [
@@ -6972,8 +6476,6 @@
     "name": "Open/Close"
   },
   "order_s_wrath": {
-    "nameDe": "Order’s Wrath",
-    "nameEn": "Order’s Wrath",
     "school": "Evocation [Lawful]",
     "level": 4,
     "classLevels": [
@@ -6993,8 +6495,6 @@
     "name": "Order’s Wrath"
   },
   "otiluke_s_freezing_sphere": {
-    "nameDe": "Otiluke’s Freezing Sphere",
-    "nameEn": "Otiluke’s Freezing Sphere",
     "school": "Evocation [Cold]",
     "level": 6,
     "classLevels": [
@@ -7018,8 +6518,6 @@
     "name": "Otiluke’s Freezing Sphere"
   },
   "otiluke_s_resilient_sphere": {
-    "nameDe": "Otiluke’s Resilient Sphere",
-    "nameEn": "Otiluke’s Resilient Sphere",
     "school": "Evocation [Force]",
     "level": 4,
     "classLevels": [
@@ -7043,8 +6541,6 @@
     "name": "Otiluke’s Resilient Sphere"
   },
   "otiluke_s_telekinetic_sphere": {
-    "nameDe": "Otiluke’s Telekinetic Sphere",
-    "nameEn": "Otiluke’s Telekinetic Sphere",
     "school": "Evocation [Force]",
     "level": 8,
     "classLevels": [
@@ -7068,8 +6564,6 @@
     "name": "Otiluke’s Telekinetic Sphere"
   },
   "owl_s_wisdom": {
-    "nameDe": "Owl's Wisdom",
-    "nameEn": "Owl's Wisdom",
     "school": "Transmutation",
     "level": 2,
     "classLevels": [
@@ -7117,8 +6611,6 @@
     "name": "Owl's Wisdom"
   },
   "pass_without_trace": {
-    "nameDe": "Pass without Trace",
-    "nameEn": "Pass without Trace",
     "school": "Transmutation",
     "level": 1,
     "classLevels": [
@@ -7142,8 +6634,6 @@
     "name": "Pass without Trace"
   },
   "passwall": {
-    "nameDe": "Passwall",
-    "nameEn": "Passwall",
     "school": "Transmutation",
     "level": 5,
     "classLevels": [
@@ -7167,8 +6657,6 @@
     "name": "Passwall"
   },
   "permanency": {
-    "nameDe": "Permanency",
-    "nameEn": "Permanency",
     "school": "Universal",
     "level": 5,
     "classLevels": [
@@ -7192,8 +6680,6 @@
     "name": "Permanency"
   },
   "phantasmal_killer": {
-    "nameDe": "Phantasmal Killer",
-    "nameEn": "Phantasmal Killer",
     "school": "Illusion (Phantasm) [Fear, Mind-Affecting]",
     "level": 4,
     "classLevels": [
@@ -7217,8 +6703,6 @@
     "name": "Phantasmal Killer"
   },
   "phantom_steed": {
-    "nameDe": "Phantom Steed",
-    "nameEn": "Phantom Steed",
     "school": "Conjuration (Creation)",
     "level": 3,
     "classLevels": [
@@ -7246,8 +6730,6 @@
     "name": "Phantom Steed"
   },
   "phase_door": {
-    "nameDe": "Phase Door",
-    "nameEn": "Phase Door",
     "school": "Conjuration (Creation)",
     "level": 7,
     "classLevels": [
@@ -7271,8 +6753,6 @@
     "name": "Phase Door"
   },
   "planar_ally_lesser": {
-    "nameDe": "Planar Ally, Lesser",
-    "nameEn": "Planar Ally, Lesser",
     "school": "Conjuration (Calling) [see text]",
     "level": 4,
     "classLevels": [
@@ -7292,8 +6772,6 @@
     "name": "Planar Ally, Lesser"
   },
   "plane_shift": {
-    "nameDe": "Plane Shift",
-    "nameEn": "Plane Shift",
     "school": "Conjuration (Teleportation)",
     "level": 5,
     "classLevels": [
@@ -7321,8 +6799,6 @@
     "name": "Plane Shift"
   },
   "plant_growth": {
-    "nameDe": "Plant Growth",
-    "nameEn": "Plant Growth",
     "school": "Transmutation",
     "level": 3,
     "classLevels": [
@@ -7346,8 +6822,6 @@
     "name": "Plant Growth"
   },
   "poison": {
-    "nameDe": "Poison",
-    "nameEn": "Poison",
     "school": "Necromancy",
     "level": 3,
     "classLevels": [
@@ -7371,8 +6845,6 @@
     "name": "Poison"
   },
   "polar_ray": {
-    "nameDe": "Polar Ray",
-    "nameEn": "Polar Ray",
     "school": "Evocation [Cold]",
     "level": 8,
     "classLevels": [
@@ -7396,8 +6868,6 @@
     "name": "Polar Ray"
   },
   "polymorph": {
-    "nameDe": "Polymorph",
-    "nameEn": "Polymorph",
     "school": "Transmutation",
     "level": 4,
     "classLevels": [
@@ -7421,8 +6891,6 @@
     "name": "Polymorph"
   },
   "polymorph_any_object": {
-    "nameDe": "Polymorph Any Object",
-    "nameEn": "Polymorph Any Object",
     "school": "Transmutation",
     "level": 8,
     "classLevels": [
@@ -7446,8 +6914,6 @@
     "name": "Polymorph Any Object"
   },
   "power_word_kill": {
-    "nameDe": "Power Word Kill",
-    "nameEn": "Power Word Kill",
     "school": "Enchantment (Compulsion) [Death, Mind-Affecting]",
     "level": 9,
     "classLevels": [
@@ -7471,8 +6937,6 @@
     "name": "Power Word Kill"
   },
   "prayer": {
-    "nameDe": "Prayer",
-    "nameEn": "Prayer",
     "school": "Enchantment (Compulsion) [Mind-Affecting]",
     "level": 3,
     "duration": "1 round/level",
@@ -7525,8 +6989,6 @@
     "name": "Prayer"
   },
   "prestidigitation": {
-    "nameDe": "Prestidigitation",
-    "nameEn": "Prestidigitation",
     "school": "Universal",
     "level": 0,
     "classLevels": [
@@ -7554,8 +7016,6 @@
     "name": "Prestidigitation"
   },
   "prismatic_spray": {
-    "nameDe": "Prismatic Spray",
-    "nameEn": "Prismatic Spray",
     "school": "Evocation",
     "level": 7,
     "classLevels": [
@@ -7579,8 +7039,6 @@
     "name": "Prismatic Spray"
   },
   "prismatic_wall": {
-    "nameDe": "Prismatic Wall",
-    "nameEn": "Prismatic Wall",
     "school": "Abjuration",
     "level": 8,
     "classLevels": [
@@ -7604,8 +7062,6 @@
     "name": "Prismatic Wall"
   },
   "produce_flame": {
-    "nameDe": "Produce Flame",
-    "nameEn": "Produce Flame",
     "school": "Evocation [Fire]",
     "level": 1,
     "classLevels": [
@@ -7625,8 +7081,6 @@
     "name": "Produce Flame"
   },
   "project_image": {
-    "nameDe": "Project Image",
-    "nameEn": "Project Image",
     "school": "Illusion (Shadow)",
     "level": 6,
     "classLevels": [
@@ -7654,8 +7108,6 @@
     "name": "Project Image"
   },
   "protection_from_arrows": {
-    "nameDe": "Protection from Arrows",
-    "nameEn": "Protection from Arrows",
     "school": "Abjuration",
     "level": 2,
     "classLevels": [
@@ -7679,8 +7131,6 @@
     "name": "Protection from Arrows"
   },
   "protection_from_energy": {
-    "nameDe": "Protection from Energy",
-    "nameEn": "Protection from Energy",
     "school": "Abjuration",
     "level": 2,
     "classLevels": [
@@ -7716,8 +7166,6 @@
     "name": "Protection from Energy"
   },
   "protection_from_evil": {
-    "nameDe": "Protection from Evil",
-    "nameEn": "Protection from Evil",
     "school": "Abjuration [Good]",
     "level": 1,
     "classLevels": [
@@ -7775,8 +7223,6 @@
     "name": "Protection from Evil"
   },
   "protection_from_spells": {
-    "nameDe": "Protection from Spells",
-    "nameEn": "Protection from Spells",
     "school": "Abjuration",
     "level": 8,
     "classLevels": [
@@ -7800,8 +7246,6 @@
     "name": "Protection from Spells"
   },
   "purify_food_and_drink": {
-    "nameDe": "Purify Food and Drink",
-    "nameEn": "Purify Food and Drink",
     "school": "Transmutation",
     "level": 0,
     "classLevels": [
@@ -7825,8 +7269,6 @@
     "name": "Purify Food and Drink"
   },
   "pyrotechnics": {
-    "nameDe": "Pyrotechnics",
-    "nameEn": "Pyrotechnics",
     "school": "Transmutation",
     "level": 2,
     "classLevels": [
@@ -7854,8 +7296,6 @@
     "name": "Pyrotechnics"
   },
   "quench": {
-    "nameDe": "Quench",
-    "nameEn": "Quench",
     "school": "Transmutation",
     "level": 3,
     "classLevels": [
@@ -7875,8 +7315,6 @@
     "name": "Quench"
   },
   "rage_spell": {
-    "nameDe": "Rage (Spell)",
-    "nameEn": "Rage (Spell)",
     "school": "Enchantment (Compulsion) [Mind-Affecting]",
     "level": 2,
     "classLevels": [
@@ -7930,8 +7368,6 @@
     "name": "Rage (Spell)"
   },
   "rainbow_pattern": {
-    "nameDe": "Rainbow Pattern",
-    "nameEn": "Rainbow Pattern",
     "school": "Illusion (Pattern) [Mind-Affecting]",
     "level": 4,
     "classLevels": [
@@ -7959,8 +7395,6 @@
     "name": "Rainbow Pattern"
   },
   "raise_dead": {
-    "nameDe": "Raise Dead",
-    "nameEn": "Raise Dead",
     "school": "Conjuration (Healing)",
     "level": 5,
     "classLevels": [
@@ -7980,8 +7414,6 @@
     "name": "Raise Dead"
   },
   "rary_s_telepathic_bond": {
-    "nameDe": "Rary’s Telepathic Bond",
-    "nameEn": "Rary’s Telepathic Bond",
     "school": "Divination",
     "level": 5,
     "classLevels": [
@@ -8005,8 +7437,6 @@
     "name": "Rary’s Telepathic Bond"
   },
   "ray_of_enfeeblement": {
-    "nameDe": "Ray of Enfeeblement",
-    "nameEn": "Ray of Enfeeblement",
     "school": "Necromancy",
     "level": 1,
     "classLevels": [
@@ -8030,8 +7460,6 @@
     "name": "Ray of Enfeeblement"
   },
   "ray_of_exhaustion": {
-    "nameDe": "Ray of Exhaustion",
-    "nameEn": "Ray of Exhaustion",
     "school": "Necromancy",
     "level": 3,
     "classLevels": [
@@ -8055,8 +7483,6 @@
     "name": "Ray of Exhaustion"
   },
   "ray_of_frost": {
-    "nameDe": "Ray of Frost",
-    "nameEn": "Ray of Frost",
     "school": "Evocation [Cold]",
     "level": 0,
     "classLevels": [
@@ -8080,8 +7506,6 @@
     "name": "Ray of Frost"
   },
   "read_magic": {
-    "nameDe": "Read Magic",
-    "nameEn": "Read Magic",
     "school": "Divination",
     "level": 0,
     "classLevels": [
@@ -8125,8 +7549,6 @@
     "name": "Read Magic"
   },
   "reduce_animal": {
-    "nameDe": "Reduce Animal",
-    "nameEn": "Reduce Animal",
     "school": "Transmutation",
     "level": 2,
     "classLevels": [
@@ -8150,8 +7572,6 @@
     "name": "Reduce Animal"
   },
   "reduce_person": {
-    "nameDe": "Reduce Person",
-    "nameEn": "Reduce Person",
     "school": "Transmutation",
     "level": 1,
     "classLevels": [
@@ -8201,8 +7621,6 @@
     "name": "Reduce Person"
   },
   "refuge": {
-    "nameDe": "Refuge",
-    "nameEn": "Refuge",
     "school": "Conjuration (Teleportation)",
     "level": 7,
     "classLevels": [
@@ -8230,8 +7648,6 @@
     "name": "Refuge"
   },
   "regenerate": {
-    "nameDe": "Regenerate",
-    "nameEn": "Regenerate",
     "school": "Conjuration (Healing)",
     "level": 7,
     "classLevels": [
@@ -8255,8 +7671,6 @@
     "name": "Regenerate"
   },
   "reincarnate": {
-    "nameDe": "Reincarnate",
-    "nameEn": "Reincarnate",
     "school": "Transmutation",
     "level": 4,
     "classLevels": [
@@ -8276,8 +7690,6 @@
     "name": "Reincarnate"
   },
   "remove_blindness_deafness": {
-    "nameDe": "Remove Blindness/Deafness",
-    "nameEn": "Remove Blindness/Deafness",
     "school": "Conjuration (Healing)",
     "level": 3,
     "classLevels": [
@@ -8301,8 +7713,6 @@
     "name": "Remove Blindness/Deafness"
   },
   "remove_curse": {
-    "nameDe": "Remove Curse",
-    "nameEn": "Remove Curse",
     "school": "Abjuration",
     "level": 3,
     "classLevels": [
@@ -8338,8 +7748,6 @@
     "name": "Remove Curse"
   },
   "remove_disease": {
-    "nameDe": "Remove Disease",
-    "nameEn": "Remove Disease",
     "school": "Conjuration (Healing)",
     "level": 3,
     "classLevels": [
@@ -8367,8 +7775,6 @@
     "name": "Remove Disease"
   },
   "remove_fear": {
-    "nameDe": "Remove Fear",
-    "nameEn": "Remove Fear",
     "school": "Abjuration",
     "level": 1,
     "classLevels": [
@@ -8392,8 +7798,6 @@
     "name": "Remove Fear"
   },
   "remove_paralysis": {
-    "nameDe": "Remove Paralysis",
-    "nameEn": "Remove Paralysis",
     "school": "Conjuration (Healing)",
     "level": 2,
     "classLevels": [
@@ -8417,8 +7821,6 @@
     "name": "Remove Paralysis"
   },
   "repel_metal_or_stone": {
-    "nameDe": "Repel Metal or Stone",
-    "nameEn": "Repel Metal or Stone",
     "school": "Abjuration [Earth]",
     "level": 8,
     "classLevels": [
@@ -8438,8 +7840,6 @@
     "name": "Repel Metal or Stone"
   },
   "repel_vermin": {
-    "nameDe": "Repel Vermin",
-    "nameEn": "Repel Vermin",
     "school": "Abjuration",
     "level": 3,
     "classLevels": [
@@ -8471,8 +7871,6 @@
     "name": "Repel Vermin"
   },
   "repel_wood": {
-    "nameDe": "Repel Wood",
-    "nameEn": "Repel Wood",
     "school": "Transmutation",
     "level": 6,
     "classLevels": [
@@ -8492,8 +7890,6 @@
     "name": "Repel Wood"
   },
   "repulsion": {
-    "nameDe": "Repulsion",
-    "nameEn": "Repulsion",
     "school": "Abjuration",
     "level": 6,
     "classLevels": [
@@ -8521,8 +7917,6 @@
     "name": "Repulsion"
   },
   "resist_energy": {
-    "nameDe": "Resist Energy",
-    "nameEn": "Resist Energy",
     "school": "Abjuration",
     "level": 1,
     "classLevels": [
@@ -8562,8 +7956,6 @@
     "name": "Resist Energy"
   },
   "resistance": {
-    "nameDe": "Resistance",
-    "nameEn": "Resistance",
     "school": "Abjuration",
     "level": 0,
     "classLevels": [
@@ -8623,8 +8015,6 @@
     "name": "Resistance"
   },
   "restoration_lesser": {
-    "nameDe": "Restoration, Lesser",
-    "nameEn": "Restoration, Lesser",
     "school": "Conjuration (Healing)",
     "level": 1,
     "classLevels": [
@@ -8652,8 +8042,6 @@
     "name": "Restoration, Lesser"
   },
   "reverse_gravity": {
-    "nameDe": "Reverse Gravity",
-    "nameEn": "Reverse Gravity",
     "school": "Transmutation",
     "level": 7,
     "classLevels": [
@@ -8681,8 +8069,6 @@
     "name": "Reverse Gravity"
   },
   "righteous_might": {
-    "nameDe": "Righteous Might",
-    "nameEn": "Righteous Might",
     "school": "Transmutation",
     "level": 5,
     "classLevels": [
@@ -8735,8 +8121,6 @@
     "name": "Righteous Might"
   },
   "rope_trick": {
-    "nameDe": "Rope Trick",
-    "nameEn": "Rope Trick",
     "school": "Transmutation",
     "level": 2,
     "classLevels": [
@@ -8760,8 +8144,6 @@
     "name": "Rope Trick"
   },
   "rusting_grasp": {
-    "nameDe": "Rusting Grasp",
-    "nameEn": "Rusting Grasp",
     "school": "Transmutation",
     "level": 4,
     "classLevels": [
@@ -8781,8 +8163,6 @@
     "name": "Rusting Grasp"
   },
   "sanctuary": {
-    "nameDe": "Sanctuary",
-    "nameEn": "Sanctuary",
     "school": "Abjuration",
     "level": 1,
     "classLevels": [
@@ -8802,8 +8182,6 @@
     "name": "Sanctuary"
   },
   "scare": {
-    "nameDe": "Scare",
-    "nameEn": "Scare",
     "school": "Necromancy [Fear, Mind-Affecting]",
     "level": 2,
     "classLevels": [
@@ -8831,8 +8209,6 @@
     "name": "Scare"
   },
   "scintillating_pattern": {
-    "nameDe": "Scintillating Pattern",
-    "nameEn": "Scintillating Pattern",
     "school": "Illusion (Pattern) [Mind-Affecting]",
     "level": 8,
     "classLevels": [
@@ -8856,8 +8232,6 @@
     "name": "Scintillating Pattern"
   },
   "scorching_ray": {
-    "nameDe": "Scorching Ray",
-    "nameEn": "Scorching Ray",
     "school": "Evocation [Fire]",
     "level": 2,
     "classLevels": [
@@ -8881,8 +8255,6 @@
     "name": "Scorching Ray"
   },
   "screen": {
-    "nameDe": "Screen",
-    "nameEn": "Screen",
     "school": "Illusion (Glamer)",
     "level": 8,
     "classLevels": [
@@ -8906,8 +8278,6 @@
     "name": "Screen"
   },
   "scrying": {
-    "nameDe": "Scrying",
-    "nameEn": "Scrying",
     "school": "Divination (Scrying)",
     "level": 3,
     "classLevels": [
@@ -8943,8 +8313,6 @@
     "name": "Scrying"
   },
   "sculpt_sound": {
-    "nameDe": "Sculpt Sound",
-    "nameEn": "Sculpt Sound",
     "school": "Transmutation",
     "level": 3,
     "classLevels": [
@@ -8964,8 +8332,6 @@
     "name": "Sculpt Sound"
   },
   "searing_light": {
-    "nameDe": "Searing Light",
-    "nameEn": "Searing Light",
     "school": "Evocation",
     "level": 3,
     "classLevels": [
@@ -8985,8 +8351,6 @@
     "name": "Searing Light"
   },
   "secret_page": {
-    "nameDe": "Secret Page",
-    "nameEn": "Secret Page",
     "school": "Transmutation",
     "level": 3,
     "classLevels": [
@@ -9014,8 +8378,6 @@
     "name": "Secret Page"
   },
   "seeming": {
-    "nameDe": "Seeming",
-    "nameEn": "Seeming",
     "school": "Illusion (Glamer)",
     "level": 5,
     "classLevels": [
@@ -9043,8 +8405,6 @@
     "name": "Seeming"
   },
   "sending": {
-    "nameDe": "Sending",
-    "nameEn": "Sending",
     "school": "Evocation",
     "level": 4,
     "classLevels": [
@@ -9072,8 +8432,6 @@
     "name": "Sending"
   },
   "sepia_snake_sigil": {
-    "nameDe": "Sepia Snake Sigil",
-    "nameEn": "Sepia Snake Sigil",
     "school": "Conjuration (Creation) [Force]",
     "level": 3,
     "classLevels": [
@@ -9101,8 +8459,6 @@
     "name": "Sepia Snake Sigil"
   },
   "sequester": {
-    "nameDe": "Sequester",
-    "nameEn": "Sequester",
     "school": "Abjuration",
     "level": 7,
     "classLevels": [
@@ -9126,8 +8482,6 @@
     "name": "Sequester"
   },
   "shadow_conjuration": {
-    "nameDe": "Shadow Conjuration",
-    "nameEn": "Shadow Conjuration",
     "school": "Illusion (Shadow)",
     "level": 4,
     "classLevels": [
@@ -9155,8 +8509,6 @@
     "name": "Shadow Conjuration"
   },
   "shadow_evocation": {
-    "nameDe": "Shadow Evocation",
-    "nameEn": "Shadow Evocation",
     "school": "Illusion (Shadow)",
     "level": 5,
     "classLevels": [
@@ -9184,8 +8536,6 @@
     "name": "Shadow Evocation"
   },
   "shadow_walk": {
-    "nameDe": "Shadow Walk",
-    "nameEn": "Shadow Walk",
     "school": "Illusion (Shadow)",
     "level": 5,
     "classLevels": [
@@ -9213,8 +8563,6 @@
     "name": "Shadow Walk"
   },
   "shambler": {
-    "nameDe": "Shambler",
-    "nameEn": "Shambler",
     "school": "Conjuration (Creation)",
     "level": 9,
     "classLevels": [
@@ -9234,8 +8582,6 @@
     "name": "Shambler"
   },
   "shatter": {
-    "nameDe": "Shatter",
-    "nameEn": "Shatter",
     "school": "Evocation [Sonic]",
     "level": 2,
     "classLevels": [
@@ -9267,8 +8613,6 @@
     "name": "Shatter"
   },
   "shield": {
-    "nameDe": "Shield",
-    "nameEn": "Shield",
     "school": "Abjuration [Force]",
     "level": 1,
     "duration": "1 min./level (D)",
@@ -9297,8 +8641,6 @@
     "name": "Shield"
   },
   "shield_of_faith": {
-    "nameDe": "Shield of Faith",
-    "nameEn": "Shield of Faith",
     "school": "Abjuration",
     "level": 1,
     "classLevels": [
@@ -9327,8 +8669,6 @@
     "name": "Shield of Faith"
   },
   "shield_of_law": {
-    "nameDe": "Shield of Law",
-    "nameEn": "Shield of Law",
     "school": "Abjuration [Lawful]",
     "level": 8,
     "classLevels": [
@@ -9374,8 +8714,6 @@
     "name": "Shield of Law"
   },
   "shield_other": {
-    "nameDe": "Shield Other",
-    "nameEn": "Shield Other",
     "school": "Abjuration",
     "level": 2,
     "classLevels": [
@@ -9425,8 +8763,6 @@
     "name": "Shield Other"
   },
   "shillelagh": {
-    "nameDe": "Shillelagh",
-    "nameEn": "Shillelagh",
     "school": "Transmutation",
     "level": 1,
     "classLevels": [
@@ -9446,8 +8782,6 @@
     "name": "Shillelagh"
   },
   "shocking_grasp": {
-    "nameDe": "Shocking Grasp",
-    "nameEn": "Shocking Grasp",
     "school": "Evocation [Electricity]",
     "level": 1,
     "classLevels": [
@@ -9471,8 +8805,6 @@
     "name": "Shocking Grasp"
   },
   "shout": {
-    "nameDe": "Shout",
-    "nameEn": "Shout",
     "school": "Evocation [Sonic]",
     "level": 4,
     "classLevels": [
@@ -9500,8 +8832,6 @@
     "name": "Shout"
   },
   "shrink_item": {
-    "nameDe": "Shrink Item",
-    "nameEn": "Shrink Item",
     "school": "Transmutation",
     "level": 3,
     "classLevels": [
@@ -9525,8 +8855,6 @@
     "name": "Shrink Item"
   },
   "silence": {
-    "nameDe": "Silence",
-    "nameEn": "Silence",
     "school": "Illusion (Glamer)",
     "level": 2,
     "classLevels": [
@@ -9550,8 +8878,6 @@
     "name": "Silence"
   },
   "silent_image": {
-    "nameDe": "Silent Image",
-    "nameEn": "Silent Image",
     "school": "Illusion (Figment)",
     "level": 1,
     "classLevels": [
@@ -9579,8 +8905,6 @@
     "name": "Silent Image"
   },
   "simulacrum": {
-    "nameDe": "Simulacrum",
-    "nameEn": "Simulacrum",
     "school": "Illusion (Shadow)",
     "level": 7,
     "classLevels": [
@@ -9604,8 +8928,6 @@
     "name": "Simulacrum"
   },
   "slay_living": {
-    "nameDe": "Slay Living",
-    "nameEn": "Slay Living",
     "school": "Necromancy [Death]",
     "level": 5,
     "classLevels": [
@@ -9625,8 +8947,6 @@
     "name": "Slay Living"
   },
   "sleep": {
-    "nameDe": "Sleep",
-    "nameEn": "Sleep",
     "school": "Enchantment (Compulsion) [Mind-Affecting]",
     "level": 1,
     "duration": "1 min./level",
@@ -9651,8 +8971,6 @@
     "name": "Sleep"
   },
   "sleet_storm": {
-    "nameDe": "Sleet Storm",
-    "nameEn": "Sleet Storm",
     "school": "Conjuration (Creation) [Cold]",
     "level": 3,
     "classLevels": [
@@ -9680,8 +8998,6 @@
     "name": "Sleet Storm"
   },
   "slow": {
-    "nameDe": "Slow",
-    "nameEn": "Slow",
     "school": "Transmutation",
     "level": 3,
     "classLevels": [
@@ -9709,8 +9025,6 @@
     "name": "Slow"
   },
   "snare": {
-    "nameDe": "Snare",
-    "nameEn": "Snare",
     "school": "Transmutation",
     "level": 2,
     "classLevels": [
@@ -9734,8 +9048,6 @@
     "name": "Snare"
   },
   "soften_earth_and_stone": {
-    "nameDe": "Soften Earth and Stone",
-    "nameEn": "Soften Earth and Stone",
     "school": "Transmutation [Earth]",
     "level": 2,
     "classLevels": [
@@ -9755,8 +9067,6 @@
     "name": "Soften Earth and Stone"
   },
   "soul_bind": {
-    "nameDe": "Soul Bind",
-    "nameEn": "Soul Bind",
     "school": "Necromancy",
     "level": 9,
     "classLevels": [
@@ -9784,8 +9094,6 @@
     "name": "Soul Bind"
   },
   "sound_burst": {
-    "nameDe": "Sound Burst",
-    "nameEn": "Sound Burst",
     "school": "Evocation [Sonic]",
     "level": 2,
     "classLevels": [
@@ -9809,8 +9117,6 @@
     "name": "Sound Burst"
   },
   "speak_with_dead": {
-    "nameDe": "Speak with Dead",
-    "nameEn": "Speak with Dead",
     "school": "Necromancy [Language-Dependent]",
     "level": 3,
     "classLevels": [
@@ -9830,8 +9136,6 @@
     "name": "Speak with Dead"
   },
   "spectral_hand": {
-    "nameDe": "Spectral Hand",
-    "nameEn": "Spectral Hand",
     "school": "Necromancy",
     "level": 2,
     "classLevels": [
@@ -9855,8 +9159,6 @@
     "name": "Spectral Hand"
   },
   "spell_immunity": {
-    "nameDe": "Spell Immunity",
-    "nameEn": "Spell Immunity",
     "school": "Abjuration",
     "level": 4,
     "classLevels": [
@@ -9876,8 +9178,6 @@
     "name": "Spell Immunity"
   },
   "spell_resistance": {
-    "nameDe": "Spell Resistance",
-    "nameEn": "Spell Resistance",
     "school": "Abjuration",
     "level": 5,
     "classLevels": [
@@ -9897,8 +9197,6 @@
     "name": "Spell Resistance"
   },
   "spellstaff": {
-    "nameDe": "Spellstaff",
-    "nameEn": "Spellstaff",
     "school": "Transmutation",
     "level": 6,
     "classLevels": [
@@ -9918,8 +9216,6 @@
     "name": "Spellstaff"
   },
   "spider_climb": {
-    "nameDe": "Spider Climb",
-    "nameEn": "Spider Climb",
     "school": "Transmutation",
     "level": 2,
     "classLevels": [
@@ -9947,8 +9243,6 @@
     "name": "Spider Climb"
   },
   "spike_growth": {
-    "nameDe": "Spike Growth",
-    "nameEn": "Spike Growth",
     "school": "Transmutation",
     "level": 2,
     "classLevels": [
@@ -9972,8 +9266,6 @@
     "name": "Spike Growth"
   },
   "spike_stones": {
-    "nameDe": "Spike Stones",
-    "nameEn": "Spike Stones",
     "school": "Transmutation [Earth]",
     "level": 4,
     "classLevels": [
@@ -9993,8 +9285,6 @@
     "name": "Spike Stones"
   },
   "spiritual_weapon": {
-    "nameDe": "Spiritual Weapon",
-    "nameEn": "Spiritual Weapon",
     "school": "Evocation [Force]",
     "level": 2,
     "classLevels": [
@@ -10014,8 +9304,6 @@
     "name": "Spiritual Weapon"
   },
   "statue": {
-    "nameDe": "Statue",
-    "nameEn": "Statue",
     "school": "Transmutation",
     "level": 7,
     "classLevels": [
@@ -10039,8 +9327,6 @@
     "name": "Statue"
   },
   "status": {
-    "nameDe": "Status",
-    "nameEn": "Status",
     "school": "Divination",
     "level": 2,
     "classLevels": [
@@ -10060,8 +9346,6 @@
     "name": "Status"
   },
   "stinking_cloud": {
-    "nameDe": "Stinking Cloud",
-    "nameEn": "Stinking Cloud",
     "school": "Conjuration (Creation)",
     "level": 3,
     "classLevels": [
@@ -10085,8 +9369,6 @@
     "name": "Stinking Cloud"
   },
   "stone_shape": {
-    "nameDe": "Stone Shape",
-    "nameEn": "Stone Shape",
     "school": "Transmutation [Earth]",
     "level": 3,
     "classLevels": [
@@ -10118,8 +9400,6 @@
     "name": "Stone Shape"
   },
   "stone_to_flesh": {
-    "nameDe": "Stone to Flesh",
-    "nameEn": "Stone to Flesh",
     "school": "Transmutation",
     "level": 6,
     "classLevels": [
@@ -10143,8 +9423,6 @@
     "name": "Stone to Flesh"
   },
   "stoneskin": {
-    "nameDe": "Stoneskin",
-    "nameEn": "Stoneskin",
     "school": "Abjuration",
     "level": 4,
     "classLevels": [
@@ -10172,8 +9450,6 @@
     "name": "Stoneskin"
   },
   "storm_of_vengeance": {
-    "nameDe": "Storm of Vengeance",
-    "nameEn": "Storm of Vengeance",
     "school": "Conjuration (Summoning)",
     "level": 9,
     "classLevels": [
@@ -10197,8 +9473,6 @@
     "name": "Storm of Vengeance"
   },
   "summon_instrument": {
-    "nameDe": "Summon Instrument",
-    "nameEn": "Summon Instrument",
     "school": "Conjuration (Summoning)",
     "level": 0,
     "classLevels": [
@@ -10218,8 +9492,6 @@
     "name": "Summon Instrument"
   },
   "summon_monster_i": {
-    "nameDe": "Summon Monster I",
-    "nameEn": "Summon Monster I",
     "school": "Conjuration (Summoning) [see text]",
     "level": 1,
     "classLevels": [
@@ -10251,8 +9523,6 @@
     "name": "Summon Monster I"
   },
   "summon_nature_s_ally_i": {
-    "nameDe": "Summon Nature’s Ally I",
-    "nameEn": "Summon Nature’s Ally I",
     "school": "Conjuration (Summoning)",
     "level": 1,
     "classLevels": [
@@ -10276,8 +9546,6 @@
     "name": "Summon Nature’s Ally I"
   },
   "summon_swarm": {
-    "nameDe": "Summon Swarm",
-    "nameEn": "Summon Swarm",
     "school": "Conjuration (Summoning)",
     "level": 2,
     "classLevels": [
@@ -10309,8 +9577,6 @@
     "name": "Summon Swarm"
   },
   "sunbeam": {
-    "nameDe": "Sunbeam",
-    "nameEn": "Sunbeam",
     "school": "Evocation [Light]",
     "level": 7,
     "classLevels": [
@@ -10330,8 +9596,6 @@
     "name": "Sunbeam"
   },
   "sunburst": {
-    "nameDe": "Sunburst",
-    "nameEn": "Sunburst",
     "school": "Evocation [Light]",
     "level": 8,
     "classLevels": [
@@ -10359,8 +9623,6 @@
     "name": "Sunburst"
   },
   "symbol_of_death": {
-    "nameDe": "Symbol of Death",
-    "nameEn": "Symbol of Death",
     "school": "Necromancy [Death]",
     "level": 8,
     "classLevels": [
@@ -10388,8 +9650,6 @@
     "name": "Symbol of Death"
   },
   "telekinesis": {
-    "nameDe": "Telekinesis",
-    "nameEn": "Telekinesis",
     "school": "Transmutation",
     "level": 5,
     "classLevels": [
@@ -10413,8 +9673,6 @@
     "name": "Telekinesis"
   },
   "teleport": {
-    "nameDe": "Teleport",
-    "nameEn": "Teleport",
     "school": "Conjuration (Teleportation)",
     "level": 5,
     "classLevels": [
@@ -10438,8 +9696,6 @@
     "name": "Teleport"
   },
   "teleportation_circle": {
-    "nameDe": "Teleportation Circle",
-    "nameEn": "Teleportation Circle",
     "school": "Conjuration (Teleportation)",
     "level": 9,
     "classLevels": [
@@ -10463,8 +9719,6 @@
     "name": "Teleportation Circle"
   },
   "temporal_stasis": {
-    "nameDe": "Temporal Stasis",
-    "nameEn": "Temporal Stasis",
     "school": "Transmutation",
     "level": 8,
     "classLevels": [
@@ -10488,8 +9742,6 @@
     "name": "Temporal Stasis"
   },
   "tenser_s_floating_disk": {
-    "nameDe": "Tenser’s Floating Disk",
-    "nameEn": "Tenser’s Floating Disk",
     "school": "Evocation [Force]",
     "level": 1,
     "classLevels": [
@@ -10513,8 +9765,6 @@
     "name": "Tenser’s Floating Disk"
   },
   "timestop": {
-    "nameDe": "Time Stop",
-    "nameEn": "Time Stop",
     "school": "Transmutation",
     "level": 9,
     "duration": "1d4+1 rounds (apparent time)",
@@ -10535,8 +9785,6 @@
     "name": "Time Stop"
   },
   "tongues": {
-    "nameDe": "Tongues",
-    "nameEn": "Tongues",
     "school": "Divination",
     "level": 2,
     "classLevels": [
@@ -10568,8 +9816,6 @@
     "name": "Tongues"
   },
   "touch_of_fatigue": {
-    "nameDe": "Touch of Fatigue",
-    "nameEn": "Touch of Fatigue",
     "school": "Necromancy",
     "level": 0,
     "classLevels": [
@@ -10593,8 +9839,6 @@
     "name": "Touch of Fatigue"
   },
   "transmute_metal_to_wood": {
-    "nameDe": "Transmute Metal to Wood",
-    "nameEn": "Transmute Metal to Wood",
     "school": "Transmutation",
     "level": 7,
     "classLevels": [
@@ -10614,8 +9858,6 @@
     "name": "Transmute Metal to Wood"
   },
   "transmute_mud_to_rock": {
-    "nameDe": "Transmute Mud to Rock",
-    "nameEn": "Transmute Mud to Rock",
     "school": "Transmutation [Earth]",
     "level": 5,
     "classLevels": [
@@ -10643,8 +9885,6 @@
     "name": "Transmute Mud to Rock"
   },
   "transmute_rock_to_mud": {
-    "nameDe": "Transmute Rock to Mud",
-    "nameEn": "Transmute Rock to Mud",
     "school": "Transmutation [Earth]",
     "level": 5,
     "classLevels": [
@@ -10672,8 +9912,6 @@
     "name": "Transmute Rock to Mud"
   },
   "transport_via_plants": {
-    "nameDe": "Transport via Plants",
-    "nameEn": "Transport via Plants",
     "school": "Transmutation",
     "level": 6,
     "classLevels": [
@@ -10693,8 +9931,6 @@
     "name": "Transport via Plants"
   },
   "trap_the_soul": {
-    "nameDe": "Trap the Soul",
-    "nameEn": "Trap the Soul",
     "school": "Conjuration (Summoning)",
     "level": 8,
     "classLevels": [
@@ -10718,8 +9954,6 @@
     "name": "Trap the Soul"
   },
   "true_seeing": {
-    "nameDe": "True Seeing",
-    "nameEn": "True Seeing",
     "school": "Divination",
     "level": 5,
     "classLevels": [
@@ -10751,8 +9985,6 @@
     "name": "True Seeing"
   },
   "undetectable_alignment": {
-    "nameDe": "Undetectable Alignment",
-    "nameEn": "Undetectable Alignment",
     "school": "Abjuration",
     "level": 1,
     "classLevels": [
@@ -10780,8 +10012,6 @@
     "name": "Undetectable Alignment"
   },
   "unhallow": {
-    "nameDe": "Unhallow",
-    "nameEn": "Unhallow",
     "school": "Evocation [Evil]",
     "level": 5,
     "classLevels": [
@@ -10805,8 +10035,6 @@
     "name": "Unhallow"
   },
   "unholy_aura": {
-    "nameDe": "Unholy Aura",
-    "nameEn": "Unholy Aura",
     "school": "Abjuration [Evil]",
     "level": 8,
     "classLevels": [
@@ -10852,8 +10080,6 @@
     "name": "Unholy Aura"
   },
   "unholy_blight": {
-    "nameDe": "Unholy Blight",
-    "nameEn": "Unholy Blight",
     "school": "Evocation [Evil]",
     "level": 4,
     "classLevels": [
@@ -10873,8 +10099,6 @@
     "name": "Unholy Blight"
   },
   "unseen_servant": {
-    "nameDe": "Unseen Servant",
-    "nameEn": "Unseen Servant",
     "school": "Conjuration (Creation)",
     "level": 1,
     "classLevels": [
@@ -10902,8 +10126,6 @@
     "name": "Unseen Servant"
   },
   "vampiric_touch": {
-    "nameDe": "Vampiric Touch",
-    "nameEn": "Vampiric Touch",
     "school": "Necromancy",
     "level": 3,
     "classLevels": [
@@ -10927,8 +10149,6 @@
     "name": "Vampiric Touch"
   },
   "veil": {
-    "nameDe": "Veil",
-    "nameEn": "Veil",
     "school": "Illusion (Glamer)",
     "level": 6,
     "classLevels": [
@@ -10956,8 +10176,6 @@
     "name": "Veil"
   },
   "ventriloquism": {
-    "nameDe": "Ventriloquism",
-    "nameEn": "Ventriloquism",
     "school": "Illusion (Figment)",
     "level": 1,
     "classLevels": [
@@ -10985,8 +10203,6 @@
     "name": "Ventriloquism"
   },
   "vibration": {
-    "nameDe": "Vibration",
-    "nameEn": "Vibration",
     "school": "Evocation [Sonic]",
     "level": 6,
     "classLevels": [
@@ -11006,8 +10222,6 @@
     "name": "Vibration"
   },
   "virtue": {
-    "nameDe": "Virtue",
-    "nameEn": "Virtue",
     "school": "Transmutation",
     "level": 0,
     "classLevels": [
@@ -11035,8 +10249,6 @@
     "name": "Virtue"
   },
   "wail_of_the_banshee": {
-    "nameDe": "Wail of the Banshee",
-    "nameEn": "Wail of the Banshee",
     "school": "Necromancy [Death, Sonic]",
     "level": 9,
     "classLevels": [
@@ -11060,8 +10272,6 @@
     "name": "Wail of the Banshee"
   },
   "wall_of_fire": {
-    "nameDe": "Wall of Fire",
-    "nameEn": "Wall of Fire",
     "school": "Evocation [Fire]",
     "level": 4,
     "classLevels": [
@@ -11089,8 +10299,6 @@
     "name": "Wall of Fire"
   },
   "wall_of_force": {
-    "nameDe": "Wall of Force",
-    "nameEn": "Wall of Force",
     "school": "Evocation [Force]",
     "level": 5,
     "classLevels": [
@@ -11114,8 +10322,6 @@
     "name": "Wall of Force"
   },
   "wall_of_ice": {
-    "nameDe": "Wall of Ice",
-    "nameEn": "Wall of Ice",
     "school": "Evocation [Cold]",
     "level": 4,
     "classLevels": [
@@ -11139,8 +10345,6 @@
     "name": "Wall of Ice"
   },
   "wall_of_iron": {
-    "nameDe": "Wall of Iron",
-    "nameEn": "Wall of Iron",
     "school": "Conjuration (Creation)",
     "level": 6,
     "classLevels": [
@@ -11164,8 +10368,6 @@
     "name": "Wall of Iron"
   },
   "wall_of_stone": {
-    "nameDe": "Wall of Stone",
-    "nameEn": "Wall of Stone",
     "school": "Conjuration (Creation) [Earth]",
     "level": 5,
     "classLevels": [
@@ -11197,8 +10399,6 @@
     "name": "Wall of Stone"
   },
   "wall_of_thorns": {
-    "nameDe": "Wall of Thorns",
-    "nameEn": "Wall of Thorns",
     "school": "Conjuration (Creation)",
     "level": 5,
     "classLevels": [
@@ -11218,8 +10418,6 @@
     "name": "Wall of Thorns"
   },
   "warp_wood": {
-    "nameDe": "Warp Wood",
-    "nameEn": "Warp Wood",
     "school": "Transmutation",
     "level": 2,
     "classLevels": [
@@ -11239,8 +10437,6 @@
     "name": "Warp Wood"
   },
   "water_breathing": {
-    "nameDe": "Water Breathing",
-    "nameEn": "Water Breathing",
     "school": "Transmutation",
     "level": 3,
     "classLevels": [
@@ -11272,8 +10468,6 @@
     "name": "Water Breathing"
   },
   "water_walk": {
-    "nameDe": "Water Walk",
-    "nameEn": "Water Walk",
     "school": "Transmutation [Water]",
     "level": 3,
     "classLevels": [
@@ -11297,8 +10491,6 @@
     "name": "Water Walk"
   },
   "waves_of_exhaustion": {
-    "nameDe": "Waves of Exhaustion",
-    "nameEn": "Waves of Exhaustion",
     "school": "Necromancy",
     "level": 7,
     "classLevels": [
@@ -11322,8 +10514,6 @@
     "name": "Waves of Exhaustion"
   },
   "waves_of_fatigue": {
-    "nameDe": "Waves of Fatigue",
-    "nameEn": "Waves of Fatigue",
     "school": "Necromancy",
     "level": 5,
     "classLevels": [
@@ -11347,8 +10537,6 @@
     "name": "Waves of Fatigue"
   },
   "web": {
-    "nameDe": "Web",
-    "nameEn": "Web",
     "school": "Conjuration (Creation)",
     "level": 2,
     "classLevels": [
@@ -11372,8 +10560,6 @@
     "name": "Web"
   },
   "whirlwind": {
-    "nameDe": "Whirlwind",
-    "nameEn": "Whirlwind",
     "school": "Evocation [Air]",
     "level": 8,
     "classLevels": [
@@ -11393,8 +10579,6 @@
     "name": "Whirlwind"
   },
   "whispering_wind": {
-    "nameDe": "Whispering Wind",
-    "nameEn": "Whispering Wind",
     "school": "Transmutation [Air]",
     "level": 2,
     "classLevels": [
@@ -11422,8 +10606,6 @@
     "name": "Whispering Wind"
   },
   "wind_walk": {
-    "nameDe": "Wind Walk",
-    "nameEn": "Wind Walk",
     "school": "Transmutation [Air]",
     "level": 6,
     "classLevels": [
@@ -11447,8 +10629,6 @@
     "name": "Wind Walk"
   },
   "wind_wall": {
-    "nameDe": "Wind Wall",
-    "nameEn": "Wind Wall",
     "school": "Evocation [Air]",
     "level": 2,
     "classLevels": [
@@ -11484,8 +10664,6 @@
     "name": "Wind Wall"
   },
   "wish": {
-    "nameDe": "Wish",
-    "nameEn": "Wish",
     "school": "Universal",
     "level": 9,
     "classLevels": [
@@ -11509,8 +10687,6 @@
     "name": "Wish"
   },
   "wood_shape": {
-    "nameDe": "Wood Shape",
-    "nameEn": "Wood Shape",
     "school": "Transmutation",
     "level": 2,
     "classLevels": [
@@ -11530,8 +10706,6 @@
     "name": "Wood Shape"
   },
   "word_of_chaos": {
-    "nameDe": "Word of Chaos",
-    "nameEn": "Word of Chaos",
     "school": "Evocation [Chaotic, Sonic]",
     "level": 7,
     "classLevels": [
@@ -11551,8 +10725,6 @@
     "name": "Word of Chaos"
   },
   "word_of_recall": {
-    "nameDe": "Word of Recall",
-    "nameEn": "Word of Recall",
     "school": "Conjuration (Teleportation)",
     "level": 6,
     "classLevels": [
@@ -11576,8 +10748,6 @@
     "name": "Word of Recall"
   },
   "calm_animals": {
-    "nameDe": "Calm Animals",
-    "nameEn": "Calm Animals",
     "school": "Enchantment (Compulsion) [Mind-Affecting]",
     "level": 1,
     "classLevels": [
@@ -11601,8 +10771,6 @@
     "name": "Calm Animals"
   },
   "hold_animal": {
-    "nameDe": "Hold Animal",
-    "nameEn": "Hold Animal",
     "school": "Enchantment (Compulsion) [Mind-Affecting]",
     "level": 2,
     "classLevels": [
@@ -11626,8 +10794,6 @@
     "name": "Hold Animal"
   },
   "dominate_animal": {
-    "nameDe": "Dominate Animal",
-    "nameEn": "Dominate Animal",
     "school": "Enchantment (Compulsion) [Mind-Affecting]",
     "level": 3,
     "classLevels": [
@@ -11647,8 +10813,6 @@
     "name": "Dominate Animal"
   },
   "summon_natures_ally_iv": {
-    "nameDe": "Summon Nature's Ally IV",
-    "nameEn": "Summon Nature's Ally IV",
     "school": "Conjuration (Summoning)",
     "level": 4,
     "classLevels": [
@@ -11672,8 +10836,6 @@
     "name": "Summon Nature's Ally IV"
   },
   "commune_with_nature": {
-    "nameDe": "Commune with Nature",
-    "nameEn": "Commune with Nature",
     "school": "Divination",
     "level": 4,
     "classLevels": [
@@ -11697,8 +10859,6 @@
     "name": "Commune with Nature"
   },
   "summon_natures_ally_viii": {
-    "nameDe": "Summon Nature's Ally VIII",
-    "nameEn": "Summon Nature's Ally VIII",
     "school": "Conjuration (Summoning)",
     "level": 8,
     "classLevels": [
@@ -11718,8 +10878,6 @@
     "name": "Summon Nature's Ally VIII"
   },
   "shapechange": {
-    "nameDe": "Shapechange",
-    "nameEn": "Shapechange",
     "school": "Transmutation",
     "level": 9,
     "classLevels": [
@@ -11747,8 +10905,6 @@
     "name": "Shapechange"
   },
   "protection_from_law": {
-    "nameDe": "Protection from Law",
-    "nameEn": "Protection from Law",
     "school": "Abjuration [Chaotic]",
     "level": 1,
     "classLevels": [
@@ -11776,8 +10932,6 @@
     "name": "Protection from Law"
   },
   "magic_circle_against_law": {
-    "nameDe": "Magic Circle against Law",
-    "nameEn": "Magic Circle against Law",
     "school": "Abjuration [Chaotic]",
     "level": 3,
     "classLevels": [
@@ -11805,8 +10959,6 @@
     "name": "Magic Circle against Law"
   },
   "dispel_law": {
-    "nameDe": "Dispel Law",
-    "nameEn": "Dispel Law",
     "school": "Abjuration [Chaotic]",
     "level": 5,
     "classLevels": [
@@ -11826,8 +10978,6 @@
     "name": "Dispel Law"
   },
   "summon_monster_ix": {
-    "nameDe": "Summon Monster IX",
-    "nameEn": "Summon Monster IX",
     "school": "Conjuration (Summoning)",
     "level": 9,
     "classLevels": [
@@ -11855,8 +11005,6 @@
     "name": "Summon Monster IX"
   },
   "create_greater_undead": {
-    "nameDe": "Create Greater Undead",
-    "nameEn": "Create Greater Undead",
     "school": "Necromancy [Evil]",
     "level": 8,
     "classLevels": [
@@ -11884,8 +11032,6 @@
     "name": "Create Greater Undead"
   },
   "inflict_critical_wounds": {
-    "nameDe": "Inflict Critical Wounds",
-    "nameEn": "Inflict Critical Wounds",
     "school": "Necromancy",
     "level": 4,
     "classLevels": [
@@ -11905,8 +11051,6 @@
     "name": "Inflict Critical Wounds"
   },
   "iron_body": {
-    "nameDe": "Iron Body",
-    "nameEn": "Iron Body",
     "school": "Transmutation [Earth]",
     "level": 8,
     "classLevels": [
@@ -11930,8 +11074,6 @@
     "name": "Iron Body"
   },
   "protection_from_good": {
-    "nameDe": "Protection from Good",
-    "nameEn": "Protection from Good",
     "school": "Abjuration [Evil]",
     "level": 1,
     "classLevels": [
@@ -11959,8 +11101,6 @@
     "name": "Protection from Good"
   },
   "magic_circle_against_good": {
-    "nameDe": "Magic Circle against Good",
-    "nameEn": "Magic Circle against Good",
     "school": "Abjuration [Evil]",
     "level": 3,
     "classLevels": [
@@ -11988,8 +11128,6 @@
     "name": "Magic Circle against Good"
   },
   "dispel_good": {
-    "nameDe": "Dispel Good",
-    "nameEn": "Dispel Good",
     "school": "Abjuration [Evil]",
     "level": 5,
     "classLevels": [
@@ -12009,8 +11147,6 @@
     "name": "Dispel Good"
   },
   "fire_shield": {
-    "nameDe": "Fire Shield",
-    "nameEn": "Fire Shield",
     "school": "Evocation [Fire or Cold]",
     "level": 4,
     "classLevels": [
@@ -12034,8 +11170,6 @@
     "name": "Fire Shield"
   },
   "cure_moderate_wounds": {
-    "nameDe": "Cure Moderate Wounds",
-    "nameEn": "Cure Moderate Wounds",
     "school": "Conjuration (Healing)",
     "level": 2,
     "classLevels": [
@@ -12071,8 +11205,6 @@
     "name": "Cure Moderate Wounds"
   },
   "cure_critical_wounds": {
-    "nameDe": "Cure Critical Wounds",
-    "nameEn": "Cure Critical Wounds",
     "school": "Conjuration (Healing)",
     "level": 4,
     "classLevels": [
@@ -12100,8 +11232,6 @@
     "name": "Cure Critical Wounds"
   },
   "cure_critical_wounds_mass": {
-    "nameDe": "Mass Cure Critical Wounds",
-    "nameEn": "Mass Cure Critical Wounds",
     "school": "Conjuration (Healing)",
     "level": 8,
     "classLevels": [
@@ -12125,8 +11255,6 @@
     "name": "Mass Cure Critical Wounds"
   },
   "mass_heal": {
-    "nameDe": "Mass Heal",
-    "nameEn": "Mass Heal",
     "school": "Conjuration (Healing)",
     "level": 9,
     "classLevels": [
@@ -12146,8 +11274,6 @@
     "name": "Mass Heal"
   },
   "divination": {
-    "nameDe": "Divination",
-    "nameEn": "Divination",
     "school": "Divination",
     "level": 4,
     "classLevels": [
@@ -12167,8 +11293,6 @@
     "name": "Divination"
   },
   "legend_lore": {
-    "nameDe": "Legend Lore",
-    "nameEn": "Legend Lore",
     "school": "Divination",
     "level": 4,
     "classLevels": [
@@ -12196,8 +11320,6 @@
     "name": "Legend Lore"
   },
   "protection_from_chaos": {
-    "nameDe": "Protection from Chaos",
-    "nameEn": "Protection from Chaos",
     "school": "Abjuration [Lawful]",
     "level": 1,
     "classLevels": [
@@ -12229,8 +11351,6 @@
     "name": "Protection from Chaos"
   },
   "calm_emotions": {
-    "nameDe": "Calm Emotions",
-    "nameEn": "Calm Emotions",
     "school": "Enchantment (Compulsion) [Mind-Affecting]",
     "level": 2,
     "classLevels": [
@@ -12254,8 +11374,6 @@
     "name": "Calm Emotions"
   },
   "magic_circle_against_chaos": {
-    "nameDe": "Magic Circle against Chaos",
-    "nameEn": "Magic Circle against Chaos",
     "school": "Abjuration [Lawful]",
     "level": 3,
     "classLevels": [
@@ -12287,8 +11405,6 @@
     "name": "Magic Circle against Chaos"
   },
   "dispel_chaos": {
-    "nameDe": "Dispel Chaos",
-    "nameEn": "Dispel Chaos",
     "school": "Abjuration [Lawful]",
     "level": 4,
     "classLevels": [
@@ -12312,8 +11428,6 @@
     "name": "Dispel Chaos"
   },
   "hold_monster": {
-    "nameDe": "Hold Monster",
-    "nameEn": "Hold Monster",
     "school": "Enchantment (Hold) [Mind-Affecting]",
     "level": 4,
     "classLevels": [
@@ -12341,8 +11455,6 @@
     "name": "Hold Monster"
   },
   "dictum": {
-    "nameDe": "Dictum",
-    "nameEn": "Dictum",
     "school": "Evocation [Lawful, Sonic]",
     "level": 7,
     "classLevels": [
@@ -12362,8 +11474,6 @@
     "name": "Dictum"
   },
   "entropic_shield": {
-    "nameDe": "Entropic Shield",
-    "nameEn": "Entropic Shield",
     "school": "Abjuration",
     "level": 1,
     "classLevels": [
@@ -12383,8 +11493,6 @@
     "name": "Entropic Shield"
   },
   "spell_turning": {
-    "nameDe": "Spell Turning",
-    "nameEn": "Spell Turning",
     "school": "Abjuration",
     "level": 7,
     "classLevels": [
@@ -12408,8 +11516,6 @@
     "name": "Spell Turning"
   },
   "moment_of_prescience": {
-    "nameDe": "Moment of Prescience",
-    "nameEn": "Moment of Prescience",
     "school": "Divination",
     "level": 8,
     "classLevels": [
@@ -12433,8 +11539,6 @@
     "name": "Moment of Prescience"
   },
   "prismatic_sphere": {
-    "nameDe": "Prismatic Sphere",
-    "nameEn": "Prismatic Sphere",
     "school": "Abjuration",
     "level": 9,
     "classLevels": [
@@ -12458,8 +11562,6 @@
     "name": "Prismatic Sphere"
   },
   "bigby_s_grasping_hand": {
-    "nameDe": "Grasping Hand",
-    "nameEn": "Grasping Hand",
     "school": "Evocation [Force]",
     "level": 7,
     "classLevels": [
@@ -12483,8 +11585,6 @@
     "name": "Grasping Hand"
   },
   "bigby_s_clenched_fist": {
-    "nameDe": "Clenched Fist",
-    "nameEn": "Clenched Fist",
     "school": "Evocation [Force]",
     "level": 8,
     "classLevels": [
@@ -12508,8 +11608,6 @@
     "name": "Clenched Fist"
   },
   "bigby_s_crushing_hand": {
-    "nameDe": "Crushing Hand",
-    "nameEn": "Crushing Hand",
     "school": "Evocation [Force]",
     "level": 9,
     "classLevels": [
@@ -12533,8 +11631,6 @@
     "name": "Crushing Hand"
   },
   "longstrider": {
-    "nameDe": "Longstrider",
-    "nameEn": "Longstrider",
     "school": "Transmutation",
     "level": 1,
     "classLevels": [
@@ -12558,8 +11654,6 @@
     "name": "Longstrider"
   },
   "greater_teleport": {
-    "nameDe": "Greater Teleport",
-    "nameEn": "Greater Teleport",
     "school": "Conjuration (Teleportation)",
     "level": 7,
     "classLevels": [
@@ -12583,8 +11677,6 @@
     "name": "Greater Teleport"
   },
   "disguise_self": {
-    "nameDe": "Disguise Self",
-    "nameEn": "Disguise Self",
     "school": "Illusion (Glamer)",
     "level": 1,
     "classLevels": [
@@ -12612,8 +11704,6 @@
     "name": "Disguise Self"
   },
   "confusion": {
-    "nameDe": "Confusion",
-    "nameEn": "Confusion",
     "school": "Enchantment (Compulsion) [Mind-Affecting]",
     "level": 3,
     "classLevels": [
@@ -12641,8 +11731,6 @@
     "name": "Confusion"
   },
   "time_stop": {
-    "nameDe": "Time Stop",
-    "nameEn": "Time Stop",
     "school": "Transmutation",
     "level": 9,
     "classLevels": [
@@ -12666,8 +11754,6 @@
     "name": "Time Stop"
   },
   "power_word_blind": {
-    "nameDe": "Power Word Blind",
-    "nameEn": "Power Word Blind",
     "school": "Enchantment (Compulsion) [Mind-Affecting]",
     "level": 7,
     "classLevels": [
@@ -12691,8 +11777,6 @@
     "name": "Power Word Blind"
   },
   "power_word_stun": {
-    "nameDe": "Power Word Stun",
-    "nameEn": "Power Word Stun",
     "school": "Enchantment (Compulsion) [Mind-Affecting]",
     "level": 8,
     "classLevels": [

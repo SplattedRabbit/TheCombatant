@@ -127,7 +127,7 @@ export function getOptionsForFeat(featDef: any, slotDef?: any, totemKey?: string
   if (optType === 'weapon') {
     const weaponNames = Object.values(WeaponRegistry)
       .filter((w: any) => !w.key?.startsWith('other_'))
-      .map((w: any) => w.nameEn || w.name);
+      .map((w: any) => w.name);
     return Array.from(new Set(weaponNames)).sort((a: string, b: string) => a.localeCompare(b));
   }
   if (optType === 'school') {

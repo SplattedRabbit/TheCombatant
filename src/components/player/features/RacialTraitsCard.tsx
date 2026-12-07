@@ -38,7 +38,7 @@ export const RacialTraitsCard: React.FC<RacialTraitsCardProps> = ({ pc }) => {
 
   const handleRepair = (dc: number, healDice: '1d4' | '1d8') => {
     if (repairAbility && usedSlots >= maxSlots) {
-      showCustomAlert('Fehler', 'Alle täglichen Reparaturen für heute sind bereits verbraucht.', 'OK', '❌');
+      showCustomAlert('Error', 'All daily repair uses for today have already been expended.', 'OK', '❌');
       return;
     }
 
@@ -49,15 +49,15 @@ export const RacialTraitsCard: React.FC<RacialTraitsCardProps> = ({ pc }) => {
     const modSign = totalMod >= 0 ? `+${totalMod}` : `${totalMod}`;
     const resultMsg = `<div style="text-align:center; font-size:11px; line-height:1.5;">
       <div style="font-size:20px; font-weight:bold; color:var(--red); margin-bottom:6px;">1d20 ${modSign} vs DC ${dc}</div>
-      <div><strong>Handwerks-Wurf (Craft):</strong> 1d20 ${modSign} (am Tisch auswürfeln)</div>
-      <div><strong>Schwierigkeitsgrad:</strong> DC ${dc}</div>
-      <div style="margin-top:8px;"><strong>Bei Erfolg:</strong> Heilt <strong>${healDice} HP</strong> (am Tisch auswürfeln und manuell im Bogen eintragen).</div>
+      <div><strong>Craft Check:</strong> 1d20 ${modSign} (roll at the table)</div>
+      <div><strong>Difficulty Class:</strong> DC ${dc}</div>
+      <div style="margin-top:8px;"><strong>On Success:</strong> Restores <strong>${healDice} HP</strong> (roll at the table and apply manually).</div>
       <div style="margin-top:8px; font-size:9.5px; color:var(--inkm); font-style:italic;">
-        Dauer: 1 Stunde Arbeit mit Handwerkswerkzeug. 1 Reparatur verbraucht (${usedSlots + 1} / ${maxSlots}).
+        Duration: 1 hour of work with artisan's tools. 1 repair use expended (${usedSlots + 1} / ${maxSlots}).
       </div>
     </div>`;
 
-    showCustomAlert('Manuelle Reparatur (Living Construct) 🛠️', resultMsg, 'Verstanden', '🛠️');
+    showCustomAlert('Manual Repair (Living Construct) 🛠️', resultMsg, 'Got it', '🛠️');
   };
 
   const renderTraitList = () => {

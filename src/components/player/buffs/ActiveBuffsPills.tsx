@@ -46,7 +46,7 @@ export const ActiveBuffsPills: React.FC<ActiveBuffsPillsProps> = ({
               } else {
                 const spell = CombatSpells.REGISTRY?.[buff.spellKey];
                 if (spell) {
-                  displayName = spell.nameEn || spell.nameDe || displayName || buff.spellKey;
+                  displayName = spell.name || displayName || buff.spellKey;
                   effectsList = buff.effects || spell.effects || [];
                 }
               }

@@ -206,7 +206,7 @@ export const ItemEditorModal: React.FC<ItemEditorModalProps> = ({
               >
                 {Object.entries(ITEM_SLOTS).map(([k, def]: [string, any]) => (
                   <option key={k} value={k}>
-                    {def.nameEn}
+                    {def.name}
                   </option>
                 ))}
               </select>

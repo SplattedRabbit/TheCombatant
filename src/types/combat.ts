@@ -51,8 +51,6 @@ export interface SkillEntry {
 
 export interface SkillDefinition {
   name: string;
-  nameDe?: string;
-  nameEn?: string;
   abl: 'str' | 'dex' | 'con' | 'int' | 'wis' | 'cha';
   trainedOnly?: boolean;
   hasACP?: boolean;
@@ -62,14 +60,10 @@ export interface SkillTrickDefinition {
   id: string;
   key?: string;
   name: string;
-  nameEn?: string;
-  nameDe?: string;
   category: string;
   type?: string;
   prerequisites?: any;
   benefit: string;
-  benefitEn?: string;
-  benefitDe?: string;
   description?: string;
   source?: string;
 }
@@ -159,14 +153,10 @@ export interface Item {
 export interface FeatDefinition {
   id: string;
   name: string;
-  nameEn?: string;
-  nameDe?: string;
   category: string;
   source: string;
   prereqs?: any[];
   benefit: string;
-  benefitRaw?: string;
-  benefitDe?: string;
   special?: string;
   specialRaw?: string;
   normal?: string;
@@ -188,8 +178,6 @@ export interface SpellDefinition {
   key?: string;
   id?: string;
   name: string;
-  nameEn?: string;
-  nameDe?: string;
   school: string;
   level: number;
   classLevels?: Array<{ class: string; level: number }>;

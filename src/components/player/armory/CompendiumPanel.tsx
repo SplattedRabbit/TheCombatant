@@ -44,7 +44,7 @@ export const CompendiumPanel: React.FC<CompendiumPanelProps> = ({
       {filteredCompendium.map((entry: any) => {
         const activeKey = getEffectivePresetKey(entry);
         const activePreset = MAGIC_ITEMS_REGISTRY[activeKey] || {};
-        const slotInfo = (ITEM_SLOTS as any)[entry.slot] || { icon: '🎒', nameEn: entry.slot };
+        const slotInfo = (ITEM_SLOTS as any)[entry.slot] || { icon: '🎒', name: entry.slot };
         const rawEffects = Array.isArray(activePreset.effects) ? activePreset.effects : [];
         const activeEffects = rawEffects.filter((e: any) => (parseInt(e.value) || 0) !== 0);
         const itemIcon = getItemTypeIcon(activePreset, slotInfo.icon);
@@ -71,7 +71,7 @@ export const CompendiumPanel: React.FC<CompendiumPanelProps> = ({
                   {activePreset.name || entry.baseName}
                 </span>
                 <span style={{ fontSize: '7.5px', color: 'var(--inkm)', background: 'rgba(200, 169, 110, 0.15)', padding: '0 3px', borderRadius: '2px', fontFamily: 'var(--font-title)' }}>
-                  {isConsumableItem(activePreset) ? 'Consumable' : slotInfo.nameEn}
+                  {isConsumableItem(activePreset) ? 'Consumable' : slotInfo.name}
                 </span>
               </div>
 

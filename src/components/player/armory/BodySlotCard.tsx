@@ -4,7 +4,7 @@ import { ARMOR_REGISTRY } from '@core/data/armor-data.js';
 
 interface BodySlotCardProps {
   slotKey: string;
-  slotDef: { nameEn: string; nameDe: string; icon: string };
+  slotDef: { name: string; icon: string };
   item: any;
   itemIdx: number;
   stackingBreakdown?: any[];
@@ -146,7 +146,7 @@ export const BodySlotCard: React.FC<BodySlotCardProps> = ({
             <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
               <span style={{ fontSize: '12px' }}>{slotDef.icon}</span>
               <span style={{ fontSize: '9.5px', fontWeight: 'bold', color: 'var(--inkm)', fontFamily: 'var(--font-title)' }}>
-                {slotDef.nameEn}
+                {slotDef.name}
               </span>
             </div>
 
@@ -204,7 +204,7 @@ export const BodySlotCard: React.FC<BodySlotCardProps> = ({
             }}
             title={item.name}
           >
-            {item.name || item.nameEn || item.nameDe || 'Equipped'}
+            {item.name || 'Equipped'}
           </div>
 
           {/* Charges / Activation Mini-Bar */}
@@ -274,7 +274,7 @@ export const BodySlotCard: React.FC<BodySlotCardProps> = ({
           }}
         >
           <div style={{ textAlign: 'center', fontFamily: 'var(--font-title)', fontSize: '9.5px', color: 'var(--red)', fontWeight: 'bold', lineHeight: 1.1 }}>
-            Unequip {slotDef.nameEn}?
+            Unequip {slotDef.name}?
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'center', gap: '6px', margin: '3px 0' }}>

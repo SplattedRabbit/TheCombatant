@@ -64,8 +64,8 @@ export function applyFeatSkillBonuses(pc, skillKey, skillDef) {
       pc.feats.forEach(feat => {
         if (typeof feat === 'object' && feat?.id === 'skill_focus' && feat.option) {
           const opt = feat.option.toLowerCase().trim();
-          const nameDe = skillDef.nameDe.toLowerCase();
-          if (opt === skillKey || opt.includes(skillKey) || opt.includes(nameDe) || nameDe.includes(opt)) {
+          const skillName = (skillDef.name || '').toLowerCase();
+          if (opt === skillKey || opt.includes(skillKey) || (skillName && (opt.includes(skillName) || skillName.includes(opt)))) {
             bonus += 3;
           }
         }

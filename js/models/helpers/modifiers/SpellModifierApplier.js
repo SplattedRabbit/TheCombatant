@@ -96,7 +96,7 @@ export function applySpellModifiers(pc, allCombatants = []) {
         const spell = CombatSpells.REGISTRY?.[buff.spellKey];
         if (spell && Array.isArray(spell.effects)) {
           spell.effects.forEach(eff => {
-            applyEffect(pc, eff, spell.nameDe || spell.nameEn || buff.name);
+            applyEffect(pc, eff, spell.name || buff.name);
           });
         }
       }
@@ -114,7 +114,7 @@ export function applySpellModifiers(pc, allCombatants = []) {
             const remoteBuff = {
               ...buff,
               isRemote: true,
-              name: (buff.name || 'Fremder Buff') + ` (${other.name || 'Verbündeter'})`
+              name: (buff.name || 'Ally Buff') + ` (${other.name || 'Ally'})`
             };
             if (Array.isArray(remoteBuff.effects)) {
               remoteBuff.effects.forEach(eff => {
@@ -124,7 +124,7 @@ export function applySpellModifiers(pc, allCombatants = []) {
               const spell = CombatSpells.REGISTRY?.[remoteBuff.spellKey];
               if (spell && Array.isArray(spell.effects)) {
                 spell.effects.forEach(eff => {
-                  applyEffect(pc, eff, spell.nameDe || spell.nameEn || remoteBuff.name);
+                  applyEffect(pc, eff, spell.name || remoteBuff.name);
                 });
               }
             }

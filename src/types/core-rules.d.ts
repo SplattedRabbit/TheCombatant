@@ -209,7 +209,6 @@ declare module '@core/rules/RulesData.js' {
   export interface DragonTotemDef {
     id: string;
     name: string;
-    nameDe: string;
     alignments: string[];
     energy: string;
     shape: string;
@@ -245,7 +244,6 @@ declare module '@core/rules/data/dragonTotems.js' {
   export interface DragonTotemDef {
     id: string;
     name: string;
-    nameDe: string;
     alignments: string[];
     energy: string;
     shape: string;
@@ -264,7 +262,6 @@ declare module '*js/rules/data/dragonTotems.js' {
   export interface DragonTotemDef {
     id: string;
     name: string;
-    nameDe: string;
     alignments: string[];
     energy: string;
     shape: string;
@@ -283,7 +280,6 @@ declare module '*/dragonTotems.js' {
   export interface DragonTotemDef {
     id: string;
     name: string;
-    nameDe: string;
     alignments: string[];
     energy: string;
     shape: string;

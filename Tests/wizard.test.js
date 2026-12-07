@@ -110,8 +110,7 @@ describe("Wizard prestige class spells", () => {
 // Setup mock cantrips for character creation cantrip granting
 CombatSpells.REGISTRY['read_magic'] = {
   id: 'read_magic',
-  nameDe: 'Magie lesen',
-  nameEn: 'Read Magic',
+  name: 'Read Magic',
   school: 'divination',
   level: 0,
   classLevels: [{ class: 'wizard', level: 0 }]
@@ -119,8 +118,7 @@ CombatSpells.REGISTRY['read_magic'] = {
 
 CombatSpells.REGISTRY['detect_magic'] = {
   id: 'detect_magic',
-  nameDe: 'Magie entdecken',
-  nameEn: 'Detect Magic',
+  name: 'Detect Magic',
   school: 'divination',
   level: 0,
   classLevels: [{ class: 'wizard', level: 0 }]
@@ -311,7 +309,7 @@ test('Wizard Budget - Hard Blocking and Over-Cap Detection for Level 6 Spells', 
 
   const checkAdd7th = budgetAtCap.canAddSpell(6);
   assert.strictEqual(checkAdd7th.allowed, false);
-  assert.ok(checkAdd7th.reason.includes('Limit für Grad 6 erreicht'));
+  assert.ok(checkAdd7th.reason.includes('Level 6 spellbook limit reached'));
 
   // Legacy / imported character with 7 level-6 spells (exceeds cap)
   const sevenLvl6 = [...sixLvl6, { level: 6 }];

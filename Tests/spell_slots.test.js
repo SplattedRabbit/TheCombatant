@@ -56,8 +56,8 @@ test('Assassin - Spells Known Table and Limits Enforcement', () => {
   // Adding a 3rd 1st-level spell when limit is 2 must be rejected
   const overLimitCheck = checkSpellKnownLimit(assassin1, spellsRegistry.obscuring_mist, findSpellFn);
   assert.strictEqual(overLimitCheck.success, false);
-  assert.ok(overLimitCheck.error.includes('Limit für bekannte Zauber'));
-  assert.ok(overLimitCheck.error.includes('Assassine: 2/2'));
+  assert.ok(overLimitCheck.error.includes('Spells known limit exceeded'));
+  assert.ok(overLimitCheck.error.includes('Assassin: 2/2'));
 
   // Adding a 2nd-level spell when level 1 assassin can only cast level 1
   const lvl2Check = checkSpellKnownLimit(assassin1, spellsRegistry.alter_self, findSpellFn);
@@ -66,7 +66,7 @@ test('Assassin - Spells Known Table and Limits Enforcement', () => {
   // validateSpellLearnEligibility also blocks it
   const valRes = validateSpellLearnEligibility(assassin1, spellsRegistry.obscuring_mist, findSpellFn);
   assert.strictEqual(valRes.allowed, false);
-  assert.ok(valRes.reason.includes('Assassine: 2/2'));
+  assert.ok(valRes.reason.includes('Assassin: 2/2'));
 });
 });
 

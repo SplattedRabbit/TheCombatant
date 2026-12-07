@@ -249,7 +249,7 @@ export const Step3SpellSelectionView: React.FC<Step3SpellSelectionViewProps> = (
                     <div style={{ textAlign: 'left', display: 'flex', alignItems: 'center', gap: '6px' }}>
                       <span style={{ color: '#2e7d32', fontWeight: 'bold' }}>✓</span>
                       <span style={{ fontWeight: 'bold', color: 'var(--ink)' }}>
-                        {spObj ? spObj.nameEn || spObj.nameDe || spId : spId}
+                        {spObj ? spObj.name || spId : spId}
                       </span>
                       {spObj && (
                         <span style={{ fontSize: '9px', color: 'var(--inkm)' }}>

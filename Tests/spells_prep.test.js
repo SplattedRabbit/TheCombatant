@@ -5,25 +5,22 @@ import { CombatSpells } from '../js/spells.js';
 
 // Setup mock spells in registry for testing
 CombatSpells.REGISTRY['prep_test_missile'] = {
-  nameDe: 'Magisches Geschoss',
-  nameEn: 'Magic Missile',
-  school: 'Hervorrufung',
+  name: 'Magic Missile',
+  school: 'Evocation',
   level: 1,
   classLevels: [{ class: 'wizard', level: 1 }]
 };
 
 CombatSpells.REGISTRY['prep_test_fireball'] = {
-  nameDe: 'Feuerball',
-  nameEn: 'Fireball',
-  school: 'Hervorrufung',
+  name: 'Fireball',
+  school: 'Evocation',
   level: 3,
   classLevels: [{ class: 'wizard', level: 5 }, { class: 'sorcerer', level: 6 }]
 };
 
 CombatSpells.REGISTRY['prep_test_shield'] = {
-  nameDe: 'Schild',
-  nameEn: 'Shield',
-  school: 'Schutzmagie',
+  name: 'Shield',
+  school: 'Abjuration',
   level: 1,
   classLevels: [{ class: 'wizard', level: 1 }]
 };
@@ -193,7 +190,7 @@ test('Spell Templates - Apply template (Slot limit overflow warning)', () => {
   assert.strictEqual(pc.preparedSpells[0].spellKey, 'prep_test_missile');
   
   assert.strictEqual(res.unplaced.length, 1);
-  assert.strictEqual(res.unplaced[0], 'Schild', 'Spell that exceeded slot capacity should be marked as unplaced.');
+  assert.strictEqual(res.unplaced[0], 'Shield', 'Spell that exceeded slot capacity should be marked as unplaced.');
 });
 
 test('Spells - Details retrieval from registry and custom spells', async () => {
@@ -204,8 +201,8 @@ test('Spells - Details retrieval from registry and custom spells', async () => {
     customSpells: [
       {
         id: 'custom_spell_1',
-        nameDe: 'Eigener Feuersturm',
-        description: 'Macht viel Feuerschaden.',
+        name: 'Custom Firestorm',
+        description: 'Deals heavy fire damage.',
         components: 'V, S',
         targetOrEffectOrArea: '10ft Radius'
       }
@@ -221,7 +218,7 @@ test('Spells - Details retrieval from registry and custom spells', async () => {
   // Find custom spell and check details
   const custom = findSpell(pc, 'custom_spell_1');
   assert.ok(custom, 'Should find custom spell');
-  assert.strictEqual(custom.description, 'Macht viel Feuerschaden.');
+  assert.strictEqual(custom.description, 'Deals heavy fire damage.');
   assert.strictEqual(custom.components, 'V, S');
   assert.strictEqual(custom.targetOrEffectOrArea, '10ft Radius');
 });

@@ -212,7 +212,7 @@ export function getEligibleSpellsForLevelUp(
     if (!spell) return false;
 
     // Filter out already learned spells
-    const spellKey = spell.id || spell.key || spell.nameEn || spell.name;
+    const spellKey = spell.id || spell.key || spell.name;
     if (
       (spellKey && learnedSet.has(spellKey)) ||
       (spell.id && learnedSet.has(spell.id)) ||
@@ -227,7 +227,7 @@ export function getEligibleSpellsForLevelUp(
         return false;
       }
       if (Array.isArray(pc?.prohibitedSchools) && pc.prohibitedSchools.length > 0) {
-        const scCode = getSpellSchoolCode(spell.school, spell.id, spell.nameDe || spell.nameEn);
+        const scCode = getSpellSchoolCode(spell.school, spell.id, spell.name);
         if (scCode && pc.prohibitedSchools.includes(scCode)) {
           return false;
         }

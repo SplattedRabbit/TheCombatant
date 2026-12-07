@@ -37,7 +37,7 @@ Models used:
 
 ## ⚔️ 2. Dynamisches Kampfsystem (Offense & Loadout)
 *Schluss mit dem ständigen Nachrechnen bei komplexen Angriffsrunden.*
-* **4-Slot ARPG Tactical Loadout:** Symmetrische Slots für Main Hand, Off-Hand (Waffe oder Schild inkl. Shield Bash), Body Armor und Class Ability Strikes (*Sneak & Sudden Strike*, *Smite Evil*, *Smite Corrupt*, *Breath Weapon*).
+* **3-Slot ARPG Tactical Loadout:** Symmetrische Slots für Main Hand, Off-Hand (Waffe oder Schild inkl. *Animated Shields* & *Shield Bash*) und Class Ability Strikes (*Sneak & Sudden Strike*, *Smite Evil*, *Smite Corrupt*, *Breath Weapon*) — Körperrüstung wird direkt im 12-Slot Paperdoll verwaltet.
 * **Angriffssequenz-Rechner:** Berechnet auf Knopfdruck vollständige Angriffsreihen (inkl. Iterativangriffen, Haste, Rapid Shot, Flurry of Blows) basierend auf BAB, Attributen und Talenten.
 * **Zweiwaffenkampf, Doppelwaffen & Finesse:** Volle Unterstützung für Two-Weapon Fighting, Doppelwaffen und finessierbare Waffen (*Rapier*, *Whip*, *Spiked Chain*) mit exakter Power-Attack-Skalierung.
 * **Natürliche Waffen:** Unterstützt Klauen, Bisse und andere natürliche Waffen mit korrekter Einteilung in Primär- und Sekundärangriffe.
@@ -70,7 +70,7 @@ Models used:
 *Nahtloses Zusammenspiel am Tisch.*
 * **Echtzeit-Synchronisation (Supabase Realtime):** Beitritt per Invite-Code mit <30ms Latenz, Live-Teilnehmerliste (*Live Table*), automatischem Reconnect, strikter Charakter-Isolation und Local-First Fallback.
 * **Party-Auren & Buff-Sharing:** Teile Zauber und Buffs gezielt mit einzelnen Verbündeten oder per **1-Klick Party Aura (`✦`)** mit der gesamten Gruppe — inklusive sofortiger Live-Aktualisierung von AC/Saves und Empfänger-Badges auf dem DM-Screen.
-* **DM-Screen, Event Log & Loot Vault:** Initiative-Tracker, Live-Übersicht aller Kämpfer, kombinierter **Konzentrations-Tracker & Combat Event Log**, **Inventar-Pakete (`.json` Import/Export)** sowie ein **DM Stash & Loot Vault** mit 1-Klick-Item-Vergabe und animierter Schatztruhen-Enthüllung (`LootRevealModal`).
+* **DM-Screen, Encounter Builder, Event Log & Loot Vault:** Initiative-Tracker, Live-Übersicht aller Kämpfer, **Encounter Builder & CR/XP-Rechner** (DMG-Tabellen, Monster-Presets & Custom-Monster), kombinierter **Konzentrations-Tracker & Combat Event Log**, **Inventar-Pakete (`.json` Import/Export)** sowie ein **DM Stash & Loot Vault** mit 1-Klick-Item-Vergabe und animierter Schatztruhen-Enthüllung (`LootRevealModal`).
 
 ---
 

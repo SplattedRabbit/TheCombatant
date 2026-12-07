@@ -29,7 +29,7 @@ export const PrintPage2SkillsFeatures: React.FC<PrintPageProps> = ({ pc }) => {
 
     return {
       key,
-      name: def.nameEn || def.name || def.nameDe || key,
+      name: def.name || key,
       attr: keyAttr.toUpperCase(),
       isClassSkill,
       trainedOnly: !!def.trainedOnly,
@@ -55,9 +55,9 @@ export const PrintPage2SkillsFeatures: React.FC<PrintPageProps> = ({ pc }) => {
     const featDef = (CombatFeats.REGISTRY as any)[fid];
     return {
       id: fid,
-      name: featDef?.nameEn || featDef?.name || featDef?.nameDe || fid,
+      name: featDef?.name || fid,
       category: featDef?.category || 'General',
-      benefit: featDef?.benefitRaw || featDef?.benefit || featDef?.benefitDe || '—',
+      benefit: featDef?.benefit || '—',
     };
   });
 
@@ -67,7 +67,7 @@ export const PrintPage2SkillsFeatures: React.FC<PrintPageProps> = ({ pc }) => {
     const trickDef = (SKILL_TRICKS_REGISTRY as any)[tid];
     return {
       id: tid,
-      name: trickDef?.nameEn || trickDef?.name || trickDef?.nameDe || tid,
+      name: trickDef?.name || tid,
       type: trickDef?.type || 'Interaction',
       desc: trickDef?.description || trickDef?.benefit || '—',
     };
@@ -78,7 +78,7 @@ export const PrintPage2SkillsFeatures: React.FC<PrintPageProps> = ({ pc }) => {
     const acfDef = getACF(aid);
     return {
       id: aid,
-      name: acfDef?.name || acfDef?.nameEn || acfDef?.nameDe || aid,
+      name: acfDef?.name || aid,
       replaces: acfDef?.replaces || '—',
       desc: acfDef?.description || acfDef?.desc || '—',
     };

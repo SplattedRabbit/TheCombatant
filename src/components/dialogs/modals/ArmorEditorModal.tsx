@@ -42,16 +42,16 @@ export const ArmorEditorModal: React.FC<ArmorEditorModalProps> = ({
 
   const handleTypeChange = (newType: string) => {
     setType(newType);
-    if (!name || name === (ARMOR_REGISTRY[type]?.nameEn || ARMOR_REGISTRY[type]?.name || '')) {
+    if (!name || name === (ARMOR_REGISTRY[type]?.name || ARMOR_REGISTRY[type]?.name || '')) {
       const def = ARMOR_REGISTRY[newType];
       if (def) {
-        setName(def.nameEn || def.name || '');
+        setName(def.name || '');
       }
     }
   };
 
   const handleSave = () => {
-    const finalName = name.trim() || (ARMOR_REGISTRY[type]?.nameEn || 'Armor');
+    const finalName = name.trim() || (ARMOR_REGISTRY[type]?.name || 'Armor');
     const armorData = {
       ...(armor || {}),
       name: finalName,
@@ -151,7 +151,7 @@ export const ArmorEditorModal: React.FC<ArmorEditorModalProps> = ({
               >
                 {Object.values(ARMOR_REGISTRY).map((def: any) => (
                   <option key={def.key} value={def.key}>
-                    {def.nameEn || def.name || def.nameDe} (+{def.armorBonus} AC)
+                    {def.name} (+{def.armorBonus} AC)
                   </option>
                 ))}
               </select>
@@ -210,11 +210,11 @@ export const ArmorEditorModal: React.FC<ArmorEditorModalProps> = ({
                   style={{ cursor: 'pointer', margin: 0 }}
                 />
                 <span style={{ fontSize: '11px', fontFamily: 'var(--font-title)', fontWeight: 'bold', color: 'var(--ink)' }}>
-                  ✨ Animated Shield (Schwebend)
+                  ✨ Animated Shield (Floating)
                 </span>
               </label>
               <div style={{ fontSize: '8.5px', color: 'var(--inkl)', fontStyle: 'italic', marginTop: '2px', marginLeft: '22px' }}>
-                Schwebt freihändig vor dem Träger: Erlaubt das Führen von Zweihandwaffen bei vollem Schildbonus auf die RK.
+                Floats hands-free in front of the wielder: allows wielding two-handed weapons while keeping the full shield bonus to AC.
               </div>
             </div>
           )}

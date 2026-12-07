@@ -194,16 +194,16 @@ export const ArmoryTab: React.FC<ArmoryTabProps> = ({ pc }) => {
   const handleAddBackpack = (presetKey: string) => {
     CombatState.addPCItemFromCompendium(presetKey, false);
     const preset = (MAGIC_ITEMS_REGISTRY as any)[presetKey];
-    const name = preset?.nameEn || preset?.name || 'Item';
+    const name = preset?.name || 'Item';
     showToast(`✨ ${name} added to Stash.`);
   };
 
   const handleAddAndEquip = (presetKey: string) => {
     CombatState.addPCItemFromCompendium(presetKey, true);
     const preset = (MAGIC_ITEMS_REGISTRY as any)[presetKey];
-    const name = preset?.nameEn || preset?.name || 'Item';
-    const slotInfo = (ITEM_SLOTS as any)[preset?.slot] || { nameEn: preset?.slot || 'Slot' };
-    showToast(`⚡ ${name} equipped to ${slotInfo.nameEn}.`);
+    const name = preset?.name || 'Item';
+    const slotInfo = (ITEM_SLOTS as any)[preset?.slot] || { name: preset?.slot || 'Slot' };
+    showToast(`⚡ ${name} equipped to ${slotInfo.name}.`);
   };
 
   const handleUnequipSlot = (target: any) => {
@@ -299,8 +299,8 @@ export const ArmoryTab: React.FC<ArmoryTabProps> = ({ pc }) => {
             const item = pc.items && pc.items[idx];
             CombatState.equipPCItem(idx, slot);
             if (item) {
-              const slotDef = (ITEM_SLOTS as any)[slot] || { nameEn: slot };
-              showToast(`⚡ ${item.name} equipped to ${slotDef.nameEn}.`);
+              const slotDef = (ITEM_SLOTS as any)[slot] || { name: slot };
+              showToast(`⚡ ${item.name} equipped to ${slotDef.name}.`);
             }
           }}
           onEditItem={setEditingItemData}
