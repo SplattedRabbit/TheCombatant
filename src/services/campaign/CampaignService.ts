@@ -240,7 +240,12 @@ export class CampaignService {
         adapter.setActiveCampaignId(campaignId);
       }
 
-      // 3. Hydrate in-memory state with canonical host session
+      // 3. Clear any prior player localPCId before hydrating DM campaign state
+      if (typeof CombatState?.updateSession === 'function') {
+        CombatState.updateSession(true, 'host', roomCode);
+      }
+
+      // 4. Hydrate in-memory state with canonical host session
       const hydratedTarget = {
         ...targetState,
         mode: 'dm',
@@ -252,9 +257,6 @@ export class CampaignService {
         },
       };
       applyLoadedState(hydratedTarget);
-      if (typeof CombatState?.updateSession === 'function') {
-        CombatState.updateSession(true, 'host', roomCode);
-      }
 
       // 4. Switch WebSocket room using inviteCode (never raw UUID if inviteCode exists)
       if (options?.connectRealtime || realtimeManager.getStatus() === 'connected') {

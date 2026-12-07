@@ -124,7 +124,10 @@ export function setLocalPCId(id) {
  */
 export function getActivePC() {
   const s = getState();
-  
+  if (isHostSession(s)) {
+    return null;
+  }
+
   const allPCs = (s.combatants || []).filter(c => c.type === 'p');
   const isMultiplayerClient = Boolean(s.session?.active && (s.session.role === 'client' || s.session.role === 'player'));
 

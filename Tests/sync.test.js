@@ -348,6 +348,8 @@ test('SyncProtocol - Bug 28: Stat hydration supports english saves (baseFort, ba
 test('SyncProtocol - Bug 31: getActivePC preserves identity via stored localPCId across reloads', async () => {
   const { setLocalPCId, getActivePC } = await import('../js/state/state-core.js');
   const s = getState();
+  s.mode = 'player';
+  updateSession(false, 'player', '');
   s.combatants = [
     createCombatant({ id: 'char-1', name: 'Fighter', type: 'p' }),
     createCombatant({ id: 'char-2', name: 'Rogue', type: 'p' }),

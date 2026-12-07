@@ -290,7 +290,12 @@ describe('Table-Session Sync Hardening', () => {
       const inviteCode = 'QUEST-99';
 
       const loadCampaignSpy = vi.fn(async () => ({
-        combatants: [{ id: 'pc-1', type: 'p', name: 'Valeros' }],
+        combatants: [
+          { id: 'pc-0', type: 'p', name: 'Salogel' },
+          { id: 'enemy-1', type: 'e', name: 'Kommandantin Vaelia' },
+          { id: 'pc-2', type: 'p', name: 'HOPE' },
+          { id: 'pc-3', type: 'p', name: 'Yu' },
+        ],
         meta: { begegnung: 'Dragon Lair' },
         round: 1,
         turn: 0,
@@ -336,6 +341,9 @@ describe('Table-Session Sync Hardening', () => {
         expect(joinSpy.mock.calls[0][0]).toBe(inviteCode);
         expect(joinSpy.mock.calls[0][1]).toBe('host');
         expect(CombatState.getState().session.roomCode).toBe(inviteCode);
+        expect(CombatState.getState().combatants).toHaveLength(4);
+        expect(CombatState.getState().combatants[0].id).toBe('pc-0');
+        expect(CombatState.getState().combatants[0].name).toBe('Salogel');
       } finally {
         joinSpy.mockRestore();
         statusSpy.mockRestore();
