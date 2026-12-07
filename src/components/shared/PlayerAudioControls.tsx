@@ -18,6 +18,7 @@ export const PlayerAudioControls: React.FC = () => {
     joinAudio,
     leaveAudio,
     reconnectAudio,
+    resumeClientPlayback,
     dismissInvite,
     setClientVolume,
     toggleClientMute,
@@ -181,7 +182,24 @@ export const PlayerAudioControls: React.FC = () => {
         </button>
       </div>
 
-      {client.error && (
+      {client.needsPlaybackUnlock && (
+        <button
+          type="button"
+          className="btn btn-p"
+          onClick={() => void resumeClientPlayback()}
+          style={{
+            width: '100%',
+            fontSize: '10px',
+            padding: '4px 8px',
+            fontWeight: 'bold',
+            justifyContent: 'center',
+          }}
+        >
+          ▶ Tap to Enable Sound
+        </button>
+      )}
+
+      {client.error && !client.needsPlaybackUnlock && (
         <div style={{ fontSize: '9.5px', color: '#991b1b', lineHeight: 1.3 }}>
           ⚠️ {client.error}
         </div>

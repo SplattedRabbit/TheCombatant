@@ -30,6 +30,7 @@ import type {
 } from '../../types/audio.ts';
 
 export interface HostAudioSnapshot {
+  isTableConnected: boolean;
   isLive: boolean;
   streamId: string | null;
   sourceLabel: string;
@@ -61,6 +62,7 @@ export interface HostRealtimeTransport {
   getTabId: () => string;
   broadcast: <T>(eventType: RealtimeEventType, payload: T) => Promise<boolean>;
   onEvent: <T = any>(eventType: RealtimeEventType, listener: (env: RealtimeEnvelope<T>) => void) => () => void;
+  onStatusChange?: (listener: (status: string) => void) => () => void;
 }
 
 export interface WebRTCAudioHostOptions {
@@ -80,6 +82,7 @@ export class WebRTCAudioHostService {
   private disconnectGraceMs: number;
   private captureDisplayStream: () => Promise<MediaStream>;
 
+  private isTableConnected = false;
   private isLive = false;
   private streamId: string | null = null;
   private sourceLabel = '';
@@ -95,6 +98,7 @@ export class WebRTCAudioHostService {
   private gainNode: GainNode | null = null;
   private analyserNode: AnalyserNode | null = null;
   private destinationNode: MediaStreamAudioDestinationNode | null = null;
+  private keepAliveAudioEl: HTMLAudioElement | null = null;
   private outboundStream: MediaStream | null = null;
   private outboundTrack: MediaStreamTrack | null = null;
   private vuBuffer: Uint8Array<ArrayBuffer> | null = null;
@@ -122,7 +126,9 @@ export class WebRTCAudioHostService {
             channelCount: 2,
             sampleRate: 48000,
           } as MediaTrackConstraints,
-        }));
+          suppressLocalAudioPlayback: false,
+        } as DisplayMediaStreamOptions));
+    this.isTableConnected = this.realtime.getStatus() === 'connected';
   }
 
   public bindSignaling(): void {
@@ -136,6 +142,24 @@ export class WebRTCAudioHostService {
       this.realtime.onEvent<RtcAudioAnswerPayload>('rtc_audio_answer', (env) => this.handleAnswer(env)),
       this.realtime.onEvent<RtcAudioIcePayload>('rtc_audio_ice', (env) => this.handleIce(env))
     );
+
+    if (typeof this.realtime.onStatusChange === 'function') {
+      this.unsubscribers.push(
+        this.realtime.onStatusChange((status) => {
+          const connected = status === 'connected';
+          const changed = connected !== this.isTableConnected;
+          this.isTableConnected = connected;
+          if (connected && changed && this.isLive && this.streamId) {
+            const statusPayload: RtcAudioStatusPayload = {
+              live: true,
+              streamId: this.streamId,
+            };
+            void this.realtime.broadcast('rtc_audio_status', statusPayload);
+          }
+          this.emitSnapshot();
+        })
+      );
+    }
   }
 
   public unbindSignaling(): void {
@@ -164,6 +188,7 @@ export class WebRTCAudioHostService {
     }));
 
     return {
+      isTableConnected: this.isTableConnected,
       isLive: this.isLive,
       streamId: this.streamId,
       sourceLabel: this.sourceLabel,
@@ -375,6 +400,7 @@ export class WebRTCAudioHostService {
         this.vuBuffer = new Uint8Array(new ArrayBuffer(analyser.frequencyBinCount));
         this.outboundStream = dest.stream;
         this.outboundTrack = dest.stream.getAudioTracks()[0] || audioTrack;
+        this.attachKeepAliveSink(dest.stream);
         return;
       } catch {
         // Fallback to raw captured track if Web Audio graph is unavailable
@@ -437,7 +463,46 @@ export class WebRTCAudioHostService {
     }
   }
 
+  private attachKeepAliveSink(stream: MediaStream): void {
+    this.detachKeepAliveSink();
+    if (typeof document === 'undefined' || !document.body) return;
+    try {
+      const el = document.createElement('audio');
+      el.muted = true;
+      el.autoplay = true;
+      (el as any).playsInline = true;
+      el.setAttribute('aria-hidden', 'true');
+      el.style.position = 'fixed';
+      el.style.width = '1px';
+      el.style.height = '1px';
+      el.style.opacity = '0';
+      el.style.pointerEvents = 'none';
+      el.style.overflow = 'hidden';
+      document.body.appendChild(el);
+      (el as any).srcObject = stream;
+      if (typeof el.play === 'function') {
+        void Promise.resolve(el.play()).catch(() => {});
+      }
+      this.keepAliveAudioEl = el;
+    } catch {
+      // ignore in non-DOM test environments
+    }
+  }
+
+  private detachKeepAliveSink(): void {
+    if (!this.keepAliveAudioEl) return;
+    try {
+      this.keepAliveAudioEl.pause?.();
+      (this.keepAliveAudioEl as any).srcObject = null;
+      this.keepAliveAudioEl.remove?.();
+    } catch {
+      // ignore
+    }
+    this.keepAliveAudioEl = null;
+  }
+
   private teardownAudioPipeline(): void {
+    this.detachKeepAliveSink();
     if (this.rawAudioTrack) {
       this.rawAudioTrack.onended = null;
       this.rawAudioTrack = null;

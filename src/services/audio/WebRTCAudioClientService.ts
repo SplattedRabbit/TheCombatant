@@ -33,6 +33,10 @@ import type {
 } from '../../types/audio.ts';
 
 const PREFS_STORAGE_KEY = 'dd_table_audio_prefs';
+// 1-sample silent PCM WAV used to unlock HTMLAudioElement playback synchronously on mobile tap
+const SILENT_WAV_DATA_URI =
+  'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+const PROBE_RETRY_DELAY_MS = 1500;
 
 export interface ClientAudioSnapshot {
   isTableConnected: boolean;
@@ -41,6 +45,7 @@ export interface ClientAudioSnapshot {
   invitePending: boolean;
   isListening: boolean;
   connectionState: AudioConnectionState;
+  needsPlaybackUnlock: boolean;
   volume: number; // 0..100
   muted: boolean;
   error: string | null;
@@ -57,6 +62,7 @@ export interface ClientRealtimeTransport {
   broadcast: <T>(eventType: RealtimeEventType, payload: T) => Promise<boolean>;
   onEvent: <T = any>(eventType: RealtimeEventType, listener: (env: RealtimeEnvelope<T>) => void) => () => void;
   onStatusChange: (listener: (status: RealtimeConnectionStatus) => void) => () => void;
+  onPresenceChange?: (listener: (users: Array<{ role?: string }>) => void) => () => void;
 }
 
 export interface WebRTCAudioClientOptions {
@@ -117,6 +123,7 @@ export class WebRTCAudioClientService {
   private inviteDismissed = false;
   private isListening = false;
   private connectionState: AudioConnectionState = 'idle';
+  private needsPlaybackUnlock = false;
   private error: string | null = null;
   private prefs: ClientAudioPrefs = loadSavedPrefs();
   private lastPeerName = 'Player';
@@ -125,7 +132,10 @@ export class WebRTCAudioClientService {
   private pc: RTCPeerConnection | null = null;
   private remoteDescriptionSet = false;
   private pendingIce: RTCIceCandidateInit[] = [];
+  private remoteStream: MediaStream | null = null;
   private audioEl: HTMLAudioElement | null = null;
+  private ownsAudioElement = false;
+  private probeRetryTimer: ReturnType<typeof setTimeout> | null = null;
 
   private snapshotListeners = new Set<ClientSnapshotListener>();
   private unsubscribers: Array<() => void> = [];
@@ -139,8 +149,25 @@ export class WebRTCAudioClientService {
       options.createAudioElement ||
       (() => {
         const el = document.createElement('audio');
+        el.id = 'combatant-table-audio-el';
         el.autoplay = true;
         (el as any).playsInline = true;
+        el.setAttribute?.('playsinline', '');
+        el.setAttribute?.('webkit-playsinline', '');
+        el.setAttribute?.('preload', 'auto');
+        el.setAttribute?.('aria-hidden', 'true');
+        if (el.style) {
+          el.style.position = 'fixed';
+          el.style.width = '1px';
+          el.style.height = '1px';
+          el.style.opacity = '0';
+          el.style.pointerEvents = 'none';
+          el.style.overflow = 'hidden';
+        }
+        if (typeof document !== 'undefined' && document.body) {
+          document.body.appendChild(el);
+        }
+        this.ownsAudioElement = true;
         return el;
       });
     this.iceServersProvider = options.iceServersProvider || (() => getRtcIceServers());
@@ -150,29 +177,48 @@ export class WebRTCAudioClientService {
     if (this.isBound) return;
     this.isBound = true;
 
+    // Register event listeners BEFORE onStatusChange (which invokes synchronously if already connected)
     this.unsubscribers.push(
-      this.realtime.onStatusChange((status) => {
-        const connected = status === 'connected';
-        const changed = connected !== this.isTableConnected;
-        this.isTableConnected = connected;
-        if (connected && changed) {
-          void this.probeHostStatus();
-        } else if (!connected && status === 'disconnected') {
-          this.handleHostStopped();
-        }
-        this.emitSnapshot();
-      }),
       this.realtime.onEvent<RtcAudioStatusPayload>('rtc_audio_status', (env) =>
         this.handleStatus(env)
       ),
       this.realtime.onEvent<RtcAudioOfferPayload>('rtc_audio_offer', (env) =>
         this.handleOffer(env)
       ),
-      this.realtime.onEvent<RtcAudioIcePayload>('rtc_audio_ice', (env) => this.handleIce(env))
+      this.realtime.onEvent<RtcAudioIcePayload>('rtc_audio_ice', (env) => this.handleIce(env)),
+      this.realtime.onStatusChange((status) => {
+        const connected = status === 'connected';
+        const changed = connected !== this.isTableConnected;
+        this.isTableConnected = connected;
+        if (connected && changed) {
+          void this.probeHostStatus();
+          this.scheduleProbeRetry();
+        } else if (!connected && status === 'disconnected') {
+          this.clearProbeRetry();
+          this.handleHostStopped();
+        }
+        this.emitSnapshot();
+      })
     );
+
+    if (typeof this.realtime.onPresenceChange === 'function') {
+      this.unsubscribers.push(
+        this.realtime.onPresenceChange((users) => {
+          if (
+            this.isTableConnected &&
+            !this.hostLive &&
+            Array.isArray(users) &&
+            users.some((u) => u?.role === 'host')
+          ) {
+            void this.probeHostStatus();
+          }
+        })
+      );
+    }
   }
 
   public unbindSignaling(): void {
+    this.clearProbeRetry();
     for (const unsub of this.unsubscribers) {
       unsub();
     }
@@ -196,6 +242,7 @@ export class WebRTCAudioClientService {
       invitePending: this.hostLive && !this.isListening && !this.inviteDismissed,
       isListening: this.isListening,
       connectionState: this.connectionState,
+      needsPlaybackUnlock: this.needsPlaybackUnlock,
       volume: this.prefs.volume,
       muted: this.prefs.muted,
       error: this.error,
@@ -214,12 +261,13 @@ export class WebRTCAudioClientService {
     this.lastPeerName = peerName || 'Player';
     this.inviteDismissed = false;
     this.isListening = true;
+    this.needsPlaybackUnlock = false;
     this.error = null;
     this.hasAttemptedAutoRetry = false;
     this.connectionState = 'connecting';
 
-    this.ensureAudioElement();
-    this.applyVolumeToElement();
+    // Synchronously unlock the DOM-attached <audio> element inside the tap/click gesture
+    this.unlockAudioInGesture();
     this.emitSnapshot();
 
     const payload: RtcAudioJoinPayload = {
@@ -227,6 +275,36 @@ export class WebRTCAudioClientService {
       peerName: this.lastPeerName,
     };
     await this.realtime.broadcast('rtc_audio_join', payload);
+  }
+
+  /**
+   * Explicit user-gesture resume handler for mobile browsers that require a tap after stream arrival.
+   */
+  public async resumePlayback(): Promise<void> {
+    if (this.prefs.muted) {
+      this.prefs = { ...this.prefs, muted: false };
+      savePrefs(this.prefs);
+    }
+    const el = this.ensureAudioElement();
+    if (this.remoteStream) {
+      el.removeAttribute?.('src');
+      (el as any).srcObject = this.remoteStream;
+    }
+    this.applyVolumeToElement();
+    if (typeof el.play === 'function') {
+      try {
+        await el.play();
+        this.needsPlaybackUnlock = false;
+        this.error = null;
+      } catch {
+        this.needsPlaybackUnlock = true;
+        this.error = 'Tap "Enable Sound" to start audio playback.';
+      }
+    } else {
+      this.needsPlaybackUnlock = false;
+      this.error = null;
+    }
+    this.emitSnapshot();
   }
 
   public async reconnectAudio(): Promise<void> {
@@ -269,12 +347,25 @@ export class WebRTCAudioClientService {
     this.prefs = { ...this.prefs, muted: !this.prefs.muted };
     savePrefs(this.prefs);
     this.applyVolumeToElement();
+    if (!this.prefs.muted && this.remoteStream && this.audioEl && this.audioEl.paused !== false) {
+      this.attemptAudioPlay();
+    }
     this.emitSnapshot();
   }
 
   public dispose(): void {
+    this.clearProbeRetry();
     this.closePeer();
     this.unbindSignaling();
+    if (this.audioEl && this.ownsAudioElement) {
+      try {
+        this.audioEl.remove?.();
+      } catch {
+        // ignore
+      }
+    }
+    this.audioEl = null;
+    this.ownsAudioElement = false;
     this.snapshotListeners.clear();
   }
 
@@ -304,6 +395,7 @@ export class WebRTCAudioClientService {
     }
 
     if (env.payload.live && env.payload.streamId) {
+      this.clearProbeRetry();
       const isNewStream = this.streamId !== env.payload.streamId;
       this.hostLive = true;
       this.streamId = env.payload.streamId;
@@ -326,6 +418,7 @@ export class WebRTCAudioClientService {
     this.streamId = null;
     this.inviteDismissed = false;
     this.isListening = false;
+    this.needsPlaybackUnlock = false;
     this.connectionState = 'idle';
     this.error = null;
     this.closePeer();
@@ -370,16 +463,13 @@ export class WebRTCAudioClientService {
           : typeof MediaStream !== 'undefined'
             ? new MediaStream([ev.track])
             : null;
+      this.remoteStream = mediaStream;
       if (mediaStream) {
+        el.removeAttribute?.('src');
         (el as any).srcObject = mediaStream;
       }
       this.applyVolumeToElement();
-      if (typeof el.play === 'function') {
-        void Promise.resolve(el.play()).catch(() => {
-          this.error = 'Playback blocked by browser — click Resync to start audio.';
-          this.emitSnapshot();
-        });
-      }
+      this.attemptAudioPlay();
     };
 
     pc.onicecandidate = (ev) => {
@@ -400,8 +490,14 @@ export class WebRTCAudioClientService {
       const iceState = pc.iceConnectionState;
       if (iceState === 'connected' || iceState === 'completed') {
         this.connectionState = 'connected';
-        this.error = null;
         this.hasAttemptedAutoRetry = false;
+        if (!this.needsPlaybackUnlock) {
+          this.error = null;
+        }
+        // Re-attempt play once ICE media path is actually live (fixes iOS Safari / Android Chrome silence)
+        if (this.remoteStream && this.audioEl && this.audioEl.paused !== false) {
+          this.attemptAudioPlay();
+        }
         this.emitSnapshot();
       } else if (iceState === 'disconnected') {
         this.connectionState = 'reconnecting';
@@ -487,6 +583,62 @@ export class WebRTCAudioClientService {
     }
   }
 
+  private unlockAudioInGesture(): void {
+    const el = this.ensureAudioElement();
+    this.applyVolumeToElement();
+    if (!(el as any).srcObject && typeof el.play === 'function') {
+      try {
+        el.src = SILENT_WAV_DATA_URI;
+        void Promise.resolve(el.play()).catch(() => {
+          // Will surface explicit Enable Sound button when track arrives if still blocked
+        });
+      } catch {
+        // ignore in mock/non-DOM environments
+      }
+    }
+  }
+
+  private attemptAudioPlay(): void {
+    const el = this.ensureAudioElement();
+    if (this.remoteStream && (el as any).srcObject !== this.remoteStream) {
+      el.removeAttribute?.('src');
+      (el as any).srcObject = this.remoteStream;
+    }
+    this.applyVolumeToElement();
+    if (typeof el.play === 'function') {
+      void Promise.resolve(el.play())
+        .then(() => {
+          if (this.needsPlaybackUnlock || this.error) {
+            this.needsPlaybackUnlock = false;
+            this.error = null;
+            this.emitSnapshot();
+          }
+        })
+        .catch(() => {
+          this.needsPlaybackUnlock = true;
+          this.error = 'Tap "Enable Sound" to start audio playback.';
+          this.emitSnapshot();
+        });
+    }
+  }
+
+  private scheduleProbeRetry(): void {
+    this.clearProbeRetry();
+    this.probeRetryTimer = setTimeout(() => {
+      this.probeRetryTimer = null;
+      if (this.isTableConnected && !this.hostLive) {
+        void this.probeHostStatus();
+      }
+    }, PROBE_RETRY_DELAY_MS);
+  }
+
+  private clearProbeRetry(): void {
+    if (this.probeRetryTimer) {
+      clearTimeout(this.probeRetryTimer);
+      this.probeRetryTimer = null;
+    }
+  }
+
   private ensureAudioElement(): HTMLAudioElement {
     if (!this.audioEl) {
       this.audioEl = this.createAudioElement();
@@ -514,6 +666,7 @@ export class WebRTCAudioClientService {
     }
     this.remoteDescriptionSet = false;
     this.pendingIce = [];
+    this.remoteStream = null;
     if (this.audioEl) {
       try {
         this.audioEl.pause?.();

@@ -60,12 +60,14 @@ export interface TableAudioContextValue {
   joinAudio: () => Promise<void>;
   leaveAudio: () => Promise<void>;
   reconnectAudio: () => Promise<void>;
+  resumeClientPlayback: () => Promise<void>;
   dismissInvite: () => void;
   setClientVolume: (percent: number) => void;
   toggleClientMute: () => void;
 }
 
 const DEFAULT_HOST_SNAPSHOT: HostAudioSnapshot = {
+  isTableConnected: false,
   isLive: false,
   streamId: null,
   sourceLabel: '',
@@ -83,6 +85,7 @@ const DEFAULT_CLIENT_SNAPSHOT: ClientAudioSnapshot = {
   invitePending: false,
   isListening: false,
   connectionState: 'idle',
+  needsPlaybackUnlock: false,
   volume: 70,
   muted: false,
   error: null,
@@ -236,6 +239,11 @@ export const TableAudioProvider: React.FC<TableAudioProviderProps> = ({ role, ch
     await clientServiceRef.current.reconnectAudio();
   }, []);
 
+  const resumeClientPlayback = useCallback(async () => {
+    if (!clientServiceRef.current) return;
+    await clientServiceRef.current.resumePlayback();
+  }, []);
+
   const dismissInvite = useCallback(() => {
     clientServiceRef.current?.dismissInvite();
   }, []);
@@ -272,6 +280,7 @@ export const TableAudioProvider: React.FC<TableAudioProviderProps> = ({ role, ch
       joinAudio,
       leaveAudio,
       reconnectAudio,
+      resumeClientPlayback,
       dismissInvite,
       setClientVolume,
       toggleClientMute,
@@ -297,6 +306,7 @@ export const TableAudioProvider: React.FC<TableAudioProviderProps> = ({ role, ch
       joinAudio,
       leaveAudio,
       reconnectAudio,
+      resumeClientPlayback,
       dismissInvite,
       setClientVolume,
       toggleClientMute,

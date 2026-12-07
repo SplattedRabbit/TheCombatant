@@ -511,9 +511,12 @@ export class RealtimeManager {
       for (const key of Object.keys(state)) {
         const presences = state[key];
         if (Array.isArray(presences) && presences.length > 0) {
-          const p = presences[0] as TablePresenceUser;
+          const hostEntry = presences.find((entry: TablePresenceUser) => entry?.role === 'host') as
+            | TablePresenceUser
+            | undefined;
+          const p = (hostEntry || presences[0]) as TablePresenceUser;
           const userId = p.userId || key;
-          const role = p.role === 'host' ? 'host' : 'player';
+          const role = hostEntry ? 'host' : p.role === 'host' ? 'host' : 'player';
           this.presenceRoles.set(userId, role);
           users.push({
             userId,

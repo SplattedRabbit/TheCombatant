@@ -373,5 +373,96 @@ describe('WebRTC Table Audio — Host & Client Signaling Lifecycle', () => {
     host.dispose();
     client.dispose();
   });
+
+  it('late-joining client receives host status immediately when already connected before bindSignaling', async () => {
+    const bus = new MockRealtimeBus();
+    const hostEndpoint = bus.createEndpoint('dm-1', 'tab-dm', 'host');
+    const latePlayerEndpoint = bus.createEndpoint('player-late', 'tab-late', 'player');
+
+    const host = new WebRTCAudioHostService({
+      realtime: hostEndpoint,
+      captureDisplayStream: async () => makeMockMediaStream([makeMockTrack('audio', 'Dungeon')], []),
+    });
+    host.bindSignaling();
+    await host.startBroadcast();
+
+    // Late-joining client binds AFTER host is already live & endpoint is already connected
+    const client = new WebRTCAudioClientService({
+      realtime: latePlayerEndpoint,
+      createPeerConnection: () => new MockRTCPeerConnection() as unknown as RTCPeerConnection,
+    });
+    client.bindSignaling();
+    await new Promise((r) => setTimeout(r, 10));
+
+    expect(client.getSnapshot().hostLive).toBe(true);
+    expect(client.getSnapshot().invitePending).toBe(true);
+
+    host.dispose();
+    client.dispose();
+  });
+
+  it('surfaces needsPlaybackUnlock when mobile browser blocks autoplay and clears it via resumePlayback', async () => {
+    const bus = new MockRealtimeBus();
+    const hostEndpoint = bus.createEndpoint('dm-1', 'tab-dm', 'host');
+    const playerEndpoint = bus.createEndpoint('player-mob', 'tab-mob', 'player');
+    const clientPCs: MockRTCPeerConnection[] = [];
+    const audioTrack = makeMockTrack('audio', 'Tavern');
+
+    const host = new WebRTCAudioHostService({
+      realtime: hostEndpoint,
+      createPeerConnection: () => new MockRTCPeerConnection() as unknown as RTCPeerConnection,
+      captureDisplayStream: async () => makeMockMediaStream([audioTrack], []),
+    });
+
+    let blockPlay = true;
+    const mockAudioEl = {
+      autoplay: true,
+      volume: 1,
+      muted: false,
+      paused: true,
+      src: '',
+      srcObject: null as any,
+      removeAttribute: vi.fn((attr: string) => {
+        if (attr === 'src') (mockAudioEl as any).src = '';
+      }),
+      play: vi.fn(async () => {
+        if (blockPlay) {
+          throw new Error('NotAllowedError');
+        }
+        (mockAudioEl as any).paused = false;
+      }),
+      pause: vi.fn(),
+    } as unknown as HTMLAudioElement;
+
+    const client = new WebRTCAudioClientService({
+      realtime: playerEndpoint,
+      createPeerConnection: () => {
+        const pc = new MockRTCPeerConnection();
+        clientPCs.push(pc);
+        return pc as unknown as RTCPeerConnection;
+      },
+      createAudioElement: () => mockAudioEl,
+    });
+
+    host.bindSignaling();
+    client.bindSignaling();
+    await host.startBroadcast();
+    await client.joinAudio('MobilePlayer');
+    await new Promise((r) => setTimeout(r, 10));
+
+    // Trigger remote track arrival while browser blocks autoplay
+    clientPCs[0].ontrack?.({ track: audioTrack, streams: [makeMockMediaStream([audioTrack])] });
+    await new Promise((r) => setTimeout(r, 10));
+    expect(client.getSnapshot().needsPlaybackUnlock).toBe(true);
+
+    // User taps "Enable Sound" -> playback succeeds and banner clears
+    blockPlay = false;
+    await client.resumePlayback();
+    expect(client.getSnapshot().needsPlaybackUnlock).toBe(false);
+    expect(client.getSnapshot().error).toBeNull();
+
+    host.dispose();
+    client.dispose();
+  });
 });
 
