@@ -4,10 +4,12 @@ The Combatant is a full-featured **Dungeons & Dragons 3.5e** Combat Companion an
 
 It started as a single `index.html` for me as a DM to track player stats and combat turn-order. After feedback from my players wanting a quick way to track buffs, spells, and equipment, it evolved into a comprehensive D&D 3.5e companion app.
 
-Agents used:
-* Google Antigravity
+Models used:
+* Google Antigravity and IntelliJ as IDE
 * Google Gemini Flash for concepts, UI work, minor fixes, and documentation
+* Google Gemini Hydrogen for Analysis and debugging
 * Claude Sonnet 4.6 for feature implementations
+* Claude Opus for Architecture decisions, Networkimplementations and Databasework
 
 ## 📚 Documentation (Single Source of Truth)
 - [AI Agent Guide (`AGENT.md`)](AGENT.md) — Core rules, feature-to-file index, state API, and architectural invariants
