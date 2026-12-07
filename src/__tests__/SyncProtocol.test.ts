@@ -3,6 +3,7 @@ import { CombatState } from '@core/state.js';
 import { Combatant } from '@core/models/Combatant.js';
 import { applyIncomingDelta } from '../../js/network/SyncProtocol.js';
 import { SupabaseStorageAdapter } from '../services/storage/SupabaseStorageAdapter';
+import { StorageService } from '../services/storage/StorageService';
 
 describe('Table-Session Sync Hardening', () => {
   beforeEach(() => {
@@ -41,6 +42,43 @@ describe('Table-Session Sync Hardening', () => {
     expect(updated.bab.getValue()).toBe(2);
   });
 
+  it('keeps host-owned initiative, hp and conditions when a structural pc_diff triggers a recalculation', () => {
+    const hostPC = new Combatant({
+      id: 'pc-init-1',
+      name: 'Valeros',
+      type: 'p',
+      classes: [{ classType: 'fighter', level: 3 }],
+      maxHP: 30,
+      hp: 22,
+      init: 12,
+      conditions: [{ n: 'Shaken', dur: '' }],
+    });
+
+    CombatState.applyLoadedState({ combatants: [hostPC] });
+
+    // applyLoadedState re-hydrates and recalculates (init becomes 0 without rawInit),
+    // so set the host-owned values on the object that actually lives in the state
+    const inState = CombatState.getState().combatants.find((c: any) => c.id === 'pc-init-1');
+    inState.init = 12;
+    inState.hp = 22;
+    inState.conditions = [{ n: 'Shaken', dur: '' }];
+
+    applyIncomingDelta(
+      {
+        type: 'pc_diff',
+        id: 'pc-init-1',
+        diff: { classes: [{ classType: 'fighter', level: 4 }] },
+      },
+      'host'
+    );
+
+    const updated = CombatState.getState().combatants.find((c: any) => c.id === 'pc-init-1');
+    expect(updated.level).toBe(4);
+    expect(updated.init).toBe(12);
+    expect(updated.hp).toBe(22);
+    expect(updated.conditions.some((c: any) => c.n === 'Shaken')).toBe(true);
+  });
+
   it('protects local client activePC fields when receiving path-based state_diff from host', () => {
     const localPC = new Combatant({
       id: 'pc-client-1',
@@ -70,18 +108,94 @@ describe('Table-Session Sync Hardening', () => {
     expect(active.skills.concentration.ranks).toBe(7); // Local PC skills preserved
   });
 
-  it('skips cloud save scheduling when SupabaseStorageAdapter.saveState is called with localOnly: true', async () => {
-    const fromMock = vi.fn();
-    const adapter = new SupabaseStorageAdapter('user-1', {
-      client: { from: fromMock } as any,
-      activeCharacterId: 'char-1',
-      debounceMs: 10,
+  describe.each(['client', 'player'])('full-sync snapshot on a %s instance', (role) => {
+    it('keeps the local PC sheet instead of replacing it with the stale host copy', () => {
+      const localPC = new Combatant({
+        id: 'pc-local-sync',
+        name: 'Kyra',
+        type: 'p',
+        classes: [{ classType: 'cleric', level: 4 }], // freshly leveled locally
+        maxHP: 36,
+        hp: 36,
+      });
+
+      CombatState.applyLoadedState({ activePC: localPC, combatants: [localPC] });
+      CombatState.setLocalPCId('pc-local-sync');
+      // applyLoadedState re-hydrates combatants, so take the instance that lives in the state
+      const localInState = CombatState.getActivePC();
+      const s = CombatState.getState();
+      s.session = { active: true, role, roomCode: 'TABLE' };
+      s.mode = 'player';
+
+      const staleHostCopy = {
+        id: 'pc-local-sync',
+        name: 'Kyra',
+        type: 'p',
+        classes: [{ classType: 'cleric', level: 3 }], // older level on the host
+        maxHP: 28,
+        hp: 11,
+        init: 15,
+        conditions: [{ n: 'Temp-HP', dur: '', tmpVal: 5 }],
+      };
+      const otherPlayer = { id: 'pc-other', name: 'Seoni', type: 'p', maxHP: 20, hp: 20 };
+
+      CombatState.importEncounterState(
+        { meta: {}, combatants: [staleHostCopy, otherPlayer], turn: 1, round: 2, concentrations: [] },
+        true
+      );
+
+      const after = CombatState.getState();
+      const kyra = after.combatants.find((c: any) => c.id === 'pc-local-sync');
+
+      expect(kyra).toBe(localInState); // same object, not replaced
+      expect(kyra.classes[0].level).toBe(4); // local level-up survives
+      expect(kyra.maxHP).toBe(36);
+      expect(kyra.hp).toBe(11); // host-owned combat state adopted
+      expect(kyra.init).toBe(15);
+      expect(kyra.conditions.some((c: any) => c.n === 'Temp-HP')).toBe(true);
+      expect(after.combatants.some((c: any) => c.id === 'pc-other')).toBe(true);
+      expect(after.round).toBe(2);
+    });
+  });
+
+  describe('localOnly saves', () => {
+    it('forwards SaveStateOptions through StorageService to the active adapter', () => {
+      const saveState = vi.fn();
+      const adapter: any = {
+        name: 'mock',
+        saveState,
+        loadState: vi.fn(),
+        clearState: vi.fn(),
+      };
+      const service = new StorageService(adapter);
+
+      service.saveState({ combatants: [] }, { localOnly: true });
+      expect(saveState).toHaveBeenCalledWith({ combatants: [] }, { localOnly: true });
     });
 
-    const pc = new Combatant({ id: 'char-1', name: 'Merisiel', type: 'p' });
-    adapter.saveState({ combatants: [pc], meta: {} }, { localOnly: true });
+    it('SupabaseStorageAdapter writes to the cloud normally but skips the cloud with localOnly', async () => {
+      const updateChain: any = {
+        eq: vi.fn().mockReturnThis(),
+        select: vi.fn().mockReturnThis(),
+        maybeSingle: vi.fn().mockResolvedValue({ data: { updated_at: 'x' }, error: null }),
+        then: (resolve: any) => resolve({ error: null }),
+      };
+      const fromMock = vi.fn(() => ({ update: vi.fn(() => updateChain) }));
+      const adapter = new SupabaseStorageAdapter('user-1', {
+        client: { from: fromMock } as any,
+        activeCharacterId: 'char-1',
+        debounceMs: 10,
+      });
+      const pc = new Combatant({ id: 'char-1', name: 'Merisiel', type: 'p' });
+      const state = { combatants: [pc], meta: {} };
 
-    await adapter.flushPendingSaves();
-    expect(fromMock).not.toHaveBeenCalled();
+      adapter.saveState(state, { localOnly: true });
+      await adapter.flushPendingSaves();
+      expect(fromMock).not.toHaveBeenCalled();
+
+      adapter.saveState(state);
+      await adapter.flushPendingSaves();
+      expect(fromMock).toHaveBeenCalledWith('characters');
+    });
   });
 });

@@ -103,6 +103,13 @@ export class RealtimeManager {
     return this.currentRole;
   }
 
+  /**
+   * Returns the user ID this client joined the room with, or null if not connected.
+   */
+  public getCurrentUserId(): string | null {
+    return this.currentUserId;
+  }
+
   public getSenderRole(senderId: string): 'host' | 'player' | null {
     if (!senderId) return null;
     return this.presenceRoles.get(senderId) ?? null;

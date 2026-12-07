@@ -249,23 +249,19 @@ const LevelUpDialogContent: React.FC<LevelUpDialogContentProps> = ({ activePC, o
         setIsSaving(false);
         showCustomConfirm(
           'Cloud-Konflikt beim Speichern',
-          'In der Cloud existiert eine neuere Version deines Charakters. Möchtest du das Level-Up trotzdem speichern und die Cloud-Version überschreiben?',
+          'Das Level-Up ist auf diesem Gerät bereits gespeichert. In der Cloud liegt aber eine neuere Version deines Charakters.<br/><br/>Cloud-Version mit deinem lokalen Stand überschreiben?<br/><br/>Bei „Nein“ bleibt das Level-Up nur lokal, und der nächste Cloud-Sync meldet den Konflikt erneut.',
           async () => {
             setIsSaving(true);
             try {
               await storageService.forceFlushPendingSaves();
-              onClose();
             } catch (err) {
               console.error('[LevelUpDialog] Force save failed:', err);
-              setIsSaving(false);
-              onClose();
             }
+            onClose();
           },
           () => {
             onClose();
-          },
-          'Trotzdem speichern',
-          'Abbrechen'
+          }
         );
         return;
       }

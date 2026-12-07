@@ -19,6 +19,14 @@ export interface SyncStatusEvent {
 
 export type SyncStatusListener = (event: SyncStatusEvent) => void;
 
+export interface SaveStateOptions {
+  /**
+   * Persist to the local cache only and skip any cloud write.
+   * Used for state received from the network (e.g. DM diffs) that must not trigger a cloud save.
+   */
+  localOnly?: boolean;
+}
+
 export interface IStorageAdapter {
   /**
    * Unique name of the adapter (e.g. 'local', 'supabase')
@@ -28,7 +36,7 @@ export interface IStorageAdapter {
   /**
    * Saves the entire application / combat state.
    */
-  saveState(state: any): Promise<void> | void;
+  saveState(state: any, options?: SaveStateOptions): Promise<void> | void;
 
   /**
    * Loads the combat state from storage.
@@ -106,4 +114,14 @@ export interface IStorageAdapter {
    * Flushes any pending / debounced save operations immediately.
    */
   flushPendingSaves?(): Promise<void>;
+
+  /**
+   * Status of the most recent save attempt (e.g. 'conflict' after a rejected cloud write).
+   */
+  getLastStatus?(): SyncStatus;
+
+  /**
+   * Flushes pending saves and overwrites the cloud copy, ignoring optimistic-lock conflicts.
+   */
+  forceFlushPendingSaves?(stateOverride?: any): Promise<void>;
 }

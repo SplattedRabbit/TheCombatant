@@ -6,7 +6,13 @@
  */
 
 import type { User } from '@supabase/supabase-js';
-import type { IStorageAdapter, SyncStatus, SyncStatusEvent, SyncStatusListener } from './IStorageAdapter.ts';
+import type {
+  IStorageAdapter,
+  SaveStateOptions,
+  SyncStatus,
+  SyncStatusEvent,
+  SyncStatusListener,
+} from './IStorageAdapter.ts';
 import { LocalStorageAdapter } from './LocalStorageAdapter.ts';
 import { SupabaseStorageAdapter } from './SupabaseStorageAdapter.ts';
 
@@ -115,8 +121,8 @@ export class StorageService {
     return this.activeAdapter?.name || 'storage-service';
   }
 
-  public saveState(state: any): Promise<void> | void {
-    return this.activeAdapter.saveState(state);
+  public saveState(state: any, options?: SaveStateOptions): Promise<void> | void {
+    return this.activeAdapter.saveState(state, options);
   }
 
   public loadState(): Promise<any | null> | any | null {
@@ -216,17 +222,12 @@ export class StorageService {
   }
 
   public getLastSyncStatus(): SyncStatus {
-    const adapterAny = this.activeAdapter as any;
-    if (adapterAny && typeof adapterAny.getLastStatus === 'function') {
-      return adapterAny.getLastStatus();
-    }
-    return 'idle';
+    return this.activeAdapter.getLastStatus?.() ?? 'idle';
   }
 
   public async forceFlushPendingSaves(stateOverride?: any): Promise<void> {
-    const adapterAny = this.activeAdapter as any;
-    if (adapterAny && typeof adapterAny.forceFlushPendingSaves === 'function') {
-      await adapterAny.forceFlushPendingSaves(stateOverride);
+    if (typeof this.activeAdapter.forceFlushPendingSaves === 'function') {
+      await this.activeAdapter.forceFlushPendingSaves(stateOverride);
       return;
     }
     await this.flushPendingSaves();

@@ -173,55 +173,69 @@ export function resetCombat() {
 
 export function importEncounterState(loadedState, isNetworkSync = false) {
   const s = getState();
-  
-  if (s.session && s.session.role === 'client') {
-    if (isNetworkSync) {
-      let localPC = getActivePC();
-      
-      s.meta = { ...s.meta, ...(loadedState.meta || {}) };
-      s.combatants = (loadedState.combatants || []).map(c => createCombatant(c));
-      s.turn = typeof loadedState.turn === 'number' ? loadedState.turn : 0;
-      s.round = typeof loadedState.round === 'number' ? loadedState.round : 1;
-      s.concentrations = (loadedState.concentrations || []).map(c => createConcentration(c));
-      
-      if (localPC && !s.combatants.some(c => c.id === localPC.id)) {
-        s.combatants.push(localPC);
-        StateEvents.emit('pc_changed', localPC);
+  const sessionRole = s.session && s.session.role;
+  const isHostRole = sessionRole === 'host' || s.mode === 'dm';
+
+  // Network snapshot on a player instance ('client' and 'player' roles alike):
+  // adopt the host's board but NEVER replace the local PC with the host's (possibly stale) copy.
+  if (isNetworkSync && !isHostRole) {
+    const localPC = getActivePC();
+
+    s.meta = { ...s.meta, ...(loadedState.meta || {}) };
+    s.combatants = (loadedState.combatants || []).map(c => {
+      if (localPC && c.id === localPC.id) {
+        // Keep the local sheet, take over only host-owned combat state
+        if (c.hp !== undefined) localPC.hp = c.hp;
+        if (c.conditions !== undefined) localPC.conditions = c.conditions;
+        if (c.activeBuffs !== undefined) localPC.activeBuffs = c.activeBuffs;
+        if (c.init !== undefined) localPC.init = c.init;
+        return localPC;
       }
-      triggerSync();
-    } else {
-      let importedPC = null;
-      const currentPC = getActivePC();
-      if (currentPC && Array.isArray(loadedState.combatants)) {
-        importedPC = loadedState.combatants.find(c => c.id === currentPC.id);
-      }
-      if (!importedPC) {
-        importedPC = (loadedState.combatants || []).find(c => c.type === 'p');
-      }
-      if (importedPC) {
-        if (currentPC) {
-          const currentId = currentPC.id;
-          
-          Object.keys(currentPC).forEach(key => {
-            if (key !== 'id') {
-              delete currentPC[key];
-            }
-          });
-          
-          const newPC = createCombatant(importedPC);
-          Object.assign(currentPC, newPC);
-          currentPC.id = currentId;
-          
-          if (typeof currentPC.rebuildStatModifiers === 'function') {
-            currentPC.rebuildStatModifiers(getState().combatants);
-          }
-          
-          recalculatePCStats(currentPC);
-          saveToStorage();
-          StateEvents.emit('pc_changed', currentPC, { forceFullSync: true });
-          StateEvents.emit('state_changed', s);
+      return createCombatant(c);
+    });
+    s.turn = typeof loadedState.turn === 'number' ? loadedState.turn : 0;
+    s.round = typeof loadedState.round === 'number' ? loadedState.round : 1;
+    s.concentrations = (loadedState.concentrations || []).map(c => createConcentration(c));
+
+    if (localPC && !s.combatants.some(c => c.id === localPC.id)) {
+      s.combatants.push(localPC);
+    }
+    if (localPC) {
+      StateEvents.emit('pc_changed', localPC);
+    }
+    // Snapshots from the host must not trigger a cloud write of the player's character
+    saveToStorage({ localOnly: true });
+    StateEvents.emit('state_changed', s);
+  } else if (sessionRole === 'client') {
+    let importedPC = null;
+    const currentPC = getActivePC();
+    if (currentPC && Array.isArray(loadedState.combatants)) {
+      importedPC = loadedState.combatants.find(c => c.id === currentPC.id);
+    }
+    if (!importedPC) {
+      importedPC = (loadedState.combatants || []).find(c => c.type === 'p');
+    }
+    if (importedPC && currentPC) {
+      const currentId = currentPC.id;
+
+      Object.keys(currentPC).forEach(key => {
+        if (key !== 'id') {
+          delete currentPC[key];
         }
+      });
+
+      const newPC = createCombatant(importedPC);
+      Object.assign(currentPC, newPC);
+      currentPC.id = currentId;
+
+      if (typeof currentPC.rebuildStatModifiers === 'function') {
+        currentPC.rebuildStatModifiers(getState().combatants);
       }
+
+      recalculatePCStats(currentPC);
+      saveToStorage();
+      StateEvents.emit('pc_changed', currentPC, { forceFullSync: true });
+      StateEvents.emit('state_changed', s);
     }
   } else {
     s.meta = { ...s.meta, ...(loadedState.meta || {}) };

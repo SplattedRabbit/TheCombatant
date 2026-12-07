@@ -397,7 +397,11 @@ export function applyIncomingDelta(packet, role, senderMeta = null) {
           structuralKeys.some(sk => k === sk || k.startsWith(`${sk}.`))
         );
         if (needsRecalc) {
+          // recalculatePCStats re-derives init and clamps resources: keep the values the
+          // diff just delivered / the host owns (same contract as EncounterManager.mergeIncomingPC)
+          const { hp, conditions, activeBuffs, init, rawInit } = c;
           recalculatePCStats(c);
+          Object.assign(c, { hp, conditions, activeBuffs, init, rawInit });
         } else if (typeof c.rebuildStatModifiers === 'function') {
           c.rebuildStatModifiers(s.combatants);
         }

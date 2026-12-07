@@ -1,7 +1,7 @@
-const CACHE_NAME = 'dnd-combatsheet-v6.9.3-cache-v121';
+const CACHE_NAME = 'dnd-combatsheet-v6.9.3-cache-v122';
 const ASSETS = [
   './dist/assets/app-core-B0_r4yT4.css',
-  './dist/assets/app-core-D6XECMmd.js',
+  './dist/assets/app-core-B5wg53J2.js',
   './dist/assets/BaseDialogs-CSX-YbYS.js',
   './dist/assets/data-registry-Bj-DNzoz.js',
   './dist/assets/icon-192-BiJXAwPn.png',
@@ -10,7 +10,7 @@ const ASSETS = [
   './dist/assets/spells-cs-C9x94uSq.json',
   './dist/assets/spells-phb-DlBRavJV.json',
   './dist/assets/spells-phb2-DEgYqvu4.json',
-  './dist/assets/state-core-BmhK9mul.js',
+  './dist/assets/state-core-CM4aHm4z.js',
   './dist/assets/supabase-vendor-Bgbv4dxz.js',
   './dist/assets/vendor-BdF5DPra.js',
   './dist/data/spells-ca.json',

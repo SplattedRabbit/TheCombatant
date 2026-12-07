@@ -7,7 +7,13 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { supabase as defaultSupabaseClient } from '../supabase/supabaseClient.ts';
-import type { IStorageAdapter, SyncStatus, SyncStatusEvent, SyncStatusListener } from './IStorageAdapter.ts';
+import type {
+  IStorageAdapter,
+  SaveStateOptions,
+  SyncStatus,
+  SyncStatusEvent,
+  SyncStatusListener,
+} from './IStorageAdapter.ts';
 import type { CharacterSummary } from '../../types/character.ts';
 import type { CampaignSummary } from '../../types/campaign.ts';
 import { generateUUID } from '../../utils/uuid.ts';
@@ -164,7 +170,7 @@ export class SupabaseStorageAdapter implements IStorageAdapter {
     }
   }
 
-  saveState(state: any, options?: { localOnly?: boolean }): void {
+  saveState(state: any, options?: SaveStateOptions): void {
     // 1. Local-First: Immediate synchronous backup to local cache (isolated for player mode)
     const isDmSession = state?.session?.role === 'host' || state?.mode === 'dm';
     if (!isDmSession && Array.isArray(state?.combatants) && state.combatants.length > 1) {

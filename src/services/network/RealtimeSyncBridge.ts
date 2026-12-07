@@ -115,7 +115,7 @@ export function initRealtimeSyncBridge(): void {
     const state = getState();
     if (!isHostSession(state)) {
       const targetUserId = envelope?.payload?.targetUserId;
-      const myUserId = (realtimeManager as any).currentUserId;
+      const myUserId = realtimeManager.getCurrentUserId();
       if (!targetUserId || targetUserId === myUserId) {
         logger.log('[RealtimeSyncBridge] Host requested PC sync, broadcasting active character...');
         broadcastActivePC();
@@ -123,32 +123,36 @@ export function initRealtimeSyncBridge(): void {
     }
   });
 
-  // 4b. Host responds to full_sync_request with full encounter snapshot
-  realtimeManager.onEvent('full_sync_request', () => {
+  // 4b. Host responds to full_sync_request with a full encounter snapshot for the requesting player only
+  realtimeManager.onEvent('full_sync_request', (envelope) => {
     const state = getState();
     if (isHostSession(state)) {
       realtimeManager.broadcastEvent('full_sync_response', {
         state: buildEncounterSnapshot(state),
+        targetUserId: envelope?.payload?.targetUserId ?? envelope?.senderId ?? null,
       });
     }
   });
 
-  // 4c. Client receives full_sync_response from host
+  // 4c. Client applies full_sync_response only if it was addressed to this client
   realtimeManager.onEvent('full_sync_response', (envelope) => {
     const state = getState();
-    if (!isHostSession(state) && envelope?.payload?.state) {
-      applyIncomingDelta(
-        { type: 'full_sync_response', state: envelope.payload.state },
-        'client',
-        {
-          senderId: envelope.senderId,
-          senderRole: realtimeManager.getSenderRole(envelope.senderId),
-          hasPresenceHost: realtimeManager.hasPresenceHost(),
-        }
-      );
-      StateEvents.emit('pc_changed', getActivePC());
-      StateEvents.emit('state_changed', getState());
-    }
+    if (isHostSession(state) || !envelope?.payload?.state) return;
+
+    const targetUserId = envelope.payload.targetUserId;
+    if (targetUserId && targetUserId !== realtimeManager.getCurrentUserId()) return;
+
+    applyIncomingDelta(
+      { type: 'full_sync_response', state: envelope.payload.state },
+      'client',
+      {
+        senderId: envelope.senderId,
+        senderRole: realtimeManager.getSenderRole(envelope.senderId),
+        hasPresenceHost: realtimeManager.hasPresenceHost(),
+      }
+    );
+    StateEvents.emit('pc_changed', getActivePC());
+    StateEvents.emit('state_changed', getState());
   });
 
   // 5. Presence change: bidirectional presence handshake
@@ -183,7 +187,7 @@ export function initRealtimeSyncBridge(): void {
       if (hasHost && !previousHostPresent) {
         broadcastActivePC();
         realtimeManager.broadcastEvent('full_sync_request', {
-          targetUserId: (realtimeManager as any).currentUserId,
+          targetUserId: realtimeManager.getCurrentUserId(),
         });
       }
       previousHostPresent = hasHost;
