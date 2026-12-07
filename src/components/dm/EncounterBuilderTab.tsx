@@ -208,7 +208,7 @@ export const EncounterBuilderTab: React.FC<EncounterBuilderTabProps> = ({
               ))}
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', maxHeight: '300px', overflowY: 'auto' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', maxHeight: '380px', overflowY: 'auto' }}>
               {filteredPresets.map((m) => (
                 <div
                   key={m.id}
@@ -246,72 +246,12 @@ export const EncounterBuilderTab: React.FC<EncounterBuilderTabProps> = ({
                 </div>
               ))}
             </div>
-
-            {/* Custom Enemy Quick Add */}
-            <div style={{ borderTop: '1px solid var(--pb)', paddingTop: '6px', marginTop: '2px' }}>
-              <div style={{ fontSize: '8.5px', fontWeight: 'bold', color: 'var(--inkm)', marginBottom: '4px' }}>
-                + Custom Enemy / Non-SRD Monster
-              </div>
-              <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap', alignItems: 'center' }}>
-                <input
-                  type="text"
-                  className="cinput"
-                  placeholder="Name (e.g. Mind Flayer)"
-                  value={customName}
-                  onChange={(e) => setCustomName(e.target.value)}
-                  style={{ flex: 1, minWidth: '110px', height: '19px', fontSize: '9px', padding: '0 4px' }}
-                />
-                <input
-                  type="text"
-                  className="cinput"
-                  placeholder="CR"
-                  value={customCR}
-                  onChange={(e) => setCustomCR(e.target.value)}
-                  title="Challenge Rating (e.g. 8 or 1/2)"
-                  style={{ width: '34px', height: '19px', fontSize: '9px', textAlign: 'center' }}
-                />
-                <input
-                  type="number"
-                  className="cinput"
-                  placeholder="HP"
-                  value={customHP}
-                  onChange={(e) => setCustomHP(e.target.value)}
-                  title="Hit Points"
-                  style={{ width: '40px', height: '19px', fontSize: '9px', textAlign: 'center' }}
-                />
-                <input
-                  type="number"
-                  className="cinput"
-                  placeholder="AC"
-                  value={customAC}
-                  onChange={(e) => setCustomAC(e.target.value)}
-                  title="Armor Class"
-                  style={{ width: '36px', height: '19px', fontSize: '9px', textAlign: 'center' }}
-                />
-                <input
-                  type="number"
-                  className="cinput"
-                  placeholder="Init"
-                  value={customInit}
-                  onChange={(e) => setCustomInit(e.target.value)}
-                  title="Initiative Modifier"
-                  style={{ width: '34px', height: '19px', fontSize: '9px', textAlign: 'center' }}
-                />
-                <button
-                  type="button"
-                  className="btn"
-                  onClick={handleAddCustomToRoster}
-                  style={{ fontSize: '8.5px', padding: '2px 7px', height: '19px' }}
-                >
-                  + Custom
-                </button>
-              </div>
-            </div>
           </div>
         </div>
       </div>
 
-      {/* Right Column: Encounter Summary & Roster */}
+      {/* Right Column: Encounter Summary & Custom Monster */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
       <div className="panel">
         <div className="phdr" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <h2>⚖️ Encounter Summary</h2>
@@ -418,6 +358,81 @@ export const EncounterBuilderTab: React.FC<EncounterBuilderTabProps> = ({
             ⚔️ Add {summary.totalMonsters} {summary.totalMonsters === 1 ? 'Enemy' : 'Enemies'} to Combat
           </button>
         </div>
+      </div>
+
+      {/* Custom Enemy / Non-SRD Monster */}
+      <div className="panel">
+        <div className="phdr">
+          <h2>➕ Custom Enemy / Non-SRD Monster</h2>
+        </div>
+        <div className="pbody" style={{ padding: '8px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 48px 54px 48px 50px auto', gap: '6px', alignItems: 'end' }}>
+            <label style={{ display: 'flex', flexDirection: 'column', gap: '2px', fontSize: '8px', color: 'var(--inkm)', fontWeight: 'bold', textAlign: 'left' }}>
+              <span>Name</span>
+              <input
+                type="text"
+                className="cinput"
+                placeholder="e.g. Mind Flayer"
+                value={customName}
+                onChange={(e) => setCustomName(e.target.value)}
+                style={{ width: '100%', height: '20px', fontSize: '9.5px', padding: '0 5px', boxSizing: 'border-box' }}
+              />
+            </label>
+            <label style={{ display: 'flex', flexDirection: 'column', gap: '2px', fontSize: '8px', color: 'var(--inkm)', fontWeight: 'bold', textAlign: 'center' }}>
+              <span>CR</span>
+              <input
+                type="text"
+                className="cinput"
+                value={customCR}
+                onChange={(e) => setCustomCR(e.target.value)}
+                title="Challenge Rating (e.g. 8 or 1/2)"
+                style={{ width: '100%', height: '20px', fontSize: '9.5px', textAlign: 'center', boxSizing: 'border-box' }}
+              />
+            </label>
+            <label style={{ display: 'flex', flexDirection: 'column', gap: '2px', fontSize: '8px', color: 'var(--inkm)', fontWeight: 'bold', textAlign: 'center' }}>
+              <span>HP</span>
+              <input
+                type="number"
+                className="cinput"
+                value={customHP}
+                onChange={(e) => setCustomHP(e.target.value)}
+                title="Hit Points"
+                style={{ width: '100%', height: '20px', fontSize: '9.5px', textAlign: 'center', boxSizing: 'border-box' }}
+              />
+            </label>
+            <label style={{ display: 'flex', flexDirection: 'column', gap: '2px', fontSize: '8px', color: 'var(--inkm)', fontWeight: 'bold', textAlign: 'center' }}>
+              <span>AC</span>
+              <input
+                type="number"
+                className="cinput"
+                value={customAC}
+                onChange={(e) => setCustomAC(e.target.value)}
+                title="Armor Class"
+                style={{ width: '100%', height: '20px', fontSize: '9.5px', textAlign: 'center', boxSizing: 'border-box' }}
+              />
+            </label>
+            <label style={{ display: 'flex', flexDirection: 'column', gap: '2px', fontSize: '8px', color: 'var(--inkm)', fontWeight: 'bold', textAlign: 'center' }}>
+              <span>Init</span>
+              <input
+                type="number"
+                className="cinput"
+                value={customInit}
+                onChange={(e) => setCustomInit(e.target.value)}
+                title="Initiative Modifier"
+                style={{ width: '100%', height: '20px', fontSize: '9.5px', textAlign: 'center', boxSizing: 'border-box' }}
+              />
+            </label>
+            <button
+              type="button"
+              className="btn btn-p"
+              onClick={handleAddCustomToRoster}
+              style={{ fontSize: '9px', padding: '0 10px', height: '20px', whiteSpace: 'nowrap' }}
+            >
+              + Add
+            </button>
+          </div>
+        </div>
+      </div>
       </div>
     </div>
   );
