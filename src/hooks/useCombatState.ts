@@ -86,6 +86,7 @@ type RawState = {
   session?: any;
   mode?: string;
   concentrations?: any[];
+  combatLog?: any[];
 };
 
 function createSnapshot(raw: unknown): CombatStateSnapshot {
@@ -123,6 +124,7 @@ function createSnapshot(raw: unknown): CombatStateSnapshot {
     },
     mode: r.mode || (role === 'host' ? 'dm' : role),
     concentrations: Array.isArray(r.concentrations) ? [...r.concentrations] : [],
+    combatLog: Array.isArray(r.combatLog) ? [...r.combatLog] : [],
   };
 }
 
@@ -145,6 +147,7 @@ const EMPTY_SNAPSHOT: CombatStateSnapshot = {
   },
   session: { active: false, role: 'choice', roomCode: '' },
   concentrations: [],
+  combatLog: [],
 };
 
 interface CachedBridgeStore {

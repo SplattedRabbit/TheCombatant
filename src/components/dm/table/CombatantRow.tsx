@@ -101,7 +101,7 @@ export const CombatantRow: React.FC<CombatantRowProps> = ({ c, combatantsList })
   let buffBadges = null;
   if (Array.isArray(c.activeBuffs) && c.activeBuffs.length > 0) {
     buffBadges = c.activeBuffs.map(b => {
-      const auraPrefix = b.sharedWith ? '✦ ' : '';
+      const auraPrefix = (b.sharedWithAllies || (Array.isArray(b.sharedWith) && b.sharedWith.length > 0)) ? '✦ ' : '';
       return (
         <span key={b.id} className="dm-effect-badge badge-buff">
           {auraPrefix}{b.name}{' '}
@@ -207,8 +207,34 @@ export const CombatantRow: React.FC<CombatantRowProps> = ({ c, combatantsList })
     }
   }
 
+  // Incoming party/shared aura badges from allies
+  const isAllyRecipient = c.type === 'p' || c.id.endsWith('-companion') || c.id.endsWith('-familiar');
+  const incomingAuraBadges: React.ReactNode[] = [];
+  if (Array.isArray(combatantsList)) {
+    combatantsList.forEach((other: any) => {
+      if (!other || other.id === c.id || !Array.isArray(other.activeBuffs)) return;
+      other.activeBuffs.forEach((b: any) => {
+        const targetsMe =
+          (Array.isArray(b.sharedWith) && b.sharedWith.includes(c.id)) ||
+          (b.sharedWithAllies === true && isAllyRecipient && other.type === 'p');
+        if (targetsMe) {
+          incomingAuraBadges.push(
+            <span
+              key={`aura-${other.id}-${b.id}`}
+              className="dm-effect-badge badge-buff"
+              style={{ opacity: 0.85, borderStyle: 'dashed' }}
+              title={`Active Aura from ${other.name}`}
+            >
+              ✦ {b.name} ({other.name})
+            </span>
+          );
+        }
+      });
+    });
+  }
+
   const isCompanionOrFamiliar = c.id.endsWith('-companion') || c.id.endsWith('-familiar');
-  const hasEffects = shapeBadge || buffBadges;
+  const hasEffects = shapeBadge || buffBadges || incomingAuraBadges.length > 0;
 
   // Damage & Healing actions
   const handleApplyDamage = () => {
@@ -367,6 +393,7 @@ export const CombatantRow: React.FC<CombatantRowProps> = ({ c, combatantsList })
         <div className="crow-effects-row">
           {shapeBadge}
           {buffBadges}
+          {incomingAuraBadges}
         </div>
       )}
     </div>

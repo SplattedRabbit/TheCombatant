@@ -264,7 +264,8 @@ export interface ActiveBuff {
   effects: Array<{ target: string; value: number; type: string; source?: string }>;
   durationRemainingRounds?: number;
   isSuppressed?: boolean;
-  sharedWith?: string;
+  sharedWith?: string[];
+  sharedWithAllies?: boolean;
 }
 
 // ---------------------------------------------------------------------------
@@ -414,11 +415,20 @@ export interface SessionInfo {
 // Globaler State-Snapshot (was der useCombatState Hook bereitstellt)
 // ---------------------------------------------------------------------------
 
+export interface CombatLogEntry {
+  id: string;
+  round: number;
+  text: string;
+  category?: string;
+  ts?: number;
+}
+
 export interface CombatStateSnapshot {
   combatants: Combatant[];
   meta: EncounterMeta;
   session: SessionInfo;
   concentrations?: any[];
+  combatLog?: CombatLogEntry[];
   mode?: string;
 }
 

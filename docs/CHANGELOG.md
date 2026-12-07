@@ -5,7 +5,16 @@ The project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
-### Fixed (2026-12-07 — Level-Up, Temp-HP, Spells & Table-Sync)
+## [7.0.0] - 2026-12-07
+
+### Added (Party Auras & Combat Event Log)
+- **Party Auras (`sharedWithAllies`) & Live DM-Screen Aura Badges:**
+  - Added `sharedWithAllies` support across `SpellModifierApplier.js`, `AttackContext.js`, `CastSuccessDialog.tsx` (`✦ Party Aura (All allies at table)`), and `src/types/combat.ts` without range restrictions.
+  - Added incoming aura badges (`✦ <Buff> (<Caster>)`) to `CombatantRow.tsx` and closed Host/Client aura sync gaps in `EncounterManager.js` and `SyncProtocol.js` (`rebuildStatModifiers` for all allies + `pc_changed` emit).
+- **Combat Event Log (`DMToolbox.tsx`):**
+  - Integrated a `🔮 Tracker | 📜 Event Log` tab switcher into the DM side panel (`state.combatLog`, capped at 50 entries) logging round/turn transitions, damage, healing, Temp-HP absorption, conditions, and incoming party buffs/auras.
+
+### Fixed (Level-Up, Temp-HP, Spells & Table-Sync)
 - **Level-Up Persistence, Ability Increases & Multiclass Skills (`aca0584`):**
   - Added `levelIncreases` and `characterId` to `Combatant` constructor and `toJSON()`, and applied `levelIncreases` via `applyLevelIncreases()` in `CombatantModifiers.js` (suppressing physical increases during Wildshape).
   - Frozen `initialDraft` on `LevelUpDialog` open, normalized `feats` as arrays across `LevelUpDialog` / `Step4Review` / `levelUpSaveHelper`, and used `prevClasses` for legacy `curSpent` skill cost fallbacks during multiclassing.

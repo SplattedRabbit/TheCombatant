@@ -328,6 +328,7 @@ export const DMScreen: React.FC<DMScreenProps> = ({ state }) => {
               <DMToolbox 
                 concentrations={state.concentrations || []} 
                 combatants={state.combatants}
+                combatLog={state.combatLog || []}
               />
             </div>
           </div>

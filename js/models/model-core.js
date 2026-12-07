@@ -31,6 +31,7 @@ const createInitialState = () => {
     activeId: null,
     combatants: [],
     concentrations: [],
+    combatLog: [],
     history: [],
     meta: {
       round: 1,

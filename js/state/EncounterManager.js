@@ -19,6 +19,28 @@ export { addConcentration, removeConcentration, updateConcentrationField } from 
 export { toggleCondition, setConditionDuration, tickConditionTimers, applyDamage, applyTempHP } from './ConditionManager.js';
 export { loadSampleData } from './EncounterSamples.js';
 
+export function appendCombatLog(text, category = 'info') {
+  if (!text) return;
+  const s = getState();
+  if (!Array.isArray(s.combatLog)) s.combatLog = [];
+  s.combatLog.unshift({
+    id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+    round: s.round || 1,
+    text,
+    category,
+    ts: Date.now(),
+  });
+  if (s.combatLog.length > 50) {
+    s.combatLog = s.combatLog.slice(0, 50);
+  }
+}
+
+export function clearCombatLog() {
+  const s = getState();
+  s.combatLog = [];
+  triggerSync();
+}
+
 export function triggerSync(mutatedCombatant) {
   saveToStorage();
   
@@ -142,6 +164,11 @@ export function nextTurn() {
     (s.concentrations || []).forEach(c => {
       if (c.dur > 0) c.dur--;
     });
+    appendCombatLog(`Round ${s.round} started`, 'round');
+  }
+  const active = s.combatants[s.turn];
+  if (active) {
+    appendCombatLog(`Turn: ${active.name}`, 'turn');
   }
   triggerSync();
 }
@@ -161,6 +188,7 @@ export function nextRound() {
   (s.concentrations || []).forEach(c => {
     if (c.dur > 0) c.dur--;
   });
+  appendCombatLog(`Round ${s.round} started`, 'round');
   triggerSync();
 }
 
@@ -311,6 +339,13 @@ export function mergeIncomingPC(pcData) {
       fam.hp = Math.min(maxHP, incoming.familiarHP);
     }
   }
+
+  // Rebuild modifiers on all combatants so shared/party auras from this PC immediately update allies
+  s.combatants.forEach(comb => {
+    if (comb !== createdPC && typeof comb.rebuildStatModifiers === 'function') {
+      comb.rebuildStatModifiers(s.combatants);
+    }
+  });
 
   sortCombatants();
   saveToStorage();

@@ -63,6 +63,7 @@ export const CastSuccessDialog: React.FC<CastSuccessDialogProps> = ({
 
   const [casterLevel, setCasterLevel] = useState<number>(defaultCL);
   const [selectedTargets, setSelectedTargets] = useState<string[]>([pc.id]);
+  const [shareWithAllies, setShareWithAllies] = useState<boolean>(false);
 
   const handleTargetToggle = (tId: string) => {
     setSelectedTargets(prev =>
@@ -113,7 +114,8 @@ export const CastSuccessDialog: React.FC<CastSuccessDialogProps> = ({
           durationMaxRounds: rounds,
           durationRemainingRounds: rounds,
           effects: resolvedEffects,
-          sharedWith: selectedTargets
+          sharedWith: selectedTargets,
+          sharedWithAllies: shareWithAllies,
         });
       });
 
@@ -123,8 +125,8 @@ export const CastSuccessDialog: React.FC<CastSuccessDialogProps> = ({
       onClose();
     };
 
-    // Stacking conflict check on caster (if Self is selected)
-    const isSelfTarget = selectedTargets.includes(pc.id);
+    // Stacking conflict check on caster (if Self is selected or Party Aura is active)
+    const isSelfTarget = shareWithAllies || selectedTargets.includes(pc.id);
     const conflict = isSelfTarget ? checkBuffConflict(pc, spellKey, resolvedEffects) : { status: 'ok' };
 
     if (conflict.status === 'suppressed') {
@@ -221,6 +223,30 @@ export const CastSuccessDialog: React.FC<CastSuccessDialogProps> = ({
 
         <div style={{ marginBottom: '12px', color: 'var(--ink)' }}>
           <strong style={{ fontSize: '9px', color: 'var(--red)', fontFamily: 'var(--font-title)', display: 'block', marginBottom: '4px' }}>Targets for Buff / Aura:</strong>
+          <label
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              fontSize: '9px',
+              cursor: 'pointer',
+              color: 'var(--red)',
+              fontWeight: 'bold',
+              marginBottom: '5px',
+              padding: '3px 5px',
+              borderRadius: '2px',
+              background: shareWithAllies ? 'rgba(200, 169, 110, 0.22)' : 'rgba(200, 169, 110, 0.08)',
+              border: '0.5px solid var(--pb)',
+            }}
+          >
+            <input
+              type="checkbox"
+              checked={shareWithAllies}
+              onChange={(e) => setShareWithAllies(e.target.checked)}
+              style={{ margin: 0 }}
+            />
+            <span>✦ Party Aura (All allies at table)</span>
+          </label>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', maxHeight: '120px', overflowY: 'auto', padding: '4px', border: '0.5px solid rgba(200, 169, 110, 0.2)', background: 'rgba(0,0,0,0.01)', borderRadius: '2px' }}>
             <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '9px', cursor: 'pointer', color: 'var(--ink)' }}>
               <input

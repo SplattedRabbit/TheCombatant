@@ -8,7 +8,7 @@
  */
 
 import { getState, StateEvents } from './state-core.js';
-import { triggerSync } from './EncounterManager.js';
+import { triggerSync, appendCombatLog } from './EncounterManager.js';
 
 export function toggleCondition(id, condName) {
   const s = getState();
@@ -20,6 +20,7 @@ export function toggleCondition(id, condName) {
   if (condName === 'Temp-HP') {
     if (idx >= 0) {
       c.conditions.splice(idx, 1);
+      appendCombatLog(`${c.name}: -Temp-HP`, 'condition');
       triggerSync(c);
     }
     return;
@@ -27,8 +28,10 @@ export function toggleCondition(id, condName) {
 
   if (idx >= 0) {
     c.conditions.splice(idx, 1);
+    appendCombatLog(`${c.name}: -${condName}`, 'condition');
   } else {
     c.conditions.push({ n: condName, dur: '' });
+    appendCombatLog(`${c.name}: +${condName}`, 'condition');
   }
   triggerSync(c);
 }
@@ -97,6 +100,7 @@ export function applyDamage(id, val, isHeal, isMagical = true) {
       finalHeal = Math.floor(val / 2);
     }
     c.hp = Math.min(c.maxHP, c.hp + finalHeal);
+    appendCombatLog(`${c.name}: +${finalHeal} HP healed`, 'heal');
   } else {
     const tmpCond = c.conditions.find(x => x.n === 'Temp-HP');
     if (tmpCond) {
@@ -111,8 +115,13 @@ export function applyDamage(id, val, isHeal, isMagical = true) {
       if (remaining > 0) {
         c.hp = Math.max(-99, c.hp - remaining);
       }
+      appendCombatLog(
+        `${c.name}: -${val} HP${absorbed > 0 ? ` (${absorbed} Temp absorbed)` : ''}`,
+        'damage'
+      );
     } else {
       c.hp = Math.max(-99, c.hp - val);
+      appendCombatLog(`${c.name}: -${val} HP`, 'damage');
     }
   }
 
@@ -140,5 +149,6 @@ export function applyTempHP(id, val) {
   } else {
     c.conditions.push({ n: 'Temp-HP', dur: '', tmpVal: val });
   }
+  appendCombatLog(`${c.name}: +${val} Temp-HP`, 'buff');
   triggerSync(c);
 }

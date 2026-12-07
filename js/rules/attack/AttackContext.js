@@ -19,7 +19,7 @@ function resolveAtkDmgBuffs(pc, target, allCombatants) {
   if (Array.isArray(pc.activeBuffs)) {
     pc.activeBuffs.forEach(buff => {
       // Skip if it's a local shared buff but the caster did not target themselves
-      if (!buff.isRemote && buff.sharedWith && Array.isArray(buff.sharedWith)) {
+      if (!buff.isRemote && !buff.sharedWithAllies && buff.sharedWith && Array.isArray(buff.sharedWith)) {
         if (!buff.sharedWith.includes(pc.id)) {
           return;
         }
@@ -55,12 +55,16 @@ function resolveAtkDmgBuffs(pc, target, allCombatants) {
   }
 
   // 2. Geteilte/remote Buffs von Verbündeten
+  const isAllyRecipient = pc.type === 'p' || pc.id?.endsWith('-companion') || pc.id?.endsWith('-familiar');
   if (Array.isArray(allCombatants)) {
     allCombatants.forEach(other => {
       if (other.id === pc.id) return;
       if (Array.isArray(other.activeBuffs)) {
         other.activeBuffs.forEach(buff => {
-          if (buff.sharedWith && Array.isArray(buff.sharedWith) && buff.sharedWith.includes(pc.id)) {
+          const targetsMe =
+            (buff.sharedWith && Array.isArray(buff.sharedWith) && buff.sharedWith.includes(pc.id)) ||
+            (buff.sharedWithAllies === true && isAllyRecipient && other.type === 'p');
+          if (targetsMe) {
             const remoteSource = (buff.name || 'Ally Buff') + ` (${other.name || 'Ally'})`;
 
             if (Array.isArray(buff.effects)) {
@@ -138,7 +142,7 @@ export function buildContext(pc, weapon, options = {}, allCombatants = []) {
     if (Array.isArray(pc.activeBuffs)) {
       const active = pc.activeBuffs.some(b => {
         if (b.spellKey !== spellKey) return false;
-        if (!b.isRemote && b.sharedWith && Array.isArray(b.sharedWith)) {
+        if (!b.isRemote && !b.sharedWithAllies && b.sharedWith && Array.isArray(b.sharedWith)) {
           return b.sharedWith.includes(pc.id);
         }
         return true;
@@ -152,7 +156,10 @@ export function buildContext(pc, weapon, options = {}, allCombatants = []) {
         if (other.id === pc.id) return false;
         return Array.isArray(other.activeBuffs) && other.activeBuffs.some(b => {
           if (b.spellKey !== spellKey) return false;
-          return b.sharedWith && Array.isArray(b.sharedWith) && b.sharedWith.includes(pc.id);
+          return (
+            (b.sharedWith && Array.isArray(b.sharedWith) && b.sharedWith.includes(pc.id)) ||
+            (b.sharedWithAllies === true && isAllyRecipient && other.type === 'p')
+          );
         });
       });
     }

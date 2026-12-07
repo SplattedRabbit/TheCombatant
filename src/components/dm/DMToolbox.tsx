@@ -11,7 +11,7 @@ import React, { useState } from 'react';
 import { CombatState } from '@core/state.js';
 import { realtimeManager } from '../../services/network/RealtimeManager.ts';
 import { showCustomAlert } from '@core/ui/components/dialogs.js';
-import type { Combatant } from '../../types/combat';
+import type { Combatant, CombatLogEntry } from '../../types/combat';
 
 interface ConcentrationSpell {
   id: string;
@@ -23,9 +23,11 @@ interface ConcentrationSpell {
 interface DMToolboxProps {
   concentrations: ConcentrationSpell[];
   combatants: Combatant[];
+  combatLog?: CombatLogEntry[];
 }
 
-export const DMToolbox: React.FC<DMToolboxProps> = ({ concentrations, combatants }) => {
+export const DMToolbox: React.FC<DMToolboxProps> = ({ concentrations, combatants, combatLog = [] }) => {
+  const [trackerTab, setTrackerTab] = useState<'tracker' | 'log'>('tracker');
   // Concentration inputs
   const [cWho, setCWho] = useState('');
   const [cSpell, setCSpell] = useState('');
@@ -90,25 +92,127 @@ export const DMToolbox: React.FC<DMToolboxProps> = ({ concentrations, combatants
   return (
     <div className="dm-side-col" style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
       
-      {/* 1. Concentration Spells Panel */}
+      {/* 1. Concentration Spells & Combat Event Log Panel */}
       <div className="panel">
-        <div className="phdr"><h2>🔮 Concentration Spells</h2></div>
-        <div className="pbody" style={{ padding: '4px 5px' }}>
-          <div style={{
-            display: 'grid',
-            gridTemplateColumns: '58px 1fr 26px 18px',
-            gap: '2px',
-            fontFamily: 'var(--font-title)',
-            fontSize: '7.5px',
-            color: 'var(--inkl)',
-            padding: '1px 0 3px',
-            letterSpacing: '0.3px'
-          }}>
-            <span>Caster</span>
-            <span>Spell</span>
-            <span>Rounds</span>
-            <span>✕</span>
+        <div
+          className="phdr"
+          style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '4px', paddingRight: '6px' }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+            <button
+              type="button"
+              onClick={() => setTrackerTab('tracker')}
+              style={{
+                background: trackerTab === 'tracker' ? 'rgba(139, 26, 26, 0.14)' : 'transparent',
+                border: trackerTab === 'tracker' ? '0.5px solid var(--red)' : '0.5px solid transparent',
+                borderRadius: '2px',
+                color: trackerTab === 'tracker' ? 'var(--red)' : 'var(--inkm)',
+                fontFamily: 'var(--font-title)',
+                fontSize: '8.5px',
+                fontWeight: 'bold',
+                padding: '1px 5px',
+                cursor: 'pointer',
+              }}
+            >
+              🔮 Tracker ({concentrations.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setTrackerTab('log')}
+              style={{
+                background: trackerTab === 'log' ? 'rgba(139, 26, 26, 0.14)' : 'transparent',
+                border: trackerTab === 'log' ? '0.5px solid var(--red)' : '0.5px solid transparent',
+                borderRadius: '2px',
+                color: trackerTab === 'log' ? 'var(--red)' : 'var(--inkm)',
+                fontFamily: 'var(--font-title)',
+                fontSize: '8.5px',
+                fontWeight: 'bold',
+                padding: '1px 5px',
+                cursor: 'pointer',
+              }}
+            >
+              📜 Event Log ({combatLog.length})
+            </button>
           </div>
+          {trackerTab === 'log' && combatLog.length > 0 && (
+            <button
+              type="button"
+              onClick={() => CombatState.clearCombatLog()}
+              className="xbtn xbtn-del no-print"
+              style={{ fontSize: '7.5px', padding: '0 4px', height: '14px' }}
+              title="Clear Combat Event Log"
+            >
+              Clear
+            </button>
+          )}
+        </div>
+        <div className="pbody" style={{ padding: '4px 5px' }}>
+          {trackerTab === 'log' ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', maxHeight: '190px', overflowY: 'auto' }}>
+              {combatLog.length === 0 ? (
+                <div className="empty-msg" style={{ padding: '8px 0', fontSize: '8.5px', fontStyle: 'italic', color: 'var(--inkl)', textAlign: 'center' }}>
+                  No combat events yet
+                </div>
+              ) : (
+                combatLog.map((entry) => {
+                  const badgeColor =
+                    entry.category === 'damage'
+                      ? '#a93226'
+                      : entry.category === 'heal'
+                      ? '#1e8449'
+                      : entry.category === 'buff'
+                      ? '#7d3c98'
+                      : entry.category === 'round'
+                      ? 'var(--red)'
+                      : 'var(--inkm)';
+                  return (
+                    <div
+                      key={entry.id}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'baseline',
+                        gap: '4px',
+                        fontSize: '8.5px',
+                        lineHeight: 1.25,
+                        padding: '2px 3px',
+                        borderBottom: '0.5px dashed rgba(200, 169, 110, 0.25)',
+                        textAlign: 'left',
+                      }}
+                    >
+                      <span
+                        style={{
+                          fontFamily: 'var(--font-title)',
+                          fontWeight: 'bold',
+                          fontSize: '7.5px',
+                          color: badgeColor,
+                          minWidth: '22px',
+                        }}
+                      >
+                        R{entry.round}
+                      </span>
+                      <span style={{ color: 'var(--ink)', flex: 1 }}>{entry.text}</span>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          ) : (
+            <>
+              <div style={{
+                display: 'grid',
+                gridTemplateColumns: '58px 1fr 26px 18px',
+                gap: '2px',
+                fontFamily: 'var(--font-title)',
+                fontSize: '7.5px',
+                color: 'var(--inkl)',
+                padding: '1px 0 3px',
+                letterSpacing: '0.3px'
+              }}>
+                <span>Caster</span>
+                <span>Spell</span>
+                <span>Rounds</span>
+                <span>✕</span>
+              </div>
 
           <div id="concRows" style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
             {concentrations.length === 0 ? (
@@ -183,6 +287,8 @@ export const DMToolbox: React.FC<DMToolboxProps> = ({ concentrations, combatants
               +
             </button>
           </div>
+          </>
+          )}
         </div>
       </div>
 

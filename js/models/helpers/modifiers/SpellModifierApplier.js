@@ -64,7 +64,7 @@ export function applySpellModifiers(pc, allCombatants = []) {
   if (Array.isArray(pc.activeBuffs)) {
     pc.activeBuffs.forEach(buff => {
       // Skip if it's a local shared buff but the caster did not target themselves
-      if (!buff.isRemote && buff.sharedWith && Array.isArray(buff.sharedWith)) {
+      if (!buff.isRemote && !buff.sharedWithAllies && buff.sharedWith && Array.isArray(buff.sharedWith)) {
         if (!buff.sharedWith.includes(pc.id)) {
           return;
         }
@@ -88,12 +88,16 @@ export function applySpellModifiers(pc, allCombatants = []) {
   }
 
   // 2. Fremde/remote Buffs aus der Encounter-Gruppe anwenden (Pull-basiert)
+  const isAllyRecipient = pc.type === 'p' || pc.id?.endsWith('-companion') || pc.id?.endsWith('-familiar');
   if (Array.isArray(allCombatants)) {
     allCombatants.forEach(other => {
       if (other.id === pc.id) return; // Uns selbst haben wir schon oben abgehandelt
       if (Array.isArray(other.activeBuffs)) {
         other.activeBuffs.forEach(buff => {
-          if (buff.sharedWith && Array.isArray(buff.sharedWith) && buff.sharedWith.includes(pc.id)) {
+          const targetsMe =
+            (buff.sharedWith && Array.isArray(buff.sharedWith) && buff.sharedWith.includes(pc.id)) ||
+            (buff.sharedWithAllies === true && isAllyRecipient && other.type === 'p');
+          if (targetsMe) {
             // Fremder Buff zielt auf uns!
             const remoteBuff = {
               ...buff,

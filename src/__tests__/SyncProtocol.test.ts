@@ -198,4 +198,60 @@ describe('Table-Session Sync Hardening', () => {
       expect(fromMock).toHaveBeenCalledWith('characters');
     });
   });
+
+  describe('Party Auras (sharedWithAllies) & Host Rebuild', () => {
+    it('applies sharedWithAllies AC buff to all ally PCs on host when caster sends pc_diff', () => {
+      const caster = new Combatant({ id: 'pc-caster', name: 'Kyra', type: 'p', autoAC: true });
+      const ally = new Combatant({ id: 'pc-ally', name: 'Valeros', type: 'p', autoAC: true });
+      const enemy = new Combatant({ id: 'npc-goblin', name: 'Goblin', type: 'e', autoAC: true });
+
+      CombatState.applyLoadedState({ combatants: [caster, ally, enemy] });
+      const baseCasterAC = CombatState.getState().combatants.find((c: any) => c.id === 'pc-caster').ac.getValue();
+      const baseAllyAC = CombatState.getState().combatants.find((c: any) => c.id === 'pc-ally').ac.getValue();
+      const baseEnemyAC = CombatState.getState().combatants.find((c: any) => c.id === 'npc-goblin').ac.getValue();
+
+      applyIncomingDelta(
+        {
+          type: 'pc_diff',
+          id: 'pc-caster',
+          diff: {
+            activeBuffs: [
+              {
+                id: 'aura-1',
+                name: 'Magic Circle',
+                sharedWithAllies: true,
+                effects: [{ target: 'acDeflection', value: 2, type: 'deflection', source: 'Magic Circle' }],
+              },
+            ],
+          },
+        },
+        'host'
+      );
+
+      const combatants = CombatState.getState().combatants;
+      expect(combatants.find((c: any) => c.id === 'pc-caster').ac.getValue()).toBe(baseCasterAC + 2);
+      expect(combatants.find((c: any) => c.id === 'pc-ally').ac.getValue()).toBe(baseAllyAC + 2);
+      expect(combatants.find((c: any) => c.id === 'npc-goblin').ac.getValue()).toBe(baseEnemyAC);
+    });
+  });
+
+  describe('Combat Event Log', () => {
+    it('logs round/turn changes, damage, temp-hp, and aura activations, and clears cleanly', () => {
+      const pc = new Combatant({ id: 'pc-log-1', name: 'Seoni', type: 'p', maxHP: 24, hp: 24 });
+      CombatState.applyLoadedState({ combatants: [pc], round: 1, turn: 0, combatLog: [] });
+
+      CombatState.applyTempHP('pc-log-1', 6);
+      CombatState.applyDamage('pc-log-1', 4, false);
+      CombatState.nextRound();
+
+      const log = CombatState.getState().combatLog;
+      expect(log.length).toBeGreaterThanOrEqual(3);
+      expect(log[0].text).toContain('Round 2 started');
+      expect(log.some((e: any) => e.text.includes('Seoni: -4 HP (4 Temp absorbed)'))).toBe(true);
+      expect(log.some((e: any) => e.text.includes('Seoni: +6 Temp-HP'))).toBe(true);
+
+      CombatState.clearCombatLog();
+      expect(CombatState.getState().combatLog).toEqual([]);
+    });
+  });
 });

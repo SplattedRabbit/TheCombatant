@@ -405,6 +405,25 @@ export function applyIncomingDelta(packet, role, senderMeta = null) {
         } else if (typeof c.rebuildStatModifiers === 'function') {
           c.rebuildStatModifiers(s.combatants);
         }
+
+        // If activeBuffs changed, rebuild all combatants so shared/party auras immediately update allies on DM screen
+        const buffsChanged = Object.keys(packet.diff || {}).some(k => k === 'activeBuffs' || k.startsWith('activeBuffs.'));
+        if (buffsChanged) {
+          s.combatants.forEach(other => {
+            if (other !== c && typeof other.rebuildStatModifiers === 'function') {
+              other.rebuildStatModifiers(s.combatants);
+            }
+          });
+          if (Array.isArray(c.activeBuffs) && c.activeBuffs.length > 0) {
+            const latest = c.activeBuffs[c.activeBuffs.length - 1];
+            if (latest?.name) {
+              EncounterManager.appendCombatLog(
+                `${c.name}: ${latest.name}${latest.sharedWithAllies ? ' (Party Aura)' : ''}`,
+                'buff'
+              );
+            }
+          }
+        }
         DeltaRenderer.updateCombatantNameAndStats(packet.id, packet.diff);
 
         // If player rolled/updated initiative, automatically sort combatants on host
@@ -568,6 +587,10 @@ export function applyIncomingDelta(packet, role, senderMeta = null) {
       });
 
       CombatState.saveToStorage({ localOnly: true });
+      const currentActivePC = CombatState.getActivePC();
+      if (currentActivePC) {
+        StateEvents.emit('pc_changed', currentActivePC);
+      }
       StateEvents.emit('state_changed', s);
 
       DeltaRenderer.applyBoardDiffUI(packet.diff);
