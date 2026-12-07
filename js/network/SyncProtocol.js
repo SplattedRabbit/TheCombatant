@@ -492,6 +492,36 @@ export function applyIncomingDelta(packet, role, senderMeta = null) {
         }
       }
 
+      // Protect local PC's character-sheet fields from path-based host diffs in-place (preserving object identity)
+      const localIdxBeforeDiff = activePC ? s.combatants.findIndex(c => c.id === activePC.id) : -1;
+      if (localIdxBeforeDiff >= 0 && diffToApply && !Array.isArray(diffToApply.combatants)) {
+        const prefix = `combatants.${localIdxBeforeDiff}.`;
+        const playerOwnedSheetFields = new Set([
+          'classes', 'classType', 'level', 'levelIncreases',
+          'skills', 'skillTricks', 'feats', 'acfs',
+          'learnedSpells', 'preparedSpells', 'customSpells', 'spellTemplates', 'spellSlots', 'dailyAbilities',
+          'weapons', 'armors', 'items',
+          'str', 'dex', 'con', 'int', 'wis', 'cha',
+          'maxHP', 'maxHp', 'race', 'alignment', 'isHuman',
+          'prestigeSpellLinks', 'prestigeSpecialTextConfirmed',
+          'wizardSpecialization', 'wizardProhibited1', 'wizardProhibited2',
+          'dragonTotem', 'clericDomains', 'favoredEnemy', 'favoredEnemies', 'rangerCombatStyle',
+        ]);
+        let cloned = diffToApply !== packet.diff;
+        for (const k of Object.keys(diffToApply)) {
+          if (k.startsWith(prefix)) {
+            const topField = k.slice(prefix.length).split('.')[0];
+            if (playerOwnedSheetFields.has(topField)) {
+              if (!cloned) {
+                diffToApply = { ...diffToApply };
+                cloned = true;
+              }
+              delete diffToApply[k];
+            }
+          }
+        }
+      }
+
       applyObjectDiff(s, diffToApply);
 
       // Apply entity-safe ID based HP changes if present in packet.diff
@@ -511,9 +541,8 @@ export function applyIncomingDelta(packet, role, senderMeta = null) {
       if (backupPC) {
         const replacedEntireArray = Array.isArray(packet.diff.combatants) || Array.isArray(packet.diff['combatants']);
         const localIdx = s.combatants.findIndex(c => c.id === backupPC.id);
-        const touchedLocalPC = replacedEntireArray || (localIdx >= 0 && Object.keys(diffToApply || {}).some(k => k.startsWith(`combatants.${localIdx}.`)));
         if (localIdx >= 0) {
-          if (touchedLocalPC) {
+          if (replacedEntireArray) {
             const incomingHostPC = s.combatants[localIdx];
             // Preserve rich local player fields while keeping host combat state (hp, conditions, buffs, init)
             const mergedPC = createCombatant(backupPC);
