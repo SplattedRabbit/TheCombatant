@@ -21,9 +21,12 @@ const createConcentration = (p = {}) => {
   };
 };
 
+export const CURRENT_SCHEMA_VERSION = 1;
+
 const createInitialState = () => {
   return {
     version: '2.0.0',
+    schemaVersion: CURRENT_SCHEMA_VERSION,
     round: 1,
     activeId: null,
     combatants: [],

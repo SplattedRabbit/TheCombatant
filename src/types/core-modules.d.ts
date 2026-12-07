@@ -20,6 +20,15 @@ declare module '@core/state.js' {
   export const getActivePC: () => any;
 }
 
+declare module '@core/state/StorageManager.js' {
+  export const applyLoadedState: (loadedState: any, preserveRole?: boolean) => boolean;
+  export const migrateLoadedState: (rawState: any) => any;
+  export const hydrateMissingCantrips: (targetState?: any) => boolean;
+  export const saveToStorage: () => void;
+  export const loadFromStorage: (customState?: any) => boolean | Promise<boolean>;
+  export const clearState: () => void;
+}
+
 declare module '@core/state/state-core.js' {
   export const StateEvents: {
     listeners?: Record<string, any[]>;

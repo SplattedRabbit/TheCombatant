@@ -1,6 +1,7 @@
 import { getState, StateEvents, getActivePC } from './state-core.js';
-import { createInitialState, createCombatant, createConcentration } from '../models/model-core.js';
+import { createInitialState, createCombatant, createConcentration, CURRENT_SCHEMA_VERSION } from '../models/model-core.js';
 import { recalculatePCStats } from './pc/PCGeneral.js';
+import { CombatSpells, getSchoolCodeFromInput, getSpellSchoolCode } from '../spells.js';
 
 const STORAGE_KEY = 'dd_combatsheet_state';
 
@@ -80,6 +81,103 @@ export function getStorageAdapter() {
   return activeAdapter;
 }
 
+const PRESTIGE_CASTER_LINKS = ['spellwarp_sniper', 'mystic_theurge', 'arcane_trickster'];
+const BASE_CASTERS = ['wizard', 'sorcerer', 'cleric', 'druid', 'bard'];
+const CANTRIP_CLASSES = ['wizard', 'cleric', 'druid'];
+
+/**
+ * Populates missing Level-0 cantrips on PCs once CombatSpells.REGISTRY is loaded.
+ * Returns true if any PC was updated.
+ */
+export function hydrateMissingCantrips(targetState = null) {
+  const s = targetState || getState();
+  if (!s || !Array.isArray(s.combatants)) return false;
+
+  const registryEntries = Object.entries(CombatSpells?.REGISTRY || {});
+  if (registryEntries.length === 0) return false;
+
+  let anyUpdated = false;
+  for (const pc of s.combatants) {
+    if (!pc || pc.type !== 'p' || !Array.isArray(pc.classes)) continue;
+    const classTypes = pc.classes.map(c => c.classType);
+    const activeCantripClasses = CANTRIP_CLASSES.filter(cls => classTypes.includes(cls));
+    if (activeCantripClasses.length === 0) continue;
+
+    const learned = Array.isArray(pc.learnedSpells) ? pc.learnedSpells : [];
+    const learnedSet = new Set(learned);
+    const prob1 = getSchoolCodeFromInput(pc.wizardProhibited1);
+    const prob2 = getSchoolCodeFromInput(pc.wizardProhibited2);
+    let pcUpdated = false;
+
+    for (const [spellId, sp] of registryEntries) {
+      if (!sp || learnedSet.has(spellId)) continue;
+      const matchesClass = activeCantripClasses.some(cls =>
+        Array.isArray(sp.classLevels)
+          ? sp.classLevels.some(cl => cl.class === cls && cl.level === 0)
+          : (sp.level === 0 && Array.isArray(sp.classes) && sp.classes.includes(cls))
+      );
+      if (!matchesClass) continue;
+
+      // Respect Wizard prohibited schools if Wizard is the only matching cantrip class
+      const matchesWiz = activeCantripClasses.includes('wizard') && (Array.isArray(sp.classLevels)
+        ? sp.classLevels.some(cl => cl.class === 'wizard' && cl.level === 0)
+        : (sp.level === 0 && Array.isArray(sp.classes) && sp.classes.includes('wizard')));
+      const matchesOther = activeCantripClasses.some(cls => cls !== 'wizard' && (Array.isArray(sp.classLevels)
+        ? sp.classLevels.some(cl => cl.class === cls && cl.level === 0)
+        : (sp.level === 0 && Array.isArray(sp.classes) && sp.classes.includes(cls))));
+
+      if (matchesWiz && !matchesOther) {
+        const schoolCode = getSpellSchoolCode(sp.school, spellId, sp.nameEn || sp.name);
+        if (schoolCode && schoolCode !== 'univ' && (schoolCode === prob1 || schoolCode === prob2)) {
+          continue;
+        }
+      }
+
+      learnedSet.add(spellId);
+      pcUpdated = true;
+    }
+
+    if (pcUpdated) {
+      pc.learnedSpells = Array.from(learnedSet);
+      anyUpdated = true;
+    }
+  }
+
+  return anyUpdated;
+}
+
+/**
+ * Central state migration pipeline for backward-compatible loading of older saves.
+ * @param {object} rawState
+ * @returns {object}
+ */
+export function migrateLoadedState(rawState) {
+  if (!rawState || typeof rawState !== 'object') return rawState;
+
+  if (Array.isArray(rawState.combatants)) {
+    for (const pc of rawState.combatants) {
+      if (!pc || pc.type !== 'p' || !Array.isArray(pc.classes)) continue;
+      const casters = pc.classes.filter(cls => BASE_CASTERS.includes(cls.classType));
+      if (casters.length > 0) {
+        for (const c of pc.classes) {
+          if (PRESTIGE_CASTER_LINKS.includes(c.classType)) {
+            if (!pc.prestigeSpellLinks || typeof pc.prestigeSpellLinks !== 'object') {
+              pc.prestigeSpellLinks = {};
+            }
+            if (!pc.prestigeSpellLinks[c.classType]) {
+              pc.prestigeSpellLinks[c.classType] = casters[0].classType;
+            }
+          }
+        }
+      }
+    }
+    hydrateMissingCantrips(rawState);
+  }
+
+  rawState.schemaVersion = CURRENT_SCHEMA_VERSION;
+  return rawState;
+}
+
 /**
  * Hydrates the central in-memory state from a raw parsed state object.
  * Reconstructs combatants, concentrations, and session metadata.
@@ -90,9 +188,12 @@ export function applyLoadedState(loadedState, preserveRole = true) {
   if (!loadedState || !Array.isArray(loadedState.combatants)) return false;
 
   try {
+    migrateLoadedState(loadedState);
     const s = getState();
     const currentMode = s.mode;
     const currentRole = s.session?.role;
+
+    s.schemaVersion = CURRENT_SCHEMA_VERSION;
 
     s.meta = { ...s.meta, ...(loadedState.meta || {}) };
     if (!s.meta.dmStash) {

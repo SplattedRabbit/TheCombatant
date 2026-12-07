@@ -9,9 +9,10 @@
  * @notHere   State-Snapshots spiegeln -> useCombatState.ts | Domain-Typen -> src/types/combat.ts
  */
 
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect, useMemo, useCallback, ReactNode } from 'react';
 import { storageService } from '../services/storage/StorageService.ts';
 import { getState, getActivePC, StateEvents } from '@core/state/state-core.js';
+import { hydrateMissingCantrips } from '@core/state/StorageManager.js';
 import { CombatSpells } from '@core/spells.js';
 import { CombatState } from '@core/state.js';
 import { realtimeManager } from '../services/network/RealtimeManager.ts';
@@ -57,7 +58,13 @@ export function CombatEngineProvider({ children }: ProviderProps) {
         CombatState.setStorageAdapter(storageService);
 
         // Lade Zauberdatenbank parallel im Hintergrund (Non-Blocking für sofortigen App-Start)
-        CombatSpells.loadSpells().catch((err: any) => {
+        CombatSpells.loadSpells().then(() => {
+          if (mounted && hydrateMissingCantrips()) {
+            const pc = getActivePC();
+            if (pc) StateEvents.emit('pc_changed', pc);
+            StateEvents.emit('state_changed', getState());
+          }
+        }).catch((err: any) => {
           logger.warn('[CombatEngineContext] Background spell database load error:', err);
         });
 
@@ -123,15 +130,20 @@ export function CombatEngineProvider({ children }: ProviderProps) {
     };
   }, []);
 
+  const stableGetState = useCallback(() => getState(), []);
+  const stableGetActivePC = useCallback(() => getActivePC(), []);
+  const contextValue = useMemo(
+    () => ({
+      isReady,
+      getState: stableGetState,
+      getActivePC: stableGetActivePC,
+      StateEvents,
+    }),
+    [isReady, stableGetState, stableGetActivePC]
+  );
+
   return (
-    <CombatEngineContext.Provider
-      value={{
-        isReady,
-        getState: () => getState(),
-        getActivePC: () => getActivePC(),
-        StateEvents,
-      }}
-    >
+    <CombatEngineContext.Provider value={contextValue}>
       {children}
     </CombatEngineContext.Provider>
   );

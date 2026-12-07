@@ -565,7 +565,7 @@ export class SupabaseStorageAdapter implements IStorageAdapter {
     try {
       const { data, error } = await this.client
         .from('characters')
-        .select('*')
+        .select('id, user_id, name, class_summary, level, is_active, created_at, updated_at, character_data')
         .eq('user_id', this.userId)
         .eq('is_active', true)
         .order('updated_at', { ascending: false });
@@ -695,7 +695,7 @@ export class SupabaseStorageAdapter implements IStorageAdapter {
       logger.log(`%c[SupabaseStorage] Listing campaigns for DM: ${this.userId}`, 'color: #0284c7;');
       const { data, error } = await this.client
         .from('campaigns')
-        .select('*')
+        .select('id, dm_user_id, name, description, invite_code, is_active, created_at, updated_at, active_encounter_state')
         .eq('dm_user_id', this.userId)
         .eq('is_active', true)
         .order('updated_at', { ascending: false });
