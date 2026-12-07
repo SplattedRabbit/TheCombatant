@@ -8,8 +8,6 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import type { CampaignSummary } from '../../types/campaign.ts';
 import { campaignService, generateInviteCode } from '../../services/campaign/CampaignService.ts';
-import { storageService } from '../../services/storage/StorageService.ts';
-import { realtimeManager } from '../../services/network/RealtimeManager.ts';
 import { showCustomAlert, showCustomConfirm } from '@core/ui/components/dialogs.js';
 import { CampaignCard } from './campaign/CampaignCard.tsx';
 import { CreateCampaignModal } from './campaign/CreateCampaignModal.tsx';
@@ -67,16 +65,13 @@ export const CampaignManagerDialog: React.FC<CampaignManagerDialogProps> = ({
   const handleSelectCampaign = async (campId: string) => {
     try {
       setIsActionInProgress(true);
-      const success = await campaignService.switchActiveCampaign(campId);
+      const targetCamp = campaigns.find((c) => c.id === campId);
+      const success = await campaignService.switchActiveCampaign(campId, {
+        inviteCode: targetCamp?.inviteCode,
+        connectRealtime: true,
+      });
       if (success) {
         setActiveCampId(campId);
-        const targetCamp = campaigns.find((c) => c.id === campId);
-        const roomCode = targetCamp?.inviteCode || campId;
-        const userId = storageService.getCurrentUserId() || 'dm-host';
-        await realtimeManager.joinCampaign(roomCode, 'host', {
-          userId,
-          userName: 'Dungeon Master',
-        });
         onClose();
       }
     } finally {
@@ -123,7 +118,10 @@ export const CampaignManagerDialog: React.FC<CampaignManagerDialogProps> = ({
         inviteCode: code || undefined,
       });
       setShowCreateModal(false);
-      await campaignService.switchActiveCampaign(created.id);
+      await campaignService.switchActiveCampaign(created.id, {
+        inviteCode: created.inviteCode,
+        connectRealtime: true,
+      });
       onClose();
     } catch (err: any) {
       const msg = err?.message || err?.error_description || (typeof err === 'object' ? JSON.stringify(err) : String(err));

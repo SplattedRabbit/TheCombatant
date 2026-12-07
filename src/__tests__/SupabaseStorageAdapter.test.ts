@@ -203,4 +203,56 @@ describe('SupabaseStorageAdapter Security & Optimistic Locking', () => {
     expect(updatePayloads[0].character_data.combatants).toHaveLength(1);
     expect(updatePayloads[0].character_data.combatants[0].id).toBe('char-1');
   });
+
+  it('loadState loads active campaign from campaigns table (not characters) when DM cache and activeCampaignId exist', async () => {
+    const { mockClient, fromCalls } = createMockSupabaseClient({});
+    const adapter = new SupabaseStorageAdapter('dm-user-1', {
+      client: mockClient,
+      activeCampaignId: 'camp-1',
+    });
+
+    adapter.saveState(
+      {
+        session: { role: 'host', active: true, roomCode: 'QUEST-1' },
+        mode: 'dm',
+        meta: { begegnung: 'Camp' },
+        combatants: [{ id: 'pc-1', type: 'p', name: 'Hero' }],
+      },
+      { localOnly: true }
+    );
+
+    const loaded = await adapter.loadState();
+    expect(fromCalls).toEqual(['campaigns']);
+    expect(loaded?.meta?.begegnung).toBe('Camp');
+  });
+
+  it('detects and recovers from optimistic locking conflict on DM campaign via forceFlushPendingSaves', async () => {
+    const { mockClient, setUpdateReturnsNull } = createMockSupabaseClient({
+      loadedUpdatedAt: '2026-12-07T08:00:00.000Z',
+      updateReturnsNull: true,
+    });
+    const adapter = new SupabaseStorageAdapter('dm-user-1', {
+      client: mockClient,
+      activeCampaignId: 'camp-1',
+    });
+
+    const statuses: string[] = [];
+    adapter.onSyncStatusChange((ev) => statuses.push(ev.status));
+
+    await adapter.loadCampaign('camp-1');
+
+    adapter.saveState({
+      session: { role: 'host', active: true, roomCode: 'QUEST-1' },
+      mode: 'dm',
+      meta: { begegnung: 'Dragon Lair' },
+      combatants: [{ id: 'pc-1', type: 'p', name: 'Hero' }],
+    });
+
+    await adapter.flushPendingSaves();
+    expect(statuses).toContain('conflict');
+
+    setUpdateReturnsNull(false);
+    await adapter.forceFlushPendingSaves();
+    expect(statuses[statuses.length - 1]).toBe('saved');
+  });
 });

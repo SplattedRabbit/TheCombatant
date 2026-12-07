@@ -31,37 +31,62 @@ export const DMScreen: React.FC<DMScreenProps> = ({ state }) => {
   const [isSystemOpen, setIsSystemOpen] = useState(false);
   const systemBtnRef = useRef<HTMLButtonElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const conflictPromptOpenRef = useRef<boolean>(false);
 
   // Auto-connect DM to active campaign Realtime room and ensure encounter is hydrated
   useEffect(() => {
     const ensureDMConnection = async () => {
       let activeCampId = campaignService.getActiveCampaignId();
-      if (!activeCampId) {
+      if (activeCampId) {
+        await campaignService.switchActiveCampaign(activeCampId, { connectRealtime: true });
+      } else {
         const campaigns = await campaignService.listCampaigns();
         if (campaigns.length > 0) {
           activeCampId = campaigns[0].id;
-          await campaignService.switchActiveCampaign(activeCampId);
+          await campaignService.switchActiveCampaign(activeCampId, {
+            inviteCode: campaigns[0].inviteCode,
+            connectRealtime: true,
+          });
         } else {
           const fresh = await campaignService.createCampaign({ name: 'Default Encounter' });
           activeCampId = fresh.id;
-          await campaignService.switchActiveCampaign(activeCampId);
+          await campaignService.switchActiveCampaign(activeCampId, {
+            inviteCode: fresh.inviteCode,
+            connectRealtime: true,
+          });
         }
-      }
-
-      if (activeCampId) {
-        const campaigns = await campaignService.listCampaigns();
-        const activeCamp = campaigns.find((c) => c.id === activeCampId) || campaigns[0];
-        const roomCode = activeCamp?.inviteCode || activeCampId;
-        const userId = storageService.getCurrentUserId() || 'dm-host';
-        CombatState.updateSession(true, 'host', roomCode);
-        await realtimeManager.joinCampaign(roomCode, 'host', {
-          userId,
-          userName: 'Dungeon Master',
-        });
       }
     };
 
     ensureDMConnection();
+
+    const unsubscribeSync = storageService.onSyncStatusChange((ev) => {
+      if (ev.status !== 'conflict' || conflictPromptOpenRef.current) return;
+      conflictPromptOpenRef.current = true;
+      showCustomConfirm(
+        'Campaign Sync Conflict',
+        'Newer campaign changes exist in the cloud (e.g. from another tab or device).<br/><br/>Load the latest cloud state, or force-save your local board?',
+        () => {
+          conflictPromptOpenRef.current = false;
+          const activeId = campaignService.getActiveCampaignId();
+          if (activeId) {
+            campaignService.switchActiveCampaign(activeId, { connectRealtime: true });
+          }
+        },
+        () => {
+          conflictPromptOpenRef.current = false;
+          storageService.forceFlushPendingSaves().catch((err) => {
+            logger.warn('[DMScreen] Force flush after conflict failed:', err);
+          });
+        },
+        'Load Cloud State',
+        'Force Local Save'
+      );
+    });
+
+    return () => {
+      unsubscribeSync();
+    };
   }, []);
 
   const handlePrev = () => {

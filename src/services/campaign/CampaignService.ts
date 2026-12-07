@@ -9,7 +9,7 @@ import type { CampaignSummary, CampaignMember, CampaignCreateInput, CampaignFilt
 import { storageService } from '../storage/StorageService.ts';
 import { supabase as defaultSupabaseClient, isSupabaseConfigured } from '../supabase/supabaseClient.ts';
 import { generateUUID } from '../../utils/uuid.ts';
-import { applyLoadedState, getState, StateEvents } from '../../../js/state.js';
+import { applyLoadedState, CombatState, getState, StateEvents } from '../../../js/state.js';
 import { createInitialState } from '../../../js/models/model-core.js';
 import { clearSyncCaches } from '../network/RealtimeSyncBridge.ts';
 import { realtimeManager } from '../network/RealtimeManager.ts';
@@ -210,7 +210,10 @@ export class CampaignService {
    * Zero-Loss Campaign & Encounter Switching:
    * Flushes current encounter saves -> loads target encounter state -> updates activeCampaignId -> hydriert CombatState.
    */
-  public async switchActiveCampaign(campaignId: string): Promise<boolean> {
+  public async switchActiveCampaign(
+    campaignId: string,
+    options?: { inviteCode?: string; connectRealtime?: boolean }
+  ): Promise<boolean> {
     try {
       const adapter = storageService.getAdapter();
 
@@ -225,19 +228,38 @@ export class CampaignService {
         return false;
       }
 
+      // Resolve canonical roomCode (always prefer inviteCode over UUID)
+      let roomCode = options?.inviteCode || targetState?.inviteCode || targetState?.session?.roomCode;
+      if (!roomCode) {
+        const all = await this.listCampaigns();
+        roomCode = all.find((c) => c.id === campaignId)?.inviteCode || campaignId;
+      }
+
       // 2. Update adapter pointer to target campaign
       if (typeof adapter.setActiveCampaignId === 'function') {
         adapter.setActiveCampaignId(campaignId);
       }
 
-      // 3. Hydrate in-memory state
-      applyLoadedState(targetState);
+      // 3. Hydrate in-memory state with canonical host session
+      const hydratedTarget = {
+        ...targetState,
+        mode: 'dm',
+        session: {
+          ...(targetState.session || {}),
+          active: true,
+          role: 'host',
+          roomCode,
+        },
+      };
+      applyLoadedState(hydratedTarget);
+      if (typeof CombatState?.updateSession === 'function') {
+        CombatState.updateSession(true, 'host', roomCode);
+      }
 
-      // 4. Switch WebSocket room if connected
-      if (realtimeManager.getStatus() === 'connected') {
-        await realtimeManager.leaveCampaign();
+      // 4. Switch WebSocket room using inviteCode (never raw UUID if inviteCode exists)
+      if (options?.connectRealtime || realtimeManager.getStatus() === 'connected') {
         const userId = storageService.getCurrentUserId() || 'dm-host';
-        await realtimeManager.joinCampaign(campaignId, 'host', {
+        await realtimeManager.joinCampaign(roomCode, 'host', {
           userId,
           userName: 'Dungeon Master',
         });

@@ -4,7 +4,9 @@ import { Combatant } from '@core/models/Combatant.js';
 import { applyIncomingDelta } from '../../js/network/SyncProtocol.js';
 import { SupabaseStorageAdapter } from '../services/storage/SupabaseStorageAdapter';
 import { StorageService } from '../services/storage/StorageService';
-import { RealtimeManager } from '../services/network/RealtimeManager';
+import { RealtimeManager, realtimeManager } from '../services/network/RealtimeManager';
+import { campaignService } from '../services/campaign/CampaignService';
+import { storageService } from '../services/storage/StorageService';
 
 describe('Table-Session Sync Hardening', () => {
   beforeEach(() => {
@@ -281,6 +283,64 @@ describe('Table-Session Sync Hardening', () => {
       // Stale channel firing CLOSED after leaveCampaign must NOT transition to reconnecting
       (subscribeCb as ((status: string) => void) | null)?.('CLOSED');
       expect(rm.getStatus()).toBe('disconnected');
+    });
+
+    it('CampaignService.switchActiveCampaign joins realtime channel with inviteCode instead of UUID', async () => {
+      const campId = '11111111-2222-3333-4444-555555555555';
+      const inviteCode = 'QUEST-99';
+
+      const loadCampaignSpy = vi.fn(async () => ({
+        combatants: [{ id: 'pc-1', type: 'p', name: 'Valeros' }],
+        meta: { begegnung: 'Dragon Lair' },
+        round: 1,
+        turn: 0,
+      }));
+      const listCampaignsSpy = vi.fn(async () => [
+        {
+          id: campId,
+          dmUserId: 'dm-1',
+          name: 'Dragon Lair',
+          description: '',
+          inviteCode,
+          combatantCount: 1,
+          round: 1,
+          turn: 0,
+          encounterName: 'Dragon Lair',
+          location: 'Dungeon',
+          memberCount: 1,
+          isActive: true,
+          createdAt: '',
+          updatedAt: '',
+        },
+      ]);
+
+      const origAdapter = storageService.getAdapter();
+      storageService.setAdapter({
+        name: 'mock-campaign-adapter',
+        saveState: vi.fn(),
+        loadState: vi.fn(async () => null),
+        clearState: vi.fn(),
+        flushPendingSaves: vi.fn(async () => {}),
+        loadCampaign: loadCampaignSpy,
+        listCampaigns: listCampaignsSpy,
+        setActiveCampaignId: vi.fn(),
+      } as any);
+
+      const joinSpy = vi.spyOn(realtimeManager, 'joinCampaign').mockResolvedValue(true);
+      const statusSpy = vi.spyOn(realtimeManager, 'getStatus').mockReturnValue('connected');
+
+      try {
+        const ok = await campaignService.switchActiveCampaign(campId);
+        expect(ok).toBe(true);
+        expect(joinSpy).toHaveBeenCalledTimes(1);
+        expect(joinSpy.mock.calls[0][0]).toBe(inviteCode);
+        expect(joinSpy.mock.calls[0][1]).toBe('host');
+        expect(CombatState.getState().session.roomCode).toBe(inviteCode);
+      } finally {
+        joinSpy.mockRestore();
+        statusSpy.mockRestore();
+        storageService.setAdapter(origAdapter);
+      }
     });
   });
 });

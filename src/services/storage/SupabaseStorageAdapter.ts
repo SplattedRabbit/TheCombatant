@@ -278,7 +278,18 @@ export class SupabaseStorageAdapter implements IStorageAdapter {
   }
 
   async loadState(): Promise<any | null> {
+    const cached = this.loadFromLocalCache();
     try {
+      if (this.activeCampaignId && isHostSession(cached)) {
+        const campData = await repoLoadCampaign(this.repoContext, this.activeCampaignId);
+        if (campData) {
+          this.saveToLocalCache(campData);
+          this.notify('saved');
+          return campData;
+        }
+        return cached;
+      }
+
       const cloudData = await loadActiveCharacterState(this.repoContext);
       if (cloudData) {
         this.saveToLocalCache(cloudData);
@@ -289,7 +300,7 @@ export class SupabaseStorageAdapter implements IStorageAdapter {
       console.warn('[SupabaseStorageAdapter] Cloud load failed, attempting local cache fallback:', err);
     }
 
-    return this.loadFromLocalCache();
+    return cached;
   }
 
   async clearState(): Promise<void> {

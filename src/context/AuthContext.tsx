@@ -9,6 +9,7 @@ import { supabase, isSupabaseConfigured } from '../services/supabase/supabaseCli
 import type { ProfileRow } from '../services/supabase/database.types.ts';
 import { storageService } from '../services/storage/StorageService.ts';
 import { characterService } from '../services/character/CharacterService.ts';
+import { getState, isHostSession } from '../../js/state.js';
 import { logger } from '../utils/logger';
 
 export interface AuthContextType {
@@ -126,9 +127,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           setUser(currentSession?.user ?? null);
           await storageService.initializeForUser(currentSession?.user ?? null);
           if (currentSession?.user) {
+            const isDmContext = isHostSession(getState()) && Boolean(storageService.getActiveCampaignId());
             await Promise.all([
               fetchProfile(currentSession.user),
-              characterService.autoLoadRecentCharacter(),
+              isDmContext ? Promise.resolve() : characterService.autoLoadRecentCharacter(),
             ]);
           } else {
             characterService.invalidateCache();

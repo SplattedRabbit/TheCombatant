@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useSyncStatus } from '../../hooks/useSyncStatus.ts';
+import { storageService } from '../../services/storage/StorageService.ts';
 import { showCustomAlert, showCustomConfirm } from '@core/ui/components/dialogs.js';
 
 export const SyncIndicator: React.FC = () => {
@@ -22,8 +23,15 @@ export const SyncIndicator: React.FC = () => {
         if (typeof showCustomConfirm === 'function') {
           showCustomConfirm(
             'Sync Conflict Detected',
-            'Another tab or device saved newer changes to the cloud.<br/><br/>Reload now to load the latest cloud state and avoid overwriting newer data?',
-            () => window.location.reload()
+            'Another tab or device saved newer changes to the cloud.<br/><br/>Reload the latest cloud state, or force-save your local changes?',
+            () => window.location.reload(),
+            () => {
+              storageService.forceFlushPendingSaves().catch((err) => {
+                console.error('[SyncIndicator] Force flush failed:', err);
+              });
+            },
+            'Load Cloud State',
+            'Force Local Save'
           );
         }
         return;

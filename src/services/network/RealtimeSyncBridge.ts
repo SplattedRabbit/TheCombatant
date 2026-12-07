@@ -5,6 +5,7 @@
  */
 
 import { realtimeManager } from './RealtimeManager.ts';
+import { storageService } from '../storage/StorageService.ts';
 import { getState, StateEvents, getActivePC, onStateSave, saveToStorage, isHostSession } from '../../../js/state.js';
 import * as EncounterManager from '../../../js/state/EncounterManager.js';
 import { applyIncomingDelta, getEncounterStateDiff, getPCStateDiff, isProcessingNetworkIncoming, clearCachedEncounterState, clearCachedPCState, isAuthorizedPCSender } from '../../../js/network/SyncProtocol.js';
@@ -98,6 +99,9 @@ export function initRealtimeSyncBridge(): void {
         logger.log('%c[RealtimeSyncBridge] Received pc_sync on DM for player:', 'color: #059669;', envelope.payload.pc?.name);
         EncounterManager.mergeIncomingPC(envelope.payload.pc);
         saveToStorage();
+        storageService.flushPendingSaves().catch((err) => {
+          logger.warn('[RealtimeSyncBridge] Immediate pc_sync flush failed:', err);
+        });
         StateEvents.emit('state_changed', getState());
         StateEvents.emit('combatants_changed', getState().combatants);
       }
