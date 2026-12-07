@@ -16,6 +16,7 @@ import { DMCombatantsTable } from './DMCombatantsTable';
 import { realtimeManager } from '../../services/network/RealtimeManager.ts';
 import { DMToolbox } from './DMToolbox';
 import { DMStashTab } from './DMStashTab';
+import { EncounterBuilderTab } from './EncounterBuilderTab';
 import { campaignService } from '../../services/campaign/CampaignService.ts';
 import { storageService } from '../../services/storage/StorageService.ts';
 import { showCustomConfirm, showCustomAlert, showSampleChoiceDialog } from '@core/ui/components/dialogs.js';
@@ -26,7 +27,7 @@ interface DMScreenProps {
 }
 
 export const DMScreen: React.FC<DMScreenProps> = ({ state }) => {
-  const [activeTab, setActiveTab] = useState<'combat' | 'stash'>('combat');
+  const [activeTab, setActiveTab] = useState<'combat' | 'stash' | 'encounter'>('combat');
   const [isSystemOpen, setIsSystemOpen] = useState(false);
   const systemBtnRef = useRef<HTMLButtonElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -231,6 +232,14 @@ export const DMScreen: React.FC<DMScreenProps> = ({ state }) => {
         >
           💰 DM Stash
         </button>
+        <button
+          type="button"
+          className={`btn ${activeTab === 'encounter' ? 'btn-p' : ''}`}
+          onClick={() => setActiveTab('encounter')}
+          style={{ fontFamily: 'var(--font-title)', fontSize: '11px', padding: '4px 14px', cursor: 'pointer' }}
+        >
+          👹 Encounter Builder
+        </button>
       </div>
 
       {activeTab === 'combat' ? (
@@ -333,8 +342,13 @@ export const DMScreen: React.FC<DMScreenProps> = ({ state }) => {
             </div>
           </div>
         </>
-      ) : (
+      ) : activeTab === 'stash' ? (
         <DMStashTab state={state} />
+      ) : (
+        <EncounterBuilderTab
+          combatants={state.combatants}
+          onSwitchToCombat={() => setActiveTab('combat')}
+        />
       )}
 
       {/* Hidden file input for Import */}

@@ -640,6 +640,48 @@ declare module '@core/rules/BuffRules.js' {
   export function activateBuffByKey(pc: any, key: string, isClass: boolean, dialogs?: any): void;
 }
 
+declare module '@core/rules/EncounterRules.js' {
+  export function parseCR(cr: string | number): number;
+  export function formatCR(val: number): string;
+  export function calculatePartyMetrics(combatants: any[]): { partySize: number; apl: number };
+  export function calculateEncounterLevel(entries: Array<{ cr: string | number; count: number }>): number;
+  export function getEncounterDifficulty(el: number, apl: number): { label: string; color: string };
+  export function getMonsterXPForAPL(cr: string | number, apl: number): number;
+  export function calculateEncounterSummary(
+    entries: Array<{ cr: string | number; count: number }>,
+    partySize?: number,
+    apl?: number
+  ): {
+    el: number;
+    elLabel: string;
+    difficulty: { label: string; color: string };
+    totalMonsters: number;
+    totalXP: number;
+    xpPerPlayer: number;
+  };
+}
+
+declare module '@core/data/monsters-data.js' {
+  export interface MonsterPreset {
+    id: string;
+    name: string;
+    cr: string;
+    size: string;
+    creatureType: string;
+    hp: number;
+    ac: number;
+    acTouch: number;
+    acFlat: number;
+    fort: number;
+    ref: number;
+    wil: number;
+    init: number;
+    speed: number;
+    notes?: string;
+  }
+  export const MONSTER_PRESETS: MonsterPreset[];
+}
+
 declare module '*BuffRules.js' {
   export function translateTarget(target: string): string;
   export function translateType(type: string): string;
@@ -649,4 +691,46 @@ declare module '*BuffRules.js' {
   export function isBuffEligible(pc: any, key: string, isClass: boolean): boolean;
   export function isBuffSuppressed(pc: any, buff: any): boolean;
   export function activateBuffByKey(pc: any, key: string, isClass: boolean, dialogs?: any): void;
+}
+
+declare module '@core/rules/EncounterRules.js' {
+  export function parseCR(cr: string | number): number;
+  export function formatCR(val: number): string;
+  export function calculatePartyMetrics(combatants: any[]): { partySize: number; apl: number };
+  export function calculateEncounterLevel(entries: Array<{ cr: string | number; count: number }>): number;
+  export function getEncounterDifficulty(el: number, apl: number): { label: string; color: string };
+  export function getMonsterXPForAPL(cr: string | number, apl: number): number;
+  export function calculateEncounterSummary(
+    entries: Array<{ cr: string | number; count: number }>,
+    partySize?: number,
+    apl?: number
+  ): {
+    el: number;
+    elLabel: string;
+    difficulty: { label: string; color: string };
+    totalMonsters: number;
+    totalXP: number;
+    xpPerPlayer: number;
+  };
+}
+
+declare module '@core/data/monsters-data.js' {
+  export interface MonsterPreset {
+    id: string;
+    name: string;
+    cr: string;
+    size: string;
+    creatureType: string;
+    hp: number;
+    ac: number;
+    acTouch: number;
+    acFlat: number;
+    fort: number;
+    ref: number;
+    wil: number;
+    init: number;
+    speed: number;
+    notes?: string;
+  }
+  export const MONSTER_PRESETS: MonsterPreset[];
 }

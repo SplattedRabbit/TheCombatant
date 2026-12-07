@@ -13,6 +13,8 @@ The project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
   - Added incoming aura badges (`✦ <Buff> (<Caster>)`) to `CombatantRow.tsx` and closed Host/Client aura sync gaps in `EncounterManager.js` and `SyncProtocol.js` (`rebuildStatModifiers` for all allies + `pc_changed` emit).
 - **Combat Event Log (`DMToolbox.tsx`):**
   - Integrated a `🔮 Tracker | 📜 Event Log` tab switcher into the DM side panel (`state.combatLog`, capped at 50 entries) logging round/turn transitions, damage, healing, Temp-HP absorption, conditions, and incoming party buffs/auras.
+- **Encounter Builder & CR/XP Calculator (`EncounterBuilderTab.tsx`):**
+  - Added a 3rd tab (`👹 Encounter Builder`) to `DMScreen.tsx` backed by pure DMG Table 2-6 / 3-1 rules (`js/rules/EncounterRules.js`) and curated D&D 3.5e RAW Monster Manual I presets (`js/data/monsters-data.js`) plus custom non-SRD enemy entry and 1-click numbered spawning into combat.
 
 ### Fixed (Level-Up, Temp-HP, Spells & Table-Sync)
 - **Level-Up Persistence, Ability Increases & Multiclass Skills (`aca0584`):**
