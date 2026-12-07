@@ -302,15 +302,19 @@ export const SpellLibraryList: React.FC<SpellLibraryListProps> = ({ pc, onOpenCo
 
       {/* Controls: Filter Pills and Search */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
-        <div style={{ display: 'flex', gap: '2px', flexWrap: 'wrap', alignItems: 'center' }}>
+        <div style={{ display: 'flex', gap: '3px', flexWrap: 'wrap', alignItems: 'center' }}>
           <button
             type="button"
             onClick={() => setActiveLevelFilter('all')}
             style={{
-              fontSize: '7.5px',
-              padding: '1px 5px',
-              height: '17px',
-              borderRadius: '2px',
+              display: 'inline-flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              lineHeight: 1.1,
+              padding: '2px 6px',
+              minHeight: '26px',
+              borderRadius: '3px',
               fontFamily: 'var(--font-title)',
               fontWeight: 'bold',
               background: activeLevelFilter === 'all' ? 'var(--red)' : 'rgba(200, 169, 110, 0.1)',
@@ -318,8 +322,12 @@ export const SpellLibraryList: React.FC<SpellLibraryListProps> = ({ pc, onOpenCo
               color: activeLevelFilter === 'all' ? '#ffffff' : 'var(--inkm)',
               cursor: 'pointer',
             }}
+            title={`Alle Grade: ${quotaStats.totalCurrent} Zauber im Zauberbuch`}
           >
-            All ({quotaStats.totalCurrent})
+            <span style={{ fontSize: '7.5px' }}>All</span>
+            <span style={{ fontSize: '7px', opacity: 0.85, fontFamily: 'var(--font-body)' }}>
+              {quotaStats.totalCurrent}
+            </span>
           </button>
           {levelsToRender.map((lvl) => {
             const stat = quotaStats.perLevel[lvl];
@@ -330,16 +338,16 @@ export const SpellLibraryList: React.FC<SpellLibraryListProps> = ({ pc, onOpenCo
             const isWizOver = stat?.isWizardOverCap || false;
             const isWizAt = isWizCap && countAtLvl >= (stat?.wizardCap || 0);
 
-            let label = `${lvl === 0 ? '0' : lvl}`;
-            if (isSpont) {
-              label += ` (${countAtLvl}/${stat.maxKnown})`;
-            } else if (isWizCap) {
-              label += ` (${countAtLvl}/${stat.wizardCap})`;
-            } else if (countAtLvl > 0) {
-              label += ` (${countAtLvl})`;
-            }
+            const subLabel = isSpont
+              ? `${countAtLvl}/${stat.maxKnown}`
+              : isWizCap
+              ? `${countAtLvl}/${stat.wizardCap}`
+              : countAtLvl === 1
+              ? '1 Zauber'
+              : `${countAtLvl} Zauber`;
 
             const isWarning = isWizOver || (isSpont && countAtLvl > (stat.maxKnown || 0));
+            const isSelected = activeLevelFilter === lvl;
 
             return (
               <button
@@ -347,33 +355,36 @@ export const SpellLibraryList: React.FC<SpellLibraryListProps> = ({ pc, onOpenCo
                 type="button"
                 onClick={() => setActiveLevelFilter(lvl)}
                 style={{
-                  fontSize: '7.5px',
-                  padding: '1px 4px',
-                  height: '17px',
-                  borderRadius: '2px',
+                  display: 'inline-flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  lineHeight: 1.1,
+                  padding: '2px 5px',
+                  minHeight: '26px',
+                  minWidth: '34px',
+                  borderRadius: '3px',
                   fontFamily: 'var(--font-title)',
                   fontWeight: 'bold',
-                  background:
-                    activeLevelFilter === lvl
-                      ? 'var(--red)'
-                      : isWarning
-                      ? 'rgba(192, 57, 43, 0.15)'
-                      : 'rgba(200, 169, 110, 0.1)',
-                  border:
-                    activeLevelFilter === lvl
-                      ? '0.5px solid var(--red)'
-                      : isWarning
-                      ? '0.5px solid #c0392b'
-                      : isFull || isWizAt
-                      ? '0.5px solid rgba(139, 26, 26, 0.4)'
-                      : '0.5px solid var(--pb)',
-                  color:
-                    activeLevelFilter === lvl
-                      ? '#ffffff'
-                      : isWarning
-                      ? '#c0392b'
-                      : 'var(--inkm)',
+                  background: isSelected
+                    ? 'var(--red)'
+                    : isWarning
+                    ? 'rgba(192, 57, 43, 0.15)'
+                    : 'rgba(200, 169, 110, 0.1)',
+                  border: isSelected
+                    ? '0.5px solid var(--red)'
+                    : isWarning
+                    ? '0.5px solid #c0392b'
+                    : isFull || isWizAt
+                    ? '0.5px solid rgba(139, 26, 26, 0.4)'
+                    : '0.5px solid var(--pb)',
+                  color: isSelected
+                    ? '#ffffff'
+                    : isWarning
+                    ? '#c0392b'
+                    : 'var(--inkm)',
                   cursor: 'pointer',
+                  opacity: countAtLvl === 0 && !isSpont && !isWizCap && !isSelected ? 0.6 : 1,
                 }}
                 title={
                   isWarning
@@ -382,10 +393,13 @@ export const SpellLibraryList: React.FC<SpellLibraryListProps> = ({ pc, onOpenCo
                     ? `Grad ${lvl}: ${countAtLvl} / ${stat.wizardCap} Zauber im Buch`
                     : isSpont
                     ? `Grad ${lvl}: ${countAtLvl} / ${stat?.maxKnown} Zauber bekannt`
-                    : `Level ${lvl}`
+                    : `Grad ${lvl}: ${countAtLvl} Zauber im Buch`
                 }
               >
-                {label}
+                <span style={{ fontSize: '7.5px' }}>Grad {lvl}</span>
+                <span style={{ fontSize: '7px', fontFamily: 'var(--font-body)', opacity: isSelected ? 0.95 : 0.85 }}>
+                  {subLabel}
+                </span>
               </button>
             );
           })}

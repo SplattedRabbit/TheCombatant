@@ -146,7 +146,23 @@ export const PCCompactGrimoireView: React.FC<PCCompactGrimoireViewProps> = ({
       .map((k) => findSpell(pc, k))
       .filter((s): s is NonNullable<typeof s> => s !== null && s !== undefined);
 
-    const stats: Record<number, { count: number; maxKnown?: number; isSpontaneous: boolean }> = {};
+    const stats: Record<
+      number,
+      {
+        count: number;
+        maxKnown?: number;
+        isSpontaneous: boolean;
+        maxSlots: number;
+        remainingSlots: number;
+        activePrepCount: number;
+        spentPrepCount: number;
+        emptySlots: number;
+      }
+    > = {};
+    const preparedSpellsList: any[] = Array.isArray(pc.preparedSpells) ? pc.preparedSpells : [];
+    let totalMaxSlots = 0;
+    let totalRemainingSlots = 0;
+
     for (let lvl = minLvl; lvl <= maxLvl; lvl++) {
       const countAtLvl = learnedSpells.filter((s) => {
         const sLvl = SpellSlotCalculator.getAdjustedSpellLevel(s, [], pc);
@@ -162,13 +178,52 @@ export const PCCompactGrimoireView: React.FC<PCCompactGrimoireViewProps> = ({
         maxKnown = (maxKnown || 0) + bardRow[lvl];
         isSpontaneous = true;
       }
-      stats[lvl] = { count: countAtLvl, maxKnown, isSpontaneous };
+
+      const slot = pc.spellSlots?.[lvl] || { max: 0, used: 0 };
+      const maxSlots = slot.max || 0;
+      const usedSlots = slot.used || 0;
+      const remainingSlots = Math.max(0, maxSlots - usedSlots);
+      totalMaxSlots += maxSlots;
+      totalRemainingSlots += remainingSlots;
+
+      let activePrepCount = 0;
+      let spentPrepCount = 0;
+      let emptySlots = 0;
+      if (hasPrepared) {
+        const levelPreps = preparedSpellsList.filter((p: any) => {
+          if (p.preparedLevel !== undefined) return p.preparedLevel === lvl;
+          const sp = findSpell(pc, p.spellKey || p.id);
+          if (!sp) return false;
+          return SpellSlotCalculator.getAdjustedSpellLevel(sp, p.metamagic, pc) === lvl;
+        });
+        const activePreps = levelPreps.filter((p: any) => !p.isUsed);
+        const spentPreps = levelPreps.filter((p: any) => p.isUsed);
+        activePrepCount = activePreps.length;
+        spentPrepCount = spentPreps.length;
+        const regularPreparedCount =
+          activePreps.filter((p: any) => !p.isDomain).length +
+          spentPreps.filter((p: any) => !p.isDomain).length;
+        emptySlots = Math.max(0, maxSlots - regularPreparedCount);
+      }
+
+      stats[lvl] = {
+        count: countAtLvl,
+        maxKnown,
+        isSpontaneous,
+        maxSlots,
+        remainingSlots,
+        activePrepCount,
+        spentPrepCount,
+        emptySlots,
+      };
     }
     return {
       totalCount: learnedSpells.length,
+      totalMaxSlots,
+      totalRemainingSlots,
       stats,
     };
-  }, [pc, activeCasters, minLvl, maxLvl]);
+  }, [pc, activeCasters, minLvl, maxLvl, hasPrepared]);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', width: '100%', minWidth: 0 }}>
@@ -183,34 +238,62 @@ export const PCCompactGrimoireView: React.FC<PCCompactGrimoireViewProps> = ({
         }}
       >
         {/* Level Filters Pills */}
-        <div style={{ display: 'flex', gap: '2px', alignItems: 'center', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: '3px', alignItems: 'center', flexWrap: 'wrap' }}>
           <button
             type="button"
             onClick={() => setActiveLevelFilter('all')}
             style={{
-              fontSize: '7.5px',
-              padding: '1px 5px',
-              height: '17px',
+              display: 'inline-flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              lineHeight: 1.1,
+              padding: '2px 6px',
+              minHeight: '26px',
               fontFamily: 'var(--font-title)',
               fontWeight: 'bold',
-              borderRadius: '2px',
+              borderRadius: '3px',
               background: activeLevelFilter === 'all' ? 'var(--red)' : 'rgba(200, 169, 110, 0.1)',
               border: activeLevelFilter === 'all' ? '0.5px solid var(--red)' : '0.5px solid var(--pb)',
               color: activeLevelFilter === 'all' ? '#ffffff' : 'var(--inkm)',
               cursor: 'pointer',
             }}
+            title={
+              levelStats.totalMaxSlots > 0
+                ? `Alle Grade: ${levelStats.totalRemainingSlots} von ${levelStats.totalMaxSlots} Slots verfügbar`
+                : `Alle Grade (${levelStats.totalCount} Zauber)`
+            }
           >
-            All ({levelStats.totalCount})
+            <span style={{ fontSize: '7.5px' }}>All</span>
+            <span style={{ fontSize: '7px', opacity: 0.85, fontFamily: 'var(--font-body)' }}>
+              {levelStats.totalMaxSlots > 0
+                ? `${levelStats.totalRemainingSlots}/${levelStats.totalMaxSlots}`
+                : `${levelStats.totalCount}`}
+            </span>
           </button>
           {allLevels.map((lvl) => {
             const st = levelStats.stats[lvl];
             const countAtLvl = st?.count || 0;
-            let label = `${lvl === 0 ? '0' : lvl}`;
-            if (st?.isSpontaneous && st.maxKnown !== undefined) {
-              label += ` (${countAtLvl}/${st.maxKnown})`;
-            } else if (countAtLvl > 0) {
-              label += ` (${countAtLvl})`;
-            }
+            const maxSlots = st?.maxSlots || 0;
+            const remainingSlots = st?.remainingSlots || 0;
+            const emptySlots = st?.emptySlots || 0;
+            const isSelected = activeLevelFilter === lvl;
+            const isOutOfSlots = maxSlots > 0 && remainingSlots === 0;
+            const hasUnprepared = hasPrepared && maxSlots > 0 && emptySlots > 0 && remainingSlots > 0;
+
+            const subLabel =
+              maxSlots > 0
+                ? `${remainingSlots}/${maxSlots}`
+                : countAtLvl > 0
+                ? `${countAtLvl} Sp.`
+                : '0/0';
+
+            const tooltip =
+              maxSlots > 0
+                ? hasPrepared
+                  ? `Grad ${lvl}: ${remainingSlots}/${maxSlots} Slots verfügbar (${st?.activePrepCount || 0} vorbereitet, ${emptySlots} leer, ${st?.spentPrepCount || 0} gewirkt)`
+                  : `Grad ${lvl}: ${remainingSlots}/${maxSlots} Slots verfügbar`
+                : `Grad ${lvl}: ${countAtLvl} Zauber im Zauberbuch`;
 
             return (
               <button
@@ -218,24 +301,61 @@ export const PCCompactGrimoireView: React.FC<PCCompactGrimoireViewProps> = ({
                 type="button"
                 onClick={() => setActiveLevelFilter(lvl)}
                 style={{
-                  fontSize: '7.5px',
-                  padding: '1px 4px',
-                  height: '17px',
+                  display: 'inline-flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  lineHeight: 1.1,
+                  padding: '2px 5px',
+                  minHeight: '26px',
+                  minWidth: '34px',
                   fontFamily: 'var(--font-title)',
                   fontWeight: 'bold',
-                  borderRadius: '2px',
-                  background: activeLevelFilter === lvl ? 'var(--red)' : 'rgba(200, 169, 110, 0.1)',
-                  border: activeLevelFilter === lvl ? '0.5px solid var(--red)' : '0.5px solid var(--pb)',
-                  color: activeLevelFilter === lvl ? '#ffffff' : 'var(--inkm)',
+                  borderRadius: '3px',
+                  background: isSelected
+                    ? 'var(--red)'
+                    : isOutOfSlots
+                    ? 'rgba(192, 57, 43, 0.08)'
+                    : 'rgba(200, 169, 110, 0.1)',
+                  border: isSelected
+                    ? '0.5px solid var(--red)'
+                    : isOutOfSlots
+                    ? '0.5px solid rgba(192, 57, 43, 0.35)'
+                    : '0.5px solid var(--pb)',
+                  color: isSelected
+                    ? '#ffffff'
+                    : isOutOfSlots
+                    ? '#a93226'
+                    : 'var(--inkm)',
                   cursor: 'pointer',
+                  opacity: maxSlots === 0 && countAtLvl === 0 && !isSelected ? 0.6 : 1,
                 }}
-                title={
-                  st?.isSpontaneous && st.maxKnown !== undefined
-                    ? `Level ${lvl}: ${countAtLvl} of ${st.maxKnown} known spells`
-                    : `Level ${lvl}: ${countAtLvl} spells in spellbook`
-                }
+                title={tooltip}
               >
-                {label}
+                <span style={{ fontSize: '7.5px' }}>Grad {lvl}</span>
+                <span
+                  style={{
+                    fontSize: '7px',
+                    fontFamily: 'var(--font-body)',
+                    opacity: isSelected ? 0.95 : 0.85,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '2px',
+                  }}
+                >
+                  <span>{subLabel}</span>
+                  {hasUnprepared && (
+                    <span
+                      style={{
+                        color: isSelected ? '#fde68a' : '#d97706',
+                        fontSize: '8px',
+                        lineHeight: 1,
+                      }}
+                    >
+                      •
+                    </span>
+                  )}
+                </span>
               </button>
             );
           })}

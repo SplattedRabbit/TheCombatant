@@ -1,7 +1,7 @@
-const CACHE_NAME = 'dnd-combatsheet-v6.9.3-cache-v114';
+const CACHE_NAME = 'dnd-combatsheet-v6.9.3-cache-v116';
 const ASSETS = [
   './dist/assets/app-core-B0_r4yT4.css',
-  './dist/assets/app-core-CFdWB_ni.js',
+  './dist/assets/app-core-Cqt9J2dx.js',
   './dist/assets/BaseDialogs-CSX-YbYS.js',
   './dist/assets/data-registry-Bj-DNzoz.js',
   './dist/assets/icon-192-BiJXAwPn.png',
