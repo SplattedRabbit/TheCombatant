@@ -144,8 +144,39 @@ export function resetDailyResources() {
     }
     if (Array.isArray(pc.items)) {
       pc.items.forEach(item => {
-        if (item && item.dailyUses && item.dailyUses.max) {
+        if (!item) return;
+        const hasDailyUses = Boolean(item.dailyUses && item.dailyUses.max > 0);
+        if (hasDailyUses) {
           item.dailyUses.current = item.dailyUses.max;
+        }
+        if (item.charges && item.charges.max > 0) {
+          const itemName = String(item.name || '').toLowerCase();
+          const itemCat = String(item.category || item.type || '').toLowerCase();
+          const desc = String(item.description || item.activation?.effectDescription || '');
+          const isFiniteConsumable =
+            itemCat === 'potion' ||
+            itemCat === 'scroll' ||
+            itemCat === 'wand' ||
+            itemCat === 'consumable' ||
+            itemCat === 'alchemical' ||
+            itemName.includes('wand') ||
+            itemName.includes('zauberstab') ||
+            itemName.includes('scroll') ||
+            itemName.includes('schriftrolle') ||
+            itemName.includes('potion') ||
+            itemName.includes('trank');
+
+          const isDailyChargeItem =
+            hasDailyUses ||
+            item.activation?.costType === 'daily' ||
+            (!isFiniteConsumable && (
+              (item.slot && item.slot !== 'slotless') ||
+              /\b(charges?\/day|\/\s*day|per day|pro tag|täglich)\b/i.test(desc)
+            ));
+
+          if (isDailyChargeItem) {
+            item.charges.current = item.charges.max;
+          }
         }
       });
     }

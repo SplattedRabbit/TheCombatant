@@ -5,7 +5,7 @@ import { Combatant } from '../js/models/Combatant.js';
 import { Item } from '../js/models/Item.js';
 import { Stat } from '../js/models/Stat.js';
 import { getActivePC } from '../js/state/state-core.js';
-import { addPCItem, deletePCItem, updatePCItem, togglePCItemEquip, addPCItemEffect, deletePCItemEffect, updatePCItemEffect } from '../js/state/PCManager.js';
+import { addPCItem, deletePCItem, updatePCItem, togglePCItemEquip, addPCItemEffect, deletePCItemEffect, updatePCItemEffect, usePCItemCharge, resetDailyResources } from '../js/state/PCManager.js';
 
 test('Magic Items - Model initialization & default properties', () => {
   const item = new Item({
@@ -290,5 +290,58 @@ test('Magic Items - State Management for Multiple Effects (CRUD)', () => {
   deletePCItemEffect(0, 0);
   assert.strictEqual(pc.items[0].effects.length, 1, 'Item should now have 1 effect left');
   assert.strictEqual(pc.items[0].effects[0].type, 'save', 'The remaining effect should be the one we updated');
+});
+
+test('Magic Items - New Day Reset restores daily charges on worn/daily items without recharging Wands', () => {
+  const pc = getActivePC();
+  pc.items = [
+    new Item({
+      name: 'Healing Belt',
+      slot: 'waist',
+      isEquipped: true,
+      charges: { current: 3, max: 3 },
+      dailyUses: { current: 3, max: 3 },
+      activation: { actionType: 'standard', costType: 'charges', cost: 1 },
+    }),
+    new Item({
+      name: 'Belt of Battle',
+      slot: 'waist',
+      isEquipped: false,
+      charges: { current: 3, max: 3 },
+      activation: { actionType: 'swift', costType: 'charges', cost: 1, effectDescription: '3 charges/day' },
+    }),
+    new Item({
+      name: 'Boots of Speed',
+      slot: 'feet',
+      isEquipped: true,
+      dailyUses: { current: 10, max: 10 },
+      activation: { actionType: 'free', costType: 'daily', cost: 1 },
+    }),
+    new Item({
+      name: 'Wand of Cure Light Wounds',
+      slot: 'slotless',
+      charges: { current: 50, max: 50 },
+      activation: { actionType: 'standard', costType: 'charges', cost: 1 },
+    }),
+  ];
+
+  usePCItemCharge(0, 2); // Healing Belt -> 1/3
+  usePCItemCharge(1, 3); // Belt of Battle -> 0/3
+  usePCItemCharge(2, 4); // Boots of Speed -> 6/10
+  usePCItemCharge(3, 5); // Wand -> 45/50
+
+  assert.strictEqual(pc.items[0].charges.current, 1);
+  assert.strictEqual(pc.items[0].dailyUses.current, 1);
+  assert.strictEqual(pc.items[1].charges.current, 0);
+  assert.strictEqual(pc.items[2].dailyUses.current, 6);
+  assert.strictEqual(pc.items[3].charges.current, 45);
+
+  resetDailyResources();
+
+  assert.strictEqual(pc.items[0].charges.current, 3, 'Healing Belt charges must reset on New Day');
+  assert.strictEqual(pc.items[0].dailyUses.current, 3, 'Healing Belt dailyUses must reset on New Day');
+  assert.strictEqual(pc.items[1].charges.current, 3, 'Belt of Battle charges must reset on New Day');
+  assert.strictEqual(pc.items[2].dailyUses.current, 10, 'Boots of Speed dailyUses must reset on New Day');
+  assert.strictEqual(pc.items[3].charges.current, 45, 'Wand finite charges must NOT reset on New Day');
 });
 

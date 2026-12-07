@@ -440,9 +440,10 @@ export const REGISTRY_WORN = {
     aura: 'Moderate Transmutation',
     effects: [{ type: 'skill', target: 'ini', value: 2, bonusType: 'competence' }],
     charges: { current: 3, max: 3 },
+    dailyUses: { current: 3, max: 3 },
     activation: {
       actionType: 'swift',
-      costType: 'charges',
+      costType: 'daily',
       cost: 1,
       effectDescription: '1 charge = Move action, 2 charges = Standard action, 3 charges = Full-round action.'
     },

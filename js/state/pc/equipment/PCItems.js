@@ -232,6 +232,9 @@ export function usePCItemCharge(itemIdx, amount) {
   const item = pc.items[itemIdx];
   if (item.charges && item.charges.current > 0) {
     item.charges.current = Math.max(0, item.charges.current - amount);
+    if (item.dailyUses && item.dailyUses.current > 0) {
+      item.dailyUses.current = Math.max(0, item.dailyUses.current - amount);
+    }
   } else if (item.dailyUses && item.dailyUses.current > 0) {
     item.dailyUses.current = Math.max(0, item.dailyUses.current - amount);
   }
@@ -349,6 +352,9 @@ export function usePCItemAction(itemIdx, customHealAmount) {
   // 3. Deduct charges / consume single-use items
   if (item.charges) {
     item.charges.current = Math.max(0, item.charges.current - 1);
+    if (item.dailyUses) {
+      item.dailyUses.current = Math.max(0, item.dailyUses.current - 1);
+    }
     if ((isPotion || isScroll || item.charges.max === 1) && item.charges.current === 0) {
       pc.items.splice(itemIdx, 1);
     }
