@@ -82,20 +82,48 @@ export const PCHeader: React.FC<PCHeaderProps> = ({ activeTab, onOpenWizard, onO
         zIndex: 500,
       }}
     >
-      {/* Top Utility Bar: Audio, Live Table, Roster & User Menu (full width, mirrors DMHeader) */}
+      {/* Top Row: Character Name (left) + Utility Buttons (right, full width) */}
       <div
         className="hdr-top-bar no-print"
         style={{
           display: 'flex',
           alignItems: 'center',
-          justifyContent: 'flex-end',
+          justifyContent: 'space-between',
           flexWrap: 'wrap',
-          gap: '6px',
-          minHeight: '26px',
-          borderBottom: '0.5px solid rgba(200, 169, 110, 0.3)',
-          paddingBottom: '4px',
+          gap: '8px',
+          minHeight: '28px',
         }}
       >
+        <h1
+          style={{
+            fontFamily: 'var(--font-title)',
+            fontSize: '18px',
+            color: 'var(--red)',
+            margin: 0,
+            display: 'flex',
+            alignItems: 'center',
+            gap: '6px',
+          }}
+        >
+          Character Sheet:
+          <input
+            type="text"
+            value={pc.name}
+            onChange={(e) => CombatState.updatePCField('name', e.target.value)}
+            className="pc-name-field"
+            style={{
+              background: 'transparent',
+              border: 'none',
+              borderBottom: '1px solid var(--pb)',
+              fontFamily: 'var(--font-title)',
+              fontSize: '18px',
+              color: 'var(--red)',
+              outline: 'none',
+              width: '180px',
+            }}
+          />
+        </h1>
+
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
           <HeaderAudioButton />
           <TablePresenceBar onOpenJoinTable={() => setIsJoinOpen(true)} />

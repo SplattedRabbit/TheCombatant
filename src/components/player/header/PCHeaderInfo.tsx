@@ -87,38 +87,6 @@ export const PCHeaderInfo: React.FC<PCHeaderInfoProps> = ({ pc, onOpenLevelUp })
 
   return (
     <div style={{ flex: '1', minWidth: '200px', display: 'flex', flexDirection: 'column', gap: '3px' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
-        <h1
-          style={{
-            fontFamily: 'var(--font-title)',
-            fontSize: '18px',
-            color: 'var(--red)',
-            margin: 0,
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
-          }}
-        >
-          Character Sheet:
-          <input
-            type="text"
-            value={pc.name}
-            onChange={(e) => CombatState.updatePCField('name', e.target.value)}
-            className="pc-name-field"
-            style={{
-              background: 'transparent',
-              border: 'none',
-              borderBottom: '1px solid var(--pb)',
-              fontFamily: 'var(--font-title)',
-              fontSize: '18px',
-              color: 'var(--red)',
-              outline: 'none',
-              width: '180px',
-            }}
-          />
-        </h1>
-      </div>
-
       {/* Race, Classes, Size, Alignment, Player Name */}
       <div
         style={{
@@ -129,7 +97,6 @@ export const PCHeaderInfo: React.FC<PCHeaderInfoProps> = ({ pc, onOpenLevelUp })
           alignItems: 'center',
           gap: '6px',
           flexWrap: 'wrap',
-          marginTop: '2px',
         }}
       >
         <span style={{ background: 'rgba(200, 169, 110, 0.08)', padding: '1px 4px', borderRadius: '2px', border: '0.5px solid var(--pb)' }}>
