@@ -82,74 +82,6 @@ export const PCHeader: React.FC<PCHeaderProps> = ({ activeTab, onOpenWizard, onO
         zIndex: 500,
       }}
     >
-      {/* Top Row: Character Name (left) + Utility Buttons (right, full width) */}
-      <div
-        className="hdr-top-bar no-print"
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: '8px',
-          minHeight: '28px',
-        }}
-      >
-        <h1
-          style={{
-            fontFamily: 'var(--font-title)',
-            fontSize: '18px',
-            color: 'var(--red)',
-            margin: 0,
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
-          }}
-        >
-          Character Sheet:
-          <input
-            type="text"
-            value={pc.name}
-            onChange={(e) => CombatState.updatePCField('name', e.target.value)}
-            className="pc-name-field"
-            style={{
-              background: 'transparent',
-              border: 'none',
-              borderBottom: '1px solid var(--pb)',
-              fontFamily: 'var(--font-title)',
-              fontSize: '18px',
-              color: 'var(--red)',
-              outline: 'none',
-              width: '180px',
-            }}
-          />
-        </h1>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-          <HeaderAudioButton />
-          <TablePresenceBar onOpenJoinTable={() => setIsJoinOpen(true)} />
-          <button
-            type="button"
-            onClick={() => setIsRosterOpen(true)}
-            className="hdr-action-btn"
-            title="Open Character Roster (switch, create, duplicate)"
-          >
-            <span>📜</span>
-            <span>Roster</span>
-          </button>
-          <UserMenu />
-        </div>
-      </div>
-
-      <CharacterRosterDialog
-        isOpen={isRosterOpen}
-        onClose={() => setIsRosterOpen(false)}
-        onOpenWizard={onOpenWizard}
-      />
-      <JoinCampaignDialog
-        isOpen={isJoinOpen}
-        onClose={() => setIsJoinOpen(false)}
-      />
-
       {/* Banner when user is logged in with an unlinked local character */}
       <UnlinkedCharacterBanner />
 
@@ -189,15 +121,72 @@ export const PCHeader: React.FC<PCHeaderProps> = ({ activeTab, onOpenWizard, onO
         </div>
       )}
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', width: '100%' }}>
-        {/* Left: Character Name, Details & Actions */}
-        <PCHeaderInfo pc={pc} onOpenLevelUp={onOpenLevelUp} />
+      {/* Main Header: Left = Character Title & Pills | Right = Utility Buttons (+ Stats Widget on sub-tabs) */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '10px', width: '100%' }}>
+        <div style={{ flex: '1', minWidth: '280px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+          <h1
+            style={{
+              fontFamily: 'var(--font-title)',
+              fontSize: '18px',
+              color: 'var(--red)',
+              margin: 0,
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+            }}
+          >
+            Character Sheet:
+            <input
+              type="text"
+              value={pc.name}
+              onChange={(e) => CombatState.updatePCField('name', e.target.value)}
+              className="pc-name-field"
+              style={{
+                background: 'transparent',
+                border: 'none',
+                borderBottom: '1px solid var(--pb)',
+                fontFamily: 'var(--font-title)',
+                fontSize: '18px',
+                color: 'var(--red)',
+                outline: 'none',
+                width: '180px',
+              }}
+            />
+          </h1>
+          <PCHeaderInfo pc={pc} onOpenLevelUp={onOpenLevelUp} />
+        </div>
 
-        {/* Right: Premium Status & Combat Widget */}
-        {activeTab !== 'overview' && (
-          <PCHeaderStatsWidget pc={pc} finalIni={finalIni} />
-        )}
+        <div className="no-print" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '6px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+            <HeaderAudioButton />
+            <TablePresenceBar onOpenJoinTable={() => setIsJoinOpen(true)} />
+            <button
+              type="button"
+              onClick={() => setIsRosterOpen(true)}
+              className="hdr-action-btn"
+              title="Open Character Roster (switch, create, duplicate)"
+            >
+              <span>📜</span>
+              <span>Roster</span>
+            </button>
+            <UserMenu />
+          </div>
+
+          {activeTab !== 'overview' && (
+            <PCHeaderStatsWidget pc={pc} finalIni={finalIni} />
+          )}
+        </div>
       </div>
+
+      <CharacterRosterDialog
+        isOpen={isRosterOpen}
+        onClose={() => setIsRosterOpen(false)}
+        onOpenWizard={onOpenWizard}
+      />
+      <JoinCampaignDialog
+        isOpen={isJoinOpen}
+        onClose={() => setIsJoinOpen(false)}
+      />
 
       {/* You Died Overlay (Dark Souls Style Easter Egg) */}
       <YouDiedOverlay
