@@ -23,14 +23,15 @@ graph TD
         CampDialog["CampaignManagerDialog.tsx (Campaign Manager)"]
         JoinDialog["JoinCampaignDialog.tsx (Table Join)"]
         PresenceUI["TablePresenceBar.tsx (Live Presence)"]
-        AudioDock["TableAudioDock.tsx (WebRTC Audio UI)"]
+        AudioBtn["HeaderAudioButton.tsx (WebRTC Audio Popover)"]
         SyncUI["SyncIndicator.tsx / UserMenu.tsx"]
         
         App --> Sheet
         App --> DM
         App --> Wizard
         App --> SyncUI
-        App --> AudioDock
+        Sheet --> AudioBtn
+        DM --> AudioBtn
         Sheet --> LevelUp
         Sheet --> PrintFolio
         Sheet --> Roster
@@ -84,8 +85,8 @@ graph TD
         RM -->|Presence Events| PresenceUI
         RSB -->|broadcastDiff| RM
         RM -->|Incoming Diffs| RSB
-        AudioDock --> AudioHost
-        AudioDock --> AudioClient
+        AudioBtn --> AudioHost
+        AudioBtn --> AudioClient
         AudioHost <-->|SDP/ICE Signaling| RM
         AudioClient <-->|SDP/ICE Signaling| RM
         AudioHost -.->|P2P Opus 128kbps Stereo| AudioClient
@@ -153,7 +154,7 @@ graph TD
 ### Tier 1: Presentation Layer (`src/components/`, `src/context/`)
 - Built with **React 19** and strictly typed with **TypeScript**.
 - **Component Line-Count Budget (`<= 450 lines`):** Strictly enforced for all new UI components in `src/components/` (5 legacy `.tsx` files remain at 454–471 lines and are tracked in `Planned_Features.md` §2.3, plus static registry `phbCoreMartial.ts`). Large views are split into domain subfolders (e.g., `src/components/player/offense/stances/`, `src/components/player/spells/grimoire/`).
-- **Modal & Floating Dock Portal Architecture:** All modals, dialogs, alert sheets, and the floating `TableAudioDock` are managed via `src/context/DialogContext.tsx` (`useDialog()`) or `TableAudioContext.tsx` and mount directly into `document.body` via React `createPortal`. Full-screen backdrops (`position: fixed; inset: 0`) remain unscaled at 100vw × 100vh, while inner parchment cards and floating docks scale via `zoom: var(--app-scale, 1)`.
+- **Modal & Popover Portal Architecture:** All modals, dialogs, and alert sheets are managed via `src/context/DialogContext.tsx` (`useDialog()`) and mount directly into `document.body` via React `createPortal`. Full-screen backdrops (`position: fixed; inset: 0`) remain unscaled at 100vw × 100vh, while inner parchment cards scale via `zoom: var(--app-scale, 1)`. Header popovers (`HeaderAudioButton`, `TablePresenceBar`, `PCHeaderStatsWidget`) anchor inside `.hdr` / `.player-hdr-bar` (`zIndex: 500`) with viewport-boundary alignment.
 - **Responsive Layout & Native Zoom Engine:** `#appRoot` scaling relies on native CSS `zoom: var(--app-scale, 1)` rather than `transform: scale()`, preserving native document flow and fluid 2-finger pinch-to-zoom on iPadOS and touch devices.
 - **Legacy Dialog Bridge:** `window.__REACT_DIALOG_BRIDGE__` is maintained strictly for Vanilla JS backwards-compatibility (`js/ui/components/dialogs.js`). React components must always use `useDialog()`.
 - **Zero Runtime Latency:** Static chunking in `vite.config.ts`; no `React.lazy()` spinners during tabletop gameplay.

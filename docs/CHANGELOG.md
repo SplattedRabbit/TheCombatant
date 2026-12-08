@@ -5,6 +5,21 @@ The project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+### Changed (Header UI Streamlining, Audio Popover & Inline HP Bar)
+- **Header-Anchored Table Audio Popover (`4958f1e`, `6f01752`):**
+  - Replaced the bottom-right floating `TableAudioDock` with a viewport-aware popover anchored to `HeaderAudioButton.tsx` (matching `TablePresenceBar`), including an inline live `AudioVuMeter` + 1-click Quick-Duck (`🗣️`) button for DM hosts and one-time auto-invite popover + `▶ Enable Sound` header unlock for players.
+  - Removed `TableAudioDock.tsx` and the collapsed dock state in `DMAudioControls.tsx`; fixed `PlayerAudioControls.tsx` container width (`width: max-content; minWidth: 292px`) and `.hdr-action-btn` (`white-space: nowrap; flex-shrink: 0`).
+- **Streamlined Player Header & Inline Health Bar (`c6c7af2`, `ce7ec9e`, `1e29b8d`, `b050c88`, `8dc919a`):**
+  - Separated `PCHeader.tsx` into a balanced two-column header: Character Title + Race/Class/`+ Level Up` pills on the left, utility buttons (`HeaderAudioButton`, `TablePresenceBar` with contextual `Join Table` / `Switch Table`, `Roster`, compact `SyncIndicator`, and shortened `UserMenu`) on the right.
+  - Converted `PCHeaderStatsWidget.tsx` on non-overview tabs into a full-width inline double-layered Health Bar pill (`❤️ HP/MaxHP` + `+TempHP` + `Init`) stretched flush across the right utility column, with a click-to-open Damage/Heal/Temp-HP interaction popover.
+
+### Fixed (Optimistic-Locking Sync Conflict UX & DB Timestamp Sync)
+- **Campaign/Cloud Sync Conflict Hardening (`28b17ef`):**
+  - Fixed `CustomConfirmModal.tsx`, `DialogContext.tsx`, and `js/ui/components/dialogs.js` to forward custom `confirmText` / `cancelText` button labels instead of always rendering `Yes` / `No`.
+  - Updated `DMScreen.tsx` and `SyncIndicator.tsx` conflict dialogs with clear action labels (`Load Cloud Version` vs. `Keep Local & Overwrite`) and explanatory descriptions.
+  - Updated `CampaignCloudRepo.ts` (`saveActiveCampaign` fallback branch & `saveCampaign`) and `CharacterCloudRepo.ts` to read Postgres `updated_at` via `.select('updated_at').maybeSingle()`, preventing false-positive optimistic-locking conflicts.
+  - Paused automatic debounced cloud writes in `SupabaseStorageAdapter.ts` while `lastStatus === 'conflict'` (preserving local cache updates until resolved) so the conflict prompt appears at most once per conflict series.
+
 ### Added (WebRTC DM Table Audio Broadcast — Phase 1 MVP)
 - **Peer-to-Peer DM Table Audio Broadcast (`5287e77`):**
   - Added `WebRTCAudioHostService.ts` (isolated browser tab audio capture via `getDisplayMedia`, immediate video track termination, Web Audio API Master Gain / 25% Ducking / Mute All / RMS VU metering, 1:N `RTCPeerConnection` pool, and seamless `switchTabSource`).

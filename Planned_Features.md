@@ -106,6 +106,10 @@ Dieses Dokument ist die **zentrale Single Source of Truth** für alle offenen Bu
 ## ✅ 4. Zuletzt Abgeschlossene Meilensteine (Kurzübersicht)
 
 *(Details siehe [docs/CHANGELOG.md](docs/CHANGELOG.md))*
+- **Post-v7.0.0 Header-UI, Audio-Popover & Sync-Conflict Hardening (2026-12-08):**
+  - **Table Audio Header Popover (`4958f1e`–`6f01752`):** Floating `TableAudioDock` entfernt und vollständig in `HeaderAudioButton` integriert (inkl. DM-VU-Meter & 1-Klick-Quick-Duck sowie Auto-Invite-Popover für Spieler).
+  - **Player-Header & Inline-Healthbar (`c6c7af2`–`8dc919a`):** 2-Spalten-Header in `PCHeader.tsx` mit `+ Level Up` an der Klassen-Pill, kontextuellem `Join / Switch Table` in `TablePresenceBar`, kompaktem `SyncIndicator`/`UserMenu` sowie voller Inline-Healthbar mit Interaktions-Popover in `PCHeaderStatsWidget.tsx`.
+  - **Sync-Conflict Hardening (`28b17ef`):** DB-`updated_at` aus Postgres-Responses in `CampaignCloudRepo`/`CharacterCloudRepo` übernommen, Auto-Cloud-Sync während aktivem `conflict` pausiert und `CustomConfirmModal` auf echte Button-Labels (`Load Cloud Version` / `Keep Local & Overwrite`) umgestellt.
 - **Post-v7.0.0 WebRTC Table Audio MVP, Legacy-Cleanup & CI/Deploy-Upgrade (2026-12-08):**
   - **WebRTC DM Table Audio Broadcast Phase 1 MVP (`5287e77`, `8c5ed7b`):** P2P-Tab-Audio-Streaming (Opus 128k Stereo) über Supabase Realtime Signaling mit Supabase-Feature-Flag (`profiles.can_stream_audio`), DM-Dock (Gain/Ducking/VU-Meter/Tab-Switch) & spoilerfreiem Player-Opt-in — PC→Laptop live verifiziert.
   - **GitHub Pages Deploy Fix & Backup (`2a2c069`):** `.github/workflows/deploy.yml` in `build` → `deploy` getrennt, Actions auf Node 24 (`v5`/`v6`) aktualisiert und sauberen Rollback-Branch `stable/7.0.0` erstellt.
