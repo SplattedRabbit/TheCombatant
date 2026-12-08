@@ -16,7 +16,7 @@ import { DMAudioControls } from './DMAudioControls.tsx';
 import { PlayerAudioControls } from './PlayerAudioControls.tsx';
 
 const HOST_POPOVER_WIDTH = 286;
-const PLAYER_POPOVER_WIDTH = 272;
+const PLAYER_POPOVER_WIDTH = 305;
 const VIEWPORT_MARGIN = 8;
 
 export const HeaderAudioButton: React.FC = () => {

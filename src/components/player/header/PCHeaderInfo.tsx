@@ -125,7 +125,7 @@ export const PCHeaderInfo: React.FC<PCHeaderInfoProps> = ({ pc, onOpenWizard, on
             }}
           />
         </h1>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
           <HeaderAudioButton />
           <TablePresenceBar />
           {onOpenLevelUp && (

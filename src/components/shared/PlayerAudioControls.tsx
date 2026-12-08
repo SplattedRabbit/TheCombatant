@@ -98,14 +98,16 @@ export const PlayerAudioControls: React.FC = () => {
         background: 'linear-gradient(180deg, #fdf8eb 0%, #efe1be 100%)',
         border: '1.5px solid var(--pb)',
         borderRadius: '6px',
-        padding: '6px 10px',
+        padding: '7px 10px',
         boxShadow: '0 4px 16px rgba(0, 0, 0, 0.25)',
         fontFamily: 'var(--font-body)',
         color: 'var(--ink)',
         display: 'flex',
         flexDirection: 'column',
-        gap: '4px',
-        width: '272px',
+        gap: '5px',
+        width: 'max-content',
+        minWidth: '292px',
+        boxSizing: 'border-box',
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
@@ -145,7 +147,7 @@ export const PlayerAudioControls: React.FC = () => {
             max={100}
             value={client.muted ? 0 : client.volume}
             onChange={(e) => setClientVolume(Number(e.target.value))}
-            style={{ width: '76px', cursor: 'pointer', accentColor: 'var(--red)' }}
+            style={{ flex: 1, minWidth: '72px', cursor: 'pointer', accentColor: 'var(--red)' }}
             aria-label="Table audio volume"
             title={`Volume: ${client.muted ? 0 : client.volume}%`}
           />

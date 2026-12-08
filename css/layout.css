@@ -59,6 +59,8 @@
   align-items: center;
   gap: 4px;
   padding: 2px 7px;
+  white-space: nowrap;
+  flex-shrink: 0;
   font-family: var(--font-title);
   font-size: 10.5px;
   font-weight: bold;

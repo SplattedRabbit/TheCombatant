@@ -76,7 +76,7 @@ export const DMHeader: React.FC<DMHeaderProps> = ({ meta }) => {
           </span>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
           <HeaderAudioButton />
           <TablePresenceBar />
           {activeCode && (
