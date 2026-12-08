@@ -1,9 +1,9 @@
 /**
  * @module    PCHeaderStatsWidget
- * @summary   Status emblem, double-layered health bar, and quick damage/healing controller widget in PCHeader.
+ * @summary   Compact HP & Initiative header pill with click-to-open Damage/Heal/Temp-HP popover.
  */
 
-import React, { useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Combatant } from '../../../types/combat';
 import { CombatState } from '@core/state.js';
 
@@ -12,12 +12,59 @@ interface PCHeaderStatsWidgetProps {
   finalIni: string | number;
 }
 
+const POPOVER_WIDTH = 288;
+const VIEWPORT_MARGIN = 8;
+
 export const PCHeaderStatsWidget: React.FC<PCHeaderStatsWidgetProps> = ({ pc, finalIni }) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const [align, setAlign] = useState<'left' | 'right'>('right');
   const [dmgValue, setDmgValue] = useState<string>('');
   const [isHalf, setIsHalf] = useState<boolean>(false);
   const [isDouble, setIsDouble] = useState<boolean>(false);
+  const containerRef = useRef<HTMLDivElement>(null);
 
-  // Get Temp HP
+  // Close popover on outside click
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleOutsideClick = (e: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setIsOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    return () => document.removeEventListener('mousedown', handleOutsideClick);
+  }, [isOpen]);
+
+  // Keep popover within viewport bounds
+  useLayoutEffect(() => {
+    if (!isOpen || !containerRef.current) return;
+    const updateAlignment = () => {
+      if (!containerRef.current) return;
+      const rect = containerRef.current.getBoundingClientRect();
+      const rawScale = parseFloat(
+        getComputedStyle(document.documentElement).getPropertyValue('--app-scale')
+      );
+      const scale = Number.isFinite(rawScale) && rawScale > 0 ? rawScale : 1;
+      const scaledWidth = POPOVER_WIDTH * scale;
+
+      const fitsRightAligned = rect.right - scaledWidth >= VIEWPORT_MARGIN;
+      const fitsLeftAligned = rect.left + scaledWidth <= window.innerWidth - VIEWPORT_MARGIN;
+
+      if (!fitsRightAligned && fitsLeftAligned) {
+        setAlign('left');
+      } else if (fitsRightAligned) {
+        setAlign('right');
+      } else {
+        const spaceIfLeftAligned = window.innerWidth - rect.left;
+        setAlign(spaceIfLeftAligned > rect.right ? 'left' : 'right');
+      }
+    };
+    updateAlignment();
+    window.addEventListener('resize', updateAlignment);
+    return () => window.removeEventListener('resize', updateAlignment);
+  }, [isOpen]);
+
+  // Temp HP
   const tempHPObj = pc.conditions.find((c: any) => c === 'Temp-HP' || (c && c.n === 'Temp-HP'));
   const tempHP = tempHPObj ? (parseInt((tempHPObj as any).tmpVal) || 0) : 0;
 
@@ -25,9 +72,7 @@ export const PCHeaderStatsWidget: React.FC<PCHeaderStatsWidgetProps> = ({ pc, fi
   const baseHP = Math.max(0, pc.hp || 0);
   const basePct = Math.max(0, Math.min(100, Math.floor((baseHP / baseMaxHP) * 100)));
   const tempPct = Math.max(0, Math.min(100, Math.floor((tempHP / baseMaxHP) * 100)));
-  const totalPct = basePct;
 
-  // Health-bar color class
   const getFillCls = (pct: number, hp: number) => {
     if (hp <= 0) return 'fill-dead';
     if (pct <= 25) return 'fill-crit';
@@ -36,7 +81,13 @@ export const PCHeaderStatsWidget: React.FC<PCHeaderStatsWidgetProps> = ({ pc, fi
   };
   const fc = getFillCls(basePct, pc.hp);
 
-  // Damage / Healing / TempHP Handler
+  const statusDotColor =
+    pc.hp <= 0 || basePct <= 25
+      ? '#dc2626'
+      : basePct <= 50
+        ? '#d97706'
+        : '#16a34a';
+
   const getCalculatedValue = () => {
     let val = parseInt(dmgValue) || 0;
     if (val > 0) {
@@ -71,245 +122,234 @@ export const PCHeaderStatsWidget: React.FC<PCHeaderStatsWidgetProps> = ({ pc, fi
   };
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: '12px',
-        background: 'rgba(200, 169, 110, 0.08)',
-        border: '0.5px solid var(--pb)',
-        borderRadius: '4px',
-        padding: '4px 10px 4px 6px',
-        boxShadow: 'inset 0 0 10px rgba(200, 169, 110, 0.05)',
-      }}
-    >
-      {/* Circular Gold Shield HP Emblem */}
-      <div style={{ position: 'relative' }}>
-        <div
-          className="hp-emblem"
+    <div ref={containerRef} style={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}>
+      <button
+        type="button"
+        onClick={() => setIsOpen((prev) => !prev)}
+        className="hdr-action-btn"
+        style={
+          isOpen
+            ? {
+                background: 'linear-gradient(180deg, #fdf6e2 0%, #d8be7e 100%)',
+                borderColor: 'var(--gold)',
+                color: 'var(--ink)',
+              }
+            : undefined
+        }
+        title="Click to apply Damage, Healing, Temp HP or edit HP"
+      >
+        <span
           style={{
-            position: 'relative',
-            width: '56px',
-            height: '56px',
+            display: 'inline-block',
+            width: '7px',
+            height: '7px',
             borderRadius: '50%',
-            background: 'radial-gradient(circle, #f4e8c1 0%, #c8a96e 70%, #9a7a2e 100%)',
-            border: '2px double var(--red)',
-            boxShadow: '0 3px 8px rgba(0,0,0,0.3), inset 0 2px 4px rgba(255,255,255,0.4)',
+            backgroundColor: statusDotColor,
+            boxShadow: `0 0 4px ${statusDotColor}`,
+            flexShrink: 0,
+          }}
+        />
+        <span style={{ color: 'var(--red)', fontWeight: 'bold' }}>
+          {pc.hp}/{pc.maxHP} HP
+        </span>
+        {tempHP > 0 && (
+          <span style={{ color: '#0369a1', fontWeight: 'bold' }}>+{tempHP}</span>
+        )}
+        <span style={{ opacity: 0.45 }}>·</span>
+        <span style={{ color: 'var(--inkm)' }}>Init {finalIni}</span>
+        <span style={{ fontSize: '8px', opacity: 0.7 }}>{isOpen ? '▲' : '▼'}</span>
+      </button>
+
+      {isOpen && (
+        <div
+          style={{
+            position: 'absolute',
+            top: 'calc(100% + 4px)',
+            ...(align === 'left' ? { left: 0 } : { right: 0 }),
+            width: `${POPOVER_WIDTH}px`,
+            background: 'linear-gradient(180deg, #fdf8eb 0%, #f1e4c4 100%)',
+            border: '1.5px solid var(--pb)',
+            borderRadius: '6px',
+            boxShadow: '0 6px 22px rgba(0, 0, 0, 0.3)',
+            padding: '8px 10px',
+            zIndex: 1000,
             display: 'flex',
             flexDirection: 'column',
-            justifyContent: 'center',
-            alignItems: 'center',
-            fontFamily: 'var(--font-title)',
-            color: 'var(--red)',
-            textShadow: '0 0.5px 0.5px rgba(255,255,255,0.5)',
+            gap: '8px',
+            textAlign: 'left',
           }}
         >
-          <span style={{ fontSize: '8px', fontWeight: 'bold', lineHeight: 1, color: 'var(--inkl)', marginTop: '2px', letterSpacing: '0.5px' }}>HP</span>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '16px', margin: '1px 0' }}>
-            <input
-              type="number"
-              value={pc.hp}
-              onChange={(e) => CombatState.updatePCNumber('hp', e.target.value)}
-              style={{
-                width: '28px',
-                textAlign: 'center',
-                background: 'transparent',
-                border: 'none',
-                fontFamily: 'var(--font-title)',
-                fontSize: '14px',
-                outline: 'none',
-                fontWeight: 'bold',
-                color: 'var(--red)',
-                padding: 0,
-              }}
-              title="Edit current HP directly"
-            />
+          {/* Header: Direct HP / MaxHP edit & Initiative */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '0.5px solid rgba(200, 169, 110, 0.45)', paddingBottom: '5px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontFamily: 'var(--font-title)', fontSize: '11px', fontWeight: 'bold', color: 'var(--red)' }}>
+              <span>❤️ HP:</span>
+              <input
+                type="number"
+                value={pc.hp}
+                onChange={(e) => CombatState.updatePCNumber('hp', e.target.value)}
+                style={{
+                  width: '40px',
+                  textAlign: 'center',
+                  background: 'rgba(255,255,255,0.6)',
+                  border: '0.5px solid var(--pb)',
+                  borderRadius: '2px',
+                  fontFamily: 'var(--font-title)',
+                  fontSize: '11px',
+                  fontWeight: 'bold',
+                  color: 'var(--red)',
+                  padding: '1px 2px',
+                }}
+                title="Edit current HP directly"
+              />
+              <span style={{ color: 'var(--inkl)' }}>/</span>
+              <input
+                type="number"
+                value={pc.maxHP}
+                onChange={(e) => CombatState.updatePCNumber('maxHP', e.target.value)}
+                style={{
+                  width: '40px',
+                  textAlign: 'center',
+                  background: 'rgba(255,255,255,0.6)',
+                  border: '0.5px solid var(--pb)',
+                  borderRadius: '2px',
+                  fontFamily: 'var(--font-body)',
+                  fontSize: '11px',
+                  color: 'var(--ink)',
+                  padding: '1px 2px',
+                }}
+                title="Edit max HP directly"
+              />
+              {tempHP > 0 && (
+                <span style={{ fontSize: '10px', color: '#0369a1', fontWeight: 'bold' }}>
+                  (+{tempHP})
+                </span>
+              )}
+            </div>
+            <span style={{ fontSize: '10px', fontFamily: 'var(--font-title)', color: 'var(--inkm)', fontWeight: 'bold' }}>
+              Init: {finalIni}
+            </span>
           </div>
-          <span style={{ height: '0.5px', background: 'var(--red)', width: '34px', opacity: 0.5 }}></span>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '12px', marginTop: '1px' }}>
-            <input
-              type="number"
-              value={pc.maxHP}
-              onChange={(e) => CombatState.updatePCNumber('maxHP', e.target.value)}
-              style={{
-                width: '28px',
-                textAlign: 'center',
-                background: 'transparent',
-                border: 'none',
-                fontFamily: 'var(--font-body)',
-                fontSize: '9.5px',
-                outline: 'none',
-                color: 'var(--inkl)',
-                padding: 0,
-              }}
-              title="Edit max HP directly"
-            />
-          </div>
-        </div>
 
-        {/* Temp HP Badge Overlay */}
-        {tempHP > 0 && (
+          {/* Double-Layered Health Bar */}
           <div
-            className="temp-hp-badge"
+            className="hp-bar-wrap"
             style={{
-              position: 'absolute',
-              top: '-3px',
-              right: '-3px',
-              background: 'linear-gradient(135deg, #1e3c72, #2a5298)',
-              border: '0.8px solid #00c0ff',
-              borderRadius: '50%',
-              width: '20px',
-              height: '20px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: '#00c0ff',
-              fontFamily: 'var(--font-title)',
-              fontSize: '8.5px',
-              fontWeight: 'bold',
-              boxShadow: '0 2px 5px rgba(0,192,255,0.45), inset 0 1px 2px rgba(255,255,255,0.2)',
-              zIndex: 15,
-            }}
-            title="Active temporary HP"
-          >
-            +{tempHP}
-          </div>
-        )}
-      </div>
-
-      {/* Double-Layered Health Bar */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '2.5px', width: '120px' }}>
-        <div style={{ fontSize: '8px', fontWeight: 'bold', color: 'var(--inkl)', fontFamily: 'var(--font-title)', display: 'flex', justifyContent: 'space-between', lineHeight: 1, letterSpacing: '0.2px' }}>
-          <span>Health</span>
-          <span>{totalPct}%</span>
-        </div>
-
-        <div
-          className="hp-bar-wrap"
-          style={{
-            height: '10px',
-            background: 'rgba(0,0,0,0.2)',
-            borderRadius: '2px',
-            overflow: 'hidden',
-            position: 'relative',
-            border: '0.5px solid var(--pb)',
-            width: '100%',
-            marginBottom: '2px',
-          }}
-        >
-          {/* Base HP Fill */}
-          <div
-            className={`hp-bar-fill ${fc}`}
-            style={{
-              width: `${basePct}%`,
-              height: '100%',
-              transition: 'width 0.25s',
-            }}
-          ></div>
-          {/* Temp HP Fill */}
-          {tempHP > 0 && (
-            <div
-              style={{
-                position: 'absolute',
-                top: 0,
-                left: `${basePct}%`,
-                width: `${tempPct}%`,
-                height: '100%',
-                background: 'linear-gradient(90deg, #1f3d7a, #00b8f0)',
-                boxShadow: '0 0 5px #00b8f0',
-                transition: 'left 0.25s, width 0.25s',
-                opacity: 0.85,
-              }}
-            ></div>
-          )}
-        </div>
-        <div style={{ fontSize: '8px', fontWeight: 'bold', color: 'var(--red)', fontFamily: 'var(--font-title)', textAlign: 'left', lineHeight: 1, letterSpacing: '0.2px' }}>
-          Initiative: {finalIni}
-        </div>
-      </div>
-
-      {/* Dividing line */}
-      <span style={{ width: '0.5px', height: '44px', background: 'rgba(200, 169, 110, 0.3)' }}></span>
-
-      {/* Combat Damage/Healing Controller Widget */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', minWidth: '145px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '3px' }}>
-          <input
-            type="number"
-            placeholder="Val"
-            value={dmgValue}
-            onChange={(e) => setDmgValue(e.target.value)}
-            style={{
-              width: '38px',
-              height: '22px',
-              textAlign: 'center',
+              height: '9px',
+              background: 'rgba(0,0,0,0.18)',
               borderRadius: '2px',
+              overflow: 'hidden',
+              position: 'relative',
               border: '0.5px solid var(--pb)',
-              fontFamily: 'var(--font-body)',
-              fontSize: '11px',
-              outline: 'none',
-              background: 'rgba(255,255,255,0.6)',
+              width: '100%',
             }}
-          />
-
-          <button
-            className="xbtn xbtn-dmg pc-dmg-btn"
-            style={{ height: '22px', padding: '0 6px', fontSize: '8px', fontWeight: 'bold', lineHeight: '20px', fontFamily: 'var(--font-title)', margin: 0 }}
-            onClick={handleApplyDamage}
-            title="Subtract damage"
           >
-            - Damage
-          </button>
-          <button
-            className="xbtn xbtn-heal pc-heal-btn"
-            style={{ height: '22px', padding: '0 6px', fontSize: '8px', fontWeight: 'bold', lineHeight: '20px', fontFamily: 'var(--font-title)', margin: 0 }}
-            onClick={handleApplyHeal}
-            title="Apply healing"
-          >
-            + Heal
-          </button>
-          <button
-            className="xbtn xbtn-temp-hp pc-temp-hp-btn"
-            style={{
-              height: '22px',
-              padding: '0 5px',
-              fontSize: '8px',
-              fontWeight: 'bold',
-              lineHeight: '20px',
-              fontFamily: 'var(--font-title)',
-              background: 'rgba(42,74,138,0.06)',
-              borderColor: '#2a4a8a',
-              color: '#1a2a6a',
-              margin: 0,
-            }}
-            onClick={handleApplyTempHP}
-            title="Add temporary HP"
-          >
-            + Temp
-          </button>
-        </div>
-
-        <div style={{ display: 'flex', gap: '8px', fontSize: '7.5px', color: 'var(--inkl)', fontWeight: 600, paddingLeft: '2px' }}>
-          <label style={{ display: 'flex', alignItems: 'center', gap: '3px', cursor: 'pointer', userSelect: 'none' }}>
-            <input
-              type="checkbox"
-              checked={isHalf}
-              onChange={(e) => setIsHalf(e.target.checked)}
-              style={{ width: '10px', height: '10px', cursor: 'pointer', margin: 0 }}
+            <div
+              className={`hp-bar-fill ${fc}`}
+              style={{ width: `${basePct}%`, height: '100%', transition: 'width 0.25s' }}
             />
-            <span>Half (Reflex)</span>
-          </label>
-          <label style={{ display: 'flex', alignItems: 'center', gap: '3px', cursor: 'pointer', userSelect: 'none' }}>
+            {tempHP > 0 && (
+              <div
+                style={{
+                  position: 'absolute',
+                  top: 0,
+                  left: `${basePct}%`,
+                  width: `${tempPct}%`,
+                  height: '100%',
+                  background: 'linear-gradient(90deg, #1f3d7a, #00b8f0)',
+                  boxShadow: '0 0 5px #00b8f0',
+                  transition: 'left 0.25s, width 0.25s',
+                  opacity: 0.85,
+                }}
+              />
+            )}
+          </div>
+
+          {/* Damage / Healing / Temp HP Controls */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
             <input
-              type="checkbox"
-              checked={isDouble}
-              onChange={(e) => setIsDouble(e.target.checked)}
-              style={{ width: '10px', height: '10px', cursor: 'pointer', margin: 0 }}
+              type="number"
+              placeholder="Val"
+              value={dmgValue}
+              onChange={(e) => setDmgValue(e.target.value)}
+              style={{
+                width: '46px',
+                height: '24px',
+                textAlign: 'center',
+                borderRadius: '3px',
+                border: '0.5px solid var(--pb)',
+                fontFamily: 'var(--font-body)',
+                fontSize: '11px',
+                outline: 'none',
+                background: 'rgba(255,255,255,0.7)',
+              }}
             />
-            <span>Double (Crit)</span>
-          </label>
+            <button
+              type="button"
+              className="xbtn xbtn-dmg pc-dmg-btn"
+              style={{ flex: 1, height: '24px', padding: '0 6px', fontSize: '9px', fontWeight: 'bold', fontFamily: 'var(--font-title)', margin: 0 }}
+              onClick={handleApplyDamage}
+              title="Subtract damage"
+            >
+              - Damage
+            </button>
+            <button
+              type="button"
+              className="xbtn xbtn-heal pc-heal-btn"
+              style={{ flex: 1, height: '24px', padding: '0 6px', fontSize: '9px', fontWeight: 'bold', fontFamily: 'var(--font-title)', margin: 0 }}
+              onClick={handleApplyHeal}
+              title="Apply healing"
+            >
+              + Heal
+            </button>
+            <button
+              type="button"
+              className="xbtn xbtn-temp-hp pc-temp-hp-btn"
+              style={{
+                height: '24px',
+                padding: '0 7px',
+                fontSize: '9px',
+                fontWeight: 'bold',
+                fontFamily: 'var(--font-title)',
+                background: 'rgba(42,74,138,0.08)',
+                borderColor: '#2a4a8a',
+                color: '#1a2a6a',
+                margin: 0,
+              }}
+              onClick={handleApplyTempHP}
+              title="Add temporary HP"
+            >
+              + Temp
+            </button>
+          </div>
+
+          <div style={{ display: 'flex', gap: '12px', fontSize: '9px', color: 'var(--inkl)', fontWeight: 600 }}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: '4px', cursor: 'pointer', userSelect: 'none' }}>
+              <input
+                type="checkbox"
+                checked={isHalf}
+                onChange={(e) => {
+                  setIsHalf(e.target.checked);
+                  if (e.target.checked) setIsDouble(false);
+                }}
+                style={{ width: '11px', height: '11px', cursor: 'pointer', margin: 0 }}
+              />
+              <span>Half (Reflex)</span>
+            </label>
+            <label style={{ display: 'flex', alignItems: 'center', gap: '4px', cursor: 'pointer', userSelect: 'none' }}>
+              <input
+                type="checkbox"
+                checked={isDouble}
+                onChange={(e) => {
+                  setIsDouble(e.target.checked);
+                  if (e.target.checked) setIsHalf(false);
+                }}
+                style={{ width: '11px', height: '11px', cursor: 'pointer', margin: 0 }}
+              />
+              <span>Double (Crit)</span>
+            </label>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };
