@@ -29,7 +29,7 @@ export const PlayerAudioControls: React.FC = () => {
     return (
       <div
         style={{
-          width: '266px',
+          width: '272px',
           background: 'linear-gradient(180deg, #fdf8eb 0%, #f1e4c4 100%)',
           border: '1.5px solid #b45309',
           borderRadius: '6px',
@@ -105,7 +105,7 @@ export const PlayerAudioControls: React.FC = () => {
         display: 'flex',
         flexDirection: 'column',
         gap: '4px',
-        minWidth: '250px',
+        width: '272px',
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>

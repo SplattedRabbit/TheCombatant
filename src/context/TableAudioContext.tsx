@@ -7,7 +7,7 @@
  * @reads     AuthContext (profile, isConfigured), CombatState (activePC name)
  * @stateOps  none (delegates to WebRTCAudioHostService / WebRTCAudioClientService)
  * @depends   AuthContext, WebRTCAudioHostService, WebRTCAudioClientService, sdpUtils
- * @notHere   UI rendering -> TableAudioDock.tsx, HeaderAudioButton.tsx
+ * @notHere   UI rendering -> HeaderAudioButton.tsx, DMAudioControls.tsx, PlayerAudioControls.tsx
  */
 
 import React, {
@@ -232,6 +232,7 @@ export const TableAudioProvider: React.FC<TableAudioProviderProps> = ({ role, ch
   const leaveAudio = useCallback(async () => {
     if (!clientServiceRef.current) return;
     await clientServiceRef.current.leaveAudio();
+    setIsDockOpen(false);
   }, []);
 
   const reconnectAudio = useCallback(async () => {
@@ -246,6 +247,7 @@ export const TableAudioProvider: React.FC<TableAudioProviderProps> = ({ role, ch
 
   const dismissInvite = useCallback(() => {
     clientServiceRef.current?.dismissInvite();
+    setIsDockOpen(false);
   }, []);
 
   const setClientVolume = useCallback((percent: number) => {

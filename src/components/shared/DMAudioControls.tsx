@@ -1,9 +1,9 @@
 /**
  * @module    DMAudioControls
- * @summary   DM-side WebRTC Tab-Audio Broadcast dock panel (collapsed pill and expanded control card)
+ * @summary   DM-side WebRTC Tab-Audio Broadcast popover panel
  *            with live VU meter, smooth party ducking, mute-all, source switcher, and listener status list.
  * @exports   DMAudioControls
- * @reads     TableAudioContext (host snapshot, tabCaptureSupport, isDockCollapsed)
+ * @reads     TableAudioContext (host snapshot, tabCaptureSupport)
  * @stateOps  none (invokes TableAudioContext host actions)
  * @depends   TableAudioContext
  */
@@ -25,8 +25,6 @@ export const DMAudioControls: React.FC = () => {
   const {
     host,
     tabCaptureSupport,
-    isDockCollapsed,
-    setDockCollapsed,
     setDockOpen,
     startBroadcast,
     switchTabSource,
@@ -52,73 +50,6 @@ export const DMAudioControls: React.FC = () => {
   }, [host.isLive, getHostAudioLevel]);
 
   const connectedCount = host.listeners.filter((l) => l.state === 'connected').length;
-
-  // Collapsed compact bar when live
-  if (isDockCollapsed && host.isLive) {
-    return (
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '8px',
-          background: 'linear-gradient(180deg, #fcf7e8 0%, #efe1be 100%)',
-          border: '1.5px solid #991b1b',
-          borderRadius: '6px',
-          padding: '5px 10px',
-          boxShadow: '0 4px 16px rgba(0, 0, 0, 0.28)',
-          fontFamily: 'var(--font-body)',
-          fontSize: '11px',
-          color: 'var(--ink)',
-        }}
-      >
-        <span style={{ fontWeight: 'bold', color: '#991b1b', fontFamily: 'var(--font-title)', fontSize: '10.5px' }}>
-          🔴 Live · {connectedCount} 🎧
-        </span>
-        <AudioVuMeter level={vuLevel} compact />
-        <button
-          type="button"
-          className="btn"
-          onClick={toggleHostDucking}
-          style={{
-            fontSize: '9.5px',
-            padding: '2px 6px',
-            background: host.isDucked ? '#fef3c7' : undefined,
-            borderColor: host.isDucked ? '#b45309' : undefined,
-          }}
-          title="Duck party stream volume to 25% for announcements"
-        >
-          🗣️ {host.isDucked ? '25%' : 'Duck'}
-        </button>
-        <button
-          type="button"
-          className="btn"
-          onClick={toggleHostMuteAll}
-          style={{ fontSize: '10px', padding: '2px 6px' }}
-          title={host.isMutedAll ? 'Unmute stream for players' : 'Mute stream for all players'}
-        >
-          {host.isMutedAll ? '🔇' : '🔊'}
-        </button>
-        <button
-          type="button"
-          className="btn"
-          onClick={() => void stopBroadcast()}
-          style={{ fontSize: '10px', padding: '2px 6px', color: '#991b1b' }}
-          title="Stop Table Audio broadcast"
-        >
-          ⏹
-        </button>
-        <button
-          type="button"
-          className="btn"
-          onClick={() => setDockCollapsed(false)}
-          style={{ fontSize: '10px', padding: '2px 6px' }}
-          title="Expand audio controls"
-        >
-          ▲
-        </button>
-      </div>
-    );
-  }
 
   return (
     <div
@@ -161,24 +92,6 @@ export const DMAudioControls: React.FC = () => {
           <span>Table Audio (DM)</span>
         </span>
         <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-          {host.isLive && (
-            <button
-              type="button"
-              onClick={() => setDockCollapsed(true)}
-              style={{
-                background: 'transparent',
-                border: '1px solid var(--pb)',
-                borderRadius: '3px',
-                cursor: 'pointer',
-                fontSize: '10px',
-                padding: '1px 6px',
-                color: 'var(--inkm)',
-              }}
-              title="Minimize to compact bar"
-            >
-              —
-            </button>
-          )}
           <button
             type="button"
             onClick={() => setDockOpen(false)}
