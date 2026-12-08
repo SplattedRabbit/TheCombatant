@@ -76,7 +76,8 @@ NIEMALS: Models → UI | Rules → State | HTML in Models
 | Initiative / RK       | `src/components/player/defenses/PCDefenses.tsx`, `src/components/player/defenses/PCDefensesTab.tsx` | `Combatant.js`, `helpers/modifiers/` |
 | HP & Globe            | `src/components/player/attributes/PCHealthGlobe.tsx`     | `PCManager.js` (`applyDamage`/`applyHeal`)  |
 | Netzwerk-Sync         | `js/network/SyncProtocol.js`, `src/services/network/RealtimeManager.ts`, `src/services/network/RealtimeSyncBridge.ts` | `js/network/MessageQueue.js`, `js/network/DeltaRenderer.js` |
-| Table Audio (WebRTC)  | `src/services/audio/WebRTCAudioHostService.ts`, `WebRTCAudioClientService.ts`, `sdpUtils.ts`, `src/context/TableAudioContext.tsx` | `src/components/shared/` (`TableAudioDock.tsx`, `DMAudioControls.tsx`, `PlayerAudioControls.tsx`, `HeaderAudioButton.tsx`), `docs/supabase/add_audio_host_flag.sql` |
+| Table Audio (WebRTC)  | `src/services/audio/WebRTCAudioHostService.ts`, `WebRTCAudioClientService.ts`, `sdpUtils.ts`, `src/context/TableAudioContext.tsx` | `src/components/shared/` (`TableAudioDock.tsx`, `DMAudioControls.tsx`, `AudioVuMeter.tsx`, `PlayerAudioControls.tsx`, `HeaderAudioButton.tsx`), `docs/supabase/add_audio_host_flag.sql`, `src/__tests__/WebRTCAudio.test.ts` |
+| CI / GitHub Pages     | `.github/workflows/deploy.yml` (2-Job `build` → `deploy`), `.github/workflows/ci.yml` | `package.json`, `scratch/update_sw.js` |
 | Service Worker / Cache| `service-worker.js`, `scratch/update_sw.js`              | `index.html`                                 |
 | DM-Screen & Stash     | `src/components/dm/DMScreen.tsx`, `DMCombatantsTable.tsx`, `InitBar.tsx`, `DMStashTab.tsx`, `js/state/DMStash.js` | `src/App.tsx`, `src/components/dialogs/modals/DistributeItemModal.tsx`, `LootRevealModal.tsx` |
 | Combat Event Log      | `js/state/EncounterManager.js` (`logCombatEvent`), `src/components/dm/DMToolbox.tsx` | `js/state.js`, `js/network/SyncProtocol.js` |
@@ -254,6 +255,32 @@ Die autorisierte Regelbasis der CombatApp umfasst ausschließlich folgende offiz
     - `SupabaseStorageAdapter.loadState()` prüft bei gesetzter `activeCampaignId` + DM-Cache zuerst `campaigns` (`loadCampaign`), bevor `loadActiveCharacterState()` abgefragt wird; `AuthContext` überspringt `autoLoadRecentCharacter()` im aktiven DM-Kontext.
     - `RealtimeSyncBridge.ts` flusht eingehende `pc_sync`-Merges sofort (`flushPendingSaves()`); bei `conflict` auf dem DM-Screen erscheint ein expliziter Bestätigungs-Dialog (*Load Cloud State* vs. *Force Local Save*).
   - **Bekannte Alt-Themen (noch offen):** Bestandscharaktere mit historisch aufgeblähten `maxHP` oder früher verlorenen `levelIncreases` müssen manuell bereinigt werden.
+- **WebRTC Table Audio Broadcast (`WebRTCAudioHostService.ts`, `WebRTCAudioClientService.ts`, `sdpUtils.ts`, `TableAudioContext.tsx`, Stand 2026-12):**
+  - **Supabase Feature-Flag Gate (Pflicht):** Die DM-Audio-Controls und der Host-Service sind in Produktion zwingend über `public.profiles.can_stream_audio === true` (`canBroadcastTableAudio()` in `sdpUtils.ts`) gesperrt. Die SQL-Migration `docs/supabase/add_audio_host_flag.sql` (auch in `docs/supabase/schema.sql`) schützt das Flag zusätzlich per Trigger `prevent_self_audio_flag_elevation` gegen Selbst-Manipulation durch Clients. Andere DM-Accounts und Gäste sehen keinerlei Broadcast-UI.
+  - **100 % Spoilerfrei & Opt-in:** Über Supabase Realtime (`rtc_audio_status`, `rtc_audio_probe`, `rtc_audio_join`, `rtc_audio_leave`, `rtc_audio_offer`, `rtc_audio_answer`, `rtc_audio_ice`) werden niemals Track-Titel, URLs oder Thumbnails übertragen. Spieler sehen nur `Live Table Audio Started` + `Join Audio`.
+  - **Host-Pipeline (`WebRTCAudioHostService.ts`):** Tab-Capture via `getDisplayMedia({ video: true, audio: { ... }, suppressLocalAudioPlayback: false })`, sofortiges Stoppen des Video-Tracks, Web-Audio-Pipeline (`source → gain → analyser → dest`) mit stummem, verstecktem DOM-Keep-Alive-`<audio>`-Sink auf `dest.stream` (verhindert Chrome-Stummoptimierung), Opus 128 kbps CBR Stereo via `tuneOpusMusicSdp()`. Automatisches Re-Broadcasten von `rtc_audio_status`, falls sich der DM erst nach Stream-Start mit dem Live-Tisch verbindet.
+  - **Client-Pipeline (`WebRTCAudioClientService.ts`):** DOM-eingehängtes `<audio>`-Element (`#combatant-table-audio-el`, niemals detached, niemals `display: none`), synchrones Gesture-Unlock per Silent-WAV direkt im `Join Audio`-Tap, Re-Play bei ICE `connected`, expliziter Fallback `needsPlaybackUnlock` (`▶ Tap to Enable Sound` → `resumePlayback()`). Event-Listener werden **zwingend vor** `onStatusChange()` registriert (da `onStatusChange` bei bestehender Verbindung synchron feuert) + 1,5s Probe-Retry + Presence-Probe.
+  - **Same-Account Presence (`RealtimeManager.ts`):** `handlePresenceSync()` priorisiert `role === 'host'`, wenn mehrere Presences denselben `userId`-Key teilen (gleicher Account gleichzeitig als DM am PC und Player auf Zweitgerät).
+  - **Verifizierter Stand & offener Mobile-Punkt (`8c5ed7b`):**
+    - **PC (DM) → Laptop (Player) über Production / GitHub Pages:** End-to-End verifiziert und voll funktionsfähig.
+    - **Offen (Handy/Mobile):** Signaling und WebRTC-ICE verbinden sich (`connected` / grüner Punkt auf beiden Seiten, Pegel im DM-Dock), aber auf dem Handy ist noch kein Ton hörbar. Siehe `Planned_Features.md` §1.2 für die konkreten nächsten Diagnoseschritte (`navigator.audioSession.type = 'playback'`, Dummy-`AudioContext`-Wakeup, `recvonly`-Transceiver, `pc.getStats()`, ggf. TURN-Server für Mobilfunk).
+
+---
+
+## 6.7 Git-, Backup-, Deploy- & Übergabestand (Stand 2026-12-08)
+
+- **Aktiver Branch:** `main` (synchron mit `origin/main` — GitHub Pages deployt automatisch bei Push auf `main` über `.github/workflows/deploy.yml`, zweistufig `build` → `deploy`, Node-24-Actions `v5`/`v6`, inkl. manuellem `workflow_dispatch`).
+- **Sauberer Backup-/Rollback-Branch:** `stable/7.0.0` (`origin/stable/7.0.0`, Commit `2a2c069`) — stabiler Stand unmittelbar **vor** dem WebRTC-Table-Audio-Feature.
+- **Lokaler Alt-Branch:** `feat/table-audio-player` (bereits vollständig in `main` gemerged bei `5287e77`; kann gelöscht werden, sobald auch Mobile-Audio abgeschlossen ist).
+- **Supabase-Produktionsstand:** `docs/supabase/add_audio_host_flag.sql` ist aktiv ausgerollt; der Haupt-DM-Account hat `can_stream_audio = true` gesetzt.
+- **Verifizierte Test- & Build-Baseline:**
+  - `npm run typecheck`: `0` Fehler (0 `@ts-ignore`)
+  - `node scripts/run_agent_tests.js`: `498 / 498` bestanden (`44` Suites)
+  - `npm run test:ui`: `95 / 95` bestanden (`14` Dateien, inkl. `9/9` in `WebRTCAudio.test.ts`)
+  - `npm run build`: sauber, Service Worker `dnd-combatsheet-v7.0.0-cache-v28`
+- **Offene Prioritäten für den übernehmenden Agenten:**
+  1. **Mobile/Handy WebRTC Audio Playback (`Planned_Features.md` §1.2)** — PC→Laptop läuft, Handy bleibt trotz grünem ICE-Status stumm (iOS AudioSession / AudioContext-Wakeup / `pc.getStats()` prüfen).
+  2. **Danach optional:** WebRTC Phase 2/3 (`Planned_Features.md` §3.5: TURN-Server-Integration für Mobilfunk-NAT, Live-Bitrate/Diagnostics) oder reguläres Backlog (`Planned_Features.md` §2.2–§3.4).
 
 ---
 
@@ -319,7 +346,7 @@ An **nicht-offensichtlichen Stellen** (Feature-Logik in generischer Datei, Cross
 ### 9.1 UI-Komponenten (`src/components/`) — Harter Standard
 | Größe | Bedeutung | Status |
 |---|---|---|
-| **<= 450Z** | **Harter Standard für alle UI-Komponenten in `src/components/`** | **Weitgehend eingehalten** (5 Bestandskomponenten bei 454–471Z in `Planned_Features.md` §2.3 + statische Daten-Registry `phbCoreMartial.ts` mit 466Z) |
+| **<= 450Z** | **Harter Standard für alle UI-Komponenten in `src/components/`** | **Weitgehend eingehalten** (5 Bestandskomponenten bei 454–471Z in `Planned_Features.md` §2.3 + statische Daten-Registry `phbCoreMartial.ts` mit 514Z) |
 | < 300Z | Ideal — modular, lesbar ohne Scroll, agent-freundlich. | Standard für extrahierte Subviews |
 | > 450Z | **Unzulässig:** Sofort in Domain-Subkomponenten im passenden Subfolder aufteilen. | — |
 

@@ -5,6 +5,31 @@ The project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+### Added (WebRTC DM Table Audio Broadcast — Phase 1 MVP)
+- **Peer-to-Peer DM Table Audio Broadcast (`5287e77`):**
+  - Added `WebRTCAudioHostService.ts` (isolated browser tab audio capture via `getDisplayMedia`, immediate video track termination, Web Audio API Master Gain / 25% Ducking / Mute All / RMS VU metering, 1:N `RTCPeerConnection` pool, and seamless `switchTabSource`).
+  - Added `WebRTCAudioClientService.ts` (receive-only WebRTC client, host-only signaling authorization, 100% spoiler-free opt-in invitation, local volume/mute persistence via `dd_table_audio_prefs`, late-join probing, and automatic 1x ICE reconnect).
+  - Added `sdpUtils.ts` (Opus 128 kbps CBR stereo SDP tuning with DTX disabled, STUN/TURN configuration hook, Chromium tab-audio support & iOS detection, and `canBroadcastTableAudio()` feature-flag gate).
+  - Added Supabase feature-flag migration `docs/supabase/add_audio_host_flag.sql` (`public.profiles.can_stream_audio boolean NOT NULL DEFAULT false` + anti-tampering trigger `prevent_self_audio_flag_elevation`), updated `docs/supabase/schema.sql` and `database.types.ts`.
+  - Added persistent `TableAudioContext.tsx` and portal-rendered UI (`TableAudioDock.tsx`, `DMAudioControls.tsx`, `AudioVuMeter.tsx`, `PlayerAudioControls.tsx`, `HeaderAudioButton.tsx`) wired into `App.tsx`, `DMHeader.tsx`, and `PCHeaderInfo.tsx`.
+  - Added Vitest suite `src/__tests__/WebRTCAudio.test.ts` (9 tests). Verified live end-to-end PC (DM) → Laptop (Player) on GitHub Pages.
+
+### Fixed (WebRTC Mobile Playback/Signaling Hardening & GitHub Pages Deploy)
+- **WebRTC Audio Playback, DOM Attachment & Signaling Hardening (`8c5ed7b`):**
+  - Attached client `<audio>` element (`#combatant-table-audio-el`) to `document.body` (never detached / never `display: none`), added synchronous silent-WAV gesture unlock in `joinAudio()`, automatic play re-attempt on ICE `connected`, and explicit `▶ Tap to Enable Sound` (`resumePlayback()`) fallback in `PlayerAudioControls.tsx`.
+  - Added muted hidden DOM keep-alive `<audio>` sink on Host `dest.stream` to prevent Chromium from optimizing away `MediaStreamAudioDestinationNode` output, plus automatic `rtc_audio_status` re-broadcast when the DM connects to the Live Table while already live.
+  - Fixed `WebRTCAudioClientService.bindSignaling()` listener registration order (`onEvent` before synchronous `onStatusChange`), added 1.5s probe retry & host-presence probing, and updated `RealtimeManager.handlePresenceSync()` to preserve `'host'` role when the same account is logged in on multiple devices.
+- **GitHub Pages Deploy Race & Node 24 CI Upgrade (`2a2c069`):**
+  - Split `.github/workflows/deploy.yml` into two separate jobs (`build` → `deploy` with `needs: build`, `cancel-in-progress: false`, and `workflow_dispatch`) to eliminate Pages Artifact API race errors (`No artifacts named "github-pages" were found`).
+  - Upgraded GitHub Actions in `deploy.yml` and `ci.yml` to Node 24 (`checkout@v6`, `setup-node@v6`, `configure-pages@v6`, `upload-pages-artifact@v5`, `deploy-pages@v5`).
+  - Created clean pre-audio backup branch `stable/7.0.0` at `2a2c069`.
+
+### Changed (Legacy DE/EN Cleanup & 100% English Standardization)
+- **Canonical English Entity & UI Standardization (`68652ee`):**
+  - Stripped ~2,700 redundant legacy `nameDe`/`nameEn`/`benefitDe`/`benefitEn`/`benefitRaw` keys across 20 static data files and 72 `src/` files + tests.
+  - Translated remaining visible German UI strings, tooltips, and modifier breakdowns to English across UI and rules.
+  - Added backward-compatible legacy DE/EN entity migration in `StorageManager.migrateLoadedState()` and `CharacterService.importCharacterFromJson()` (verified in `Tests/schema_migration.test.js`).
+
 ### Fixed (DM Campaign Sync, F5 Hydration & Index-0 Preservation)
 - **Prevented Index-0 Combatant Deletion on Campaign Load (`934b6a9`):**
   - Added immediate `if (isHostSession(s)) return null;` guard at the top of `getActivePC()` in `js/state/state-core.js`, preventing `localPCId` from being bound to `combatants[0]` in DM/host sessions.

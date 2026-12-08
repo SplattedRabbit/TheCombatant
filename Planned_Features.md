@@ -13,6 +13,18 @@ Dieses Dokument ist die **zentrale Single Source of Truth** für alle offenen Bu
 - **Status:** 🟨 `Betriebshinweis (manuelle Datenpflege)` | **Priorität:** `Niedrig`
 - **Kontext:** Charaktere, die vor `v7.0.0` mit den alten Temp-HP- oder Level-Up-Bugs gespeichert wurden, können vereinzelt noch historisch erhöhte `maxHP`-Werte oder fehlende `levelIncreases` im JSON/Cloud-Datensatz enthalten (`AGENT.md` §6.6). Neue Saves und Level-Ups sind vollständig geschützt; betroffene Bestandscharaktere müssen bei Bedarf einmalig manuell korrigiert werden.
 
+### 📱 1.2 WebRTC Table Audio — Stille auf Mobilgeräten (Handy) trotz grünem ICE-Status
+- **Status:** 🟧 `Offen (PC → Laptop verifiziert, Handy stumm)` | **Priorität:** `Hoch (nächster Arbeitsschritt)`
+- **Verifizierter Stand (`8c5ed7b`):**
+  - **PC (DM, Chrome) → Laptop (Player) über Production / GitHub Pages:** Funktioniert vollständig inkl. Ton, Pegelausschlägen, Ducking, Lautstärke und Feature-Flag.
+  - **PC (DM, Chrome) → Handy (Player, im selben WLAN):** Signaling (`Live Table Audio Started`), `Join Audio`, Listener-Eintrag im DM-Dock (`Connected`), DM-VU-Meter-Pegel und grüner ICE-Statuspunkt auf dem Handy funktionieren — aber es kommt noch kein Ton aus dem Handy-Lautsprecher.
+- **Bereits umgesetzt (`8c5ed7b`):** DOM-eingehängtes `<audio>`-Element (`#combatant-table-audio-el`), synchrones Silent-WAV-Gesture-Unlock im `Join Audio`-Tap, Re-Play bei ICE `connected`, expliziter `▶ Tap to Enable Sound`-Fallback (`resumePlayback()`), Host-Keep-Alive-Sink auf `dest.stream`.
+- **Nächste konkrete Ansatzpunkte für den übernehmenden Agenten:**
+  1. **iOS / Mobile `recvonly` Audio-Session:** `navigator.audioSession.type = 'playback'` (iOS 17+) + Dummy-`AudioContext`-Wakeup (1-Sample-Buffer im `joinAudio()`-Tap) ergänzen, um WebKit-Hardware-Routing ohne `getUserMedia()` auf den Hauptlautsprecher zu erzwingen.
+  2. **Expliziter `recvonly`-Transceiver & Diagnose:** Vor `setRemoteDescription` bzw. im Client-Stats-Check (`pc.getStats()`) prüfen, ob auf dem Handy tatsächlich RTP-Audio-Pakete (`inbound-rtp` → `bytesReceived > 0`, `audioLevel > 0`, `audioEl.paused`, `audioEl.readyState`) ankommen und bei Bedarf ein kompaktes Diagnose-Tooltip anzeigen.
+  3. **Opus-SDP-Kompatibilität auf Mobile prüfen:** Testweise prüfen, ob `cbr=1` / `sprop-stereo=1` im `tuneOpusMusicSdp()` auf dem konkreten Handy-Browser den Decoder blockiert (falls `bytesReceived > 0`, aber `audioLevel === 0` oder `concealedSamples` hoch).
+  4. **Mobilfunk-NAT (4G/5G):** Für Tests außerhalb des lokalen WLANs perspektivisch TURN-Server-Support (`getRtcIceServers(customServers)` ist bereits vorbereitet) einplanen.
+
 ---
 
 ## 🧹 2. Geplante Refactorings & Technische Schulden
@@ -35,7 +47,7 @@ Dieses Dokument ist die **zentrale Single Source of Truth** für alle offenen Bu
 
 ### 📏 2.3 UI-Komponenten-Limit (`<= 450 Zeilen`) nachschärfen
 - **Status:** ⬜ `Offen (5 Dateien leicht über Limit)` | **Priorität:** `Niedrig` | **Aufwand:** 🟢 Gering
-- **Betroffene Dateien:** `FavoredEnemyDialog.tsx` (471Z), `CharacterWizardDialog.tsx` (470Z), `DMStashTab.tsx` (457Z), `PCSpellCompendium.tsx` (454Z), `Step3LevelConfig.tsx` (454Z).
+- **Betroffene Dateien:** `FavoredEnemyDialog.tsx` (471Z), `CharacterWizardDialog.tsx` (469Z), `DMStashTab.tsx` (457Z), `PCSpellCompendium.tsx` (454Z), `Step3LevelConfig.tsx` (454Z) *(plus statische Daten-Registry `phbCoreMartial.ts` mit 514Z)*.
 - **Geplante Lösung:** Bei der nächsten funktionalen Änderung an einer dieser Dateien jeweils einen kleinen Teilblock in eine Subkomponente extrahieren.
 
 ---
@@ -77,11 +89,27 @@ Dieses Dokument ist die **zentrale Single Source of Truth** für alle offenen Bu
   - Globaler `RulebookContext` bzw. Speicherung erlaubter Quellen in `pc.settings.allowedSources` (oder kampagnenweit durch den DM).
   - Konsequente Filterung aller Registries (`CLASSES_LIST`, `FEATS_LIST`, Zauber-JSONs, `SKILLS_DATA`, `ACFS`) anhand der freigeschalteten Regelwerke im Charakter-Wizard, Level-Up und Sheet.
 
+### 🎵 3.5 WebRTC DM Table Audio Broadcast (Phase 2 & 3 Ausbau)
+- **Status:** 🟩 `Phase 1 MVP umgesetzt & PC → Laptop live verifiziert (~75 %)` | **Zielgruppe:** DM (mit `profiles.can_stream_audio = true`) & alle Spieler am Tisch
+- **Bereits umgesetzt (Phase 1 MVP, Commits `5287e77`, `8c5ed7b`):**
+  - Werbe- und spoilerfreier P2P-Tab-Audio-Stream (Opus 128 kbps CBR Stereo, DTX aus) direkt aus einem Browser-Tab des DMs (z. B. YouTube Premium / Spotify Web) an alle verbundenen Spieler am Live-Tisch.
+  - Web-Audio-Pipeline mit DM Master-Gain, 1-Klick **Duck 25 %** (sanfte 250ms-Rampe), **Mute All**, Live-VU-Meter (`AudioVuMeter.tsx`), Listener-Liste und nahtlosem **Change Tab** (`switchTabSource`).
+  - Strenges Supabase Feature-Flag-Gating (`public.profiles.can_stream_audio` + Anti-Tampering-Trigger `prevent_self_audio_flag_elevation` in `docs/supabase/add_audio_host_flag.sql`).
+  - Spoilerfreie Spieler-Einladung (`Live Table Audio Started` + `Join Audio`), lokale Lautstärke/Mute-Persistenz (`dd_table_audio_prefs`) und `▶ Tap to Enable Sound`-Fallback.
+- **Noch offen (Phase 2 & 3):**
+  - **Mobile/Handy-Audio-Fix:** Siehe §1.2 (`navigator.audioSession`, `AudioContext`-Wakeup, Mobile-SDP/Stats-Check).
+  - **TURN-Relay-Support (für Mobilfunk 4G/5G & strenge Firewalls):** Dynamische Credentials (z. B. via Supabase Edge Function / Cloudflare Calls / Metered) in `getRtcIceServers(customServers)` einspeisen.
+  - **Optionales Feintuning:** Live-Verbindungsdiagnose-Tooltip (Bitrate/RTT), sanftes Fade-In/Fade-Out beim Tab-Wechsel sowie lokale Audio-Soundboard-Stings.
+
 ---
 
 ## ✅ 4. Zuletzt Abgeschlossene Meilensteine (Kurzübersicht)
 
 *(Details siehe [docs/CHANGELOG.md](docs/CHANGELOG.md))*
+- **Post-v7.0.0 WebRTC Table Audio MVP, Legacy-Cleanup & CI/Deploy-Upgrade (2026-12-08):**
+  - **WebRTC DM Table Audio Broadcast Phase 1 MVP (`5287e77`, `8c5ed7b`):** P2P-Tab-Audio-Streaming (Opus 128k Stereo) über Supabase Realtime Signaling mit Supabase-Feature-Flag (`profiles.can_stream_audio`), DM-Dock (Gain/Ducking/VU-Meter/Tab-Switch) & spoilerfreiem Player-Opt-in — PC→Laptop live verifiziert.
+  - **GitHub Pages Deploy Fix & Backup (`2a2c069`):** `.github/workflows/deploy.yml` in `build` → `deploy` getrennt, Actions auf Node 24 (`v5`/`v6`) aktualisiert und sauberen Rollback-Branch `stable/7.0.0` erstellt.
+  - **Legacy DE/EN Cleanup (`68652ee`):** ~2.700 redundante DE/EN-Felder aus Daten-Registries entfernt, restliche deutsche UI-Strings/Tooltips auf Englisch umgestellt und abwärtskompatible Alt-Save-Migration ergänzt.
 - **Post-v7.0.0 DM-Sync, Hardening & Modularisierung:** Fix für DM-Campaign-Laden ohne Index-0-Verlust (`getActivePC` Host-Guard), vereinheitlichter Invite-Code-Room, F5-Hydration & Konflikt-Dialog, Extraktion von `DebouncedSaveQueue`/`CharacterCloudRepo`/`CampaignCloudRepo`, Split von `core-modules.d.ts` in schichtspezifische `.d.ts`-Dateien sowie Aufsplittung von 6 großen UI-Komponenten.
 - **v7.0.0 (2026-12-07):**
   - **Party Auras (`sharedWithAllies`)** mit Live DM-Screen Aura-Badges & **Combat Event Log** (`DMToolbox.tsx`).

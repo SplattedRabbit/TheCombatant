@@ -71,6 +71,7 @@ Models used:
 * **Echtzeit-Synchronisation (Supabase Realtime):** Beitritt per Invite-Code mit <30ms Latenz, Live-Teilnehmerliste (*Live Table*), automatischem Reconnect, strikter Charakter-Isolation und Local-First Fallback.
 * **Party-Auren & Buff-Sharing:** Teile Zauber und Buffs gezielt mit einzelnen Verbündeten oder per **1-Klick Party Aura (`✦`)** mit der gesamten Gruppe — inklusive sofortiger Live-Aktualisierung von AC/Saves und Empfänger-Badges auf dem DM-Screen.
 * **DM-Screen, Encounter Builder, Event Log & Loot Vault:** Initiative-Tracker, Live-Übersicht aller Kämpfer, **Encounter Builder & CR/XP-Rechner** (DMG-Tabellen, Monster-Presets & Custom-Monster), kombinierter **Konzentrations-Tracker & Combat Event Log**, **Inventar-Pakete (`.json` Import/Export)** sowie ein **DM Stash & Loot Vault** mit 1-Klick-Item-Vergabe und animierter Schatztruhen-Enthüllung (`LootRevealModal`).
+* **WebRTC Table Audio Broadcast (DM-Musikstream):** Werbe- und spoilerfreies Peer-to-Peer-Streaming eines DM-Browser-Tabs (Opus 128 kbps Stereo) an alle verbundenen Spieler am Live-Tisch — inkl. DM-Gain, 1-Klick **Duck 25 %**, Live-VU-Meter, nahtlosem Tab-Wechsel und strengem Supabase Feature-Flag-Gating (`profiles.can_stream_audio`). *(PC → Desktop/Laptop verifiziert; Mobile-Audio-Feinschliff in Arbeit, siehe `Planned_Features.md` §1.2).*
 
 ---
 
