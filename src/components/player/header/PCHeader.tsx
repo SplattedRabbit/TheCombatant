@@ -88,7 +88,7 @@ export const PCHeader: React.FC<PCHeaderProps> = ({ activeTab, onOpenWizard, onO
         style={{
           display: 'flex',
           alignItems: 'center',
-          justifyContent: 'space-between',
+          justifyContent: 'flex-end',
           flexWrap: 'wrap',
           gap: '6px',
           minHeight: '26px',
@@ -96,22 +96,6 @@ export const PCHeader: React.FC<PCHeaderProps> = ({ activeTab, onOpenWizard, onO
           paddingBottom: '4px',
         }}
       >
-        <span
-          style={{
-            fontFamily: 'var(--font-title)',
-            fontSize: '10.5px',
-            color: 'var(--red)',
-            letterSpacing: '0.5px',
-            fontWeight: 'bold',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '4px',
-          }}
-        >
-          <span>🛡️</span>
-          <span>Adventurer Sheet</span>
-        </span>
-
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
           <HeaderAudioButton />
           <TablePresenceBar onOpenJoinTable={() => setIsJoinOpen(true)} />

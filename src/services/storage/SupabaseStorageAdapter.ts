@@ -217,6 +217,13 @@ export class SupabaseStorageAdapter implements IStorageAdapter {
       return;
     }
 
+    // Pause automatic cloud writes while an unresolved conflict is active;
+    // keep local cache and conflictState up to date until user resolves it.
+    if (this.lastStatus === 'conflict') {
+      this.saveQueue.setConflictState(state);
+      return;
+    }
+
     this.notify('saving');
     this.saveQueue.schedule(state, () => this.flushPendingSaves());
   }
@@ -237,6 +244,9 @@ export class SupabaseStorageAdapter implements IStorageAdapter {
   }
 
   async flushPendingSaves(): Promise<void> {
+    if (this.lastStatus === 'conflict') {
+      return;
+    }
     await this.saveQueue.flush((state) => this.performCloudSave(state));
   }
 

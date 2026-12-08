@@ -22,16 +22,16 @@ export const SyncIndicator: React.FC = () => {
       if (status === 'conflict') {
         if (typeof showCustomConfirm === 'function') {
           showCustomConfirm(
-            'Sync Conflict Detected',
-            'Another tab or device saved newer changes to the cloud.<br/><br/>Reload the latest cloud state, or force-save your local changes?',
+            'Cloud Sync Conflict',
+            'A newer version of this data is saved in the cloud (e.g. from another tab or device).<br/><br/>• <b>Load Cloud Version:</b> Reload the page and load the latest cloud state.<br/>• <b>Keep Local & Overwrite:</b> Keep your local changes and overwrite the cloud version.',
             () => window.location.reload(),
             () => {
               storageService.forceFlushPendingSaves().catch((err) => {
                 console.error('[SyncIndicator] Force flush failed:', err);
               });
             },
-            'Load Cloud State',
-            'Force Local Save'
+            'Load Cloud Version',
+            'Keep Local & Overwrite'
           );
         }
         return;

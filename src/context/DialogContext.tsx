@@ -31,7 +31,7 @@ import { CombatState } from '@core/state.js';
 
 export interface DialogContextType {
   showAlert: (title: string, message: string, buttonText?: string, icon?: string, onClose?: () => void) => void;
-  showConfirm: (title: string, messageHtml: string, onConfirm: () => void, onCancel?: () => void) => void;
+  showConfirm: (title: string, messageHtml: string, onConfirm: () => void, onCancel?: () => void, confirmText?: string, cancelText?: string) => void;
   showPrompt: (title: string, message: string, defaultValue: string, buttonText: string, onConfirm: (val: string) => void) => void;
   showHealingRoll: (opts: { itemName: string; dice: string; bonus: number; formula: string; onConfirm: (val: string) => void; onCancel?: () => void }) => void;
   showItemDamage: (opts: { itemName: string; dice: string; bonus: number; formula: string; damageType?: string; effectDesc?: string; saveText?: string | null; onConfirm: () => void; onCancel?: () => void }) => void;
@@ -90,10 +90,12 @@ export const DialogProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }));
   }, [closeDialog, pushModal]);
 
-  const showConfirm = useCallback((title: string, messageHtml: string, onConfirm: () => void, onCancel?: () => void) => {
+  const showConfirm = useCallback((title: string, messageHtml: string, onConfirm: () => void, onCancel?: () => void, confirmText?: string, cancelText?: string) => {
     pushModal('confirm', (id) => ({
       title,
       messageHtml,
+      confirmText,
+      cancelText,
       onConfirm: () => {
         closeDialog(id);
         onConfirm();

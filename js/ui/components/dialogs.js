@@ -42,10 +42,10 @@ export function showCustomAlert(title, message, buttonText, icon, onClose) {
   }
 }
 
-export function showCustomConfirm(title, messageHtml, onConfirm, onCancel) {
+export function showCustomConfirm(title, messageHtml, onConfirm, onCancel, confirmText, cancelText) {
   const bridge = getBridge();
   if (bridge && bridge.showCustomConfirm) {
-    return bridge.showCustomConfirm(title, messageHtml, onConfirm, onCancel);
+    return bridge.showCustomConfirm(title, messageHtml, onConfirm, onCancel, confirmText, cancelText);
   }
 
   // Test/DOM Fallback

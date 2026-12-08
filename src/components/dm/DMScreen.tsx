@@ -61,11 +61,15 @@ export const DMScreen: React.FC<DMScreenProps> = ({ state }) => {
     ensureDMConnection();
 
     const unsubscribeSync = storageService.onSyncStatusChange((ev) => {
+      if (ev.status === 'saved' || ev.status === 'idle') {
+        conflictPromptOpenRef.current = false;
+        return;
+      }
       if (ev.status !== 'conflict' || conflictPromptOpenRef.current) return;
       conflictPromptOpenRef.current = true;
       showCustomConfirm(
         'Campaign Sync Conflict',
-        'Newer campaign changes exist in the cloud (e.g. from another tab or device).<br/><br/>Load the latest cloud state, or force-save your local board?',
+        'A newer version of this campaign is saved in the cloud (e.g. from another tab or device).<br/><br/>• <b>Load Cloud Version:</b> Discard unsaved local changes and load the latest cloud state.<br/>• <b>Keep Local & Overwrite:</b> Keep your current local board and overwrite the cloud version.',
         () => {
           conflictPromptOpenRef.current = false;
           const activeId = campaignService.getActiveCampaignId();
@@ -79,8 +83,8 @@ export const DMScreen: React.FC<DMScreenProps> = ({ state }) => {
             logger.warn('[DMScreen] Force flush after conflict failed:', err);
           });
         },
-        'Load Cloud State',
-        'Force Local Save'
+        'Load Cloud Version',
+        'Keep Local & Overwrite'
       );
     });
 

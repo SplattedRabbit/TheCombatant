@@ -138,6 +138,10 @@ export async function saveActiveCharacter(
         return { conflict: true, conflictMessage: 'Newer character changes exist in the cloud.' };
       }
       ctx.knownUpdatedAt.set(charVersionKey, updatedRow?.updated_at || nextUpdatedAt);
+    } else if (typeof query.select === 'function') {
+      const { data: updatedRow, error } = await query.select('updated_at').maybeSingle();
+      if (error) throw error;
+      ctx.knownUpdatedAt.set(charVersionKey, updatedRow?.updated_at || nextUpdatedAt);
     } else {
       const { error } = await query;
       if (error) throw error;

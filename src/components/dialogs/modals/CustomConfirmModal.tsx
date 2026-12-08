@@ -12,6 +12,8 @@ export interface CustomConfirmModalProps {
   messageHtml: string;
   onConfirm: () => void;
   onCancel: () => void;
+  confirmText?: string;
+  cancelText?: string;
 }
 
 export const CustomConfirmModal: React.FC<CustomConfirmModalProps> = ({
@@ -19,6 +21,8 @@ export const CustomConfirmModal: React.FC<CustomConfirmModalProps> = ({
   messageHtml,
   onConfirm,
   onCancel,
+  confirmText = 'Yes',
+  cancelText = 'No',
 }) => {
   return (
     <DialogOverlay onClose={onCancel} width={460} id="customConfirmOverlay">
@@ -37,14 +41,14 @@ export const CustomConfirmModal: React.FC<CustomConfirmModalProps> = ({
           className="btn btn-p confirm-dialog-yes" 
           style={{ fontFamily: 'var(--font-title)', fontSize: '9px', padding: '4px 18px', cursor: 'pointer', borderRadius: '2px' }}
         >
-          Yes
+          {confirmText}
         </button>
         <button 
           onClick={onCancel}
           className="btn confirm-dialog-no" 
           style={{ fontFamily: 'var(--font-title)', fontSize: '9px', padding: '4px 18px', cursor: 'pointer', borderRadius: '2px', background: 'transparent', border: '1px solid var(--pb)', color: 'var(--ink)' }}
         >
-          No
+          {cancelText}
         </button>
       </div>
     </DialogOverlay>

@@ -52,6 +52,10 @@ export async function saveActiveCampaign(
       return { conflict: true, conflictMessage: 'Newer campaign changes exist in the cloud.' };
     }
     ctx.knownUpdatedAt.set(campVersionKey, updatedRow?.updated_at || nextUpdatedAt);
+  } else if (typeof query.select === 'function') {
+    const { data: updatedRow, error } = await query.select('updated_at').maybeSingle();
+    if (error) throw error;
+    ctx.knownUpdatedAt.set(campVersionKey, updatedRow?.updated_at || nextUpdatedAt);
   } else {
     const { error } = await query;
     if (error) throw error;
@@ -81,7 +85,7 @@ export async function saveCampaign(
     'color: #0284c7;'
   );
   const nextUpdatedAt = new Date().toISOString();
-  const { error } = await ctx.client
+  const upsertQuery: any = ctx.client
     .from('campaigns')
     .upsert(
       {
@@ -97,8 +101,15 @@ export async function saveCampaign(
       { onConflict: 'id' }
     );
 
-  if (error) throw error;
-  ctx.knownUpdatedAt.set(`camp:${validId}`, nextUpdatedAt);
+  if (typeof upsertQuery.select === 'function') {
+    const { data: upsertedRow, error } = await upsertQuery.select('updated_at').maybeSingle();
+    if (error) throw error;
+    ctx.knownUpdatedAt.set(`camp:${validId}`, upsertedRow?.updated_at || nextUpdatedAt);
+  } else {
+    const { error } = await upsertQuery;
+    if (error) throw error;
+    ctx.knownUpdatedAt.set(`camp:${validId}`, nextUpdatedAt);
+  }
   logger.log('%c[SupabaseStorage] Campaign saved successfully:', 'color: #059669;', validId);
 }
 
