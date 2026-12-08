@@ -1,6 +1,6 @@
 /**
  * @module    PCHeaderStatsWidget
- * @summary   Compact HP & Initiative header pill with click-to-open Damage/Heal/Temp-HP popover.
+ * @summary   Full-width inline HP bar & Initiative pill with click-to-open Damage/Heal/Temp-HP interaction popover.
  */
 
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -81,13 +81,6 @@ export const PCHeaderStatsWidget: React.FC<PCHeaderStatsWidgetProps> = ({ pc, fi
   };
   const fc = getFillCls(basePct, pc.hp);
 
-  const statusDotColor =
-    pc.hp <= 0 || basePct <= 25
-      ? '#dc2626'
-      : basePct <= 50
-        ? '#d97706'
-        : '#16a34a';
-
   const getCalculatedValue = () => {
     let val = parseInt(dmgValue) || 0;
     if (val > 0) {
@@ -122,42 +115,88 @@ export const PCHeaderStatsWidget: React.FC<PCHeaderStatsWidgetProps> = ({ pc, fi
   };
 
   return (
-    <div ref={containerRef} style={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}>
+    <div
+      ref={containerRef}
+      style={{
+        position: 'relative',
+        display: 'flex',
+        alignItems: 'center',
+        width: '100%',
+      }}
+    >
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
         className="hdr-action-btn"
-        style={
-          isOpen
+        style={{
+          width: '100%',
+          justifyContent: 'space-between',
+          gap: '8px',
+          padding: '3px 8px',
+          ...(isOpen
             ? {
                 background: 'linear-gradient(180deg, #fdf6e2 0%, #d8be7e 100%)',
                 borderColor: 'var(--gold)',
                 color: 'var(--ink)',
               }
-            : undefined
-        }
+            : {}),
+        }}
         title="Click to apply Damage, Healing, Temp HP or edit HP"
       >
-        <span
-          style={{
-            display: 'inline-block',
-            width: '7px',
-            height: '7px',
-            borderRadius: '50%',
-            backgroundColor: statusDotColor,
-            boxShadow: `0 0 4px ${statusDotColor}`,
-            flexShrink: 0,
-          }}
-        />
-        <span style={{ color: 'var(--red)', fontWeight: 'bold' }}>
-          {pc.hp}/{pc.maxHP} HP
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', flexShrink: 0 }}>
+          <span style={{ fontSize: '10px' }}>❤️</span>
+          <span style={{ color: 'var(--red)', fontWeight: 'bold' }}>
+            {pc.hp}/{pc.maxHP}
+          </span>
+          {tempHP > 0 && (
+            <span style={{ color: '#0369a1', fontWeight: 'bold' }}>+{tempHP}</span>
+          )}
         </span>
-        {tempHP > 0 && (
-          <span style={{ color: '#0369a1', fontWeight: 'bold' }}>+{tempHP}</span>
-        )}
-        <span style={{ opacity: 0.45 }}>·</span>
-        <span style={{ color: 'var(--inkm)' }}>Init {finalIni}</span>
-        <span style={{ fontSize: '8px', opacity: 0.7 }}>{isOpen ? '▲' : '▼'}</span>
+
+        {/* Inline Double-Layered Health Bar */}
+        <div
+          className="hp-bar-wrap"
+          style={{
+            flex: 1,
+            minWidth: '72px',
+            height: '9px',
+            background: 'rgba(0, 0, 0, 0.18)',
+            borderRadius: '999px',
+            overflow: 'hidden',
+            position: 'relative',
+            border: '0.5px solid var(--pb)',
+            boxShadow: 'inset 0 1px 2px rgba(0, 0, 0, 0.2)',
+          }}
+        >
+          <div
+            className={`hp-bar-fill ${fc}`}
+            style={{
+              width: `${basePct}%`,
+              height: '100%',
+              transition: 'width 0.25s',
+            }}
+          />
+          {tempHP > 0 && (
+            <div
+              style={{
+                position: 'absolute',
+                top: 0,
+                left: `${basePct}%`,
+                width: `${tempPct}%`,
+                height: '100%',
+                background: 'linear-gradient(90deg, #1f3d7a, #00b8f0)',
+                boxShadow: '0 0 5px #00b8f0',
+                transition: 'left 0.25s, width 0.25s',
+                opacity: 0.85,
+              }}
+            />
+          )}
+        </div>
+
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', flexShrink: 0 }}>
+          <span style={{ color: 'var(--inkm)', fontSize: '9.5px' }}>Init {finalIni}</span>
+          <span style={{ fontSize: '8px', opacity: 0.7 }}>{isOpen ? '▲' : '▼'}</span>
+        </span>
       </button>
 
       {isOpen && (
@@ -179,10 +218,12 @@ export const PCHeaderStatsWidget: React.FC<PCHeaderStatsWidgetProps> = ({ pc, fi
             textAlign: 'left',
           }}
         >
-          {/* Header: Direct HP / MaxHP edit & Initiative */}
+          {/* Direct HP / MaxHP edit */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '0.5px solid rgba(200, 169, 110, 0.45)', paddingBottom: '5px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontFamily: 'var(--font-title)', fontSize: '11px', fontWeight: 'bold', color: 'var(--red)' }}>
-              <span>❤️ HP:</span>
+            <span style={{ fontFamily: 'var(--font-title)', fontSize: '10.5px', fontWeight: 'bold', color: 'var(--red)' }}>
+              Quick Combat HP
+            </span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
               <input
                 type="number"
                 value={pc.hp}
@@ -201,7 +242,7 @@ export const PCHeaderStatsWidget: React.FC<PCHeaderStatsWidgetProps> = ({ pc, fi
                 }}
                 title="Edit current HP directly"
               />
-              <span style={{ color: 'var(--inkl)' }}>/</span>
+              <span style={{ color: 'var(--inkl)', fontSize: '10px' }}>/</span>
               <input
                 type="number"
                 value={pc.maxHP}
@@ -219,49 +260,7 @@ export const PCHeaderStatsWidget: React.FC<PCHeaderStatsWidgetProps> = ({ pc, fi
                 }}
                 title="Edit max HP directly"
               />
-              {tempHP > 0 && (
-                <span style={{ fontSize: '10px', color: '#0369a1', fontWeight: 'bold' }}>
-                  (+{tempHP})
-                </span>
-              )}
             </div>
-            <span style={{ fontSize: '10px', fontFamily: 'var(--font-title)', color: 'var(--inkm)', fontWeight: 'bold' }}>
-              Init: {finalIni}
-            </span>
-          </div>
-
-          {/* Double-Layered Health Bar */}
-          <div
-            className="hp-bar-wrap"
-            style={{
-              height: '9px',
-              background: 'rgba(0,0,0,0.18)',
-              borderRadius: '2px',
-              overflow: 'hidden',
-              position: 'relative',
-              border: '0.5px solid var(--pb)',
-              width: '100%',
-            }}
-          >
-            <div
-              className={`hp-bar-fill ${fc}`}
-              style={{ width: `${basePct}%`, height: '100%', transition: 'width 0.25s' }}
-            />
-            {tempHP > 0 && (
-              <div
-                style={{
-                  position: 'absolute',
-                  top: 0,
-                  left: `${basePct}%`,
-                  width: `${tempPct}%`,
-                  height: '100%',
-                  background: 'linear-gradient(90deg, #1f3d7a, #00b8f0)',
-                  boxShadow: '0 0 5px #00b8f0',
-                  transition: 'left 0.25s, width 0.25s',
-                  opacity: 0.85,
-                }}
-              />
-            )}
           </div>
 
           {/* Damage / Healing / Temp HP Controls */}

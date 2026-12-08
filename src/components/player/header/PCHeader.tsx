@@ -156,7 +156,7 @@ export const PCHeader: React.FC<PCHeaderProps> = ({ activeTab, onOpenWizard, onO
           <PCHeaderInfo pc={pc} onOpenLevelUp={onOpenLevelUp} />
         </div>
 
-        <div className="no-print" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '6px' }}>
+        <div className="no-print" style={{ display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: '5px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
             <HeaderAudioButton />
             <TablePresenceBar onOpenJoinTable={() => setIsJoinOpen(true)} />
