@@ -10,7 +10,11 @@ import { realtimeManager } from '../../services/network/RealtimeManager.ts';
 const DROPDOWN_WIDTH = 240;
 const VIEWPORT_MARGIN = 8;
 
-export const TablePresenceBar: React.FC = () => {
+interface TablePresenceBarProps {
+  onOpenJoinTable?: () => void;
+}
+
+export const TablePresenceBar: React.FC<TablePresenceBarProps> = ({ onOpenJoinTable }) => {
   const [users, setUsers] = useState<TablePresenceUser[]>([]);
   const [status, setStatus] = useState<RealtimeConnectionStatus>(realtimeManager.getStatus());
   const [isOpen, setIsOpen] = useState(false);
@@ -75,6 +79,19 @@ export const TablePresenceBar: React.FC = () => {
   }, [isOpen]);
 
   if (status === 'disconnected' || users.length === 0) {
+    if (onOpenJoinTable) {
+      return (
+        <button
+          type="button"
+          onClick={onOpenJoinTable}
+          className="hdr-action-btn"
+          title="Join a DM Campaign via invite code"
+        >
+          <span>🔗</span>
+          <span>Join Table</span>
+        </button>
+      );
+    }
     return null;
   }
 
@@ -222,15 +239,31 @@ export const TablePresenceBar: React.FC = () => {
           <div
             style={{
               borderTop: '0.5px solid rgba(200, 169, 110, 0.3)',
-              paddingTop: '3px',
+              paddingTop: '4px',
               marginTop: '2px',
-              fontSize: '8.5px',
-              color: 'var(--inkl)',
-              fontStyle: 'italic',
-              textAlign: 'center',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: onOpenJoinTable ? 'space-between' : 'center',
+              gap: '6px',
             }}
           >
-            Supabase Realtime Channel active
+            <span style={{ fontSize: '8.5px', color: 'var(--inkl)', fontStyle: 'italic' }}>
+              Realtime active
+            </span>
+            {onOpenJoinTable && (
+              <button
+                type="button"
+                className="btn"
+                onClick={() => {
+                  setIsOpen(false);
+                  onOpenJoinTable();
+                }}
+                style={{ fontSize: '9px', padding: '1px 6px' }}
+                title="Switch to another DM Campaign or leave table"
+              >
+                🔗 Switch Table
+              </button>
+            )}
           </div>
         </div>
       )}

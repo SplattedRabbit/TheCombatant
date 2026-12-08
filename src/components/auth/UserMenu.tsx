@@ -92,6 +92,7 @@ export const UserMenu: React.FC = () => {
   };
 
   const displayName = profile?.name || user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'Adventurer';
+  const shortDisplayName = displayName.replace(/\s*\([^)]*\)\s*$/, '').trim() || displayName;
   const avatarUrl = profile?.avatar_url || user?.user_metadata?.avatar_url;
 
   // Not logged in: Always show Login Button alongside SyncIndicator
@@ -125,7 +126,7 @@ export const UserMenu: React.FC = () => {
           onClick={() => setIsOpen(!isOpen)}
           className="hdr-action-btn"
           style={isOpen ? { background: 'linear-gradient(180deg, #fdf6e2 0%, #d8be7e 100%)', borderColor: 'var(--gold)' } : undefined}
-          title="Open User Menu"
+          title={`Open User Menu (${displayName})`}
         >
           {avatarUrl ? (
             <img
@@ -143,8 +144,8 @@ export const UserMenu: React.FC = () => {
           ) : (
             <span style={{ fontSize: '11px', flexShrink: 0 }}>👤</span>
           )}
-          <span style={{ maxWidth: '120px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-            {displayName}
+          <span style={{ maxWidth: '95px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            {shortDisplayName}
           </span>
           <span style={{ fontSize: '8px', opacity: 0.7, flexShrink: 0 }}>▼</span>
         </button>

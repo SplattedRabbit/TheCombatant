@@ -93,6 +93,12 @@ export const SyncIndicator: React.FC = () => {
     title = error ? `Sync Error: ${error.message}. Local cache active.` : 'Sync Error: Local cache active.';
   }
 
+  const showLabel =
+    status === 'saving' ||
+    isFlushing ||
+    status === 'conflict' ||
+    status === 'error';
+
   return (
     <button
       type="button"
@@ -102,6 +108,7 @@ export const SyncIndicator: React.FC = () => {
       style={{
         cursor: 'pointer',
         userSelect: 'none',
+        padding: showLabel ? undefined : '2px 6px',
       }}
     >
       <span
@@ -113,12 +120,7 @@ export const SyncIndicator: React.FC = () => {
       >
         {icon}
       </span>
-      <span>{label}</span>
-      {timeStr && status === 'saved' && (
-        <span style={{ fontSize: '9px', opacity: 0.75, fontWeight: 'normal', fontFamily: 'var(--font-body)' }}>
-          {timeStr}
-        </span>
-      )}
+      {showLabel && <span>{label}</span>}
     </button>
   );
 };

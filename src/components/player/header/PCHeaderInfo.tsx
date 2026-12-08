@@ -3,24 +3,16 @@
  * @summary   Name, race, class list, size, alignment input, and action buttons in PCHeader.
  */
 
-import React, { useState } from 'react';
+import React from 'react';
 import type { Combatant } from '../../../types/combat';
 import { CombatState } from '@core/state.js';
-import { UserMenu } from '../../auth/UserMenu';
-import { CharacterRosterDialog } from '../CharacterRosterDialog.tsx';
-import { JoinCampaignDialog } from '../../dialogs/JoinCampaignDialog.tsx';
-import { TablePresenceBar } from '../../shared/TablePresenceBar.tsx';
-import { HeaderAudioButton } from '../../shared/HeaderAudioButton.tsx';
 
 interface PCHeaderInfoProps {
   pc: Combatant;
-  onOpenWizard?: () => void;
   onOpenLevelUp?: () => void;
 }
 
-export const PCHeaderInfo: React.FC<PCHeaderInfoProps> = ({ pc, onOpenWizard, onOpenLevelUp }) => {
-  const [isRosterOpen, setIsRosterOpen] = useState<boolean>(false);
-  const [isJoinOpen, setIsJoinOpen] = useState<boolean>(false);
+export const PCHeaderInfo: React.FC<PCHeaderInfoProps> = ({ pc, onOpenLevelUp }) => {
 
   // Translate Race
   const getRaceName = (race: string) => {
@@ -125,50 +117,6 @@ export const PCHeaderInfo: React.FC<PCHeaderInfoProps> = ({ pc, onOpenWizard, on
             }}
           />
         </h1>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-          <HeaderAudioButton />
-          <TablePresenceBar />
-          {onOpenLevelUp && (
-            <button
-              type="button"
-              onClick={onOpenLevelUp}
-              className="hdr-action-btn animate-glow"
-              title="Open guided Level-Up Assistant"
-              style={{ fontWeight: 'bold', color: 'var(--red)', borderColor: 'var(--red)' }}
-            >
-              <span>🧙‍♂️</span>
-              <span>+ Level Up</span>
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={() => setIsJoinOpen(true)}
-            className="hdr-action-btn"
-            title="Join a DM Campaign via invite code"
-          >
-            <span>🔗</span>
-            <span>Join Table</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setIsRosterOpen(true)}
-            className="hdr-action-btn"
-            title="Open Character Roster (switch, create, duplicate)"
-          >
-            <span>📜</span>
-            <span>Roster</span>
-          </button>
-          <UserMenu />
-        </div>
-        <CharacterRosterDialog
-          isOpen={isRosterOpen}
-          onClose={() => setIsRosterOpen(false)}
-          onOpenWizard={onOpenWizard}
-        />
-        <JoinCampaignDialog
-          isOpen={isJoinOpen}
-          onClose={() => setIsJoinOpen(false)}
-        />
       </div>
 
       {/* Race, Classes, Size, Alignment, Player Name */}
@@ -190,6 +138,24 @@ export const PCHeaderInfo: React.FC<PCHeaderInfoProps> = ({ pc, onOpenWizard, on
         <span style={{ background: 'rgba(139, 26, 26, 0.05)', color: 'var(--red)', padding: '1px 4px', borderRadius: '2px', border: '0.5px solid rgba(139, 26, 26, 0.2)', fontWeight: 'bold' }}>
           🎭 {getClassesString()}
         </span>
+        {onOpenLevelUp && (
+          <button
+            type="button"
+            onClick={onOpenLevelUp}
+            className="hdr-action-btn animate-glow"
+            title="Open guided Level-Up Assistant"
+            style={{
+              fontSize: '9px',
+              padding: '1px 6px',
+              fontWeight: 'bold',
+              color: 'var(--red)',
+              borderColor: 'var(--red)',
+            }}
+          >
+            <span>🧙‍♂️</span>
+            <span>+ Level Up</span>
+          </button>
+        )}
         <span style={{ background: 'rgba(200, 169, 110, 0.08)', padding: '1px 4px', borderRadius: '2px', border: '0.5px solid var(--pb)' }}>
           📏 {getSizeName('medium')}
         </span>

@@ -15,6 +15,11 @@ import { PCHeaderInfo } from './PCHeaderInfo.tsx';
 import { PCHeaderStatsWidget } from './PCHeaderStatsWidget.tsx';
 import { YouDiedOverlay } from './YouDiedOverlay.tsx';
 import { UnlinkedCharacterBanner } from './UnlinkedCharacterBanner.tsx';
+import { UserMenu } from '../../auth/UserMenu';
+import { CharacterRosterDialog } from '../CharacterRosterDialog.tsx';
+import { JoinCampaignDialog } from '../../dialogs/JoinCampaignDialog.tsx';
+import { TablePresenceBar } from '../../shared/TablePresenceBar.tsx';
+import { HeaderAudioButton } from '../../shared/HeaderAudioButton.tsx';
 import { usePC } from '../../../context/PCContext';
 
 interface PCHeaderProps {
@@ -27,6 +32,8 @@ export const PCHeader: React.FC<PCHeaderProps> = ({ activeTab, onOpenWizard, onO
   const pc = usePC();
   const [showYouDied, setShowYouDied] = useState<boolean>(false);
   const [youDiedStep, setYouDiedStep] = useState<number>(0); // 0: hidden, 1: fade-in, 2: visible
+  const [isRosterOpen, setIsRosterOpen] = useState<boolean>(false);
+  const [isJoinOpen, setIsJoinOpen] = useState<boolean>(false);
 
   const dexMod = getStatMod(pc.dex);
   const hasImprovedInit = Array.isArray(pc.feats) && pc.feats.some(f => f.id === 'improved_initiative');
@@ -75,6 +82,62 @@ export const PCHeader: React.FC<PCHeaderProps> = ({ activeTab, onOpenWizard, onO
         zIndex: 500,
       }}
     >
+      {/* Top Utility Bar: Audio, Live Table, Roster & User Menu (full width, mirrors DMHeader) */}
+      <div
+        className="hdr-top-bar no-print"
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: '6px',
+          minHeight: '26px',
+          borderBottom: '0.5px solid rgba(200, 169, 110, 0.3)',
+          paddingBottom: '4px',
+        }}
+      >
+        <span
+          style={{
+            fontFamily: 'var(--font-title)',
+            fontSize: '10.5px',
+            color: 'var(--red)',
+            letterSpacing: '0.5px',
+            fontWeight: 'bold',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '4px',
+          }}
+        >
+          <span>🛡️</span>
+          <span>Adventurer Sheet</span>
+        </span>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+          <HeaderAudioButton />
+          <TablePresenceBar onOpenJoinTable={() => setIsJoinOpen(true)} />
+          <button
+            type="button"
+            onClick={() => setIsRosterOpen(true)}
+            className="hdr-action-btn"
+            title="Open Character Roster (switch, create, duplicate)"
+          >
+            <span>📜</span>
+            <span>Roster</span>
+          </button>
+          <UserMenu />
+        </div>
+      </div>
+
+      <CharacterRosterDialog
+        isOpen={isRosterOpen}
+        onClose={() => setIsRosterOpen(false)}
+        onOpenWizard={onOpenWizard}
+      />
+      <JoinCampaignDialog
+        isOpen={isJoinOpen}
+        onClose={() => setIsJoinOpen(false)}
+      />
+
       {/* Banner when user is logged in with an unlinked local character */}
       <UnlinkedCharacterBanner />
 
@@ -116,7 +179,7 @@ export const PCHeader: React.FC<PCHeaderProps> = ({ activeTab, onOpenWizard, onO
 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', width: '100%' }}>
         {/* Left: Character Name, Details & Actions */}
-        <PCHeaderInfo pc={pc} onOpenWizard={onOpenWizard} onOpenLevelUp={onOpenLevelUp} />
+        <PCHeaderInfo pc={pc} onOpenLevelUp={onOpenLevelUp} />
 
         {/* Right: Premium Status & Combat Widget */}
         {activeTab !== 'overview' && (
