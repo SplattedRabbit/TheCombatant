@@ -201,6 +201,13 @@ npm run dev
 ```
 *(Optional: Copy `.env.example` to `.env` with `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` for cloud sync; runs 100% offline in LocalStorage mode without env variables).*
 
+#### Supabase Database Setup Order (`docs/supabase/`)
+If provisioning a fresh Supabase project, run the SQL scripts in the Supabase SQL Editor in this order:
+1. `docs/supabase/schema.sql` (base tables, RPCs, RLS policies, and `can_stream_audio` flag/trigger)
+2. `docs/supabase/add_roster_indexes.sql` (roster query indexes)
+3. `docs/supabase/add_audio_host_flag.sql` *(only needed on legacy schemas missing `profiles.can_stream_audio`)*
+4. `docs/supabase/harden_rls_step1_prepare.sql` → `docs/supabase/harden_rls_step2_lockdown.sql` (strict RLS lockdown)
+
 ### Essential Commands (PowerShell)
 
 | Action | Command | When to Use |
