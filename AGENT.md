@@ -268,20 +268,21 @@ Die autorisierte Regelbasis der CombatApp umfasst ausschließlich folgende offiz
 
 ---
 
-## 6.7 Git-, Backup-, Deploy- & Übergabestand (Stand 2026-12-08)
+## 6.7 Git-, Backup-, Deploy- & Übergabestand (Stand 2026-12-11)
 
 - **Aktiver Branch:** `main` (synchron mit `origin/main` — GitHub Pages deployt automatisch bei Push auf `main` über `.github/workflows/deploy.yml`, zweistufig `build` → `deploy`, Node-24-Actions `v5`/`v6`, inkl. manuellem `workflow_dispatch`).
 - **Sauberer Backup-/Rollback-Branch:** `stable/7.0.0` (`origin/stable/7.0.0`, Commit `2a2c069`) — stabiler Stand unmittelbar **vor** dem WebRTC-Table-Audio-Feature.
-- **Lokaler Alt-Branch:** `feat/table-audio-player` (bereits vollständig in `main` gemerged bei `5287e77`; kann gelöscht werden, sobald auch Mobile-Audio abgeschlossen ist).
-- **Supabase-Produktionsstand:** `docs/supabase/add_audio_host_flag.sql` ist aktiv ausgerollt; der Haupt-DM-Account hat `can_stream_audio = true` gesetzt.
+- **Experimenteller Planungs-Branch (ohne Code-Änderungen):** `feature/experimental_planning` (lokal auf Stand `dfe411f` angelegt).
+- **Supabase-Produktionsstand:** `docs/supabase/add_audio_host_flag.sql` ist aktiv ausgerollt; der Haupt-DM-Account hat `can_stream_audio = true` gesetzt. `.env.example` und die SQL-Setup-Reihenfolge (`docs/ARCHITECTURE.md`) sind im Repo vorhanden.
+- **Code-Review-Bericht:** `docs/REVIEW_REPORT.md` enthält ein vollständiges systematisches Read-Only-Review (Schwerpunkte: schwache Invite-Codes & stiller Join-Fallback, unpaginierte JSONB-Listen in `listCampaigns`/`listCharacters`, `1.698×` `any`, fehlendes ESLint & duplizierte Helfer).
 - **Verifizierte Test- & Build-Baseline:**
   - `npm run typecheck`: `0` Fehler (0 `@ts-ignore`)
   - `node scripts/run_agent_tests.js`: `498 / 498` bestanden (`44` Suites)
   - `npm run test:ui`: `95 / 95` bestanden (`14` Dateien, inkl. `9/9` in `WebRTCAudio.test.ts`)
-  - `npm run build`: sauber, Service Worker `dnd-combatsheet-v7.0.0-cache-v28`
 - **Offene Prioritäten für den übernehmenden Agenten:**
-  1. **Mobile/Handy WebRTC Audio Playback (`Planned_Features.md` §1.2)** — PC→Laptop läuft, Handy bleibt trotz grünem ICE-Status stumm (iOS AudioSession / AudioContext-Wakeup / `pc.getStats()` prüfen).
-  2. **Danach optional:** WebRTC Phase 2/3 (`Planned_Features.md` §3.5: TURN-Server-Integration für Mobilfunk-NAT, Live-Bitrate/Diagnostics) oder reguläres Backlog (`Planned_Features.md` §2.2–§3.4).
+  1. **Mobile/Handy WebRTC Audio Playback (`Planned_Features.md` §1.2)** — PC→Laptop läuft, Handy bleibt trotz grünem ICE-Status stumm (`navigator.audioSession.type = 'playback'`, `AudioContext`-Wakeup/Routing, `pc.getStats()`-Diagnose, ggf. Opus-SDP-Check).
+  2. **High-Priority Findings aus `docs/REVIEW_REPORT.md`:** Invite-Code-Entropie & klares Join-Fehler-Feedback (`CampaignService.ts`), Metadaten-only-Listen in `CampaignCloudRepo.ts`/`CharacterCloudRepo.ts`, schrittweiser `any`-Abbau & ESLint.
+  3. **Optional danach:** WebRTC Phase 2/3 (`Planned_Features.md` §3.5: TURN-Server für Mobilfunk-NAT) oder reguläres Backlog (`Planned_Features.md` §2.2–§3.4).
 
 ---
 

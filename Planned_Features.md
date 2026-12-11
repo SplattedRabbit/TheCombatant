@@ -106,6 +106,9 @@ Dieses Dokument ist die **zentrale Single Source of Truth** für alle offenen Bu
 ## ✅ 4. Zuletzt Abgeschlossene Meilensteine (Kurzübersicht)
 
 *(Details siehe [docs/CHANGELOG.md](docs/CHANGELOG.md))*
+- **Post-v7.0.0 Code-Review, `.env.example` & Übergabe-Doku (2026-12-10):**
+  - Systematisches Read-Only-Code-Review in `docs/REVIEW_REPORT.md` (`dfe411f`) erstellt (inkl. priorisierter Findings zu Invite-Code-Entropie, Listen-Payloads, `any`-Nutzung, fehlendem ESLint und UI-Test-Lücken).
+  - `.env.example` und Supabase-SQL-Setup-Reihenfolge in `docs/ARCHITECTURE.md` ergänzt (`eecacf4`).
 - **Post-v7.0.0 Header-UI, Audio-Popover & Sync-Conflict Hardening (2026-12-08):**
   - **Table Audio Header Popover (`4958f1e`–`6f01752`):** Floating `TableAudioDock` entfernt und vollständig in `HeaderAudioButton` integriert (inkl. DM-VU-Meter & 1-Klick-Quick-Duck sowie Auto-Invite-Popover für Spieler).
   - **Player-Header & Inline-Healthbar (`c6c7af2`–`8dc919a`):** 2-Spalten-Header in `PCHeader.tsx` mit `+ Level Up` an der Klassen-Pill, kontextuellem `Join / Switch Table` in `TablePresenceBar`, kompaktem `SyncIndicator`/`UserMenu` sowie voller Inline-Healthbar mit Interaktions-Popover in `PCHeaderStatsWidget.tsx`.
