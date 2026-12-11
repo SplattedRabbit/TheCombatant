@@ -8,8 +8,9 @@
  * @depends   TableAudioContext
  */
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useTableAudio } from '../../context/TableAudioContext.tsx';
+import type { ClientAudioDiagnostics } from '../../types/audio.ts';
 
 export const PlayerAudioControls: React.FC = () => {
   const {
@@ -22,7 +23,26 @@ export const PlayerAudioControls: React.FC = () => {
     dismissInvite,
     setClientVolume,
     toggleClientMute,
+    getClientAudioDiagnostics,
   } = useTableAudio();
+
+  const [showDiag, setShowDiag] = useState(false);
+  const [diag, setDiag] = useState<ClientAudioDiagnostics | null>(null);
+
+  useEffect(() => {
+    if (!showDiag || !client.isListening) return;
+    let active = true;
+    const poll = async () => {
+      const next = await getClientAudioDiagnostics();
+      if (active) setDiag(next);
+    };
+    void poll();
+    const timer = window.setInterval(() => void poll(), 1000);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, [showDiag, client.isListening, getClientAudioDiagnostics]);
 
   // 1. One-click Autoplay Opt-In invitation card (100% spoiler-free)
   if (client.invitePending) {
@@ -176,6 +196,20 @@ export const PlayerAudioControls: React.FC = () => {
         <button
           type="button"
           className="btn"
+          onClick={() => setShowDiag((v) => !v)}
+          style={{
+            fontSize: '10px',
+            padding: '2px 5px',
+            ...(showDiag ? { borderColor: 'var(--gold)', background: 'rgba(180, 83, 9, 0.12)' } : {}),
+          }}
+          title="Toggle live WebRTC audio diagnostics"
+        >
+          🩺
+        </button>
+
+        <button
+          type="button"
+          className="btn"
           onClick={() => void leaveAudio()}
           style={{ fontSize: '10px', padding: '2px 5px', color: 'var(--inkm)' }}
           title="Leave Table Audio"
@@ -183,6 +217,31 @@ export const PlayerAudioControls: React.FC = () => {
           ✕
         </button>
       </div>
+
+      {showDiag && diag && (
+        <div
+          style={{
+            fontSize: '9px',
+            fontFamily: 'monospace',
+            background: 'rgba(0, 0, 0, 0.06)',
+            border: '1px solid rgba(139, 105, 20, 0.25)',
+            borderRadius: '4px',
+            padding: '4px 6px',
+            lineHeight: 1.4,
+            color: 'var(--ink)',
+          }}
+        >
+          <div>ICE: {diag.iceState} | Session: {diag.audioSessionType ?? 'n/a'}</div>
+          <div>
+            RTP: {diag.bytesReceived} B / {diag.packetsReceived} pkts
+            {diag.audioLevel !== null ? ` | Lvl: ${diag.audioLevel.toFixed(3)}` : ''}
+          </div>
+          <div>
+            Track: {diag.trackReadyState ?? 'none'} (muted={String(diag.trackMuted)}) | El: paused=
+            {String(diag.audioElPaused)} rs={diag.audioElReadyState ?? 'n/a'}
+          </div>
+        </div>
+      )}
 
       {client.needsPlaybackUnlock && (
         <button

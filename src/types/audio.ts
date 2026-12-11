@@ -23,6 +23,18 @@ export interface ClientAudioPrefs {
   muted: boolean;
 }
 
+export interface ClientAudioDiagnostics {
+  iceState: string;
+  bytesReceived: number;
+  packetsReceived: number;
+  audioLevel: number | null;
+  trackMuted: boolean | null;
+  trackReadyState: string | null;
+  audioElPaused: boolean | null;
+  audioElReadyState: number | null;
+  audioSessionType: string | null;
+}
+
 export interface RtcAudioStatusPayload {
   live: boolean;
   streamId: string | null;

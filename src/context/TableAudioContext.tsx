@@ -28,6 +28,7 @@ import {
   WebRTCAudioClientService,
   type ClientAudioSnapshot,
 } from '../services/audio/WebRTCAudioClientService.ts';
+import type { ClientAudioDiagnostics } from '../types/audio.ts';
 import {
   canBroadcastTableAudio,
   supportsTabAudioCapture,
@@ -64,6 +65,7 @@ export interface TableAudioContextValue {
   dismissInvite: () => void;
   setClientVolume: (percent: number) => void;
   toggleClientMute: () => void;
+  getClientAudioDiagnostics: () => Promise<ClientAudioDiagnostics | null>;
 }
 
 const DEFAULT_HOST_SNAPSHOT: HostAudioSnapshot = {
@@ -258,6 +260,11 @@ export const TableAudioProvider: React.FC<TableAudioProviderProps> = ({ role, ch
     clientServiceRef.current?.toggleMute();
   }, []);
 
+  const getClientAudioDiagnostics = useCallback(async (): Promise<ClientAudioDiagnostics | null> => {
+    if (!clientServiceRef.current) return null;
+    return clientServiceRef.current.getDiagnostics();
+  }, []);
+
   const value = useMemo<TableAudioContextValue>(
     () => ({
       role,
@@ -286,6 +293,7 @@ export const TableAudioProvider: React.FC<TableAudioProviderProps> = ({ role, ch
       dismissInvite,
       setClientVolume,
       toggleClientMute,
+      getClientAudioDiagnostics,
     }),
     [
       role,
@@ -312,6 +320,7 @@ export const TableAudioProvider: React.FC<TableAudioProviderProps> = ({ role, ch
       dismissInvite,
       setClientVolume,
       toggleClientMute,
+      getClientAudioDiagnostics,
     ]
   );
 

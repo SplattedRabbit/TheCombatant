@@ -464,5 +464,114 @@ describe('WebRTC Table Audio — Host & Client Signaling Lifecycle', () => {
     host.dispose();
     client.dispose();
   });
+
+  it('preserves gesture unlock across handleOffer, retries play on track.onunmute, sets iOS audioSession, and reports getDiagnostics()', async () => {
+    const bus = new MockRealtimeBus();
+    const hostEndpoint = bus.createEndpoint('dm-1', 'tab-dm', 'host');
+    const playerEndpoint = bus.createEndpoint('player-ios', 'tab-ios', 'player');
+    const clientPCs: MockRTCPeerConnection[] = [];
+    const audioTrack = {
+      ...makeMockTrack('audio', 'Tavern'),
+      muted: true,
+      readyState: 'live',
+      onunmute: null as null | (() => void),
+    };
+
+    const host = new WebRTCAudioHostService({
+      realtime: hostEndpoint,
+      createPeerConnection: () => new MockRTCPeerConnection() as unknown as RTCPeerConnection,
+      captureDisplayStream: async () => makeMockMediaStream([audioTrack], []),
+    });
+
+    const mockAudioEl = {
+      autoplay: true,
+      volume: 1,
+      muted: false,
+      paused: true,
+      readyState: 4,
+      src: '',
+      srcObject: null as any,
+      removeAttribute: vi.fn((attr: string) => {
+        if (attr === 'src') (mockAudioEl as any).src = '';
+      }),
+      play: vi.fn(async () => {
+        (mockAudioEl as any).paused = false;
+      }),
+      pause: vi.fn(() => {
+        (mockAudioEl as any).paused = true;
+      }),
+    } as unknown as HTMLAudioElement;
+
+    const client = new WebRTCAudioClientService({
+      realtime: playerEndpoint,
+      createPeerConnection: () => {
+        const pc = new MockRTCPeerConnection();
+        (pc as any).getStats = async () =>
+          new Map([
+            [
+              'inbound-1',
+              {
+                type: 'inbound-rtp',
+                kind: 'audio',
+                bytesReceived: 4096,
+                packetsReceived: 32,
+                audioLevel: 0.42,
+              },
+            ],
+          ]);
+        clientPCs.push(pc);
+        return pc as unknown as RTCPeerConnection;
+      },
+      createAudioElement: () => mockAudioEl,
+    });
+
+    // Mock navigator.audioSession
+    const prevAudioSession = (navigator as any).audioSession;
+    Object.defineProperty(navigator, 'audioSession', {
+      configurable: true,
+      value: { type: 'auto' },
+    });
+
+    try {
+      host.bindSignaling();
+      client.bindSignaling();
+      await host.startBroadcast();
+      await client.joinAudio('iPhonePlayer');
+      await new Promise((r) => setTimeout(r, 10));
+
+      // Gesture unlock must NOT be paused by handleOffer()
+      expect((mockAudioEl as any).pause).not.toHaveBeenCalled();
+      expect((navigator as any).audioSession.type).toBe('playback');
+
+      // Track arrives muted, then unmutes when RTP arrives
+      clientPCs[0].ontrack?.({ track: audioTrack, streams: [makeMockMediaStream([audioTrack])] });
+      const playCallsAfterOntrack = (mockAudioEl.play as any).mock.calls.length;
+
+      audioTrack.muted = false;
+      audioTrack.onunmute?.();
+      expect((mockAudioEl.play as any).mock.calls.length).toBeGreaterThan(playCallsAfterOntrack);
+
+      clientPCs[0].simulateConnected();
+      const diag = await client.getDiagnostics();
+      expect(diag).toEqual({
+        iceState: 'connected',
+        bytesReceived: 4096,
+        packetsReceived: 32,
+        audioLevel: 0.42,
+        trackMuted: false,
+        trackReadyState: 'live',
+        audioElPaused: false,
+        audioElReadyState: 4,
+        audioSessionType: 'playback',
+      });
+    } finally {
+      Object.defineProperty(navigator, 'audioSession', {
+        configurable: true,
+        value: prevAudioSession,
+      });
+      host.dispose();
+      client.dispose();
+    }
+  });
 });
 
