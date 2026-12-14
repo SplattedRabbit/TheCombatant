@@ -613,5 +613,98 @@ describe('WebRTC Table Audio — Host & Client Signaling Lifecycle', () => {
       client.dispose();
     }
   });
+
+  it('routes remote stream through unlocked AudioContext and keeps audioEl muted as pull-sink', async () => {
+    const bus = new MockRealtimeBus();
+    const hostEndpoint = bus.createEndpoint('dm-1', 'tab-dm', 'host');
+    const playerEndpoint = bus.createEndpoint('player-samsung', 'tab-samsung', 'player');
+    const audioTrack = makeMockTrack('audio', 'Spotify');
+    const host = new WebRTCAudioHostService({
+      realtime: hostEndpoint,
+      createPeerConnection: () => new MockRTCPeerConnection() as unknown as RTCPeerConnection,
+      captureDisplayStream: async () => makeMockMediaStream([audioTrack], []),
+    });
+
+    const gainNodeMock = {
+      gain: { value: 1 },
+      connect: vi.fn(),
+      disconnect: vi.fn(),
+    };
+    const streamSourceMock = {
+      connect: vi.fn(),
+      disconnect: vi.fn(),
+    };
+    const mockCtx = {
+      state: 'running' as AudioContextState,
+      destination: {},
+      resume: vi.fn(async () => {}),
+      close: vi.fn(async () => {}),
+      createBuffer: vi.fn(() => ({})),
+      createBufferSource: vi.fn(() => ({ buffer: null, connect: vi.fn(), start: vi.fn() })),
+      createMediaStreamSource: vi.fn(() => streamSourceMock),
+      createGain: vi.fn(() => gainNodeMock),
+    };
+
+    const winWithAudio = window as unknown as { AudioContext?: unknown };
+    const prevAudioCtx = winWithAudio.AudioContext;
+    winWithAudio.AudioContext = function MockAudioContext() {
+      return mockCtx;
+    };
+
+    const clientPCs: MockRTCPeerConnection[] = [];
+    const mockAudioState = {
+      autoplay: true,
+      volume: 1,
+      muted: false,
+      paused: true,
+      srcObject: null as MediaProvider | null,
+      play: vi.fn(async () => {
+        mockAudioState.paused = false;
+      }),
+      pause: vi.fn(),
+    };
+
+    const client = new WebRTCAudioClientService({
+      realtime: playerEndpoint,
+      createPeerConnection: () => {
+        const pc = new MockRTCPeerConnection();
+        clientPCs.push(pc);
+        return pc as unknown as RTCPeerConnection;
+      },
+      createAudioElement: () => mockAudioState as unknown as HTMLAudioElement,
+    });
+
+    try {
+      host.bindSignaling();
+      client.bindSignaling();
+      await host.startBroadcast();
+      await client.joinAudio('SamsungUser');
+      await new Promise((r) => setTimeout(r, 10));
+
+      clientPCs[0].ontrack?.({
+        track: audioTrack as unknown as MediaStreamTrack,
+        streams: [makeMockMediaStream([audioTrack])],
+      });
+
+      // 1x by Host startBroadcast(), 1x by Client ontrack
+      expect(mockCtx.createMediaStreamSource).toHaveBeenCalledTimes(2);
+      expect(streamSourceMock.connect).toHaveBeenCalledWith(gainNodeMock);
+      expect(gainNodeMock.connect).toHaveBeenCalledWith(mockCtx.destination);
+      // <audio> element stays muted so mobile autoplay never blocks it and there is no echo
+      expect(mockAudioState.muted).toBe(true);
+      expect(gainNodeMock.gain.value).toBeCloseTo(0.7, 2);
+
+      client.setVolume(40);
+      expect(gainNodeMock.gain.value).toBeCloseTo(0.4, 2);
+      expect(mockAudioState.muted).toBe(true);
+
+      client.toggleMute();
+      expect(gainNodeMock.gain.value).toBe(0);
+    } finally {
+      winWithAudio.AudioContext = prevAudioCtx;
+      host.dispose();
+      client.dispose();
+    }
+  });
 });
 

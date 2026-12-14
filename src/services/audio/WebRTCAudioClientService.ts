@@ -137,6 +137,9 @@ export class WebRTCAudioClientService {
   private remoteTrack: MediaStreamTrack | null = null;
   private audioEl: HTMLAudioElement | null = null;
   private wakeupAudioCtx: AudioContext | null = null;
+  private webAudioSource: MediaStreamAudioSourceNode | null = null;
+  private webAudioGain: GainNode | null = null;
+  private webAudioStream: MediaStream | null = null;
   private ownsAudioElement = false;
   private probeRetryTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -298,6 +301,7 @@ export class WebRTCAudioClientService {
         el.load?.();
       }
       el.srcObject = this.remoteStream;
+      this.attachWebAudioPlayback(this.remoteStream);
     }
     this.applyVolumeToElement();
     if (typeof el.play === 'function') {
@@ -691,7 +695,15 @@ export class WebRTCAudioClientService {
       const ctx = this.wakeupAudioCtx;
       if (!ctx) return;
       if (ctx.state === 'suspended') {
-        void ctx.resume().catch(() => {});
+        void ctx
+          .resume()
+          .then(() => {
+            if (this.remoteStream && this.isListening) {
+              this.attachWebAudioPlayback(this.remoteStream);
+              this.applyVolumeToElement();
+            }
+          })
+          .catch(() => {});
       }
       if (typeof ctx.createBuffer === 'function' && typeof ctx.createBufferSource === 'function') {
         const buffer = ctx.createBuffer(1, 1, 22050);
@@ -736,6 +748,9 @@ export class WebRTCAudioClientService {
       }
       el.srcObject = this.remoteStream;
     }
+    if (this.remoteStream) {
+      this.attachWebAudioPlayback(this.remoteStream);
+    }
     this.applyVolumeToElement();
     if (typeof el.play === 'function') {
       void Promise.resolve(el.play())
@@ -778,13 +793,76 @@ export class WebRTCAudioClientService {
     return this.audioEl;
   }
 
+  private attachWebAudioPlayback(stream: MediaStream): boolean {
+    const ctx = this.wakeupAudioCtx;
+    if (
+      !ctx ||
+      ctx.state !== 'running' ||
+      typeof ctx.createMediaStreamSource !== 'function' ||
+      typeof ctx.createGain !== 'function'
+    ) {
+      return false;
+    }
+    if (this.webAudioStream === stream && this.webAudioSource && this.webAudioGain) {
+      return true;
+    }
+    this.detachWebAudioPlayback();
+    try {
+      const source = ctx.createMediaStreamSource(stream);
+      const gain = ctx.createGain();
+      gain.gain.value = this.prefs.muted ? 0 : Math.max(0, Math.min(1, this.prefs.volume / 100));
+      source.connect(gain);
+      gain.connect(ctx.destination);
+      this.webAudioSource = source;
+      this.webAudioGain = gain;
+      this.webAudioStream = stream;
+      return true;
+    } catch {
+      this.detachWebAudioPlayback();
+      return false;
+    }
+  }
+
+  private detachWebAudioPlayback(): void {
+    if (this.webAudioSource) {
+      try {
+        this.webAudioSource.disconnect();
+      } catch {
+        // ignore
+      }
+      this.webAudioSource = null;
+    }
+    if (this.webAudioGain) {
+      try {
+        this.webAudioGain.disconnect();
+      } catch {
+        // ignore
+      }
+      this.webAudioGain = null;
+    }
+    this.webAudioStream = null;
+  }
+
   private applyVolumeToElement(): void {
+    const normalizedVol = Math.max(0, Math.min(1, this.prefs.volume / 100));
+    const effectiveGain = this.prefs.muted ? 0 : normalizedVol;
+    const usingWebAudio = Boolean(this.webAudioGain && this.wakeupAudioCtx?.state === 'running');
+    if (usingWebAudio && this.webAudioGain) {
+      this.webAudioGain.gain.value = effectiveGain;
+      // Keep the <audio> element muted as a Chromium RTP pull-sink so there is no double audio
+      // and mobile autoplay policies never pause the muted element.
+      if (this.audioEl) {
+        this.audioEl.muted = true;
+      }
+      return;
+    }
     if (!this.audioEl) return;
     this.audioEl.muted = this.prefs.muted;
-    this.audioEl.volume = Math.max(0, Math.min(1, this.prefs.volume / 100));
+    this.audioEl.volume = normalizedVol;
   }
 
   private closePeer(preserveAudioUnlock = false): void {
+    this.detachWebAudioPlayback();
     if (this.pc) {
       this.pc.ontrack = null;
       this.pc.onicecandidate = null;
