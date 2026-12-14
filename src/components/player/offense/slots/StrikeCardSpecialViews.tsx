@@ -5,12 +5,13 @@
 
 import React from 'react';
 import { showCustomAlert } from '@core/ui/components/dialogs.js';
-import type { StrikeCardBaseProps } from './StrikeCardBasicViews';
+import type { StrikeAttackPreview, StrikeCardBaseProps } from './StrikeCardBasicViews';
+import type { Combatant } from '../../../../types/combat';
 
 export const ScoutStrikeCard: React.FC<StrikeCardBaseProps & {
   skirmishDice: number;
   skirmishAC: number;
-  stdSkir: any;
+  stdSkir: StrikeAttackPreview;
   baseDmgDice: string;
 }> = ({
   pc,
@@ -77,7 +78,7 @@ export const ScoutStrikeCard: React.FC<StrikeCardBaseProps & {
 
 export const NinjaStrikeCard: React.FC<StrikeCardBaseProps & {
   ninjaDice: number;
-  stdSud: any;
+  stdSud: StrikeAttackPreview;
   baseDmgDice: string;
 }> = ({
   pc,
@@ -144,7 +145,7 @@ export const NinjaStrikeCard: React.FC<StrikeCardBaseProps & {
 export const RangerStrikeCard: React.FC<StrikeCardBaseProps & {
   hasDistractingAttack: boolean;
   favoredEnemyBonus: number;
-  stdFE: any;
+  stdFE: StrikeAttackPreview;
 }> = ({
   pc,
   w,
@@ -214,9 +215,9 @@ export const RangerStrikeCard: React.FC<StrikeCardBaseProps & {
 };
 
 export const DragonBreathStrikeCard: React.FC<{
-  pc: any;
+  pc: Combatant;
   selectorDropdown?: React.ReactNode;
-  totem: any;
+  totem?: { name?: string; shape?: string; energy?: string; breathName?: string };
   breathDice: string;
   breathDC: number;
   rangeText: string;

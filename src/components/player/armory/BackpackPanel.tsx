@@ -7,10 +7,11 @@ import React from 'react';
 import { ITEM_SLOTS } from '@core/data/magicItems-data.js';
 import { ARMOR_REGISTRY } from '@core/data/armor-data.js';
 import { formatEffectDisplay } from './BodySlotCard';
-import { isConsumableItem } from './armoryHelpers';
+import { isConsumableItem, type ArmoryEditData, type ArmoryEquippedEntry } from './armoryHelpers';
+import type { ItemEffect } from '../../../types/combat';
 
 interface BackpackPanelProps {
-  filteredBackpack: Array<{ item: any; idx: number; isArmor?: boolean; armorIdx?: number }>;
+  filteredBackpack: ArmoryEquippedEntry[];
   slotFilter: string;
   draggedBackpackIdx: number | null;
   dragOverBackpackIdx: number | null;
@@ -18,7 +19,7 @@ interface BackpackPanelProps {
   setDragOverBackpackIdx: (idx: number | null) => void;
   onUseItem: (idx: number) => void;
   onEquipItem: (idx: number, slot: string, isArmor?: boolean, armorIdx?: number) => void;
-  onEditItem: (data: { item: any; itemIdx?: number; isArmor?: boolean; armorIdx?: number }) => void;
+  onEditItem: (data: ArmoryEditData) => void;
   onDeleteItem: (idx: number, isArmor?: boolean, armorIdx?: number) => void;
   onReorderItems: (fromIdx: number, toIdx: number) => void;
   onOpenCompendium: () => void;
@@ -70,11 +71,12 @@ export const BackpackPanel: React.FC<BackpackPanelProps> = ({
 
   return (
     <>
-      {filteredBackpack.map((entry: { item: any; idx: number; isArmor?: boolean; armorIdx?: number }) => {
+      {filteredBackpack.map((entry) => {
         const { item, idx, isArmor, armorIdx } = entry;
-        const slotDef = (ITEM_SLOTS as any)[item.slot] || { icon: isArmor ? '🥋' : '🎒', name: isArmor ? 'Body' : (item.slot || 'Slotless') };
+        const slotKey = item.slot || 'slotless';
+        const slotDef = ITEM_SLOTS[slotKey] || { icon: isArmor ? '🥋' : '🎒', name: isArmor ? 'Body' : (item.slot || 'Slotless'), label: item.slot || 'Slotless' };
         const rawEffects = Array.isArray(item.effects) ? item.effects : [];
-        const activeEffects = rawEffects.filter((e: any) => (parseInt(e.value) || 0) !== 0);
+        const activeEffects = rawEffects.filter((e: ItemEffect) => (parseInt(String(e.value), 10) || 0) !== 0);
 
         const itemNameLower = (item.name || '').toLowerCase();
         const isPotion = itemNameLower.includes('potion') || itemNameLower.includes('trank') || (item.charges?.max === 1 && !itemNameLower.includes('wand') && !itemNameLower.includes('scroll'));
@@ -183,7 +185,7 @@ export const BackpackPanel: React.FC<BackpackPanelProps> = ({
                 {!isConsumableItem(item) && (
                   <button
                     type="button"
-                    onClick={() => onEquipItem(idx, item.slot, isArmor, armorIdx)}
+                    onClick={() => onEquipItem(idx, item.slot || 'slotless', isArmor, armorIdx)}
                     className="btn btn-p"
                     style={{
                       fontSize: '8px',
@@ -232,7 +234,7 @@ export const BackpackPanel: React.FC<BackpackPanelProps> = ({
                     fontFamily: 'var(--font-body)'
                   }}
                 >
-                  🛡️ +{((item.armorBonus !== undefined ? item.armorBonus : ARMOR_REGISTRY[item.type]?.armorBonus || 0) + (parseInt(item.enhancement) || 0))} AC
+                  🛡️ +{((Number(item.armorBonus !== undefined ? item.armorBonus : (item.type ? ARMOR_REGISTRY[item.type]?.armorBonus : 0)) || 0) + (parseInt(String(item.enhancement ?? 0), 10) || 0))} AC
                   {item.enhancement ? ` (+${item.enhancement} enh)` : ''}
                 </span>
               </div>
@@ -240,7 +242,7 @@ export const BackpackPanel: React.FC<BackpackPanelProps> = ({
 
             {activeEffects.length > 0 && (
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '2px' }}>
-                {activeEffects.map((eff: any, eIdx: number) => (
+                {activeEffects.map((eff: ItemEffect, eIdx: number) => (
                   <span
                     key={eIdx}
                     style={{

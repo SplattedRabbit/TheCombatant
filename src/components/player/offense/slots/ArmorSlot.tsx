@@ -7,10 +7,11 @@
 import React from 'react';
 import { CombatState } from '@core/state.js';
 import { ARMOR_REGISTRY } from '@core/data/armor-data.js';
+import type { Armor, Combatant } from '../../../../types/combat';
 
 export interface ArmorSlotProps {
-  pc: any;
-  equippedArmor: any;
+  pc: Combatant;
+  equippedArmor: Armor | null;
   getRarityStyle: (enhancement: number) => { border: string; background: string; boxShadow: string; glowClass: string };
   onOpenArmorStash?: () => void;
 }
@@ -22,7 +23,7 @@ export const ArmorSlot: React.FC<ArmorSlotProps> = ({
   onOpenArmorStash,
 }) => {
   const arm = equippedArmor;
-  const rStyle = getRarityStyle(arm ? arm.enhancement : 0);
+  const rStyle = getRarityStyle(arm ? (arm.enhancement || 0) : 0);
 
   if (!arm) {
     return (
@@ -55,9 +56,10 @@ export const ArmorSlot: React.FC<ArmorSlotProps> = ({
     );
   }
 
-  const typeDef = ARMOR_REGISTRY[arm.type] || {};
-  const baseName = arm.name || typeDef.name || arm.type || 'Armor';
-  const totalAC = (arm.armorBonus !== undefined ? arm.armorBonus : (typeDef.armorBonus || 0)) + (parseInt(arm.enhancement) || 0);
+  const armType = typeof arm.type === 'string' ? arm.type : '';
+  const typeDef = (armType ? ARMOR_REGISTRY[armType] : undefined) || { name: undefined, armorBonus: 0, maxDex: undefined, checkPenalty: 0, spellFailure: 0, speedCategory: 'light' };
+  const baseName = arm.name || typeDef.name || armType || 'Armor';
+  const totalAC = (arm.armorBonus !== undefined ? Number(arm.armorBonus) : (typeDef.armorBonus || 0)) + (parseInt(String(arm.enhancement || 0), 10) || 0);
   const maxDex = arm.maxDex !== undefined ? arm.maxDex : typeDef.maxDex;
   const checkPenalty = arm.checkPenalty !== undefined ? arm.checkPenalty : (typeDef.checkPenalty || 0);
   const spellFailure = arm.spellFailure !== undefined ? arm.spellFailure : (typeDef.spellFailure || 0);
@@ -131,7 +133,7 @@ export const ArmorSlot: React.FC<ArmorSlotProps> = ({
         title={baseName}
       >
         {baseName}
-        {arm.enhancement > 0 && (
+        {(arm.enhancement ?? 0) > 0 && (
           <span style={{ fontSize: '7px', fontWeight: 'bold', marginLeft: '3px', color: 'var(--red)' }}>
             +{arm.enhancement}
           </span>
@@ -212,7 +214,7 @@ export const ArmorSlot: React.FC<ArmorSlotProps> = ({
           }}
           title={speedCategory === 'heavy' ? 'Heavy armor: Speed reduced, Run restricted to ×3' : speedCategory === 'medium' ? 'Medium armor: Speed reduced' : 'Light armor: Full movement speed'}
         >
-          🏃 {pc.speed ?? 30} ft
+          🏃 {typeof pc.speed === 'object' && pc.speed !== null ? (pc.speed.total ?? pc.speed.base ?? 30) : (pc.speed ?? 30)} ft
         </div>
       </div>
     </div>

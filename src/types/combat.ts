@@ -19,9 +19,10 @@ export interface StatModifier {
 
 export interface StatBlock {
   base: number;
-  bonus: number;
-  total: number;
-  mod: number;
+  bonus?: number;
+  total?: number;
+  mod?: number;
+  value?: number;
   modifiers?: StatModifier[];
   getValue?: () => number;
 }
@@ -89,7 +90,8 @@ export interface Weapon {
   type?: string;
   grip?: string;
   enhancement?: number;
-  attackBonus?: number;
+  attackBonus?: number | string;
+  strengthRating?: number | string;
   equipped?: boolean;
   isEquipped?: boolean;
   isNatural?: boolean;
@@ -99,7 +101,7 @@ export interface Weapon {
   isBow?: boolean;
   isComposite?: boolean;
   extraDamage?: string;
-  extraDamageDice?: number;
+  extraDamageDice?: string | number;
   extraDamageType?: string;
   [key: string]: unknown;
 }
@@ -109,12 +111,17 @@ export interface Armor {
   name: string;
   armorBonus: number;
   enhancement?: number;
-  checkPenalty?: number;
-  checkPenaltyOverride?: number;
+  checkPenalty?: number | string;
+  checkPenaltyOverride?: number | string;
   equipped?: boolean;
   isEquipped?: boolean;
   typeKey?: string;
   isShield?: boolean;
+  maxDex?: number | string;
+  spellFailure?: number | string;
+  armorBonusOverride?: number | string;
+  maxDexOverride?: number | string;
+  spellFailureOverride?: number | string;
   [key: string]: unknown;
 }
 
@@ -125,6 +132,7 @@ export interface ItemEffect {
   type?: string;
   bonusType?: string;
   source?: string;
+  condition?: string;
 }
 
 export interface ItemSetBonus {
@@ -181,6 +189,8 @@ export interface FeatDefinition {
   normalRaw?: string;
   hasOption?: boolean;
   optionType?: string;
+  parent?: string;
+  description?: string;
   appEffect?: string;
   effects?: Array<Record<string, unknown>>;
   [key: string]: unknown;
@@ -190,6 +200,7 @@ export interface Feat {
   id: string;
   name?: string;
   option?: string;
+  source?: string;
 }
 
 export interface SpellDefinition {
@@ -243,12 +254,15 @@ export interface SpellSlots {
 
 export interface PreparedSpell {
   id: string;
-  level: number;
+  level?: number;
+  preparedLevel?: number;
   prepared?: number;
   used?: number;
   spellKey?: string;
+  casterClass?: string;
   isUsed?: boolean;
   isSpecialist?: boolean;
+  isSpecialistSlot?: boolean;
   isDomain?: boolean;
   metamagic?: string[];
 }
@@ -271,8 +285,12 @@ export interface Concentration {
 export interface ActiveBuff {
   id: string;
   name: string;
+  spellKey?: string;
+  durationFormula?: string;
+  casterLevel?: number;
+  durationMaxRounds?: number | null;
   effects: Array<{ target: string; value: number; type: string; source?: string }>;
-  durationRemainingRounds?: number;
+  durationRemainingRounds?: number | null;
   isSuppressed?: boolean;
   sharedWith?: string[];
   sharedWithAllies?: boolean;
@@ -315,7 +333,7 @@ export interface Combatant {
   cha: StatValue;
 
   // Kampf-Werte
-  bab: number;
+  bab: StatValue;
   saves?: SavingThrows;
 
   // Klasse & Stufe
@@ -338,6 +356,13 @@ export interface Combatant {
   armor?: Armor[];
   armors?: Armor[];
   items: Item[];
+  customItemSets?: Array<{
+    id: string;
+    name: string;
+    totalPieces?: number;
+    description?: string;
+    bonuses: ItemSetBonus[];
+  }>;
 
   // Talente & ACFs
   feats: Feat[];
@@ -348,6 +373,7 @@ export interface Combatant {
   // Zauber & Glaube
   spellSlots?: SpellSlots;
   preparedSpells?: PreparedSpell[];
+  spellTemplates?: Record<string, PreparedSpell[]>;
   knownSpells?: Array<string | SpellDefinition>;
   learnedSpells?: string[];
   customSpells?: SpellDefinition[];
@@ -397,12 +423,12 @@ export interface Combatant {
   iniMisc?: number;
   rawInit?: string | number | null;
   init: number;
-  za?: number;
-  ref?: number;
-  wil?: number;
-  baseZa?: number;
-  baseRef?: number;
-  baseWil?: number;
+  za?: StatValue;
+  ref?: StatValue;
+  wil?: StatValue;
+  baseZa?: StatValue;
+  baseRef?: StatValue;
+  baseWil?: StatValue;
   zaMisc?: number;
   refMisc?: number;
   wilMisc?: number;
@@ -416,6 +442,27 @@ export interface Combatant {
   getSkillModifierBreakdown?: (skillKey: string) => Array<{ label: string; value: number }>;
   hasFeat?: (featId: string) => boolean;
   getArmorCheckPenalty?: () => number;
+  levelIncreases?: Record<string, number>;
+  isRaging?: boolean;
+  enterRage?: () => void;
+  exitRage?: () => void;
+  enterShape?: (shape: string) => void;
+  exitShape?: () => void;
+  divineGraceActive?: boolean;
+  rebuildStatModifiers?: () => void;
+  activeFavoredEnemyTarget?: string;
+  quickBuffs?: Array<{ key: string; name: string; isClass?: boolean }>;
+  castSpontaneousSpell?: (spellKey: string, level: number) => void;
+  powerAttackPenalty?: number;
+  combatExpertisePenalty?: number;
+  isDefensiveFighting?: boolean;
+  size?: string;
+  getWeaponDamageDice?: (w: Weapon) => string;
+  getFavoredEnemyBonus?: (target?: string) => number;
+  isBardInspireActive?: boolean;
+  bardicMusicExtra?: number;
+  isFlurrying?: boolean;
+  speed?: number | string | { base?: number; total?: number };
 }
 
 // ---------------------------------------------------------------------------
@@ -434,6 +481,13 @@ export interface EncounterMeta {
     weapons: Weapon[];
     armors: Armor[];
     items: Item[];
+  customItemSets?: Array<{
+    id: string;
+    name: string;
+    totalPieces?: number;
+    description?: string;
+    bonuses: ItemSetBonus[];
+  }>;
   };
 }
 

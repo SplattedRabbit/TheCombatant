@@ -1,7 +1,8 @@
 import React from 'react';
+import type { SpellDefinition } from '../../types/combat';
 
 interface SpellScrollDialogProps {
-  spell: any;
+  spell: Partial<SpellDefinition>;
   isLearned: boolean;
   onToggleLearn: () => void;
   onClose: () => void;
@@ -126,7 +127,7 @@ export const SpellScrollDialog: React.FC<SpellScrollDialogProps> = ({
             <div><strong>Spell Resistance:</strong> {sr}</div>
             {targetOrEffectOrArea && targetOrEffectOrArea !== '—' && (
               <div style={{ gridColumn: 'span 2' }}>
-                <strong>Target/Area/Effect:</strong> {targetOrEffectOrArea}
+                <strong>Target/Area/Effect:</strong> {String(targetOrEffectOrArea)}
               </div>
             )}
           </div>

@@ -5,8 +5,9 @@
  */
 
 import type { UnifiedFeature } from '../types.ts';
+import type { Combatant } from '../../../../../types/combat.ts';
 
-export function getCAPrestigeFeatures(_pc: any, classType: string, level: number, _computed: any): UnifiedFeature[] {
+export function getCAPrestigeFeatures(_pc: Combatant, classType: string, level: number, _computed: Record<string, unknown>): UnifiedFeature[] {
   const features: UnifiedFeature[] = [];
 
   // ==========================================

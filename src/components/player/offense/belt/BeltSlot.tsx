@@ -4,10 +4,11 @@
  */
 
 import React from 'react';
+import type { Item } from '../../../../types/combat';
 
 export interface BeltSlotProps {
   slotIdx: number;
-  slotData: { item: any; originalIdx: number } | null;
+  slotData: { item: Item; originalIdx: number } | null;
   dragOverSlot: number | null;
   draggedIdx: number | null;
   onDragStart: (e: React.DragEvent, originalIdx: number) => void;
@@ -16,10 +17,10 @@ export interface BeltSlotProps {
   onDropOnSlot: (originalIdx: number) => void;
   onDropOnEmpty: () => void;
   onUseItem: (originalIdx: number, e: React.MouseEvent) => void;
-  onShowItemInfo: (item: any, originalIdx: number, e: React.MouseEvent) => void;
+  onShowItemInfo: (item: Item, originalIdx: number, e: React.MouseEvent) => void;
 }
 
-export function getPotionAesthetic(item: any) {
+export function getPotionAesthetic(item: Item) {
   const name = (item.name || '').toLowerCase();
   if (name.includes('cure') || name.includes('heil') || item.healingFormula) {
     return {

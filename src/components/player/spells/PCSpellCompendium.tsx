@@ -24,9 +24,10 @@ import {
 import { showCustomConfirm, showCustomAlert, showSpellDetailsDialog, showSpellCreatorWizard } from '@core/ui/components/dialogs.js';
 import { findSpell } from './PCSpellbookTab';
 import { computeWizardBudget } from './wizardBudget';
+import type { CharClass, Combatant, SpellDefinition } from '../../../types/combat';
 
 interface PCSpellCompendiumProps {
-  pc: any;
+  pc: Partial<Combatant>;
   customLearnedSpells?: string[];
   onLearnSpell?: (key: string) => void;
 }
@@ -43,7 +44,7 @@ export const PCSpellCompendium: React.FC<PCSpellCompendiumProps> = ({ pc, custom
   }, [searchQuery, levelFilter, sourceFilter, filterClassAndLevel]);
 
   const hasClasses = Array.isArray(pc.classes) && pc.classes.length > 0;
-  const isCaster = hasClasses && pc.classes.some((c: any) =>
+  const isCaster = hasClasses && (pc.classes ?? []).some((c: CharClass) =>
     ['cleric', 'wizard', 'sorcerer', 'bard', 'druid', 'paladin', 'ranger', 'duskblade', 'beguiler', 'assassin'].includes(c.classType)
   );
 
@@ -54,8 +55,8 @@ export const PCSpellCompendium: React.FC<PCSpellCompendiumProps> = ({ pc, custom
     return getEligibleSpellLevelsForPC(pc);
   }, [pc, filterClassAndLevel, isCaster]);
 
-  const allSpells = useMemo(() => {
-    return getAllCompendiumSpells(pc) as any[];
+  const allSpells = useMemo((): SpellDefinition[] => {
+    return getAllCompendiumSpells(pc) as SpellDefinition[];
   }, [pc]);
 
   const filteredSpells = useMemo(() => {
@@ -71,7 +72,7 @@ export const PCSpellCompendium: React.FC<PCSpellCompendiumProps> = ({ pc, custom
     });
 
     list.sort((a, b) => {
-      if (a.level !== b.level) return a.level - b.level;
+      if ((a.level ?? 0) !== (b.level ?? 0)) return (a.level ?? 0) - (b.level ?? 0);
       const nameA = a.name || '';
       const nameB = b.name || '';
       return nameA.localeCompare(nameB);
@@ -88,12 +89,12 @@ export const PCSpellCompendium: React.FC<PCSpellCompendiumProps> = ({ pc, custom
 
     const spell = findSpell(pc, key);
     if (spell) {
-      const isWiz = pc.classes?.some((c: any) => c.classType === 'wizard');
+      const isWiz = pc.classes?.some((c: CharClass) => c.classType === 'wizard');
       if (isWiz) {
         const learnedKeys: string[] = Array.isArray(pc.learnedSpells) ? pc.learnedSpells : [];
         const resolved = learnedKeys.map(k => findSpell(pc, k));
         const budget = computeWizardBudget(pc, resolved);
-        const check = budget.canAddSpell(spell.level);
+        const check = budget.canAddSpell(spell.level ?? 0);
         if (!check.allowed) {
           showCustomAlert("Spellbook Limit Reached", check.reason || "You cannot learn another spell of this level.");
           return;
@@ -107,7 +108,7 @@ export const PCSpellCompendium: React.FC<PCSpellCompendiumProps> = ({ pc, custom
       }
     }
 
-    CombatState.updatePCBatch((freshPc: any) => {
+    CombatState.updatePCBatch((freshPc: Combatant) => {
       if (!Array.isArray(freshPc.learnedSpells)) freshPc.learnedSpells = [];
       if (!freshPc.learnedSpells.includes(key)) {
         freshPc.learnedSpells.push(key);
@@ -120,9 +121,9 @@ export const PCSpellCompendium: React.FC<PCSpellCompendiumProps> = ({ pc, custom
     if (!spell) return;
 
     showCustomConfirm("Delete Spell?", `Do you want to permanently delete your custom spell "${spell.name}" from the database?`, () => {
-      CombatState.updatePCBatch((freshPc: any) => {
+      CombatState.updatePCBatch((freshPc: Combatant) => {
         if (Array.isArray(freshPc.customSpells)) {
-          freshPc.customSpells = freshPc.customSpells.filter((s: any) => s.id !== key);
+          freshPc.customSpells = freshPc.customSpells.filter((s: SpellDefinition) => s.id !== key);
         }
         if (Array.isArray(freshPc.learnedSpells)) {
           freshPc.learnedSpells = freshPc.learnedSpells.filter((k: string) => k !== key);
@@ -135,8 +136,8 @@ export const PCSpellCompendium: React.FC<PCSpellCompendiumProps> = ({ pc, custom
     showSpellCreatorWizard(pc);
   };
 
-  const handleShowDetails = (s: any) => {
-    showSpellDetailsDialog(s, s.id, pc);
+  const handleShowDetails = (s: SpellDefinition) => {
+    showSpellDetailsDialog(s, s.id || s.name || '', pc);
   };
 
   const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
@@ -152,10 +153,10 @@ export const PCSpellCompendium: React.FC<PCSpellCompendiumProps> = ({ pc, custom
     if (!isCaster) return null;
     const targetLvl = levelFilter === 'all' ? null : Number(levelFilter);
 
-    const isSorc = pc.classes?.some((c: any) => c.classType === 'sorcerer');
-    const isBard = pc.classes?.some((c: any) => c.classType === 'bard');
-    const isAssassin = pc.classes?.some((c: any) => c.classType === 'assassin');
-    const isWiz = pc.classes?.some((c: any) => c.classType === 'wizard');
+    const isSorc = pc.classes?.some((c: CharClass) => c.classType === 'sorcerer');
+    const isBard = pc.classes?.some((c: CharClass) => c.classType === 'bard');
+    const isAssassin = pc.classes?.some((c: CharClass) => c.classType === 'assassin');
+    const isWiz = pc.classes?.some((c: CharClass) => c.classType === 'wizard');
 
     const learnedKeys: string[] = Array.isArray(pc.learnedSpells) ? pc.learnedSpells : [];
 
@@ -176,7 +177,7 @@ export const PCSpellCompendium: React.FC<PCSpellCompendiumProps> = ({ pc, custom
         maxKnown += row[targetLvl] || 0;
       }
       if (isAssassin) {
-        const cl = getEffectiveCasterLevel(pc, 'assassin') || pc.classes.find((c: any) => c.classType === 'assassin')?.level || 0;
+        const cl = getEffectiveCasterLevel(pc, 'assassin') || pc.classes?.find((c: CharClass) => c.classType === 'assassin')?.level || 0;
         const row = ASSASSIN_KNOWN_TABLE[Math.max(1, Math.min(10, cl))] || [];
         maxKnown += row[targetLvl] || 0;
       }
@@ -351,11 +352,12 @@ export const PCSpellCompendium: React.FC<PCSpellCompendiumProps> = ({ pc, custom
           </div>
         ) : (
           filteredSpells.slice(0, visibleLimit).map(s => {
-            const isLearned = learnedSpellsSet.has(s.id);
-            const isCustom = String(s.id).startsWith('custom_');
+            const spellId = s.id || s.name || '';
+            const isLearned = learnedSpellsSet.has(spellId);
+            const isCustom = String(spellId).startsWith('custom_');
             const isEligible = isSpellEligibleForPC(s, pc);
-            const domains = getSpellDomains(s.id);
-            const isPCDomain = isDomainSpellForPC(s.id, pc);
+            const domains = getSpellDomains(spellId);
+            const isPCDomain = isDomainSpellForPC(spellId, pc);
 
             return (
               <div key={s.id} className="compendium-spell-item" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(200, 169, 110, 0.08)', border: '0.5px solid rgba(200, 169, 110, 0.2)', borderRadius: '2px', padding: '2px 5px', fontSize: '9px', minHeight: '22px' }}>
@@ -405,13 +407,13 @@ export const PCSpellCompendium: React.FC<PCSpellCompendiumProps> = ({ pc, custom
                   ) : (() => {
                     // Wizard: check canAddSpell per level and total budget
                     const wizCheck = quotaInfo?.type === 'wizard' && quotaInfo.wizBudget
-                      ? quotaInfo.wizBudget.canAddSpell(s.level)
+                      ? quotaInfo.wizBudget.canAddSpell(s.level ?? 0)
                       : { allowed: true };
                     const isWizBlocked = !wizCheck.allowed;
                     const blocked = !isEligible || isWizBlocked;
                     return (
                       <button
-                        onClick={() => !blocked && handleLearnSpell(s.id)}
+                        onClick={() => !blocked && handleLearnSpell(spellId)}
                         className="btn learn-spell-btn"
                         style={{
                           fontSize: '7.5px',
@@ -435,7 +437,7 @@ export const PCSpellCompendium: React.FC<PCSpellCompendiumProps> = ({ pc, custom
                   })()}
                   {isCustom && (
                     <button
-                      onClick={() => handleDeleteCustomSpell(s.id)}
+                      onClick={() => handleDeleteCustomSpell(spellId)}
                       className="btn delete-custom-spell-btn"
                       style={{ fontSize: '8px', padding: '1px 3px', borderColor: 'transparent', color: 'var(--inkl)', cursor: 'pointer' }}
                       title="Permanently delete this custom spell"

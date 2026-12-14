@@ -8,6 +8,7 @@ import { getFeatSlotsAtLevel } from './helpers.feats.ts';
 import { getAllCompendiumSpells } from '../../../../js/rules.js';
 import { generateUUID } from '../../../utils/uuid.ts';
 import { storageService } from '../../../services/storage/StorageService.ts';
+import type { LevelConfigDraft, PrestigeSpellLinkEntry } from '../../../services/levelup/levelUpAdapter.ts';
 
 export interface WizardStatMods {
   str?: number;
@@ -30,17 +31,7 @@ export interface WizardFeatObject {
 
 export type WizardFeatValue = string | WizardFeatObject | null | undefined;
 
-export interface WizardLevelConfig {
-  classType: string;
-  hpRoll?: string | number;
-  abilityIncrease?: string;
-  spells?: string[];
-  feats?: WizardFeatValue[];
-  featOptions?: string[];
-  acfs?: string[];
-  prestigeSpellLinks?: Record<string, string>;
-  prestigeSpecialTextConfirmed?: Record<string, boolean>;
-}
+export type WizardLevelConfig = LevelConfigDraft;
 
 export interface SkillValue {
   ranks?: number;
@@ -57,23 +48,24 @@ export interface WizardDraftPC {
   wizardProhibited1?: string;
   wizardProhibited2?: string;
   dragonTotem?: string;
-  prestigeSpellLinks?: Record<string, string>;
+  prestigeSpellLinks?: Record<string, string | PrestigeSpellLinkEntry>;
   prestigeSpecialTextConfirmed?: Record<string, boolean>;
   statMods?: WizardStatMods;
   allSkills?: Record<string, SkillEntryValue>;
   skillsAcc?: Record<string, SkillEntryValue>;
-  allSkillTricks?: string[];
-  skillTricksList?: string[];
+  allSkillTricks?: Array<string | { id: string; isBonus?: boolean }>;
+  skillTricksList?: Array<string | { id: string; isBonus?: boolean }>;
   draftPC?: {
-    prestigeSpellLinks?: Record<string, string>;
+    prestigeSpellLinks?: Record<string, string | PrestigeSpellLinkEntry>;
     prestigeSpecialTextConfirmed?: Record<string, boolean>;
     skills?: Record<string, SkillEntryValue>;
-    skillTricks?: string[];
+    skillTricks?: Array<string | { id: string; isBonus?: boolean }>;
   };
   [key: string]: unknown;
 }
 
 export interface TargetPlayerCharacter {
+  id?: string;
   name: string;
   race: string;
   isHuman: boolean;
@@ -163,7 +155,7 @@ export function applyWizardCharacterToState(
   CombatState.updatePCBatch((freshPC: TargetPlayerCharacter) => {
     // Assign a fresh UUID so local state treats this as a new combatant,
     // not a mutation of the previously active PC.
-    (freshPC as any).id = newCharId;
+    freshPC.id = newCharId;
     setLocalPCId(newCharId);
     storageService.setActiveCharacterId(newCharId);
     freshPC.name = name.trim();
@@ -219,7 +211,7 @@ export function applyWizardCharacterToState(
 
 
     // Persist prestige class spell links and prerequisite confirmations
-    freshPC.prestigeSpellLinks = { ...(completedDraft.prestigeSpellLinks || completedDraft.draftPC?.prestigeSpellLinks || {}) };
+    freshPC.prestigeSpellLinks = { ...(completedDraft.prestigeSpellLinks || completedDraft.draftPC?.prestigeSpellLinks || {}) } as Record<string, string>;
     freshPC.prestigeSpecialTextConfirmed = { ...(completedDraft.prestigeSpecialTextConfirmed || completedDraft.draftPC?.prestigeSpecialTextConfirmed || {}) };
 
     const conMod = completedDraft.statMods?.con ?? 0;
@@ -279,8 +271,9 @@ export function applyWizardCharacterToState(
       }
       freshPC.rangerCombatStyle = style;
       if (Array.isArray(completedDraft.favoredEnemies) && completedDraft.favoredEnemies.length > 0) {
-        freshPC.favoredEnemies = completedDraft.favoredEnemies as Array<{ type: string; bonus: number }>;
-        freshPC.favoredEnemy = (completedDraft.favoredEnemies as any[]).map((e: any) => `${e.type} (+${e.bonus})`).join(', ');
+        const enemies = completedDraft.favoredEnemies as Array<{ type: string; bonus: number }>;
+        freshPC.favoredEnemies = enemies;
+        freshPC.favoredEnemy = enemies.map((e) => `${e.type} (+${e.bonus})`).join(', ');
       }
     } else {
       freshPC.rangerCombatStyle = 'none';
@@ -395,7 +388,7 @@ export function applyWizardCharacterToState(
     const activePC = getActivePC();
     const cleanCharacterState = {
       ...fullState,
-      combatants: activePC ? [activePC] : fullState.combatants.filter((c: any) => c.id === newCharId),
+      combatants: activePC ? [activePC] : fullState.combatants.filter((c: { id?: string }) => c.id === newCharId),
       mode: 'player',
       session: { active: false, role: 'player', roomCode: '' },
     };

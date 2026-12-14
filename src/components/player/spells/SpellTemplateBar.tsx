@@ -5,8 +5,10 @@
 
 import React from 'react';
 
+import type { PreparedSpell } from '../../../types/combat';
+
 export interface SpellTemplateBarProps {
-  templates: Record<string, any>;
+  templates: Record<string, PreparedSpell[]>;
   selectedTemplate: string;
   onLoadTemplate: (name: string) => void;
   onSaveTemplate: () => void;

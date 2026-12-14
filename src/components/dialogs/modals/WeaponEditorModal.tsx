@@ -7,10 +7,11 @@
 import React, { useState } from 'react';
 import { WeaponRegistry } from '@core/models/Weapon.js';
 import { DialogOverlay } from './DialogOverlay.tsx';
+import type { Weapon } from '../../../types/combat';
 
 interface WeaponEditorModalProps {
-  weapon?: any;
-  onSave: (weaponData: any) => void;
+  weapon?: Partial<Weapon>;
+  onSave: (weaponData: Weapon) => void;
   onClose: () => void;
 }
 
@@ -23,20 +24,20 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
 
   const [name, setName] = useState(weapon?.name || '');
   const [type, setType] = useState(weapon?.type || 'longsword');
-  const [enhancement, setEnhancement] = useState<number>(weapon?.enhancement !== undefined ? parseInt(weapon.enhancement) || 0 : 0);
-  const [attackBonus, setAttackBonus] = useState(weapon?.attackBonus || '');
+  const [enhancement, setEnhancement] = useState<number>(weapon?.enhancement !== undefined ? parseInt(String(weapon.enhancement), 10) || 0 : 0);
+  const [attackBonus, setAttackBonus] = useState(String(weapon?.attackBonus || ''));
   const [isKeen, setIsKeen] = useState<boolean>(!!weapon?.isKeen);
-  const [extraDamageDice, setExtraDamageDice] = useState(weapon?.extraDamageDice || '');
-  const [extraDamageType, setExtraDamageType] = useState(weapon?.extraDamageType || '');
-  const [strengthRating, setStrengthRating] = useState<number>(weapon?.strengthRating !== undefined ? parseInt(weapon.strengthRating) || 0 : 0);
+  const [extraDamageDice, setExtraDamageDice] = useState(String(weapon?.extraDamageDice || ''));
+  const [extraDamageType, setExtraDamageType] = useState(String(weapon?.extraDamageType || ''));
+  const [strengthRating, setStrengthRating] = useState<number>(weapon?.strengthRating !== undefined ? parseInt(String(weapon.strengthRating), 10) || 0 : 0);
 
   // Advanced Overrides
   const [showOverrides, setShowOverrides] = useState(
     Boolean(weapon?.gripOverride || weapon?.damageDiceOverride || weapon?.critOverride)
   );
-  const [gripOverride, setGripOverride] = useState(weapon?.gripOverride || '');
-  const [damageDiceOverride, setDamageDiceOverride] = useState(weapon?.damageDiceOverride || '');
-  const [critOverride, setCritOverride] = useState(weapon?.critOverride || '');
+  const [gripOverride, setGripOverride] = useState(String(weapon?.gripOverride || ''));
+  const [damageDiceOverride, setDamageDiceOverride] = useState(String(weapon?.damageDiceOverride || ''));
+  const [critOverride, setCritOverride] = useState(String(weapon?.critOverride || ''));
 
   const handleTypeChange = (newType: string) => {
     setType(newType);
@@ -50,16 +51,17 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
 
   const handleSave = () => {
     const finalName = name.trim() || (WeaponRegistry[type]?.name || 'Weapon');
-    const weaponData = {
+    const weaponData: Weapon = {
       ...(weapon || {}),
+      id: weapon?.id || `weapon_${Date.now()}`,
       name: finalName,
       type,
-      enhancement: parseInt(enhancement as any) || 0,
+      enhancement: Number(enhancement) || 0,
       attackBonus: attackBonus.trim(),
       isKeen,
       extraDamageDice: extraDamageDice.trim(),
       extraDamageType: extraDamageType.trim(),
-      strengthRating: parseInt(strengthRating as any) || 0,
+      strengthRating: Number(strengthRating) || 0,
       gripOverride: gripOverride.trim(),
       damageDiceOverride: damageDiceOverride.trim(),
       critOverride: critOverride.trim(),
@@ -150,11 +152,15 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
                   cursor: 'pointer'
                 }}
               >
-                {Object.values(WeaponRegistry).map((def: any) => (
-                  <option key={def.key} value={def.key}>
-                    {def.name} ({def.damageDice}, {def.crit})
-                  </option>
-                ))}
+                {Object.entries(WeaponRegistry).map(([key, rawDef]) => {
+                  const def = rawDef as { key?: string; name?: string; damageDice?: string; crit?: string };
+                  const optKey = def.key || key;
+                  return (
+                    <option key={optKey} value={optKey}>
+                      {def.name} ({def.damageDice}, {def.crit})
+                    </option>
+                  );
+                })}
               </select>
             </div>
           </div>

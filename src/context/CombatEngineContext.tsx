@@ -108,7 +108,7 @@ export function CombatEngineProvider({ children }: ProviderProps) {
 
     // Flush any pending saves before browser window closes, backgrounds, or reloads
     const flush = () => {
-      storageService.flushPendingSaves().catch((err: any) => {
+      storageService.flushPendingSaves().catch((err: unknown) => {
         logger.warn('[CombatEngineContext] Background flush error:', err);
       });
     };

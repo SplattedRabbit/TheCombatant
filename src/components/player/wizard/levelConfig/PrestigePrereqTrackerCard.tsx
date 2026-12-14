@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { validatePrestigeClassPrereqs } from '@core/rules.js';
 import { CLASSES_LIST, PRESTIGE_PREREQS } from '../constants';
+import type { DraftPCState } from '../helpers';
 
 interface PrestigePrereqTrackerCardProps {
   targetPrestigeClass: string;
-  currentDraft: any;
+  currentDraft: DraftPCState | null;
   currentLevelIndex: number;
 }
 
@@ -110,7 +111,7 @@ export const PrestigePrereqTrackerCard: React.FC<PrestigePrereqTrackerCardProps>
 
           {/* Details list */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-            {validation.metDetails.map((detail: any, idx: number) => (
+            {validation.metDetails.map((detail, idx: number) => (
               <div 
                 key={idx}
                 style={{
@@ -123,9 +124,9 @@ export const PrestigePrereqTrackerCard: React.FC<PrestigePrereqTrackerCardProps>
                   borderLeft: `3px solid ${detail.met ? '#4caf50' : '#e53935'}`
                 }}
               >
-                <span style={{ color: 'var(--ink)' }}>{detail.label}</span>
+                <span style={{ color: 'var(--ink)' }}>{String(detail.label || '')}</span>
                 <span style={{ fontWeight: 'bold', color: detail.met ? '#2e7d32' : '#c62828', fontSize: '11px' }}>
-                  {detail.met ? '✓ Met' : `${detail.current || 'Missing'}`}
+                  {detail.met ? '✓ Met' : `${String(detail.current || 'Missing')}`}
                 </span>
               </div>
             ))}

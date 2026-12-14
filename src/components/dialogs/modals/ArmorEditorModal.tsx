@@ -7,10 +7,11 @@
 import React, { useState } from 'react';
 import { ARMOR_REGISTRY } from '@core/data/armor-data.js';
 import { DialogOverlay } from './DialogOverlay.tsx';
+import type { Armor } from '../../../types/combat';
 
 interface ArmorEditorModalProps {
-  armor?: any;
-  onSave: (armorData: any) => void;
+  armor?: Partial<Armor>;
+  onSave: (armorData: Armor) => void;
   onClose: () => void;
 }
 
@@ -22,8 +23,8 @@ export const ArmorEditorModal: React.FC<ArmorEditorModalProps> = ({
   const isEditing = !!armor && !!(armor.name || armor.type);
 
   const [name, setName] = useState(armor?.name || '');
-  const [type, setType] = useState(armor?.type || 'chain_shirt');
-  const [enhancement, setEnhancement] = useState<number>(armor?.enhancement !== undefined ? parseInt(armor.enhancement) || 0 : 0);
+  const [type, setType] = useState(typeof armor?.type === 'string' ? armor.type : 'chain_shirt');
+  const [enhancement, setEnhancement] = useState<number>(armor?.enhancement !== undefined ? parseInt(String(armor.enhancement), 10) || 0 : 0);
   const [isAnimated, setIsAnimated] = useState<boolean>(
     Boolean(
       armor?.isAnimated || armor?.animated ||
@@ -52,11 +53,13 @@ export const ArmorEditorModal: React.FC<ArmorEditorModalProps> = ({
 
   const handleSave = () => {
     const finalName = name.trim() || (ARMOR_REGISTRY[type]?.name || 'Armor');
-    const armorData = {
+    const armorData: Armor = {
       ...(armor || {}),
+      id: armor?.id || `armor_${Date.now()}`,
       name: finalName,
       type,
-      enhancement: parseInt(enhancement as any) || 0,
+      armorBonus: armor?.armorBonus ?? typeDef?.armorBonus ?? 0,
+      enhancement: Number(enhancement) || 0,
       isAnimated: typeDef.isShield ? isAnimated : false,
       armorBonusOverride: armorBonusOverride.trim(),
       maxDexOverride: maxDexOverride.trim(),
@@ -149,11 +152,15 @@ export const ArmorEditorModal: React.FC<ArmorEditorModalProps> = ({
                   cursor: 'pointer'
                 }}
               >
-                {Object.values(ARMOR_REGISTRY).map((def: any) => (
-                  <option key={def.key} value={def.key}>
-                    {def.name} (+{def.armorBonus} AC)
-                  </option>
-                ))}
+                {Object.entries(ARMOR_REGISTRY).map(([key, rawDef]) => {
+                  const def = rawDef as { key?: string; name?: string; armorBonus?: number };
+                  const optKey = def.key || key;
+                  return (
+                    <option key={optKey} value={optKey}>
+                      {def.name} (+{def.armorBonus} AC)
+                    </option>
+                  );
+                })}
               </select>
             </div>
           </div>

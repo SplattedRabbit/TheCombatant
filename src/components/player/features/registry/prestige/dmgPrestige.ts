@@ -5,16 +5,17 @@
  */
 
 import type { UnifiedFeature } from '../types.ts';
-import { getAblMod } from '../../../attributeHelper.ts';
+import type { Combatant } from '../../../../../types/combat.ts';
+import { getAblMod, extractStatValue } from '../../../attributeHelper.ts';
 
-export function getDMGPrestigeFeatures(pc: any, classType: string, level: number, _computed: any): UnifiedFeature[] {
+export function getDMGPrestigeFeatures(pc: Combatant, classType: string, level: number, _computed: Record<string, unknown>): UnifiedFeature[] {
   const features: UnifiedFeature[] = [];
 
   // ==========================================
   // ASSASSIN
   // ==========================================
   if (classType === 'assassin') {
-    const intScore = typeof pc.int?.getValue === 'function' ? pc.int.getValue() : (pc.int || 10);
+    const intScore = extractStatValue(pc.int, 10);
     const intMod = getAblMod(intScore);
     const deathDc = 10 + level + intMod;
 
@@ -189,7 +190,7 @@ The attack must still meet all other conditions of a sneak attack (e.g., target 
 
     // 3. Breath Weapon (Su) - Level 3+
     if (level >= 3 && breathDice) {
-      const conScore = typeof pc.con?.getValue === 'function' ? pc.con.getValue() : (pc.con || 10);
+      const conScore = extractStatValue(pc.con, 10);
       const conMod = getAblMod(conScore);
       const breathDc = 10 + level + conMod;
 

@@ -6,9 +6,10 @@
 import React from 'react';
 import { showRollBreakdown } from '@core/ui/components/dialogs.js';
 import { formatMod, calculateInitiativeTotal } from '../attributeHelper';
+import type { Combatant } from '../../../types/combat';
 
 interface InitiativeWidgetProps {
-  pc: any;
+  pc: Combatant;
   dexMod: number;
   totIni: number;
   hasImprovedInit: boolean;
@@ -33,7 +34,7 @@ export const InitiativeWidget: React.FC<InitiativeWidgetProps> = ({
   const handleIniRoll = (e: React.MouseEvent) => {
     const items = [
       { label: 'DEX Mod', value: dexMod },
-      { label: 'Misc Mod', value: parseInt(pc.iniMisc) || 0 }
+      { label: 'Misc Mod', value: Number(pc.iniMisc) || 0 }
     ];
     if (hasImprovedInit) {
       items.push({ label: 'Feat: Improved Initiative', value: 4 });

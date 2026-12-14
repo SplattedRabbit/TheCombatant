@@ -36,7 +36,7 @@ export const PCHeaderInfo: React.FC<PCHeaderInfoProps> = ({ pc, onOpenLevelUp })
   const getClassesString = () => {
     if (!Array.isArray(pc.classes) || pc.classes.length === 0) return 'Level 1';
     return pc.classes
-      .map((c: any) => {
+      .map((c) => {
         const clsNames: Record<string, string> = {
           barbarian: 'Barbarian',
           bard: 'Bard',
@@ -100,7 +100,7 @@ export const PCHeaderInfo: React.FC<PCHeaderInfoProps> = ({ pc, onOpenLevelUp })
         }}
       >
         <span style={{ background: 'rgba(200, 169, 110, 0.08)', padding: '1px 4px', borderRadius: '2px', border: '0.5px solid var(--pb)' }}>
-          🧬 {getRaceName(pc.race || 'human')}{pc.levelAdjustment ? ` (ECL ${(pc.classes || []).reduce((sum: number, c: any) => sum + (c.level || 0), 0) + pc.levelAdjustment})` : ''}
+          🧬 {getRaceName(pc.race || 'human')}{pc.levelAdjustment ? ` (ECL ${(pc.classes || []).reduce((sum: number, c) => sum + (c.level || 0), 0) + pc.levelAdjustment})` : ''}
         </span>
         <span style={{ background: 'rgba(139, 26, 26, 0.05)', color: 'var(--red)', padding: '1px 4px', borderRadius: '2px', border: '0.5px solid rgba(139, 26, 26, 0.2)', fontWeight: 'bold' }}>
           🎭 {getClassesString()}

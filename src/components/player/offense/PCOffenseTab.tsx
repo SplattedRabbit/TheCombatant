@@ -23,18 +23,24 @@ import { ArsenalStashPanel } from './ArsenalStashPanel';
 import { DoubleWeaponModal } from './DoubleWeaponModal';
 import { ArmorEditorModal } from '../../dialogs/modals/ArmorEditorModal';
 import { usePC } from '../../../context/PCContext';
+import type { Armor as ArmorType, CharClass, Combatant, Feat, Weapon } from '../../../types/combat';
+import type { AttackDialogOptions } from '../../dialogs/AttackChoiceDialog';
 
-const getEquippedArmorFallback = (pc: any) => {
+type OffensePC = Combatant & {
+  getEquippedArmor?: () => ArmorType | null;
+  _smiteChargedForDamage?: boolean;
+};
+
+const getEquippedArmorFallback = (pc: OffensePC): ArmorType | null => {
   if (typeof pc.getEquippedArmor === 'function') return pc.getEquippedArmor();
   if (Array.isArray(pc.armors)) {
-    return pc.armors.find((a: any) => a.isEquipped && !isShieldItem(a)) || null;
+    return pc.armors.find((a: ArmorType) => a.isEquipped && !isShieldItem(a)) || null;
   }
   return null;
 };
 
 export const PCOffenseTab: React.FC = () => {
-  const pc = usePC();
-  const loosePc = pc as any;
+  const pc = usePC() as OffensePC;
   const [expandedWeaponIds, setExpandedWeaponIds] = useState<Record<string, boolean>>({});
   const [doubleWeaponIdx, setDoubleWeaponIdx] = useState<number | null>(null);
   const [weaponSearchQuery, setWeaponSearchQuery] = useState('');
@@ -44,19 +50,19 @@ export const PCOffenseTab: React.FC = () => {
   const [isCreatingArmor, setIsCreatingArmor] = useState(false);
 
   const formatMod = (val: number) => (val >= 0 ? `+${val}` : `${val}`);
-  const babVal = typeof loosePc.bab === 'number' ? loosePc.bab : (typeof loosePc.bab?.getValue === 'function' ? loosePc.bab.getValue() : 0);
+  const babVal = typeof pc.bab === 'number' ? pc.bab : (typeof pc.bab?.getValue === 'function' ? pc.bab.getValue() : 0);
 
   // Filter equipped weapons
-  const equippedWeapons = Array.isArray(loosePc.weapons) ? loosePc.weapons.filter((w: any) => w.isEquipped) : [];
-  const mainHandWeapon = equippedWeapons.find((w: any) => w.hand === 'main') || equippedWeapons.find((w: any) => w.hand !== 'off') || null;
-  let offHandWeapon = equippedWeapons.find((w: any) => w.hand === 'off' || w.grip === 'sec') || null;
+  const equippedWeapons = Array.isArray(pc.weapons) ? pc.weapons.filter((w: Weapon) => w.isEquipped) : [];
+  const mainHandWeapon = equippedWeapons.find((w: Weapon) => w.hand === 'main') || equippedWeapons.find((w: Weapon) => w.hand !== 'off') || null;
+  let offHandWeapon = equippedWeapons.find((w: Weapon) => w.hand === 'off' || w.grip === 'sec') || null;
   let isDoubleWielded = false;
   if (mainHandWeapon && mainHandWeapon.isDoubleWielded) {
     offHandWeapon = mainHandWeapon;
     isDoubleWielded = true;
   }
   
-  const equippedShield = Array.isArray(loosePc.armors) ? loosePc.armors.find((a: any) => a.isEquipped && isShieldItem(a)) : null;
+  const equippedShield = Array.isArray(pc.armors) ? pc.armors.find((a: ArmorType) => a.isEquipped && isShieldItem(a)) || null : null;
 
   // Rarity style helper
   const getRarityStyle = (enhancement: number) => {
@@ -72,7 +78,7 @@ export const PCOffenseTab: React.FC = () => {
     return { border: '0.5px solid var(--pb)', background: 'transparent', boxShadow: 'none', glowClass: '' };
   };
 
-  const handleWeaponEquipToggle = (idx: number, w: any) => {
+  const handleWeaponEquipToggle = (idx: number, w: Weapon) => {
     if (w.isEquipped) {
       CombatState.togglePCWeaponEquip(idx);
       return;
@@ -80,16 +86,16 @@ export const PCOffenseTab: React.FC = () => {
     
     // Warning for off-hand weapon without TWF
     if (w.hand === 'off') {
-      const hasTWF = loosePc.feats && (
-        loosePc.feats.some((f: any) => f.id === 'two_weapon_fighting' || f.id === 'zwei_waffen_kampf') ||
+      const hasTWF = pc.feats && (
+        pc.feats.some((f: string | Feat) => (typeof f === 'string' ? f === 'two_weapon_fighting' || f === 'zwei_waffen_kampf' : f.id === 'two_weapon_fighting' || f.id === 'zwei_waffen_kampf')) ||
         (() => {
-          const armor = getEquippedArmorFallback(loosePc);
+          const armor = getEquippedArmorFallback(pc);
           const speedCategory = armor ? armor.speedCategory : '';
           const isWearingMediumOrHeavy = speedCategory === 'medium' || speedCategory === 'heavy';
           if (!isWearingMediumOrHeavy) {
-            const rangerClass = Array.isArray(loosePc.classes) && loosePc.classes.find((c: any) => c.classType === 'ranger');
+            const rangerClass = Array.isArray(pc.classes) && pc.classes.find((c: CharClass) => c.classType === 'ranger');
             const rangerLvl = rangerClass ? rangerClass.level : 0;
-            return rangerLvl >= 2 && loosePc.rangerCombatStyle === 'twoweapon';
+            return rangerLvl >= 2 && pc.rangerCombatStyle === 'twoweapon';
           }
           return false;
         })()
@@ -99,7 +105,7 @@ export const PCOffenseTab: React.FC = () => {
           "No Two-Weapon Fighting",
           "Your character does not possess the 'Two-Weapon Fighting' feat. Wielding a weapon in your off-hand will result in severe penalties to attack rolls. Do you still wish to proceed?",
           () => {
-            const def = WeaponRegistry[w.type] || WeaponRegistry.longsword;
+            const def = WeaponRegistry[w.type || ''] || WeaponRegistry.longsword;
             if (def.isDouble) {
               setDoubleWeaponIdx(idx);
             } else {
@@ -111,7 +117,7 @@ export const PCOffenseTab: React.FC = () => {
       }
     }
 
-    const def = WeaponRegistry[w.type] || WeaponRegistry.longsword;
+    const def = WeaponRegistry[w.type || ''] || WeaponRegistry.longsword;
     if (def.isDouble) {
       setDoubleWeaponIdx(idx);
       return;
@@ -126,21 +132,21 @@ export const PCOffenseTab: React.FC = () => {
     const oldHand = targetWeapon.hand || 'main';
     if (oldHand === val) return;
     
-    const otherWeapon = pc.weapons.find((w: any, i: number) => w.isEquipped && i !== idx && (w.hand === val || (val === 'main' && w.hand !== 'off')));
-    const otherIdx = otherWeapon ? pc.weapons.indexOf(otherWeapon) : null;
+    const otherWeapon = (pc.weapons || []).find((w: Weapon, i: number) => w.isEquipped && i !== idx && (w.hand === val || (val === 'main' && w.hand !== 'off')));
+    const otherIdx = otherWeapon ? (pc.weapons || []).indexOf(otherWeapon) : null;
     
-    CombatState.updatePCBatch((freshPC: any) => {
-      freshPC.weapons[idx].hand = val;
-      if (otherIdx !== null) {
+    CombatState.updatePCBatch((freshPC: Combatant) => {
+      if (freshPC.weapons?.[idx]) freshPC.weapons[idx].hand = val;
+      if (otherIdx !== null && otherIdx >= 0 && freshPC.weapons?.[otherIdx]) {
         freshPC.weapons[otherIdx].hand = oldHand;
       }
     });
   };
 
   // Roll Attack / Damage with Smite Evil auto-consumption and customOptions support
-  const handleRollAttack = (w: any, isOffhand = false, e: React.MouseEvent, customOptions: any = {}) => {
+  const handleRollAttack = (w: Weapon | null, isOffhand = false, e: React.MouseEvent, customOptions: AttackDialogOptions & { smiteSource?: string; noSmite?: boolean } = {}) => {
     if (pc.isTotalDefense) return;
-    const targetWeapon = w || mainHandWeapon || { name: 'Unarmed Strike', damageDice: '1w3', damage: '1w3', crit: '20 / x2', grip: '1h', enhancement: 0 };
+    const targetWeapon: Weapon = w || mainHandWeapon || { id: 'unarmed', name: 'Unarmed Strike', damage: '1w3', crit: '20 / x2', grip: '1h', enhancement: 0 };
     const isSmite = customOptions.smite || (pc.isSmiteActive && !customOptions.noSmite);
     if (isSmite) {
       const res = CombatState.consumeSmiteEvilCharge(customOptions.smiteSource);
@@ -156,9 +162,9 @@ export const PCOffenseTab: React.FC = () => {
     showAttackChoiceDialog(pc, targetWeapon, e.nativeEvent, opts);
   };
 
-  const handleRollDamage = (w: any, isOffhand = false, e: React.MouseEvent, customOptions: any = {}) => {
+  const handleRollDamage = (w: Weapon | null, isOffhand = false, e: React.MouseEvent, customOptions: AttackDialogOptions & { smiteSource?: string; noSmite?: boolean } = {}) => {
     if (pc.isTotalDefense) return;
-    const targetWeapon = w || mainHandWeapon || { name: 'Unarmed Strike', damageDice: '1w3', damage: '1w3', crit: '20 / x2', grip: '1h', enhancement: 0 };
+    const targetWeapon: Weapon = w || mainHandWeapon || { id: 'unarmed', name: 'Unarmed Strike', damage: '1w3', crit: '20 / x2', grip: '1h', enhancement: 0 };
     const isSmite = customOptions.smite || (pc.isSmiteActive && !customOptions.noSmite);
     if (isSmite) {
       if (pc._smiteChargedForDamage) {
@@ -185,17 +191,17 @@ export const PCOffenseTab: React.FC = () => {
   };
 
   // Filtered weapons for stash
-  const filteredWeapons = Array.isArray(pc.weapons) ? pc.weapons.filter((w: any) => {
+  const filteredWeapons = Array.isArray(pc.weapons) ? pc.weapons.filter((w: Weapon) => {
     if (!weaponSearchQuery) return true;
     return (w.name || '').toLowerCase().includes(weaponSearchQuery.toLowerCase()) ||
            (w.type || '').toLowerCase().includes(weaponSearchQuery.toLowerCase());
   }) : [];
 
   // Filtered armors & shields for stash
-  const filteredArmors = Array.isArray(pc.armors) ? pc.armors.filter((a: any) => {
+  const filteredArmors = Array.isArray(pc.armors) ? pc.armors.filter((a: ArmorType) => {
     if (!armorSearchQuery) return true;
     return (a.name || '').toLowerCase().includes(armorSearchQuery.toLowerCase()) ||
-           (a.type || '').toLowerCase().includes(armorSearchQuery.toLowerCase());
+           String(a.type || '').toLowerCase().includes(armorSearchQuery.toLowerCase());
   }) : [];
 
   return (
@@ -298,12 +304,12 @@ export const PCOffenseTab: React.FC = () => {
       {isCreatingWeapon && (
         <WeaponEditorModal
           onSave={(newWeaponData) => {
-            CombatState.updatePCBatch((freshPC: any) => {
+            CombatState.updatePCBatch((freshPC: Combatant) => {
               if (!Array.isArray(freshPC.weapons)) freshPC.weapons = [];
               freshPC.weapons.push({
+                ...newWeaponData,
                 id: 'w_' + Date.now(),
                 hand: 'main',
-                ...newWeaponData,
               });
             });
           }}
@@ -315,13 +321,13 @@ export const PCOffenseTab: React.FC = () => {
       {isCreatingArmor && (
         <ArmorEditorModal
           onSave={(newArmorData) => {
-            CombatState.updatePCBatch((freshPC: any) => {
+            CombatState.updatePCBatch((freshPC: Combatant) => {
               if (!Array.isArray(freshPC.armors)) freshPC.armors = [];
               freshPC.armors.push(new Armor({
+                ...newArmorData,
                 id: 'a_' + Date.now(),
                 isEquipped: false,
-                ...newArmorData,
-              }));
+              }) as unknown as ArmorType);
             });
           }}
           onClose={() => setIsCreatingArmor(false)}

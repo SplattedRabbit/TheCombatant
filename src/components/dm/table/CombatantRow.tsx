@@ -11,21 +11,32 @@ import { CompanionRules } from '@core/rules/CompanionRules.js';
 import { FamiliarRules } from '@core/rules/FamiliarRules.js';
 // @ts-expect-error legacy JS rules module without full TS declarations
 import { resolveModifierStacking } from '../../../../js/rules/RulesStacking.js';
-import type { Combatant } from '../../../types/combat';
+import type { ActiveBuff, Combatant, StatModifier, StatValue } from '../../../types/combat';
 import { CombatantInput } from './CombatantInput.tsx';
 
-export const getVal = (field: any): number => {
+export type CombatantNumericField =
+  | StatValue
+  | string
+  | null
+  | undefined
+  | {
+      base?: number | string;
+      modifiers?: StatModifier[];
+      getValue?: () => number;
+    };
+
+export const getVal = (field: CombatantNumericField): number => {
   if (field === null || field === undefined) return 0;
   if (typeof field === 'number') return field;
   if (typeof field === 'string') {
-    const parsed = parseInt(field);
+    const parsed = parseInt(field, 10);
     return isNaN(parsed) ? 0 : parsed;
   }
   if (typeof field.getValue === 'function') {
     return field.getValue();
   }
   if (typeof field === 'object') {
-    const base = typeof field.base === 'number' ? field.base : (parseInt(field.base) || 0);
+    const base = typeof field.base === 'number' ? field.base : (parseInt(String(field.base ?? 0), 10) || 0);
     const modifiers = Array.isArray(field.modifiers) ? field.modifiers : [];
     const { total } = resolveModifierStacking(modifiers);
     return base + total;
@@ -64,7 +75,7 @@ export const CombatantRow: React.FC<CombatantRowProps> = ({ c, combatantsList })
   let classBadge = null;
   if (c.type === 'p' && Array.isArray(c.classes) && c.classes.length > 0) {
     const classStr = c.classes.map(cl => {
-      const matched = CombatRules.CLASSES.find((x: any) => x.key === cl.classType);
+      const matched = CombatRules.CLASSES.find((x) => x.key === cl.classType);
       const name = matched ? (matched.name) : cl.classType;
       return `${name} ${cl.level}`;
     }).join(' / ');
@@ -111,9 +122,9 @@ export const CombatantRow: React.FC<CombatantRowProps> = ({ c, combatantsList })
             onClick={(e) => {
               e.stopPropagation();
               const state = CombatState.getState();
-              const found = state.combatants.find((x: any) => x.id === c.id);
+              const found = state.combatants.find((x: { id?: string }) => x.id === c.id);
               if (found) {
-                found.activeBuffs = (found.activeBuffs || []).filter((x: any) => x.id !== b.id);
+                found.activeBuffs = (found.activeBuffs || []).filter((x: ActiveBuff) => x.id !== b.id);
                 CombatState.saveToStorage();
                 CombatState.updateMeta('sitzung', state.meta.sitzung);
               }
@@ -211,9 +222,9 @@ export const CombatantRow: React.FC<CombatantRowProps> = ({ c, combatantsList })
   // Incoming party/shared aura badges from allies
   const incomingAuraBadges: React.ReactNode[] = [];
   if (Array.isArray(combatantsList)) {
-    combatantsList.forEach((other: any) => {
+    combatantsList.forEach((other: Combatant) => {
       if (!other || other.id === c.id || !Array.isArray(other.activeBuffs)) return;
-      other.activeBuffs.forEach((b: any) => {
+      other.activeBuffs.forEach((b) => {
         if (isBuffTargetingCombatant(b, other, c)) {
           incomingAuraBadges.push(
             <span

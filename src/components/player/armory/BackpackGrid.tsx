@@ -2,11 +2,12 @@ import React, { useState } from 'react';
 import { CombatState } from '@core/state.js';
 import { ITEM_SLOTS } from '@core/data/magicItems-data.js';
 import { formatEffectDisplay } from './BodySlotCard';
+import type { Combatant, Item, ItemEffect } from '../../../types/combat';
 
 interface BackpackGridProps {
-  pc: any;
+  pc: Combatant;
   onOpenCompendium: () => void;
-  onOpenCustomEditor: (item?: any, itemIdx?: number) => void;
+  onOpenCustomEditor: (item?: Partial<Item>, itemIdx?: number) => void;
 }
 
 export const BackpackGrid: React.FC<BackpackGridProps> = ({
@@ -21,10 +22,10 @@ export const BackpackGrid: React.FC<BackpackGridProps> = ({
 
   // Backpack items (unequipped items)
   const backpackEntries = items
-    .map((item: any, idx: number) => ({ item, idx }))
-    .filter(({ item }: { item: any }) => !item.isEquipped);
+    .map((item, idx: number) => ({ item, idx }))
+    .filter(({ item }) => !item.isEquipped);
 
-  const filteredEntries = backpackEntries.filter(({ item }: { item: any }) => {
+  const filteredEntries = backpackEntries.filter(({ item }) => {
     if (slotFilter !== 'all') {
       if (slotFilter === 'rings') {
         if (item.slot !== 'ring' && item.slot !== 'ring1' && item.slot !== 'ring2') return false;
@@ -135,10 +136,11 @@ export const BackpackGrid: React.FC<BackpackGridProps> = ({
             Backpack is empty. Click <strong>📖 Compendium</strong> or <strong>➕ New Item</strong> to add equipment!
           </div>
         ) : (
-          filteredEntries.map(({ item, idx }: { item: any; idx: number }) => {
-            const slotDef = (ITEM_SLOTS as any)[item.slot] || { icon: '🎒', name: item.slot || 'Slotless' };
+          filteredEntries.map(({ item, idx }) => {
+            const slotKey = item.slot || 'slotless';
+            const slotDef = ITEM_SLOTS[slotKey] || { icon: '🎒', name: item.slot || 'Slotless', label: item.slot || 'Slotless' };
             const rawEffects = Array.isArray(item.effects) ? item.effects : [];
-            const activeEffects = rawEffects.filter((e: any) => (parseInt(e.value) || 0) !== 0);
+            const activeEffects = rawEffects.filter((e: ItemEffect) => (parseInt(String(e.value), 10) || 0) !== 0);
 
             return (
               <div
@@ -175,7 +177,7 @@ export const BackpackGrid: React.FC<BackpackGridProps> = ({
                   <div style={{ display: 'flex', gap: '3px' }}>
                     <button
                       type="button"
-                      onClick={() => handleEquip(idx, item.slot)}
+                      onClick={() => handleEquip(idx, item.slot || 'slotless')}
                       className="btn btn-p"
                       style={{ fontSize: '8px', padding: '2px 5px', fontFamily: 'var(--font-title)' }}
                     >
@@ -205,7 +207,7 @@ export const BackpackGrid: React.FC<BackpackGridProps> = ({
                 {/* Clean Effect Pills */}
                 {activeEffects.length > 0 && (
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: '3px' }}>
-                    {activeEffects.map((eff: any, eIdx: number) => (
+                    {activeEffects.map((eff: ItemEffect, eIdx: number) => (
                       <span
                         key={eIdx}
                         style={{

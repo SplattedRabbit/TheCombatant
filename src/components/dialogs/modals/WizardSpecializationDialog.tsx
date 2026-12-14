@@ -10,9 +10,10 @@ import { getSchoolCodeFromInput } from '@core/spells.js';
 import { cleanProhibitedSpells } from '@core/rules/SpellRules.js';
 import { SpellSlotCalculator } from '@core/rules/SpellSlotCalculator.js';
 import { showCustomAlert } from '@core/ui/components/dialogs.js';
+import type { Combatant } from '../../../types/combat';
 
 export interface WizardSpecializationDialogProps {
-  pc: any;
+  pc: Combatant;
   isOpen: boolean;
   onClose: () => void;
 }
@@ -95,7 +96,7 @@ export const WizardSpecializationDialog: React.FC<WizardSpecializationDialogProp
     }
 
     // Apply to PC
-    CombatState.updatePCBatch((freshPc: any) => {
+    CombatState.updatePCBatch((freshPc: Combatant) => {
       freshPc.wizardSpecialization = spec;
       freshPc.wizardProhibited1 = spec === 'none' ? '' : prob1;
       freshPc.wizardProhibited2 = (spec === 'none' || spec === 'div') ? '' : prob2;

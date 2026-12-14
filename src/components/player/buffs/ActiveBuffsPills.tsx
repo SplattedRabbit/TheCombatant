@@ -7,10 +7,18 @@ import React from 'react';
 import { CLASS_BUFFS } from '@core/data/class-buffs-data.js';
 import { CombatSpells } from '@core/spells.js';
 import { isBuffSuppressed } from '@core/rules/BuffRules.js';
+import type { ActiveBuff, Combatant } from '../../../types/combat';
+
+interface BuffPillEffect {
+  target: string;
+  value: number;
+  type: string;
+  source?: string;
+}
 
 interface ActiveBuffsPillsProps {
-  pc: any;
-  activeBuffs: any[];
+  pc: Combatant;
+  activeBuffs: ActiveBuff[];
   onRemoveBuff: (idx: number) => void;
   onRoundsChange: (idx: number, rounds: number) => void;
   onBuffDetailClick: (idx: number) => void;
@@ -34,12 +42,12 @@ export const ActiveBuffsPills: React.FC<ActiveBuffsPillsProps> = ({
             No active buffs or auras.
           </div>
         ) : (
-          activeBuffs.map((buff: any, idx: number) => {
+          activeBuffs.map((buff: ActiveBuff, idx: number) => {
             let displayName = buff.name;
-            let effectsList: any[] = [];
+            let effectsList: BuffPillEffect[] = [];
 
             if (buff.spellKey) {
-              const classBuff = CLASS_BUFFS.find((b: any) => b.key === buff.spellKey);
+              const classBuff = CLASS_BUFFS.find((b) => b.key === buff.spellKey);
               if (classBuff) {
                 displayName = classBuff.name;
                 effectsList = classBuff.effects || [];
@@ -47,14 +55,14 @@ export const ActiveBuffsPills: React.FC<ActiveBuffsPillsProps> = ({
                 const spell = CombatSpells.REGISTRY?.[buff.spellKey];
                 if (spell) {
                   displayName = spell.name || displayName || buff.spellKey;
-                  effectsList = buff.effects || spell.effects || [];
+                  effectsList = buff.effects || (Array.isArray(spell.effects) ? (spell.effects as BuffPillEffect[]) : []);
                 }
               }
             } else if (Array.isArray(buff.effects)) {
               effectsList = buff.effects;
             }
 
-            const shortEffectsSummary = effectsList.map((eff: any) => {
+            const shortEffectsSummary = effectsList.map((eff: BuffPillEffect) => {
               const sign = eff.value >= 0 ? '+' : '';
               const targetShort: Record<string, string> = {
                 atk: 'ATK',

@@ -15,17 +15,21 @@ import { LevelHeaderAndStats } from './levelConfig/LevelHeaderAndStats';
 import { FeatSlotsSidebar } from './levelConfig/FeatSlotsSidebar';
 import { PrestigePrereqTrackerCard } from './levelConfig/PrestigePrereqTrackerCard';
 import { DRAGON_TOTEMS } from '@core/rules/data/dragonTotems.js';
+import type { LevelConfigDraft, PrestigeSpellLinkEntry } from '../../../services/levelup/levelUpAdapter';
+import type { DraftPCState } from './helpers';
+import type { FeatSlotDefinition } from './helpers.feats';
+import type { CharClass, FeatDefinition } from '../../../types/combat';
 
 export interface Step3LevelConfigProps {
-  levelConfigs: any[];
+  levelConfigs: LevelConfigDraft[];
   currentLevelIndex: number;
   setCurrentLevelIndex: (idx: number) => void;
-  currentConfig: any;
-  currentDraft: any;
-  prevDraft: any;
-  completedDraft: any;
+  currentConfig: LevelConfigDraft;
+  currentDraft: DraftPCState | null;
+  prevDraft: DraftPCState | null;
+  completedDraft: DraftPCState | null;
   getClassHitDie: (cls: string) => number;
-  updateLevelConfig: (idx: number, key: string, val: any) => void;
+  updateLevelConfig: <K extends keyof LevelConfigDraft>(idx: number, key: K, val: LevelConfigDraft[K]) => void;
   activeTab: 'skills' | 'tricks' | 'feats' | 'acfs';
   setActiveTab: (tab: 'skills' | 'tricks' | 'feats' | 'acfs') => void;
   currentLevelRemainingSkillPoints: number;
@@ -38,9 +42,9 @@ export interface Step3LevelConfigProps {
   setFeatSearch: (val: string) => void;
   featFilter: string;
   setFeatFilter: (val: string) => void;
-  currentFeatSlots: any[];
-  activeFeatSlot: any;
-  filteredFeats: any[];
+  currentFeatSlots: FeatSlotDefinition[];
+  activeFeatSlot: FeatSlotDefinition | null;
+  filteredFeats: FeatDefinition[];
   targetPrestigeClass?: string;
   alignmentEthical?: string;
   setAlignmentEthical?: (val: string) => void;
@@ -83,13 +87,14 @@ export const Step3LevelConfig: React.FC<Step3LevelConfigProps> = ({
   React.useEffect(() => {
     if (!currentConfig || !currentDraft) return;
 
-    const classes: any[] = currentDraft.classes || currentDraft.classesList || currentDraft.draftPC?.classes || [];
+    const classes: CharClass[] = currentDraft.classesList || currentDraft.draftPC?.classes || [];
 
     if (currentConfig.classType === 'mystic_theurge') {
-      const arcaneOptions = classes.filter((cl: any) => ['wizard', 'sorcerer', 'bard'].includes(cl.classType));
-      const divineOptions = classes.filter((cl: any) => ['cleric', 'druid', 'paladin', 'ranger'].includes(cl.classType));
+      const arcaneOptions = classes.filter((cl: CharClass) => ['wizard', 'sorcerer', 'bard'].includes(cl.classType));
+      const divineOptions = classes.filter((cl: CharClass) => ['cleric', 'druid', 'paladin', 'ranger'].includes(cl.classType));
 
-      const links = { ...currentConfig.prestigeSpellLinks?.mystic_theurge };
+      const rawMt = currentConfig.prestigeSpellLinks?.mystic_theurge;
+      const links: PrestigeSpellLinkEntry = typeof rawMt === 'object' && rawMt !== null ? { ...rawMt } : {};
       let changed = false;
 
       if (arcaneOptions.length === 1 && links.arcane !== arcaneOptions[0].classType) {
@@ -108,7 +113,7 @@ export const Step3LevelConfig: React.FC<Step3LevelConfigProps> = ({
         });
       }
     } else if (currentConfig.classType === 'arcane_trickster') {
-      const arcaneOptions = classes.filter((cl: any) => ['wizard', 'sorcerer', 'bard'].includes(cl.classType));
+      const arcaneOptions = classes.filter((cl: CharClass) => ['wizard', 'sorcerer', 'bard'].includes(cl.classType));
 
       const currentLink = currentConfig.prestigeSpellLinks?.arcane_trickster;
       if (arcaneOptions.length === 1 && currentLink !== arcaneOptions[0].classType) {
@@ -125,7 +130,9 @@ export const Step3LevelConfig: React.FC<Step3LevelConfigProps> = ({
     if (!currentConfig || !currentFeatSlots || currentFeatSlots.length === 0) return;
     let changed = false;
     const nextFeats = Array.isArray(currentConfig.feats) ? [...currentConfig.feats] : [];
-    const nextOptions = { ...(currentConfig.featOptions || {}) };
+    const nextOptions: Record<number, string> = Array.isArray(currentConfig.featOptions)
+      ? Object.fromEntries(currentConfig.featOptions.map((v, i) => [i, v]))
+      : { ...(currentConfig.featOptions || {}) };
     currentFeatSlots.forEach((slot, sIdx) => {
       const existing = nextFeats[sIdx];
       const existingId = typeof existing === 'object' ? existing?.id : existing;
@@ -133,7 +140,7 @@ export const Step3LevelConfig: React.FC<Step3LevelConfigProps> = ({
         if (slot.hasOption) {
           if (!existingId || existingId !== slot.defaultFeat) {
             const totemKey = slot.totemKey || currentConfig.dragonTotem || 'red';
-            const totem = (DRAGON_TOTEMS as any)[totemKey] || DRAGON_TOTEMS.red;
+            const totem = DRAGON_TOTEMS[totemKey] || DRAGON_TOTEMS.red;
             const defaultOpt = slot.optionScope === 'totem' && totem.skills?.[0]
               ? totem.skills[0].split('_').map((w: string) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')
               : 'Jump';

@@ -2,10 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { CombatState } from '@core/state.js';
 import { showCustomAlert } from '@core/ui/components/dialogs.js';
 import { ClassACFSelector } from './ClassACFSelector';
-import { getAblMod } from '../attributeHelper';
+import { getAblMod, extractStatValue } from '../attributeHelper';
+import type { Combatant } from '../../../types/combat';
 
 interface RangerFeaturesCardProps {
-  pc: any;
+  pc: Combatant;
   level: number;
 }
 
@@ -28,7 +29,7 @@ export const RangerFeaturesCard: React.FC<RangerFeaturesCardProps> = ({ pc, leve
   const casterLvl = Math.floor(level / 2);
   const companionLvl = Math.floor(level / 2);
 
-  const chaScore = pc.cha ? pc.cha.getValue() : 10;
+  const chaScore = extractStatValue(pc.cha, 10);
   const chaMod = getAblMod(chaScore);
   const wildEmpathyTotal = level + chaMod;
 

@@ -9,29 +9,31 @@ import { CombatRules } from '@core/rules.js';
 import { SKILL_TRICKS_REGISTRY } from '@core/data/skillTricks-data.js';
 import { SkillTrickDetailsDialog } from '../../dialogs/SkillTrickDetailsDialog';
 
+import type { Combatant, SkillTrickDefinition } from '../../../types/combat';
+
 export interface SkillTricksSubPanelProps {
-  pc: any;
+  pc: Combatant;
 }
 
 export const SkillTricksSubPanel: React.FC<SkillTricksSubPanelProps> = ({ pc }) => {
   const [tricksSearchQuery, setTricksSearchQuery] = useState('');
   const [tricksFilterCategory, setTricksFilterCategory] = useState<string>('all');
-  const [selectedTrick, setSelectedTrick] = useState<any>(null);
+  const [selectedTrick, setSelectedTrick] = useState<(SkillTrickDefinition & { isLearned?: boolean; isBonus?: boolean }) | null>(null);
 
   const learnedTricks = pc.skillTricks || [];
   const maxTricksLimit = CombatRules.getMaxSkillTricksLimit(pc);
 
   const filteredTricks = useMemo(() => {
-    return Object.values(SKILL_TRICKS_REGISTRY).filter((trick: any) => {
+    return Object.values(SKILL_TRICKS_REGISTRY).filter((trick) => {
       const q = tricksSearchQuery.toLowerCase().trim();
       const name = trick.name || '';
       const matchesQuery =
         name.toLowerCase().includes(q) ||
-        trick.key.includes(q);
+        (trick.key || '').includes(q);
       const matchesCategory =
         tricksFilterCategory === 'all' || trick.category === tricksFilterCategory;
       return matchesQuery && matchesCategory;
-    }).sort((a: any, b: any) => (a.name || '').localeCompare(b.name || ''));
+    }).sort((a, b) => (a.name || '').localeCompare(b.name || ''));
   }, [tricksSearchQuery, tricksFilterCategory]);
 
   return (
@@ -91,7 +93,7 @@ export const SkillTricksSubPanel: React.FC<SkillTricksSubPanelProps> = ({ pc }) 
         </h4>
         {learnedTricks.length > 0 ? (
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
-            {learnedTricks.map((t: any) => {
+            {learnedTricks.map((t) => {
               const trickId = typeof t === 'object' ? t.id : t;
               const isBonus = typeof t === 'object' ? !!t.isBonus : false;
               const trickDef = SKILL_TRICKS_REGISTRY[trickId];
@@ -204,14 +206,14 @@ export const SkillTricksSubPanel: React.FC<SkillTricksSubPanelProps> = ({ pc }) 
         }}
         className="pc-scroll-skills"
       >
-        {filteredTricks.map((trick: any) => {
-          const isLearned = learnedTricks.some((lt: any) =>
+        {filteredTricks.map((trick) => {
+          const isLearned = learnedTricks.some((lt) =>
             typeof lt === 'object' ? lt.id === trick.key : lt === trick.key,
           );
           const isBonus = learnedTricks.some(
-            (lt: any) => typeof lt === 'object' && lt.id === trick.key && lt.isBonus,
+            (lt) => typeof lt === 'object' && lt.id === trick.key && lt.isBonus,
           );
-          const { met } = CombatRules.checkSkillTrickPrerequisites(trick.key, pc);
+          const { met } = CombatRules.checkSkillTrickPrerequisites(trick.key || trick.id || '', pc);
           const spentSP = CombatRules.calculateSpentSkillPoints(pc);
           const totalSP = CombatRules.calculateTotalSkillPoints(pc);
           const freeSkillPoints = Math.max(0, totalSP - spentSP);
@@ -354,8 +356,8 @@ export const SkillTricksSubPanel: React.FC<SkillTricksSubPanelProps> = ({ pc }) 
         <SkillTrickDetailsDialog
           trick={selectedTrick}
           pc={pc}
-          isLearned={selectedTrick.isLearned}
-          isBonus={selectedTrick.isBonus}
+          isLearned={Boolean(selectedTrick.isLearned)}
+          isBonus={Boolean(selectedTrick.isBonus)}
           onClose={() => setSelectedTrick(null)}
         />
       )}

@@ -11,23 +11,26 @@ import React from 'react';
 import { CombatState } from '@core/state.js';
 import { BaseCard } from '../../shared/BaseCard';
 import { showCustomAlert } from '@core/ui/components/dialogs.js';
+import type { Combatant, Feat } from '../../../types/combat';
 
 interface TacticalModifiersCardProps {
-  pc: any;
+  pc: Combatant;
   babVal: number;
 }
 
 export const TacticalModifiersCard: React.FC<TacticalModifiersCardProps> = ({ pc, babVal }) => {
-  const hasPowerAttack = pc.feats && pc.feats.some((f: any) => f.id === 'power_attack' || f.id === 'heftiger_angriff');
-  const hasCombatExpertise = pc.feats && pc.feats.some((f: any) => f.id === 'combat_expertise' || f.id === 'kampfexpertise');
+  const hasPowerAttack = pc.feats && pc.feats.some((f: string | Feat) => (typeof f === 'string' ? f === 'power_attack' || f === 'heftiger_angriff' : f.id === 'power_attack' || f.id === 'heftiger_angriff'));
+  const hasCombatExpertise = pc.feats && pc.feats.some((f: string | Feat) => (typeof f === 'string' ? f === 'combat_expertise' || f === 'kampfexpertise' : f.id === 'combat_expertise' || f.id === 'kampfexpertise'));
 
-  const paVal = Math.max(0, Math.min(babVal, parseInt(pc.powerAttackPenalty) || 0));
+  const paVal = Math.max(0, Math.min(babVal, parseInt(String(pc.powerAttackPenalty || 0), 10) || 0));
   const maxCE = Math.min(5, babVal);
-  const ceVal = Math.max(0, Math.min(maxCE, parseInt(pc.combatExpertisePenalty) || 0));
+  const ceVal = Math.max(0, Math.min(maxCE, parseInt(String(pc.combatExpertisePenalty || 0), 10) || 0));
 
   // Tumble ranks synergy check (>= 5 ranks increases dodge bonuses)
-  const tumbleSkill = Array.isArray(pc.skills) ? pc.skills.find((s: any) => s.id === 'tumble' || s.id === 'akrobatik') : null;
-  const tumbleRanks = tumbleSkill ? (parseInt(tumbleSkill.ranks) || 0) : 0;
+  const tumbleRaw = Array.isArray(pc.skills)
+    ? (pc.skills as Array<{ id?: string; ranks?: number }>).find((s) => s.id === 'tumble' || s.id === 'akrobatik')?.ranks
+    : (pc.skills?.tumble ? (typeof pc.skills.tumble === 'object' ? pc.skills.tumble.ranks : pc.skills.tumble) : 0);
+  const tumbleRanks = parseInt(String(tumbleRaw || 0), 10) || 0;
   const hasTumbleSynergy = tumbleRanks >= 5;
 
   const handlePowerAttackChange = (newVal: number) => {
@@ -156,7 +159,7 @@ export const TacticalModifiersCard: React.FC<TacticalModifiersCardProps> = ({ pc
                 value={paVal}
                 onChange={(e) => handlePowerAttackChange(parseInt(e.target.value) || 0)}
                 className="tactical-range-slider"
-                style={{ flex: 1, '--slider-thumb-color': 'var(--red)' } as any}
+                style={{ flex: 1, '--slider-thumb-color': 'var(--red)' } as React.CSSProperties}
               />
               <button
                 className="btn"
@@ -239,7 +242,7 @@ export const TacticalModifiersCard: React.FC<TacticalModifiersCardProps> = ({ pc
                 value={ceVal}
                 onChange={(e) => handleCombatExpertiseChange(parseInt(e.target.value) || 0)}
                 className="tactical-range-slider"
-                style={{ flex: 1, '--slider-thumb-color': '#634320' } as any}
+                style={{ flex: 1, '--slider-thumb-color': '#634320' } as React.CSSProperties}
               />
               <button
                 className="btn"

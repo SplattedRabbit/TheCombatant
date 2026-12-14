@@ -4,6 +4,7 @@
  */
 
 import type { UnifiedFeature } from './types.ts';
+import type { CharClass, Combatant } from '../../../../types/combat.ts';
 import { formatClassName } from './formatters.ts';
 import { getCumulativeFeatures } from './cumulativeFeatures.ts';
 import { getPHBCoreMartialFeatures } from './classes/phbCoreMartial.ts';
@@ -21,13 +22,13 @@ import { getPrestigeClassFeatures } from '../../../../../js/rules/prestigeClassE
 export * from './types.ts';
 export * from './formatters.ts';
 
-export function getAllUnifiedFeatures(pc: any): UnifiedFeature[] {
+export function getAllUnifiedFeatures(pc: Combatant | null | undefined): UnifiedFeature[] {
   if (!pc) return [];
 
   const features: UnifiedFeature[] = [];
   const activeClasses = Array.isArray(pc.classes) ? pc.classes : [];
   const classMap = new Map<string, number>();
-  activeClasses.forEach((c: any) => {
+  activeClasses.forEach((c: CharClass) => {
     if (c?.classType) classMap.set(c.classType, c.level || 1);
   });
 
@@ -41,8 +42,9 @@ export function getAllUnifiedFeatures(pc: any): UnifiedFeature[] {
   features.push(...getCAClassFeatures(pc, classMap));
 
   // 3. Prestige Classes
-  activeClasses.forEach((cls: any) => {
+  activeClasses.forEach((cls: CharClass) => {
     const prcType = cls.classType;
+    if (!prcType) return;
     const prcLevel = cls.level || 1;
     const prcDef = PRESTIGE_CLASSES_REGISTRY[prcType];
     if (!prcDef) return;
@@ -63,9 +65,17 @@ export function getAllUnifiedFeatures(pc: any): UnifiedFeature[] {
     }
     // Fallback for custom or newly added PrCs
     else {
-      (prcDef.ui?.rows || []).forEach((row: any) => {
+      interface PrcUiRow {
+        key?: string;
+        featureKey?: string;
+        label: string;
+        format?: string;
+        showIf?: (computedState: Record<string, unknown>) => boolean;
+      }
+      (prcDef.ui?.rows || []).forEach((row: PrcUiRow) => {
         if (row.showIf && !row.showIf(computed)) return;
         const featKey = row.key || row.featureKey;
+        if (!featKey) return;
         const val = computed[featKey];
         if (val === undefined || val === null || val === false) return;
 

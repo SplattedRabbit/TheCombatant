@@ -36,13 +36,17 @@ export interface WizardBudget {
   canAddSpell: (level: number) => { allowed: boolean; reason?: string };
 }
 
+import type { Combatant } from '../../../types/combat';
+
 export function computeWizardBudget(
-  pc: any,
+  pc: Partial<Combatant>,
   resolvedLearnedSpells: Array<{ level: number } | null | undefined>
 ): WizardBudget {
   const wizCL = getEffectiveCasterLevel(pc, 'wizard');
   const intScore =
-    typeof pc.int?.getValue === 'function' ? pc.int.getValue() : (Number(pc.int) || 10);
+    typeof pc.int === 'object' && pc.int !== null && typeof pc.int.getValue === 'function'
+      ? pc.int.getValue()
+      : (typeof pc.int === 'number' ? pc.int : 10);
   const intMod = getAblMod(intScore);
 
   const startingSpells = Math.max(1, 3 + intMod);

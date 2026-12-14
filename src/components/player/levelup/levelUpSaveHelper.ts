@@ -11,8 +11,17 @@
 import { CombatState } from '@core/state.js';
 import { CombatRules } from '@core/rules.js';
 import { getFeatSlotsAtLevel } from '../wizard/helpers.ts';
+import type { LevelConfigDraft } from '../../../services/levelup/levelUpAdapter';
+import type { CharClass, Combatant } from '../../../types/combat';
 
-export function normalizeFeatsList(rawFeats: any): string[] {
+export type DraftStateSnapshot = {
+  statMods?: Record<string, number>;
+  classes?: CharClass[];
+  classesList?: CharClass[];
+  [key: string]: unknown;
+} | null;
+
+export function normalizeFeatsList(rawFeats: unknown): string[] {
   if (Array.isArray(rawFeats)) {
     return rawFeats.filter((fid): fid is string => typeof fid === 'string' && fid.length > 0);
   }
@@ -23,18 +32,18 @@ export function normalizeFeatsList(rawFeats: any): string[] {
 }
 
 export function applyLevelUpToActivePC(
-  levelConfigs: any[],
+  levelConfigs: LevelConfigDraft[],
   newLevelIndex: number,
-  completedDraft: any
+  completedDraft: DraftStateSnapshot
 ) {
   const newLevelConfig = levelConfigs[newLevelIndex];
   if (!newLevelConfig || !newLevelConfig.classType) return;
 
-  CombatState.updatePCBatch((pc: any) => {
+  CombatState.updatePCBatch((pc: Combatant) => {
     // 1. Update Classes list (preserve previous classes for legacy skill-cost fallback)
-    const prevClasses = Array.isArray(pc.classes) ? pc.classes.map((c: any) => ({ ...c })) : [];
-    const currentClasses = prevClasses.map((c: any) => ({ ...c }));
-    const targetClass = currentClasses.find((c: any) => c.classType === newLevelConfig.classType);
+    const prevClasses: CharClass[] = Array.isArray(pc.classes) ? pc.classes.map((c: CharClass) => ({ ...c })) : [];
+    const currentClasses: CharClass[] = prevClasses.map((c: CharClass) => ({ ...c }));
+    const targetClass = currentClasses.find((c: CharClass) => c.classType === newLevelConfig.classType);
     if (targetClass) {
       targetClass.level = (targetClass.level || 1) + 1;
     } else {
@@ -54,8 +63,9 @@ export function applyLevelUpToActivePC(
     }
 
     // 2. Add HP roll (+ CON mod)
-    const conMod = completedDraft ? completedDraft.statMods.con : (pc.con?.mod || 0);
-    const roll = parseInt(newLevelConfig.hpRoll) || 1;
+    const pcConMod = typeof pc.con === 'object' && pc.con !== null ? (pc.con.mod ?? 0) : 0;
+    const conMod = completedDraft?.statMods?.con ?? pcConMod;
+    const roll = Number(newLevelConfig.hpRoll) || 1;
     const gainedHP = Math.max(1, roll + conMod);
     const curMax = pc.maxHP || pc.maxHp || 10;
     const curHp = pc.hp !== undefined ? pc.hp : curMax;
@@ -68,38 +78,38 @@ export function applyLevelUpToActivePC(
       if (!pc.levelIncreases) {
         pc.levelIncreases = { str: 0, dex: 0, con: 0, int: 0, wis: 0, cha: 0 };
       }
-      const attr = newLevelConfig.abilityIncrease;
+      const attr = newLevelConfig.abilityIncrease as keyof NonNullable<Combatant['levelIncreases']>;
       if (pc.levelIncreases[attr] !== undefined) {
         pc.levelIncreases[attr] = (pc.levelIncreases[attr] || 0) + 1;
       }
     }
 
     // 4. Skills additions
-    if (!pc.skills) pc.skills = {};
+    const skills = pc.skills ?? (pc.skills = {});
     const newSkills = newLevelConfig.skills || {};
     const clsType = newLevelConfig.classType;
 
     Object.entries(newSkills).forEach(([sKey, clicks]) => {
-      const clickCount = parseInt(clicks as string) || 0;
+      const clickCount = parseInt(String(clicks)) || 0;
       if (clickCount <= 0) return;
 
-      if (!pc.skills[sKey]) {
-        pc.skills[sKey] = { ranks: 0, misc: 0 };
+      if (!skills[sKey]) {
+        skills[sKey] = { ranks: 0, misc: 0 };
       }
 
       const activeTotem = pc.dragonTotem || newLevelConfig.dragonTotem;
       const isClassSkill = CombatRules.isClassSkillForClass(sKey, clsType, activeTotem);
 
       const rankInc = isClassSkill ? 1.0 * clickCount : 0.5 * clickCount;
-      const curRanks = typeof pc.skills[sKey] === 'object' ? (pc.skills[sKey].ranks || 0) : (Number(pc.skills[sKey]) || 0);
+      const curRanks = typeof skills[sKey] === 'object' ? (skills[sKey].ranks || 0) : (Number(skills[sKey]) || 0);
       const wasClassSkill = CombatRules.isClassSkill(sKey, { ...pc, classes: prevClasses });
-      const curSpent = typeof pc.skills[sKey] === 'object' && pc.skills[sKey].spent !== undefined
-        ? pc.skills[sKey].spent
+      const curSpent = typeof skills[sKey] === 'object' && skills[sKey].spent !== undefined
+        ? skills[sKey].spent
         : (curRanks * (wasClassSkill ? 1 : 2));
 
-      pc.skills[sKey] = {
+      skills[sKey] = {
         ranks: curRanks + rankInc,
-        misc: pc.skills[sKey].misc || 0,
+        misc: skills[sKey].misc || 0,
         spent: curSpent + clickCount
       };
     });
@@ -126,7 +136,8 @@ export function applyLevelUpToActivePC(
     const featSlots = getFeatSlotsAtLevel(newLevelIndex, newLevelConfig.classType, pc.race, levelConfigs);
     const curFeats = Array.isArray(pc.feats) ? [...pc.feats] : [];
     featSlots.forEach((slot, sIdx) => {
-      const fid = newLevelConfig.feats?.[sIdx] || slot.defaultFeat;
+      const rawFid = newLevelConfig.feats?.[sIdx] || slot.defaultFeat;
+      const fid = typeof rawFid === 'object' && rawFid !== null ? rawFid.id : rawFid;
       if (fid && !curFeats.some(f => (typeof f === 'object' ? f.id === fid : f === fid))) {
         curFeats.push({ id: fid });
       }
@@ -172,10 +183,10 @@ export function applyLevelUpToActivePC(
 
     // 9. Spells additions
     if (Array.isArray(newLevelConfig.spells) && newLevelConfig.spells.length > 0) {
-      if (!Array.isArray(pc.learnedSpells)) pc.learnedSpells = [];
+      const learned = pc.learnedSpells ?? (pc.learnedSpells = []);
       newLevelConfig.spells.forEach((spKey: string) => {
-        if (!pc.learnedSpells.includes(spKey)) {
-          pc.learnedSpells.push(spKey);
+        if (!learned.includes(spKey)) {
+          learned.push(spKey);
         }
       });
     }
@@ -193,6 +204,6 @@ export function applyLevelUpToActivePC(
     }
 
     // 11. Rebuild all calculations
-    pc.rebuildStatModifiers();
+    pc.rebuildStatModifiers?.();
   });
 }

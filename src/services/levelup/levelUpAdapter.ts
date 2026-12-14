@@ -4,18 +4,32 @@ import {
   getDraftPCState 
 } from '../../components/player/wizard/helpers.ts';
 
+export interface PrestigeSpellLinkEntry {
+  arcane?: string;
+  divine?: string;
+  [key: string]: string | undefined;
+}
+
+export type LevelConfigFeatEntry = string | { id: string; option?: string } | null | undefined;
+
 export interface LevelConfigDraft {
-  level: number;
+  level?: number;
   classType: string;
-  hpRoll: number;
-  abilityIncrease: string | null;
+  hpRoll?: string | number;
+  abilityIncrease?: string | null;
   isHistoricalRanks?: boolean;
-  skills: Record<string, number>;
-  skillTricks: string[];
-  feats: string[];
-  acfs: string[];
+  skills?: Record<string, number>;
+  skillTricks?: string[];
+  feats?: LevelConfigFeatEntry[];
+  featOptions?: Record<number, string> | string[];
+  acfs?: string[];
   spells?: string[];
-  prestigeSpellLinks?: Record<string, string>;
+  prestigeSpellLinks?: Record<string, string | PrestigeSpellLinkEntry>;
+  prestigeSpecialTextConfirmed?: Record<string, boolean>;
+  dragonTotem?: string;
+  wizardSpecialization?: string;
+  wizardProhibited1?: string;
+  wizardProhibited2?: string;
 }
 
 export interface LevelUpDraftState {

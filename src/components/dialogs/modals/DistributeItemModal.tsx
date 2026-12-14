@@ -9,12 +9,13 @@ import { CombatState } from '@core/state.js';
 import { DialogOverlay } from './DialogOverlay.tsx';
 import { realtimeManager } from '../../../services/network/RealtimeManager.ts';
 import { useDialog } from '../../../context/DialogContext.tsx';
+import type { CharClass, Combatant } from '../../../types/combat';
 
 interface DistributeItemModalProps {
   itemName: string;
   category: 'weapons' | 'armors' | 'items';
   index: number;
-  pcs: any[];
+  pcs: Combatant[];
   onClose: () => void;
 }
 
@@ -104,7 +105,7 @@ export const DistributeItemModal: React.FC<DistributeItemModalProps> = ({
           ) : (
             pcs.map((pc) => {
               const classStr = Array.isArray(pc.classes) && pc.classes.length > 0
-                ? pc.classes.map((c: any) => `${c.className || c.classType} ${c.level || 1}`).join(' / ')
+                ? pc.classes.map((c: CharClass & { className?: string }) => `${c.className || c.classType} ${c.level || 1}`).join(' / ')
                 : 'Adventurer';
 
               return (

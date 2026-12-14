@@ -10,6 +10,10 @@ import { RACES, CLASSES_LIST } from './constants';
 import { findSpell } from '../spells/PCSpellbookTab';
 import { DRAGON_TOTEMS } from '@core/rules/data/dragonTotems.js';
 
+import type { LevelConfigDraft, LevelConfigFeatEntry } from '../../../services/levelup/levelUpAdapter';
+import type { DraftPCState } from './helpers';
+import type { CharClass } from '../../../types/combat';
+
 interface Step4ReviewProps {
   name: string;
   selectedRace: string;
@@ -17,8 +21,8 @@ interface Step4ReviewProps {
   alignmentMoral: string;
   targetLevel: number;
   isTargetLevelSet: boolean;
-  currentDraft: any;
-  levelConfigs: any[];
+  currentDraft: DraftPCState | null;
+  levelConfigs: LevelConfigDraft[];
 }
 
 export const Step4Review: React.FC<Step4ReviewProps> = ({
@@ -32,8 +36,8 @@ export const Step4Review: React.FC<Step4ReviewProps> = ({
   levelConfigs,
 }) => {
   const conMod = currentDraft ? currentDraft.statMods.con : 0;
-  const totalHPRolls = levelConfigs.reduce((sum, cfg) => sum + (parseInt(cfg.hpRoll) || 0), 0);
-  const finalMaxHP = levelConfigs.reduce((sum, cfg) => sum + Math.max(1, (parseInt(cfg.hpRoll) || 0) + conMod), 0);
+  const totalHPRolls = levelConfigs.reduce((sum, cfg) => sum + (parseInt(String(cfg.hpRoll || 0), 10) || 0), 0);
+  const finalMaxHP = levelConfigs.reduce((sum, cfg) => sum + Math.max(1, (parseInt(String(cfg.hpRoll || 0), 10) || 0) + conMod), 0);
 
   const allSelectedSpells: string[] = [];
   levelConfigs.forEach((cfg) => {
@@ -43,8 +47,8 @@ export const Step4Review: React.FC<Step4ReviewProps> = ({
       });
     }
   });
-  const hasWizard = currentDraft?.classesList?.some((c: any) => c.classType === 'wizard');
-  const hasDragonShaman = currentDraft?.classesList?.some((c: any) => c.classType === 'dragon_shaman');
+  const hasWizard = currentDraft?.classesList?.some((c: CharClass) => c.classType === 'wizard');
+  const hasDragonShaman = currentDraft?.classesList?.some((c: CharClass) => c.classType === 'dragon_shaman');
   const totem = currentDraft?.dragonTotem ? DRAGON_TOTEMS[currentDraft.dragonTotem] : null;
 
   return (
@@ -71,7 +75,7 @@ export const Step4Review: React.FC<Step4ReviewProps> = ({
             <div>
               <strong>Class Combination:</strong>{' '}
               {isTargetLevelSet && currentDraft && currentDraft.classesList
-                .map((c: any) => {
+                .map((c: CharClass) => {
                   const matched = CLASSES_LIST.find(x => x.key === c.classType);
                   const cleanName = matched ? matched.name : c.classType
                     .split('_')
@@ -98,7 +102,7 @@ export const Step4Review: React.FC<Step4ReviewProps> = ({
                 </span>
                 {currentDraft?.wizardSpecialization && currentDraft.wizardSpecialization !== 'none' && (
                   <div style={{ fontSize: '11px', color: '#8b1a1a', marginTop: '2px' }}>
-                    Prohibited Schools: {[currentDraft.wizardProhibited1, currentDraft.wizardSpecialization !== 'div' ? currentDraft.wizardProhibited2 : null].filter(Boolean).map(s => s.toUpperCase()).join(', ')}
+                    Prohibited Schools: {[currentDraft.wizardProhibited1, currentDraft.wizardSpecialization !== 'div' ? currentDraft.wizardProhibited2 : null].filter((s): s is string => Boolean(s)).map(s => s.toUpperCase()).join(', ')}
                   </div>
                 )}
               </div>
@@ -157,10 +161,12 @@ export const Step4Review: React.FC<Step4ReviewProps> = ({
         </h4>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
           {levelConfigs.flatMap((cfg, idx) => 
-            Array.isArray(cfg.feats) ? cfg.feats.map((featVal: any, fIdx: number) => {
-              const featId = typeof featVal === 'object' ? featVal?.id : featVal;
-              const option = typeof featVal === 'object' ? featVal?.option : cfg.featOptions?.[fIdx];
-              const feat = CombatFeats.REGISTRY[featId];
+            Array.isArray(cfg.feats) ? cfg.feats.map((featVal: LevelConfigFeatEntry, fIdx: number) => {
+              const featId = typeof featVal === 'object' && featVal !== null ? featVal.id : featVal;
+              const option = typeof featVal === 'object' && featVal !== null
+                ? featVal.option
+                : (Array.isArray(cfg.featOptions) ? cfg.featOptions[fIdx] : cfg.featOptions?.[fIdx]);
+              const feat = featId ? CombatFeats.REGISTRY[featId] : undefined;
               if (!feat) return null;
               const name = feat.name;
               return (

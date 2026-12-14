@@ -28,6 +28,7 @@ import { LevelUpDialog } from './levelup/LevelUpDialog';
 import { PrintableCharacterSheetModal } from './print/PrintableCharacterSheetModal';
 import { showCustomConfirm, showCustomAlert, showCustomPrompt, showSampleChoiceDialog } from '@core/ui/components/dialogs.js';
 import { logger } from '../../utils/logger';
+import { getErrorMessage } from '../../utils/errorUtils';
 
 interface PlayerSheetProps {
   pc: Combatant;
@@ -44,7 +45,7 @@ export const PlayerSheet: React.FC<PlayerSheetProps> = ({ pc }) => {
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const casterClasses = ['wizard', 'cleric', 'druid', 'paladin', 'ranger', 'sorcerer', 'bard'];
-  const hasCasterClass = Array.isArray(pc.classes) && pc.classes.some((c: any) => casterClasses.includes(c.classType));
+  const hasCasterClass = Array.isArray(pc.classes) && pc.classes.some((c) => casterClasses.includes(c.classType || ''));
 
   const handleSwapRole = () => {
     setIsSystemOpen(false);
@@ -89,8 +90,8 @@ export const PlayerSheet: React.FC<PlayerSheetProps> = ({ pc }) => {
         let parsedInfo;
         try {
           parsedInfo = charService.parseImportData(rawContent);
-        } catch (parseErr: any) {
-          showCustomAlert("Import Character", "Invalid file format: " + parseErr.message, "OK", "⚠️");
+        } catch (parseErr: unknown) {
+          showCustomAlert("Import Character", "Invalid file format: " + getErrorMessage(parseErr), "OK", "⚠️");
           return;
         }
 
@@ -109,8 +110,8 @@ export const PlayerSheet: React.FC<PlayerSheetProps> = ({ pc }) => {
                 // Keep current character active
               }
             );
-          } catch (err: any) {
-            showCustomAlert("Import Error", "Failed to save character: " + (err.message || err), "OK", "⚠️");
+          } catch (err: unknown) {
+            showCustomAlert("Import Error", "Failed to save character: " + getErrorMessage(err), "OK", "⚠️");
           }
         };
 
@@ -127,8 +128,8 @@ export const PlayerSheet: React.FC<PlayerSheetProps> = ({ pc }) => {
         } else {
           await executeImport(parsedInfo.originalName);
         }
-      } catch (err: any) {
-        showCustomAlert("Import Error", "Error reading file: " + err.message, "OK", "⚠️");
+      } catch (err: unknown) {
+        showCustomAlert("Import Error", "Error reading file: " + getErrorMessage(err), "OK", "⚠️");
       }
     };
     reader.readAsText(file);

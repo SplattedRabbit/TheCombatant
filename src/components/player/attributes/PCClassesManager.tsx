@@ -8,8 +8,18 @@ import { CombatState } from '@core/state.js';
 import { CombatRules } from '@core/rules.js';
 import { showCustomAlert, showCustomConfirm } from '@core/ui/components/dialogs.js';
 
+import type { Combatant } from '../../../types/combat';
+
+interface ClassRegistryEntry {
+  key: string;
+  name: string;
+  isPrestige?: boolean;
+  source?: string;
+  [key: string]: unknown;
+}
+
 interface PCClassesManagerProps {
-  pc: any;
+  pc: Combatant;
 }
 
 export const PCClassesManager: React.FC<PCClassesManagerProps> = ({ pc }) => {
@@ -21,17 +31,17 @@ export const PCClassesManager: React.FC<PCClassesManagerProps> = ({ pc }) => {
   const prevFilterRef = useRef({ filter: 'all', search: '' });
 
   const classesCount = Array.isArray(pc.classes) ? pc.classes.length : 0;
-  const availableClasses = (CombatRules.CLASSES as any[]) || [];
+  const availableClasses = (CombatRules.CLASSES as ClassRegistryEntry[]) || [];
 
-  const formatPrereqLines = (validation: any) => {
-    return (validation.metDetails || []).map((req: any) => {
+  const formatPrereqLines = (validation: { metDetails?: Array<Record<string, unknown>> }) => {
+    return (validation.metDetails || []).map((req) => {
       const color = req.met ? '#2e7d32' : '#d32f2f';
-      return `<div style="color: ${color}; margin-bottom: 10px;"><strong>${req.label}</strong><br/>[Current: ${req.current} / Required: ${req.required}]</div>`;
+      return `<div style="color: ${color}; margin-bottom: 10px;"><strong>${String(req.label || '')}</strong><br/>[Current: ${String(req.current ?? '')} / Required: ${String(req.required ?? '')}]</div>`;
     }).join('');
   };
 
   const handleRaceChange = (val: string) => {
-    CombatState.updatePCBatch((freshPC: any) => {
+    CombatState.updatePCBatch<Combatant & { baseBw?: number }>((freshPC) => {
       freshPC.race = val;
       freshPC.isHuman = (val === 'human');
       const lowSpeedRaces = ['dwarf', 'gnome', 'halfling', 'deep_halfling'];
@@ -50,19 +60,19 @@ export const PCClassesManager: React.FC<PCClassesManagerProps> = ({ pc }) => {
       showCustomAlert("Class Limit", "More than 5 classes are not supported.");
       return;
     }
-    const clsDef = availableClasses.find((x: any) => x.key === newClassKey);
-    const isAlreadyChosen = pc.classes?.some((c: any) => c.classType === newClassKey);
+    const clsDef = availableClasses.find((x) => x.key === newClassKey);
+    const isAlreadyChosen = pc.classes?.some((c) => c.classType === newClassKey);
     const validation = CombatRules.validatePrestigeClassPrereqs(pc, newClassKey);
     const isAvailable = !clsDef?.isPrestige || isAlreadyChosen || validation.success;
 
     const addClassNow = (specialTextConfirmed?: boolean) => {
-      CombatState.updatePCBatch((freshPC: any) => {
+      CombatState.updatePCBatch<Combatant & { rebuildStatModifiers?: () => void }>((freshPC) => {
         if (specialTextConfirmed) {
           freshPC.prestigeSpecialTextConfirmed = { ...freshPC.prestigeSpecialTextConfirmed, [newClassKey]: true };
         }
         if (!Array.isArray(freshPC.classes)) freshPC.classes = [];
         freshPC.classes.push({ classType: newClassKey, level: newClassLvl });
-        freshPC.rebuildStatModifiers();
+        freshPC.rebuildStatModifiers?.();
       });
       setShowAddForm(false);
     };
@@ -89,21 +99,21 @@ export const PCClassesManager: React.FC<PCClassesManagerProps> = ({ pc }) => {
   };
 
   const handleRemoveClass = (idx: number) => {
-    CombatState.updatePCBatch((freshPC: any) => {
+    CombatState.updatePCBatch<Combatant & { rebuildStatModifiers?: () => void }>((freshPC) => {
       if (Array.isArray(freshPC.classes)) {
         freshPC.classes.splice(idx, 1);
-        freshPC.rebuildStatModifiers();
+        freshPC.rebuildStatModifiers?.();
       }
     });
   };
 
-  const getClassCategory = (cls: any): 'phb' | 'expansion' | 'prestige' => {
+  const getClassCategory = (cls: ClassRegistryEntry): 'phb' | 'expansion' | 'prestige' => {
     if (cls.isPrestige) return 'prestige';
     if (cls.source === 'phb2' || cls.source === 'ca') return 'expansion';
     return 'phb';
   };
 
-  const filteredAddClasses = availableClasses.filter((cls: any) => {
+  const filteredAddClasses = availableClasses.filter((cls) => {
     if (cls.key === 'custom') return false;
     const cat = getClassCategory(cls);
     if (classFilter !== 'all' && cat !== classFilter) return false;
@@ -118,7 +128,7 @@ export const PCClassesManager: React.FC<PCClassesManagerProps> = ({ pc }) => {
     const prev = prevFilterRef.current;
     if (prev.filter !== classFilter || prev.search !== classSearch) {
       prevFilterRef.current = { filter: classFilter, search: classSearch };
-      const stillValid = filteredAddClasses.some((c: any) => c.key === newClassKey);
+      const stillValid = filteredAddClasses.some((c) => c.key === newClassKey);
       if (!stillValid && filteredAddClasses.length > 0) {
         setNewClassKey(filteredAddClasses[0].key);
       }
@@ -181,7 +191,7 @@ export const PCClassesManager: React.FC<PCClassesManagerProps> = ({ pc }) => {
       {/* Class List */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
         {classesCount > 0 && (
-          pc.classes.map((c: any, idx: number) => (
+          pc.classes.map((c, idx: number) => (
             <div
               key={idx}
               style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(200, 169, 110, 0.1)', border: '0.5px solid var(--pb)', borderRadius: '1px', padding: '2px 4px', fontSize: '8px' }}
@@ -191,8 +201,8 @@ export const PCClassesManager: React.FC<PCClassesManagerProps> = ({ pc }) => {
                 value={c.classType}
                 onChange={(e) => {
                   const newType = e.target.value;
-                  const clsDef = availableClasses.find((x: any) => x.key === newType);
-                  const isAlreadyChosen = pc.classes?.some((x: any) => x.classType === newType);
+                  const clsDef = availableClasses.find((x) => x.key === newType);
+                  const isAlreadyChosen = pc.classes?.some((x) => x.classType === newType);
                   const validation = CombatRules.validatePrestigeClassPrereqs(pc, newType);
                   const isAvailable = !clsDef?.isPrestige || isAlreadyChosen || validation.success;
                   if (!isAvailable) {
@@ -202,7 +212,7 @@ export const PCClassesManager: React.FC<PCClassesManagerProps> = ({ pc }) => {
                         `Prerequisites for ${clsDef?.name || newType}`,
                         `<div style="text-align: left; max-height: 300px; overflow-y: auto; padding: 4px;"><p style="margin-bottom: 12px; color: var(--ink);">All requirements are met except for one special condition that must be manually confirmed:</p>${lines}<p style="margin-top: 12px; color: var(--ink);">Do you confirm that this condition is met?</p></div>`,
                         () => {
-                          CombatState.updatePCBatch((freshPC: any) => {
+                          CombatState.updatePCBatch((freshPC) => {
                             freshPC.prestigeSpecialTextConfirmed = { ...freshPC.prestigeSpecialTextConfirmed, [newType]: true };
                           });
                           CombatState.updatePCClassType(idx, newType);
@@ -224,23 +234,23 @@ export const PCClassesManager: React.FC<PCClassesManagerProps> = ({ pc }) => {
               >
                 <optgroup label="── Core (PHB) ──">
                   {availableClasses
-                    .filter((x: any) => !x.isPrestige && (x.source === 'phb' || !x.source) && x.key !== 'custom')
-                    .map((cls: any) => (
+                    .filter((x) => !x.isPrestige && (x.source === 'phb' || !x.source) && x.key !== 'custom')
+                    .map((cls) => (
                       <option key={cls.key} value={cls.key}>{cls.name}</option>
                     ))}
                 </optgroup>
                 <optgroup label="── Erweiterungen ──">
                   {availableClasses
-                    .filter((x: any) => !x.isPrestige && (x.source === 'phb2' || x.source === 'ca'))
-                    .map((cls: any) => (
+                    .filter((x) => !x.isPrestige && (x.source === 'phb2' || x.source === 'ca'))
+                    .map((cls) => (
                       <option key={cls.key} value={cls.key}>{cls.name} [{cls.source?.toUpperCase()}]</option>
                     ))}
                 </optgroup>
                 <optgroup label="── Prestige ──">
                   {availableClasses
-                    .filter((x: any) => x.isPrestige)
-                    .map((cls: any) => {
-                      const isAlreadyChosen = pc.classes?.some((x: any) => x.classType === cls.key);
+                    .filter((x) => x.isPrestige)
+                    .map((cls) => {
+                      const isAlreadyChosen = pc.classes?.some((x) => x.classType === cls.key);
                       const validation = CombatRules.validatePrestigeClassPrereqs(pc, cls.key);
                       const isAvailable = isAlreadyChosen || validation.success;
                       const hardLocked = !isAvailable && !CombatRules.isOnlySpecialTextUnmet(validation);
@@ -313,8 +323,8 @@ export const PCClassesManager: React.FC<PCClassesManagerProps> = ({ pc }) => {
             >
               {filteredAddClasses.length === 0 ? (
                 <option value="" disabled>No classes match</option>
-              ) : filteredAddClasses.map((cls: any) => {
-                const isAlreadyChosen = pc.classes?.some((x: any) => x.classType === cls.key);
+              ) : filteredAddClasses.map((cls) => {
+                const isAlreadyChosen = pc.classes?.some((x) => x.classType === cls.key);
                 const validation = CombatRules.validatePrestigeClassPrereqs(pc, cls.key);
                 const isAvailable = !cls.isPrestige || isAlreadyChosen || validation.success;
                 const hardLocked = !isAvailable && !CombatRules.isOnlySpecialTextUnmet(validation);

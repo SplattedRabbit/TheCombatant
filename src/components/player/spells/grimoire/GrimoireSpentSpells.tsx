@@ -6,10 +6,11 @@
 import React from 'react';
 import { findSpell } from '../PCSpellbookTab';
 import { restorePreparedSpell } from './grimoireActions';
+import type { Combatant, PreparedSpell } from '../../../../types/combat';
 
 interface GrimoireSpentSpellsProps {
-  pc: any;
-  spentSpells: any[];
+  pc: Combatant;
+  spentSpells: PreparedSpell[];
   lvl: number;
 }
 
@@ -22,8 +23,8 @@ export const GrimoireSpentSpells: React.FC<GrimoireSpentSpellsProps> = ({
 
   return (
     <div style={{ display: 'flex', gap: '2px', flexWrap: 'wrap', padding: '1px 2px' }}>
-      {spentSpells.map((item: any) => {
-        const sp = findSpell(pc, item.spellKey);
+      {spentSpells.map((item) => {
+        const sp = findSpell(pc, item.spellKey || '');
         const sName = sp?.name || item.spellKey;
         return (
           <span

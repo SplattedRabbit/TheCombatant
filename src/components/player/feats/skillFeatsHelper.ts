@@ -41,7 +41,7 @@ export interface FeatLike {
   category?: string;
   hasOption?: boolean;
   optionType?: string;
-  prereqs?: Array<{ type: string; name?: string; skill?: string }>;
+  prereqs?: Array<{ type?: string; name?: string; skill?: string; [key: string]: unknown } | string>;
   [key: string]: unknown;
 }
 

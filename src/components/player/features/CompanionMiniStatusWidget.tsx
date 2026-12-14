@@ -7,9 +7,10 @@ import React from 'react';
 import { CompanionRules } from '@core/rules/CompanionRules.js';
 import { FamiliarRules } from '@core/rules/FamiliarRules.js';
 import { showRollBreakdown } from '@core/ui/components/dialogs.js';
+import type { Combatant } from '../../../types/combat';
 
 interface CompanionMiniStatusWidgetProps {
-  pc: any;
+  pc: Combatant;
   type: 'companion' | 'familiar';
   onOpenFullSheet: () => void;
 }
@@ -26,7 +27,8 @@ export const CompanionMiniStatusWidget: React.FC<CompanionMiniStatusWidgetProps>
   let curHP: number;
   let maxHP: number;
   let ac: number;
-  let attacks: any[];
+  type MiniAttack = { name?: string; attackBonus?: number; bonus?: number; damage?: string; dmg?: string };
+  let attacks: MiniAttack[];
 
   if (isFamiliar) {
     species = pc.familiarType || 'Raven';
@@ -50,7 +52,7 @@ export const CompanionMiniStatusWidget: React.FC<CompanionMiniStatusWidgetProps>
   const hpPercent = maxHP > 0 ? Math.max(0, Math.min(100, (curHP / maxHP) * 100)) : 100;
   const hpColor = hpPercent > 50 ? '#2e7d32' : hpPercent > 25 ? '#b8860b' : '#8b1a1a';
 
-  const handleRollAttack = (atk: any, e: React.MouseEvent) => {
+  const handleRollAttack = (atk: MiniAttack, e: React.MouseEvent) => {
     const atkBonus = atk.attackBonus || atk.bonus || 0;
     const breakdown = [
       { label: `${name} Base Attack`, value: atkBonus },
@@ -159,7 +161,7 @@ export const CompanionMiniStatusWidget: React.FC<CompanionMiniStatusWidgetProps>
       {attacks.length > 0 && (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', alignItems: 'center', marginTop: '2px' }}>
           <span style={{ fontSize: '7.5px', color: 'var(--inkl)', fontWeight: 'bold' }}>Attacks:</span>
-          {attacks.slice(0, 2).map((atk: any, idx: number) => {
+          {attacks.slice(0, 2).map((atk: MiniAttack, idx: number) => {
             const atkBonus = atk.attackBonus || atk.bonus || 0;
             const dmgStr = atk.damage || atk.dmg || '1d6';
             return (

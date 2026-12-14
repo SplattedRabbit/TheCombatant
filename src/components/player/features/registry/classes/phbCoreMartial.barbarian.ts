@@ -4,8 +4,9 @@
  */
 
 import type { UnifiedFeature } from '../types.ts';
+import type { Combatant } from '../../../../../types/combat.ts';
 
-export function getBarbarianFeatures(pc: any, bLvl: number): UnifiedFeature[] {
+export function getBarbarianFeatures(pc: Combatant, bLvl: number): UnifiedFeature[] {
   const features: UnifiedFeature[] = [];
   const activeACFs: string[] = Array.isArray(pc?.acfs) ? pc.acfs : [];
   const isBerserkerStrength = activeACFs.includes('barbarian_berserker_strength');

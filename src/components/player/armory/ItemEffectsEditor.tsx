@@ -5,11 +5,13 @@
 
 import React from 'react';
 
+import type { ItemEffect } from '../../../types/combat';
+
 interface ItemEffectsEditorProps {
-  effects: any[];
+  effects: ItemEffect[];
   onAddEffect: () => void;
   onRemoveEffect: (idx: number) => void;
-  onEffectChange: (idx: number, field: string, val: any) => void;
+  onEffectChange: (idx: number, field: string, val: string | number) => void;
 }
 
 export const EFFECT_CATEGORIES = [

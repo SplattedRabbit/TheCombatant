@@ -15,22 +15,23 @@ import { isConsumableItem } from '../armory/ArmoryTab';
 import { getHealingFormulaDetails, getDamageFormulaDetails } from './belt/beltHelpers';
 import { BeltSlot } from './belt/BeltSlot';
 import { BeltItemModal } from './belt/BeltItemModal';
+import type { Combatant, Item } from '../../../types/combat';
 
 export interface TacticalBeltCardProps {
-  pc: any;
+  pc: Combatant;
 }
 
 export const TacticalBeltCard: React.FC<TacticalBeltCardProps> = ({ pc }) => {
   const [feedbackToast, setFeedbackToast] = useState<{ id: number; message: string; isHeal: boolean } | null>(null);
   const [draggedIdx, setDraggedIdx] = useState<number | null>(null);
   const [dragOverSlot, setDragOverSlot] = useState<number | null>(null);
-  const [selectedItemForInfo, setSelectedItemForInfo] = useState<{ item: any; originalIdx: number } | null>(null);
+  const [selectedItemForInfo, setSelectedItemForInfo] = useState<{ item: Item; originalIdx: number } | null>(null);
 
   // Filter consumables / usable items: Potions, Scrolls, Wands, Alchemical, or items with charges / healing / activation
-  const allItems = Array.isArray(pc.items) ? pc.items : [];
+  const allItems: Item[] = Array.isArray(pc.items) ? pc.items : [];
   const consumables = allItems
-    .map((item: any, originalIdx: number) => ({ item, originalIdx }))
-    .filter(({ item }: { item: any }) => {
+    .map((item: Item, originalIdx: number) => ({ item, originalIdx }))
+    .filter(({ item }: { item: Item }) => {
       const isPotion =
         item.type === 'potion' ||
         item.slot === 'potion' ||

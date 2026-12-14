@@ -14,24 +14,36 @@ import { checkPrerequisites } from '@core/rules/RulesFeats.js';
 import { CombatFeats } from '@core/data/feats-data.js';
 import { LearnedFeatsList } from './LearnedFeatsList.tsx';
 import { CompendiumFeatsList } from './CompendiumFeatsList.tsx';
+import type { CharClass, Feat, FeatDefinition } from '../../../types/combat';
+
+type FeatsTabPC = ReturnType<typeof usePC> & {
+  getAutomaticFeats?: () => Feat[];
+};
+
+export interface CombinedFeatEntry {
+  id: string;
+  option?: string;
+  name?: string;
+  source?: string;
+  isAutomatic: boolean;
+}
 
 
 // Re-exported for backwards compatibility
 export { checkPrerequisites };
 
 export const PCFeatsTab: React.FC = () => {
-  const pc = usePC();
-  const hasFighter = useMemo(() => Array.isArray(pc.classes) && pc.classes.some((c: any) => c.classType === 'fighter'), [pc.classes]);
-  const hasWizard = useMemo(() => Array.isArray(pc.classes) && pc.classes.some((c: any) => c.classType === 'wizard'), [pc.classes]);
-  const hasMonk = useMemo(() => Array.isArray(pc.classes) && pc.classes.some((c: any) => c.classType === 'monk'), [pc.classes]);
-  const hasDragonShaman = useMemo(() => Array.isArray(pc.classes) && pc.classes.some((c: any) => c.classType === 'dragon_shaman'), [pc.classes]);
-  const hasRanger = useMemo(() => Array.isArray(pc.classes) && pc.classes.some((c: any) => c.classType === 'ranger'), [pc.classes]);
-  const loosePc = pc as any;
+  const pc = usePC() as FeatsTabPC;
+  const hasFighter = useMemo(() => Array.isArray(pc.classes) && pc.classes.some((c: CharClass) => c.classType === 'fighter'), [pc.classes]);
+  const hasWizard = useMemo(() => Array.isArray(pc.classes) && pc.classes.some((c: CharClass) => c.classType === 'wizard'), [pc.classes]);
+  const hasMonk = useMemo(() => Array.isArray(pc.classes) && pc.classes.some((c: CharClass) => c.classType === 'monk'), [pc.classes]);
+  const hasDragonShaman = useMemo(() => Array.isArray(pc.classes) && pc.classes.some((c: CharClass) => c.classType === 'dragon_shaman'), [pc.classes]);
+  const hasRanger = useMemo(() => Array.isArray(pc.classes) && pc.classes.some((c: CharClass) => c.classType === 'ranger'), [pc.classes]);
 
-  const autoFeats = useMemo(() => typeof loosePc.getAutomaticFeats === 'function' ? loosePc.getAutomaticFeats() : [], [pc.classes, loosePc.rangerCombatStyle]);
-  const activeFeats = useMemo(() => {
+  const autoFeats = useMemo(() => typeof pc.getAutomaticFeats === 'function' ? pc.getAutomaticFeats() : [], [pc.getAutomaticFeats, pc.classes, pc.rangerCombatStyle]);
+  const activeFeats = useMemo((): Feat[] => {
     if (!Array.isArray(pc?.feats)) return [];
-    return pc.feats.map((f: any) => (typeof f === 'string' ? { id: f, option: '' } : f));
+    return pc.feats.map((f: string | Feat) => (typeof f === 'string' ? { id: f, option: '' } : f));
   }, [pc?.feats]);
   
   const rangerBonusIds = useMemo(() => [
@@ -45,10 +57,10 @@ export const PCFeatsTab: React.FC = () => {
     'greater_two_weapon_fighting'
   ], []);
 
-  const combinedFeats = useMemo(() => {
-    const list = activeFeats.map((f: any) => {
+  const combinedFeats = useMemo((): CombinedFeatEntry[] => {
+    const list: CombinedFeatEntry[] = activeFeats.map((f: Feat) => {
       const isRangerBonus = hasRanger && rangerBonusIds.includes(f.id);
-      const autoMatch = autoFeats.find((af: any) => af.id === f.id);
+      const autoMatch = autoFeats.find((af: Feat) => af.id === f.id);
       if (autoMatch) {
         return { ...f, isAutomatic: true, source: autoMatch.source };
       }
@@ -57,8 +69,8 @@ export const PCFeatsTab: React.FC = () => {
       }
       return { ...f, isAutomatic: false };
     });
-    autoFeats.forEach((af: any) => {
-      if (!list.some((lf: any) => lf.id === af.id)) {
+    autoFeats.forEach((af: Feat) => {
+      if (!list.some((lf: CombinedFeatEntry) => lf.id === af.id)) {
         list.push({ id: af.id, isAutomatic: true, source: af.source });
       }
     });
@@ -66,34 +78,34 @@ export const PCFeatsTab: React.FC = () => {
   }, [activeFeats, autoFeats, hasRanger, rangerBonusIds]);
 
   const activeClasses = useMemo(() => Array.isArray(pc.classes) ? pc.classes : [], [pc.classes]);
-  const totalLevel = useMemo(() => activeClasses.reduce((sum: number, c: any) => sum + (c.level || 0), 0) || 1, [activeClasses]);
+  const totalLevel = useMemo(() => activeClasses.reduce((sum: number, c: CharClass) => sum + (c.level || 0), 0) || 1, [activeClasses]);
   const raceStr = useMemo(() => (pc.race || '').toLowerCase(), [pc.race]);
-  const isHuman = useMemo(() => loosePc.isHuman !== undefined ? !!loosePc.isHuman : (raceStr === 'human' || raceStr === 'mensch' || raceStr === ''), [loosePc.isHuman, raceStr]);
+  const isHuman = useMemo(() => pc.isHuman !== undefined ? !!pc.isHuman : (raceStr === 'human' || raceStr === 'mensch' || raceStr === ''), [pc.isHuman, raceStr]);
 
   const generalMax = useMemo(() => 1 + Math.floor(totalLevel / 3) + (isHuman ? 1 : 0), [totalLevel, isHuman]);
   
   const fighterMax = useMemo(() => {
-    const fighterClass = activeClasses.find((c: any) => c.classType === 'fighter');
+    const fighterClass = activeClasses.find((c: CharClass) => c.classType === 'fighter');
     return fighterClass ? 1 + Math.floor(fighterClass.level / 2) : 0;
   }, [activeClasses]);
 
   const wizardMax = useMemo(() => {
-    const wizardClass = activeClasses.find((c: any) => c.classType === 'wizard');
+    const wizardClass = activeClasses.find((c: CharClass) => c.classType === 'wizard');
     return wizardClass ? 1 + Math.floor(wizardClass.level / 5) : 0;
   }, [activeClasses]);
 
   const monkMax = useMemo(() => {
-    const monkClass = activeClasses.find((c: any) => c.classType === 'monk');
+    const monkClass = activeClasses.find((c: CharClass) => c.classType === 'monk');
     return monkClass ? (monkClass.level >= 6 ? 3 : (monkClass.level >= 2 ? 2 : (monkClass.level >= 1 ? 1 : 0))) : 0;
   }, [activeClasses]);
 
   const dragonShamanMax = useMemo(() => {
-    const dsClass = activeClasses.find((c: any) => c.classType === 'dragon_shaman');
+    const dsClass = activeClasses.find((c: CharClass) => c.classType === 'dragon_shaman');
     return dsClass ? ((dsClass.level || 0) >= 16 ? 3 : ((dsClass.level || 0) >= 8 ? 2 : ((dsClass.level || 0) >= 2 ? 1 : 0))) : 0;
   }, [activeClasses]);
 
   const rangerMax = useMemo(() => {
-    const rClass = activeClasses.find((c: any) => c.classType === 'ranger');
+    const rClass = activeClasses.find((c: CharClass) => c.classType === 'ranger');
     if (!rClass) return 0;
     const lvl = rClass.level || 0;
     if (lvl >= 11) return 5;
@@ -140,7 +152,7 @@ export const PCFeatsTab: React.FC = () => {
   const selectableFilled = useMemo(() => generalFilled + fighterFilled + wizardFilled + monkFilled + dragonShamanFilled, [generalFilled, fighterFilled, wizardFilled, monkFilled, dragonShamanFilled]);
   const isLimitReached = useMemo(() => selectableFilled >= selectableMax, [selectableFilled, selectableMax]);
 
-  const handleFeatRowClick = (feat: any, isLearned: boolean, option?: string, e?: React.MouseEvent) => {
+  const handleFeatRowClick = (feat: FeatDefinition, isLearned: boolean, option?: string, e?: React.MouseEvent) => {
     showFeatScrollDialog(feat, pc, isLearned, option || '', e?.nativeEvent);
   };
 

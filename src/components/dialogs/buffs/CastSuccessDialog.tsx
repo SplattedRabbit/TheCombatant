@@ -13,20 +13,21 @@ import {
   calculateDurationRounds
 } from '@core/rules/BuffRules.js';
 import { showCustomAlert, showCustomConfirm } from '@core/ui/components/dialogs.js';
+import type { ActiveBuff, CharClass, Combatant, SpellDefinition } from '../../../types/combat';
 
-function findSpell(pc: any, key: string) {
+function findSpell(pc: Combatant | null | undefined, key: string): SpellDefinition | null {
   if (CombatSpells.REGISTRY[key]) {
     return CombatSpells.REGISTRY[key];
   }
   if (pc && Array.isArray(pc.customSpells)) {
-    const found = pc.customSpells.find((s: any) => s.id === key || s.name === key);
+    const found = pc.customSpells.find((s: SpellDefinition) => s.id === key || s.name === key);
     if (found) return found;
   }
   return null;
 }
 
 export interface CastSuccessDialogProps {
-  pc: any;
+  pc: Combatant;
   spellKey: string;
   metamagic?: string[];
   onClose: () => void;
@@ -40,7 +41,7 @@ export const CastSuccessDialog: React.FC<CastSuccessDialogProps> = ({
 }) => {
   let defaultCL = 1;
   if (Array.isArray(pc?.classes)) {
-    pc.classes.forEach((c: any) => {
+    pc.classes.forEach((c: CharClass) => {
       if (['wizard', 'cleric', 'druid', 'paladin', 'ranger', 'sorcerer', 'bard'].includes(c.classType)) {
         if (c.level > defaultCL) defaultCL = c.level;
       }
@@ -53,16 +54,16 @@ export const CastSuccessDialog: React.FC<CastSuccessDialogProps> = ({
   const spell = findSpell(pc, spellKey);
   if (!spell) return null;
 
-  const METAMAGIC_COSTS = { extend_spell: 1, empower_spell: 2, maximize_spell: 3, quicken_spell: 4 };
-  const metamagicNames = { extend_spell: 'Extended', empower_spell: 'Empowered', maximize_spell: 'Maximized', quicken_spell: 'Quickened' };
-  const appliedMeta = metamagic.map(mId => (metamagicNames as any)[mId] || mId);
+  const METAMAGIC_COSTS: Record<string, number> = { extend_spell: 1, empower_spell: 2, maximize_spell: 3, quicken_spell: 4 };
+  const metamagicNames: Record<string, string> = { extend_spell: 'Extended', empower_spell: 'Empowered', maximize_spell: 'Maximized', quicken_spell: 'Quickened' };
+  const appliedMeta = metamagic.map(mId => metamagicNames[mId] || mId);
   const metaSuffix = appliedMeta.length > 0 ? ` (${appliedMeta.join(', ')})` : '';
-  const metamagicAdjustment = metamagic.reduce((sum, fId) => sum + ((METAMAGIC_COSTS as any)[fId] || 0), 0);
-  const finalLevel = spell.level + metamagicAdjustment;
+  const metamagicAdjustment = metamagic.reduce((sum, fId) => sum + (METAMAGIC_COSTS[fId] || 0), 0);
+  const finalLevel = (spell.level ?? 0) + metamagicAdjustment;
   const spellName = spell.name || spellKey;
 
   const allPcs = CombatState.getState().combatants || [];
-  const allies = allPcs.filter((c: any) => c.type === 'p' && c.id !== pc.id);
+  const allies = allPcs.filter((c: Combatant) => c.type === 'p' && c.id !== pc.id);
 
   const handleTargetToggle = (tId: string) => {
     setSelectedTargets(prev =>
@@ -71,7 +72,7 @@ export const CastSuccessDialog: React.FC<CastSuccessDialogProps> = ({
   };
 
   const handleSelectAll = () => {
-    setSelectedTargets([pc.id, ...allies.map((a: any) => a.id)]);
+    setSelectedTargets([pc.id, ...allies.map((a: Combatant) => a.id)]);
   };
 
   const handleSelectNone = () => {
@@ -80,14 +81,16 @@ export const CastSuccessDialog: React.FC<CastSuccessDialogProps> = ({
 
   const handleApplyBuff = () => {
     const cl = casterLevel;
-    let rounds = calculateDurationRounds(spell.duration, cl);
+    let rounds = calculateDurationRounds(spell.duration || '', cl);
     if (rounds !== null && metamagic.includes('extend_spell')) {
       rounds = rounds * 2;
     }
 
-    const effects = spell.effects || [];
-    const resolvedEffects = effects.map((eff: any) => {
-      let val = parseInt(eff.value) || 0;
+    const effects = Array.isArray(spell.effects)
+      ? (spell.effects as Array<{ target: string; value: number | string; type: string; valueFormula?: string; source?: string }>)
+      : [];
+    const resolvedEffects = effects.map((eff) => {
+      let val = parseInt(String(eff.value), 10) || 0;
       if (eff.valueFormula) {
         val = resolveSpellEffectValue(eff.valueFormula, cl, val);
       }
@@ -100,9 +103,9 @@ export const CastSuccessDialog: React.FC<CastSuccessDialogProps> = ({
     });
 
     const activate = () => {
-      CombatState.updatePCBatch((freshPc: any) => {
+      CombatState.updatePCBatch((freshPc: Combatant) => {
         if (!Array.isArray(freshPc.activeBuffs)) freshPc.activeBuffs = [];
-        freshPc.activeBuffs = freshPc.activeBuffs.filter((b: any) => b.spellKey !== spellKey);
+        freshPc.activeBuffs = freshPc.activeBuffs.filter((b: ActiveBuff) => b.spellKey !== spellKey);
 
         freshPc.activeBuffs.push({
           id: 'spell_' + spellKey + '_' + Date.now(),
@@ -126,12 +129,20 @@ export const CastSuccessDialog: React.FC<CastSuccessDialogProps> = ({
 
     // Stacking conflict check on caster (if Self is selected or Party Aura is active)
     const isSelfTarget = shareWithAllies || selectedTargets.includes(pc.id);
-    const conflict = isSelfTarget ? checkBuffConflict(pc, spellKey, resolvedEffects) : { status: 'ok' };
+    interface BuffConflictResult {
+      status: string;
+      conflictingBuffName?: string;
+      buffName?: string;
+      newValue?: number;
+      activeValue?: number;
+      targetLabel?: string;
+    }
+    const conflict = (isSelfTarget ? checkBuffConflict(pc, spellKey, resolvedEffects) : { status: 'ok' }) as BuffConflictResult;
 
     if (conflict.status === 'suppressed') {
       showCustomConfirm(
         "Stacking Conflict",
-        `A stronger or equivalent buff (<strong>${(conflict as any).conflictingBuffName}</strong>) is already active.<br><br>Your new buff <strong>${(conflict as any).buffName}</strong> (+${(conflict as any).newValue} on ${(conflict as any).targetLabel}) has the same bonus type and would therefore have <strong>no effect</strong>.<br><br>Do you want to activate the buff anyway?`,
+        `A stronger or equivalent buff (<strong>${conflict.conflictingBuffName}</strong>) is already active.<br><br>Your new buff <strong>${conflict.buffName}</strong> (+${conflict.newValue} on ${conflict.targetLabel}) has the same bonus type and would therefore have <strong>no effect</strong>.<br><br>Do you want to activate the buff anyway?`,
         () => {
           activate();
         }
@@ -140,7 +151,7 @@ export const CastSuccessDialog: React.FC<CastSuccessDialogProps> = ({
       activate();
       showCustomAlert(
         "Buff Overridden",
-        `Activating <strong>${(conflict as any).buffName}</strong> (+${(conflict as any).newValue}) overrides the weaker active buff <strong>${(conflict as any).conflictingBuffName}</strong> (+${(conflict as any).activeValue}) on <strong>${(conflict as any).targetLabel}</strong>.`,
+        `Activating <strong>${conflict.buffName}</strong> (+${conflict.newValue}) overrides the weaker active buff <strong>${conflict.conflictingBuffName}</strong> (+${conflict.activeValue}) on <strong>${conflict.targetLabel}</strong>.`,
         "Understood",
         "✨"
       );
@@ -256,7 +267,7 @@ export const CastSuccessDialog: React.FC<CastSuccessDialogProps> = ({
               />
               <span><strong>{pc.name}</strong> (Self)</span>
             </label>
-            {allies.map((ally: any) => (
+            {allies.map((ally: Combatant) => (
               <label key={ally.id} style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '9px', cursor: 'pointer', color: 'var(--ink)' }}>
                 <input
                   type="checkbox"

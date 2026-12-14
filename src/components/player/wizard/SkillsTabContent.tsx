@@ -3,17 +3,19 @@ import { CombatRules } from '@core/rules.js';
 import { SKILLS_REGISTRY } from '@core/data/skills-data.js';
 import { showCustomAlert } from '@core/ui/components/dialogs.js';
 import { PRESTIGE_PREREQS } from './constants';
+import type { LevelConfigDraft } from '../../../services/levelup/levelUpAdapter';
+import type { DraftPCState } from './helpers';
 
 interface SkillsTabContentProps {
-  levelConfigs: any[];
+  levelConfigs: LevelConfigDraft[];
   currentLevelIndex: number;
-  currentConfig: any;
-  currentDraft: any;
+  currentConfig: LevelConfigDraft;
+  currentDraft: DraftPCState | null;
   skillSearch: string;
   setSkillSearch: (val: string) => void;
   currentLevelRemainingSkillPoints: number;
   currentLevelMaxSkillPoints: number;
-  updateLevelConfig: (idx: number, key: string, val: any) => void;
+  updateLevelConfig: <K extends keyof LevelConfigDraft>(idx: number, key: K, val: LevelConfigDraft[K]) => void;
   targetPrestigeClass?: string;
 }
 
@@ -58,11 +60,11 @@ export const SkillsTabContent: React.FC<SkillsTabContentProps> = ({
             }}
           >
             {Object.entries(SKILLS_REGISTRY)
-              .filter(([_, def]: any) => {
+              .filter(([_, def]) => {
                 const s = skillSearch.toLowerCase();
                 return (def.name || '').toLowerCase().includes(s);
               })
-              .sort(([keyA]: any, [keyB]: any) => {
+              .sort(([keyA], [keyB]) => {
                 if (!skillSearch && targetPrestigeClass) {
                   const reqA = reqSkills[keyA] !== undefined;
                   const reqB = reqSkills[keyB] !== undefined;
@@ -71,7 +73,7 @@ export const SkillsTabContent: React.FC<SkillsTabContentProps> = ({
                 }
                 return 0;
               })
-              .map(([key, def]: any) => {
+              .map(([key, def]) => {
                 const isClassSkill = CombatRules.isClassSkillForClass(key, currentConfig.classType, currentConfig.dragonTotem);
                 
                 let isEverClassSkill = false;
@@ -84,7 +86,7 @@ export const SkillsTabContent: React.FC<SkillsTabContentProps> = ({
                 }
 
                 const prevRanks = currentDraft ? (currentDraft.skillsAcc[key]?.ranks || 0) : 0;
-                const currentClicks = currentConfig.skills[key] || 0;
+                const currentClicks = (currentConfig.skills || {})[key] || 0;
                 const addedRanks = currentClicks * (isClassSkill ? 1.0 : 0.5);
                 const totalRanks = prevRanks + addedRanks;
                 

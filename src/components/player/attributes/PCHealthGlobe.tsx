@@ -12,6 +12,7 @@ import React, { useState } from 'react';
 import { BaseCard } from '../../shared/BaseCard';
 import { usePC } from '../../../context/PCContext';
 import { CombatState } from '@core/state.js';
+import type { CombatantCondition } from '../../../types/combat';
 
 export const PCHealthGlobe: React.FC = () => {
   const pc = usePC();
@@ -20,8 +21,8 @@ export const PCHealthGlobe: React.FC = () => {
   const [isDouble, setIsDouble] = useState<boolean>(false);
 
   // Determine Temp HP from Conditions
-  const tempHPObj = pc.conditions.find((c: any) => c === 'Temp-HP' || (c && c.n === 'Temp-HP'));
-  const tempHP = tempHPObj ? (parseInt((tempHPObj as any).tmpVal) || 0) : 0;
+  const tempHPObj = pc.conditions.find((c) => c === 'Temp-HP' || (typeof c === 'object' && c !== null && c.n === 'Temp-HP'));
+  const tempHP = tempHPObj && typeof tempHPObj === 'object' ? (parseInt(String(tempHPObj.tmpVal ?? 0), 10) || 0) : 0;
 
   const baseMaxHP = Math.max(1, pc.maxHP || 1);
   const baseHP = Math.max(0, pc.hp || 0);
@@ -30,17 +31,17 @@ export const PCHealthGlobe: React.FC = () => {
   const tempPct = Math.max(0, Math.min(100, Math.floor((tempHP / baseMaxHP) * 100)));
 
   // Filter Conditions for display (show all except Temp-HP)
-  const activeConditions = pc.conditions.filter((c: any) => {
+  const activeConditions = pc.conditions.filter((c) => {
     if (typeof c === 'string') return c !== 'Temp-HP';
     return c && c.n !== 'Temp-HP';
   });
 
-  const getConditionName = (c: any) => {
+  const getConditionName = (c: string | CombatantCondition) => {
     if (typeof c === 'string') return c;
     return c.n || 'Unknown';
   };
 
-  const getConditionTooltip = (c: any) => {
+  const getConditionTooltip = (c: string | CombatantCondition) => {
     if (typeof c === 'string') return c;
     let desc = c.n || 'Condition';
     if (c.tmpVal) desc += `: Value ${c.tmpVal}`;

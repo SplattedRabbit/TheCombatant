@@ -14,9 +14,16 @@ import {
   activateBuffByKey
 } from '@core/rules/BuffRules.js';
 import { useDialog } from '../../../context/DialogContext.tsx';
+import type { Combatant, SpellDefinition } from '../../../types/combat';
+
+interface BuffEffectDisplay {
+  target: string;
+  value: number | string;
+  type: string;
+}
 
 export interface BuffDetailsDialogProps {
-  pc: any;
+  pc: Combatant;
   spellKey: string;
   isClass: boolean;
   isAlreadyActiveIndex?: number | null;
@@ -32,15 +39,15 @@ export const BuffDetailsDialog: React.FC<BuffDetailsDialogProps> = ({
 }) => {
   const { showConfirm, showAlert, showPrompt } = useDialog();
   let displayName = '';
-  let effectsList: any[] = [];
+  let effectsList: BuffEffectDisplay[] = [];
   let durationStr = '—';
   let description = '';
   let school = '';
-  let classBuff: any;
-  let spell: any;
+  let classBuff: (typeof CLASS_BUFFS)[number] | undefined;
+  let spell: SpellDefinition | undefined;
 
   if (isClass) {
-    classBuff = CLASS_BUFFS.find((b: any) => b.key === spellKey);
+    classBuff = CLASS_BUFFS.find((b) => b.key === spellKey);
     if (classBuff) {
       displayName = classBuff.name;
       effectsList = classBuff.effects || [];
@@ -49,7 +56,7 @@ export const BuffDetailsDialog: React.FC<BuffDetailsDialogProps> = ({
       school = classBuff.school || 'Class Feature';
     }
   } else if (spellKey) {
-    classBuff = CLASS_BUFFS.find((b: any) => b.key === spellKey);
+    classBuff = CLASS_BUFFS.find((b) => b.key === spellKey);
     if (classBuff) {
       displayName = classBuff.name;
       effectsList = classBuff.effects || [];
@@ -61,7 +68,7 @@ export const BuffDetailsDialog: React.FC<BuffDetailsDialogProps> = ({
       spell = CombatSpells.REGISTRY?.[spellKey];
       if (spell) {
         displayName = spell.name || spellKey;
-        effectsList = spell.effects || [];
+        effectsList = Array.isArray(spell.effects) ? (spell.effects as BuffEffectDisplay[]) : [];
         durationStr = spell.duration || '—';
         description = spell.description || '';
         school = spell.school || 'Spell';
@@ -90,7 +97,7 @@ export const BuffDetailsDialog: React.FC<BuffDetailsDialogProps> = ({
     }
   }
 
-  const inQuickSelection = Array.isArray(pc.quickBuffs) && pc.quickBuffs.some((b: any) => b.key === spellKey);
+  const inQuickSelection = Array.isArray(pc.quickBuffs) && pc.quickBuffs.some((b) => b.key === spellKey);
 
   const handleActivate = () => {
     onClose();
@@ -111,9 +118,9 @@ export const BuffDetailsDialog: React.FC<BuffDetailsDialogProps> = ({
 
   const handleToggleFavorite = () => {
     onClose();
-    CombatState.updatePCBatch((freshPc: any) => {
+    CombatState.updatePCBatch((freshPc: Combatant) => {
       if (!Array.isArray(freshPc.quickBuffs)) freshPc.quickBuffs = [];
-      const index = freshPc.quickBuffs.findIndex((b: any) => b.key === spellKey);
+      const index = freshPc.quickBuffs.findIndex((b) => b.key === spellKey);
       if (index >= 0) {
         freshPc.quickBuffs.splice(index, 1);
       } else {
@@ -202,8 +209,8 @@ export const BuffDetailsDialog: React.FC<BuffDetailsDialogProps> = ({
                   Active Modifiers:
                 </strong>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', marginTop: '4px' }}>
-                  {effectsList.map((eff: any, idx: number) => {
-                    const sign = eff.value >= 0 ? '+' : '';
+                  {effectsList.map((eff: BuffEffectDisplay, idx: number) => {
+                    const sign = Number(eff.value) >= 0 ? '+' : '';
                     return (
                       <div key={idx} style={{ fontSize: '10.5px', background: 'rgba(139, 26, 26, 0.03)', border: '0.5px solid rgba(139, 26, 26, 0.25)', borderRadius: '2px', padding: '4px 8px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <span>• <strong>{translateTarget(eff.target)}:</strong></span>

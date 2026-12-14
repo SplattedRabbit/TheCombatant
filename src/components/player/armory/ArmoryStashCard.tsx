@@ -12,7 +12,7 @@ import React from 'react';
 import { BaseCard } from '../../shared/BaseCard';
 import { BackpackPanel } from './BackpackPanel';
 import { CompendiumPanel } from './CompendiumPanel';
-import { FILTER_CHIPS } from './armoryHelpers';
+import { FILTER_CHIPS, type ArmoryCompendiumEntry, type ArmoryEditData, type ArmoryEquippedEntry } from './armoryHelpers';
 
 interface ArmoryStashCardProps {
   rightPanelMode: 'backpack' | 'compendium';
@@ -22,8 +22,8 @@ interface ArmoryStashCardProps {
   slotFilter: string;
   setSlotFilter: (val: string) => void;
   backpackCount: number;
-  filteredBackpack: Array<{ item: any; idx: number; isArmor?: boolean; armorIdx?: number }>;
-  filteredCompendium: any[];
+  filteredBackpack: ArmoryEquippedEntry[];
+  filteredCompendium: ArmoryCompendiumEntry[];
   selectedTiers: Record<string, string>;
   draggedBackpackIdx: number | null;
   dragOverBackpackIdx: number | null;
@@ -34,7 +34,7 @@ interface ArmoryStashCardProps {
   onAddAndEquip: (presetKey: string) => void;
   onUseItem: (idx: number) => void;
   onEquipItem: (idx: number, slot: string, isArmor?: boolean, armorIdx?: number) => void;
-  onEditItem: (data: { item?: any; itemIdx?: number; isArmor?: boolean; armorIdx?: number; defaultSlot?: string }) => void;
+  onEditItem: (data: ArmoryEditData) => void;
   onDeleteItem: (idx: number, isArmor?: boolean, armorIdx?: number) => void;
   onReorderItems: (from: number, to: number) => void;
   onOpenImportModal: () => void;

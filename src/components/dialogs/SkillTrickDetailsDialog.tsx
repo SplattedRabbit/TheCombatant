@@ -3,10 +3,11 @@ import { createPortal } from 'react-dom';
 import { CombatState } from '@core/state.js';
 import { CombatRules } from '@core/rules.js';
 import { showCustomAlert } from '@core/ui/components/dialogs.js';
+import type { CharClass, Combatant, LearnedSkillTrick, SkillTrickDefinition } from '../../types/combat';
 
 interface SkillTrickDetailsDialogProps {
-  trick: any;
-  pc: any;
+  trick: SkillTrickDefinition;
+  pc: Combatant;
   isLearned: boolean;
   isBonus: boolean;
   onClose: () => void;
@@ -28,7 +29,8 @@ export const SkillTrickDetailsDialog: React.FC<SkillTrickDetailsDialogProps> = (
     } as Record<string, string>)[trick.category] || 'Skill Trick';
 
   // Evaluate prerequisites
-  const { met, details: prereqsDetails } = CombatRules.checkSkillTrickPrerequisites(trick.key, pc);
+  const trickKey = trick.key || trick.id || '';
+  const { met, details: prereqsDetails } = CombatRules.checkSkillTrickPrerequisites(trickKey, pc);
 
   // Check if character can afford learning
   const spentSP = CombatRules.calculateSpentSkillPoints(pc);
@@ -38,19 +40,19 @@ export const SkillTrickDetailsDialog: React.FC<SkillTrickDetailsDialogProps> = (
 
   // Check max limit
   const limit = CombatRules.getMaxSkillTricksLimit(pc);
-  const nonBonusCount = pc.skillTricks ? pc.skillTricks.filter((t: any) => typeof t === 'object' ? !t.isBonus : true).length : 0;
+  const nonBonusCount = pc.skillTricks ? pc.skillTricks.filter((t: string | LearnedSkillTrick) => typeof t === 'object' ? !t.isBonus : true).length : 0;
   const limitReached = nonBonusCount >= limit;
 
   // Battle Trickster check for unspent bonus tricks
   let allowedBonusTricks = 0;
   if (Array.isArray(pc.classes)) {
-    const bt = pc.classes.find((c: any) => c.classType === 'battle_trickster');
+    const bt = pc.classes.find((c: CharClass) => c.classType === 'battle_trickster');
     if (bt) {
       if (bt.level >= 1) allowedBonusTricks += 1;
       if (bt.level >= 3) allowedBonusTricks += 1;
     }
   }
-  const spentBonusTricks = pc.skillTricks ? pc.skillTricks.filter((t: any) => typeof t === 'object' && t.isBonus).length : 0;
+  const spentBonusTricks = pc.skillTricks ? pc.skillTricks.filter((t: string | LearnedSkillTrick) => typeof t === 'object' && t.isBonus).length : 0;
   const hasAvailableBonusTrickSlot = spentBonusTricks < allowedBonusTricks;
 
   const handleLearn = (learnAsBonus: boolean) => {
@@ -161,7 +163,7 @@ export const SkillTrickDetailsDialog: React.FC<SkillTrickDetailsDialogProps> = (
               {prereqsDetails.length === 0 ? (
                 <div style={{ color: '#2a6a2a', fontWeight: 'bold', fontSize: '9px' }}>None</div>
               ) : (
-                prereqsDetails.map((pr: any, idx: number) => {
+                prereqsDetails.map((pr, idx: number) => {
                   const color = pr.met ? '#2a6a2a' : '#8b1a1a';
                   const mark = pr.met ? '✓' : '✗';
                   return (

@@ -50,6 +50,7 @@ declare module '@core/rules.js' {
       equippedPieces: string[];
       set?: { id: string; [key: string]: unknown };
       bonuses: ItemSetBonus[];
+      activeBonuses: ItemSetBonus[];
       [key: string]: unknown;
     }>;
     setEffects: Array<Record<string, unknown>>;
@@ -69,7 +70,7 @@ declare module '@core/rules.js' {
     [key: string]: any;
   };
   export const getAllCompendiumSpells: (pc?: PC) => SpellDef[];
-  export const isSpellEligibleForPC: (pc: PC, spell: SpellDef) => boolean;
+  export const isSpellEligibleForPC: (spell: SpellDef, pc: PC) => boolean;
   export const getEligibleSpellLevelsForPC: (pc: PC) => number[];
   export const validateSpellLearnEligibility: (pc: PC, spell: SpellDef, findSpellFn: (k: string) => SpellDef | null) => { allowed: boolean; title?: string; reason?: string };
   export const getSpellClassLevels: (spell: SpellDef) => Array<{ class: string; level: number }>;
@@ -91,7 +92,17 @@ declare module '@core/rules.js' {
   export const getPrestigeClassAblMod: (stat: StatVal) => number;
   export const getSneakAttackDiceFromPrestigeClasses: (pc: PC) => number;
   export const calculateEquippedItemEffects: (pc: PC) => Record<string, unknown>;
-  export const getItemStackingBreakdown: (pc: PC) => Record<string, unknown>;
+  export const getItemStackingBreakdown: (pc: PC) => Array<{
+    itemIdx?: number;
+    itemName?: string;
+    source?: string;
+    target?: string;
+    bonusType?: string;
+    value?: number;
+    isActive?: boolean;
+    suppressed?: boolean;
+    [key: string]: unknown;
+  }>;
   export const getAvailableEquipmentBuffs: (pc: PC) => Array<Record<string, unknown>>;
   export const getItemSetRegistry: (pc: PC) => Record<string, { id: string; name: string; description?: string; totalPieces?: number; items?: unknown[]; bonuses: ItemSetBonus[]; [key: string]: unknown }>;
   export const calculateItemSetBonuses: (pc: PC) => ItemSetSummary;
@@ -227,7 +238,7 @@ declare module '*js/rules/RulesSpells.js' {
   export const getMaxSpellLevel: (classType: string, casterLevel: number) => number;
   export const calculateMaxSpellSlots: (pc: PC, classType: string, casterLevel: number) => number[];
   export const checkSpellKnownLimit: (pc: PC, spell: SpellDef, findSpellFn: (k: string) => SpellDef | null) => { success: boolean; error?: string };
-  export const isSpellEligibleForPC: (pc: PC, spell: SpellDef) => boolean;
+  export const isSpellEligibleForPC: (spell: SpellDef, pc: PC) => boolean;
   export const getEligibleSpellLevelsForPC: (pc: PC) => number[];
   export const validateSpellLearnEligibility: (pc: PC, spell: SpellDef, findSpellFn: (k: string) => SpellDef | null) => { allowed: boolean; title?: string; reason?: string };
   export const getSpellClassLevels: (spell: SpellDef) => Array<{ class: string; level: number }>;
@@ -296,8 +307,9 @@ declare module '@core/rules/CompanionRules.js' {
   type PC = Partial<import('./combat').Combatant> | Record<string, unknown> | object | null | undefined;
   export interface CompanionAttackDef {
     name: string;
-    atkBonus: number;
-    dmg: string;
+    bonus: number;
+    damage: string;
+    note?: string;
     [key: string]: unknown;
   }
   export interface CompanionStatsDef {
@@ -361,13 +373,14 @@ declare module '@core/rules/FamiliarRules.js' {
   }
   export interface FamiliarAttackDef {
     name: string;
-    atkBonus: number;
-    dmg: string;
+    bonus: number;
+    damage: string;
+    note?: string;
     [key: string]: unknown;
   }
   export const FamiliarRules: {
     calculateEffectiveFamiliarLevel: (pc: PC) => number;
-    getFamiliarBaseStats: (type: string, level?: number) => FamiliarStatsDef | null;
+    getFamiliarBaseStats: (type: string, levelOrPc?: number | PC) => FamiliarStatsDef | null;
     getFamiliarAttacks: (type: string, masterBab: number, str: number, dex: number) => FamiliarAttackDef[];
     [key: string]: unknown;
   };

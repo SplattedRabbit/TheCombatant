@@ -8,11 +8,17 @@
 import React from 'react';
 
 import { useDialog } from '../../../context/DialogContext.tsx';
+import type { Combatant, PreparedSpell, SpellDefinition } from '../../../types/combat';
+
+export type ResolvedPreparedSpell = PreparedSpell & {
+  spell: SpellDefinition;
+  adjustedLevel?: number;
+};
 
 interface PreparedSlotRowProps {
-  prep?: any;
+  prep?: ResolvedPreparedSpell;
   slotType: 'regular' | 'specialist' | 'domain' | 'extra';
-  pc: any;
+  pc: Combatant;
   specSchoolName?: string;
   onCast: (id: string) => void;
   onUnprepare: (id: string) => void;
@@ -81,10 +87,10 @@ export const PreparedSlotRow: React.FC<PreparedSlotRowProps> = ({
     return (
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: bg, border, borderRadius: '2px', padding: '1px 4px', minHeight: '19px', boxSizing: 'border-box', fontSize: '9px', opacity: prep.isUsed ? 0.65 : 1 }}>
         <span
-          onClick={() => showSpellDetails(prep.spell, prep.spellKey, pc)}
+          onClick={() => showSpellDetails(prep.spell, prep.spellKey || '', pc)}
           style={{ fontWeight: 600, cursor: 'pointer', color: 'var(--red)', fontFamily: 'var(--font-body)', fontSize: '9.5px', flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginRight: '4px' }}
         >
-          {prefix}{prep.spell.name} {badge}{prep.metamagic?.length > 0 && <span style={{ fontSize: '8px', color: 'var(--red)', fontWeight: 'bold' }}>[M]</span>}
+          {prefix}{prep.spell.name} {badge}{(prep.metamagic?.length ?? 0) > 0 && <span style={{ fontSize: '8px', color: 'var(--red)', fontWeight: 'bold' }}>[M]</span>}
         </span>
         <div style={{ display: 'flex', gap: '3px', alignItems: 'center', flexShrink: 0, whiteSpace: 'nowrap' }}>
           {prep.isUsed ? (

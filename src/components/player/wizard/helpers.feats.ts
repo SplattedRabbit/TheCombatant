@@ -5,6 +5,8 @@
  *            class type, character level and race (RAW D&D 3.5e rules).
  */
 
+import type { LevelConfigDraft } from '../../../services/levelup/levelUpAdapter';
+
 export interface FeatSlotDefinition {
   label: string;
   allowedCategories: string[];
@@ -16,7 +18,7 @@ export interface FeatSlotDefinition {
   totemKey?: string;
 }
 
-type ClassFeatSlotGenerator = (classLevel: number, levelConfigs?: any[]) => FeatSlotDefinition[];
+type ClassFeatSlotGenerator = (classLevel: number, levelConfigs?: LevelConfigDraft[]) => FeatSlotDefinition[];
 
 export const CLASS_FEAT_SLOT_REGISTRY: Record<string, ClassFeatSlotGenerator> = {
   fighter: (lvl) => {
@@ -195,7 +197,7 @@ export const CLASS_FEAT_SLOT_REGISTRY: Record<string, ClassFeatSlotGenerator> = 
 };
 
 // Helper to determine feat slots at a level
-export const getFeatSlotsAtLevel = (lvlIdx: number, currentClassType: string, selectedRace: string, levelConfigs: any[]): FeatSlotDefinition[] => {
+export const getFeatSlotsAtLevel = (lvlIdx: number, currentClassType: string, selectedRace: string, levelConfigs: LevelConfigDraft[]): FeatSlotDefinition[] => {
   const slots: FeatSlotDefinition[] = [];
   const totalLevel = lvlIdx + 1;
   const isHuman = selectedRace === 'human';

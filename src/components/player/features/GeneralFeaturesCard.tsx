@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { CombatState } from '@core/state.js';
 import { showCustomConfirm } from '@core/ui/components/dialogs.js';
+import type { Combatant, DailyAbility } from '../../../types/combat';
 
 interface GeneralFeaturesCardProps {
-  pc: any;
+  pc: Combatant;
 }
 
 export const GeneralFeaturesCard: React.FC<GeneralFeaturesCardProps> = ({ pc }) => {
@@ -49,7 +50,7 @@ export const GeneralFeaturesCard: React.FC<GeneralFeaturesCardProps> = ({ pc }) 
   ];
 
   const hasGeneralAbilities = pc.dailyAbilities && pc.dailyAbilities.some(
-    (ab: any) => !EXCLUDED_ABILITIES.includes(ab.name)
+    (ab: DailyAbility) => !EXCLUDED_ABILITIES.includes(ab.name)
   );
 
   return (
@@ -100,7 +101,7 @@ export const GeneralFeaturesCard: React.FC<GeneralFeaturesCardProps> = ({ pc }) 
                 No custom daily abilities registered
               </div>
             ) : (
-              pc.dailyAbilities.map((ab: any, idx: number) => {
+              (pc.dailyAbilities || []).map((ab: DailyAbility, idx: number) => {
                 if (EXCLUDED_ABILITIES.includes(ab.name)) return null;
                 const remaining = ab.max - ab.used;
                 return (

@@ -5,20 +5,21 @@ import { SpellSlotCalculator } from '@core/rules/SpellSlotCalculator.js';
 import { getDomain, getPCDomains } from '@core/rules.js';
 
 import { showCustomConfirm } from '@core/ui/components/dialogs.js';
+import type { CharClass, Combatant, Feat, SpellDefinition } from '../../types/combat';
 
-function findSpell(pc: any, key: string) {
+function findSpell(pc: Combatant, key: string): SpellDefinition | null {
   if (CombatSpells.REGISTRY[key]) {
     return CombatSpells.REGISTRY[key];
   }
   if (Array.isArray(pc.customSpells)) {
-    const found = pc.customSpells.find((s: any) => s.id === key || s.name === key || s.name === key);
+    const found = pc.customSpells.find((s: SpellDefinition) => s.id === key || s.name === key);
     if (found) return found;
   }
   return null;
 }
 
 interface PrepareSpellDialogProps {
-  pc: any;
+  pc: Combatant;
   spellKey?: string;
   defaultLevel?: number;
   onConfirm: () => void;
@@ -38,13 +39,13 @@ export const PrepareSpellDialog: React.FC<PrepareSpellDialogProps> = ({
   // Compute available spells if defaultLevel is provided
   const availableSpells = React.useMemo(() => {
     const learnedSet = new Set<string>(Array.isArray(pc.learnedSpells) ? pc.learnedSpells : []);
-    const isCleric = Array.isArray(pc.classes) && pc.classes.some((c: any) => c.classType === 'cleric');
+    const isCleric = Array.isArray(pc.classes) && pc.classes.some((c: CharClass) => c.classType === 'cleric');
     if (isCleric) {
       const domains = getPCDomains(pc);
       domains.forEach((domId: string) => {
         const domain = getDomain(domId);
         if (domain && domain.spells) {
-          Object.values(domain.spells).forEach((sKey: any) => learnedSet.add(sKey as string));
+          Object.values(domain.spells).forEach((sKey) => learnedSet.add(String(sKey)));
         }
       });
     }
@@ -54,9 +55,9 @@ export const PrepareSpellDialog: React.FC<PrepareSpellDialogProps> = ({
         const s = findSpell(pc, k);
         return s ? { ...s, spellKey: k } : null;
       })
-      .filter((s: any): s is NonNullable<typeof s> => s !== null);
+      .filter((s): s is SpellDefinition & { spellKey: string } => s !== null);
 
-    spellsList.sort((a: any, b: any) => {
+    spellsList.sort((a, b) => {
       const lvlA = SpellSlotCalculator.getAdjustedSpellLevel(a, [], pc);
       const lvlB = SpellSlotCalculator.getAdjustedSpellLevel(b, [], pc);
       if (lvlA !== lvlB) return lvlA - lvlB;
@@ -66,7 +67,7 @@ export const PrepareSpellDialog: React.FC<PrepareSpellDialogProps> = ({
     });
 
     if (defaultLevel !== undefined) {
-      const matching = spellsList.filter((s: any) => {
+      const matching = spellsList.filter((s) => {
         const lvl = SpellSlotCalculator.getAdjustedSpellLevel(s, [], pc);
         return lvl <= defaultLevel;
       });
@@ -86,7 +87,7 @@ export const PrepareSpellDialog: React.FC<PrepareSpellDialogProps> = ({
   const spell = findSpell(pc, selectedSpellKey);
   if (!spell) return null;
 
-  const isWizard = pc.classes && pc.classes.some((c: any) => c.classType === 'wizard');
+  const isWizard = pc.classes && pc.classes.some((c: CharClass) => c.classType === 'wizard');
   const wizardSpecialization = pc.wizardSpecialization || 'none';
   const hasSpecSlot = isWizard && wizardSpecialization !== 'none';
   const schoolCode = getSpellSchoolCode(spell.school, spell.id, spell.name);
@@ -98,7 +99,7 @@ export const PrepareSpellDialog: React.FC<PrepareSpellDialogProps> = ({
     { id: 'quicken_spell', label: 'Quicken Spell (+4 Levels)', cost: 4, name: 'Quickened' }
   ];
 
-  const learnedFeats = metamagicFeats.filter((f) => pc.feats && pc.feats.some((feat: any) => feat.id === f.id));
+  const learnedFeats = metamagicFeats.filter((f) => pc.feats && pc.feats.some((feat: string | Feat) => (typeof feat === 'string' ? feat === f.id : feat.id === f.id)));
   const metaCost = selectedMeta.reduce((acc, featId) => {
     const feat = learnedFeats.find(f => f.id === featId);
     return acc + (feat ? feat.cost : 0);
@@ -119,7 +120,7 @@ export const PrepareSpellDialog: React.FC<PrepareSpellDialogProps> = ({
     const isSpec = hasSpecSlot && specChecked;
 
     const performPrep = () => {
-      CombatState.updatePCBatch((freshPc: any) => {
+      CombatState.updatePCBatch((freshPc: Combatant) => {
         if (!Array.isArray(freshPc.preparedSpells)) {
           freshPc.preparedSpells = [];
         }
@@ -206,7 +207,7 @@ export const PrepareSpellDialog: React.FC<PrepareSpellDialogProps> = ({
                 cursor: 'pointer'
               }}
             >
-              {availableSpells.map((s: any) => {
+              {availableSpells.map((s) => {
                 const sLvl = SpellSlotCalculator.getAdjustedSpellLevel(s, [], pc);
                 return (
                   <option key={s.id || s.spellKey} value={s.id || s.spellKey}>

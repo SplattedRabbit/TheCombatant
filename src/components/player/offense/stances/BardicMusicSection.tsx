@@ -6,9 +6,10 @@
 
 import React from 'react';
 import { CombatState } from '@core/state.js';
+import type { Combatant } from '../../../../types/combat';
 
 interface BardicMusicSectionProps {
-  pc: any;
+  pc: Combatant;
   bardLvl: number;
 }
 

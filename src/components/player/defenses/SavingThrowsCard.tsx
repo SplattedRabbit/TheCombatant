@@ -6,9 +6,14 @@
 import React from 'react';
 import { showRollBreakdown } from '@core/ui/components/dialogs.js';
 import { formatMod, extractStatValue } from '../attributeHelper';
+import type { Combatant, Feat, StatModifier } from '../../../types/combat';
+
+type SavingThrowsPC = Combatant & {
+  hasFeat?: (id: string) => boolean;
+};
 
 interface SavingThrowsCardProps {
-  pc: any;
+  pc: SavingThrowsPC;
   conMod: number;
   dexMod: number;
   wisMod: number;
@@ -37,7 +42,7 @@ export const SavingThrowsCard: React.FC<SavingThrowsCardProps> = ({
   const baseWilVal = extractStatValue(pc.baseWil, 0);
   const hasClasses = Array.isArray(pc.classes) && pc.classes.length > 0;
 
-  const hasFeat = (id: string) => (typeof pc.hasFeat === 'function' ? pc.hasFeat(id) : (Array.isArray(pc.feats) && pc.feats.some((f: any) => (typeof f === 'string' ? f === id : f?.id === id))));
+  const hasFeat = (id: string) => (typeof pc.hasFeat === 'function' ? pc.hasFeat(id) : (Array.isArray(pc.feats) && pc.feats.some((f: string | Feat) => (typeof f === 'string' ? f === id : f?.id === id))));
   const hasInsightfulReflexes = hasFeat('insightful_reflexes');
   const hasForceOfPersonality = hasFeat('force_of_personality');
   const hasSteadfastDetermination = hasFeat('steadfast_determination');
@@ -50,17 +55,17 @@ export const SavingThrowsCard: React.FC<SavingThrowsCardProps> = ({
     const saveStat = type === 'za' ? pc.za : type === 'ref' ? pc.ref : pc.wil;
     const miscVal = type === 'za' ? (pc.zaMisc ?? 0) : type === 'ref' ? (pc.refMisc ?? 0) : (pc.wilMisc ?? 0);
 
-    const total = saveStat?.getValue?.() ?? saveStat?.total ?? 0;
+    const total = typeof saveStat === 'object' && saveStat !== null ? (saveStat.getValue?.() ?? saveStat.total ?? 0) : (typeof saveStat === 'number' ? saveStat : 0);
     const otherMods = total - baseVal - attrMod;
 
     const miscName = 'Other (Equipment/Special)';
 
-    const modifiers = Array.isArray(saveStat?.modifiers) ? saveStat.modifiers : [];
-    const extras = modifiers.filter((m: any) => !m.source?.toLowerCase().includes('modifikator') && !m.source?.toLowerCase().includes('modifier') && m.source !== miscName && m.value !== 0);
+    const modifiers: StatModifier[] = typeof saveStat === 'object' && saveStat !== null && Array.isArray(saveStat.modifiers) ? saveStat.modifiers : [];
+    const extras = modifiers.filter((m: StatModifier) => !m.source?.toLowerCase().includes('modifikator') && !m.source?.toLowerCase().includes('modifier') && m.source !== miscName && m.value !== 0);
 
     let tooltip = `Other modifier (Value: ${miscVal})`;
     if (extras.length > 0) {
-      tooltip += `\nActive Effects:\n` + extras.map((m: any) => `• ${m.source}: ${formatMod(m.value)}`).join('\n');
+      tooltip += `\nActive Effects:\n` + extras.map((m: StatModifier) => `• ${m.source}: ${formatMod(m.value)}`).join('\n');
     }
 
     return {
@@ -77,11 +82,11 @@ export const SavingThrowsCard: React.FC<SavingThrowsCardProps> = ({
     const baseStat = type === 'za' ? pc.baseZa : type === 'ref' ? pc.baseRef : pc.baseWil;
     const saveStat = type === 'za' ? pc.za : type === 'ref' ? pc.ref : pc.wil;
 
-    const baseVal = baseStat?.getValue?.() ?? baseStat?.base ?? 0;
+    const baseVal = typeof baseStat === 'object' && baseStat !== null ? (baseStat.getValue?.() ?? baseStat.base ?? 0) : (typeof baseStat === 'number' ? baseStat : 0);
     const items = [{ label: 'Class Base', value: baseVal }];
 
-    const modifiers = Array.isArray(saveStat?.modifiers) ? saveStat.modifiers : [];
-    modifiers.forEach((m: any) => {
+    const modifiers: StatModifier[] = typeof saveStat === 'object' && saveStat !== null && Array.isArray(saveStat.modifiers) ? saveStat.modifiers : [];
+    modifiers.forEach((m: StatModifier) => {
       items.push({ label: m.source || 'Modifier', value: m.value });
     });
 

@@ -7,10 +7,17 @@ import { PRESTIGE_CLASSES_REGISTRY } from '../../../../../js/data/prestigeClasse
 import { getSneakAttackDiceFromPrestigeClasses } from '../../../../../js/rules/prestigeClassEngine.js';
 import { RogueRules } from '../../../../../js/rules/classes/RogueRules.js';
 import type { UnifiedFeature } from './types.ts';
+import type { CharClass, Combatant } from '../../../../types/combat.ts';
 import { formatClassName } from './formatters.ts';
-import { getAblMod } from '../../attributeHelper.ts';
+import { getAblMod, extractStatValue } from '../../attributeHelper.ts';
 
-export function getCumulativeFeatures(pc: any, classMap: Map<string, number>): UnifiedFeature[] {
+interface PrestigeFeatureEntry {
+  type?: string;
+  pool?: string;
+  diceByLevel?: (level: number) => number;
+}
+
+export function getCumulativeFeatures(pc: Combatant, classMap: Map<string, number>): UnifiedFeature[] {
   const features: UnifiedFeature[] = [];
   const activeClasses = Array.isArray(pc?.classes) ? pc.classes : [];
 
@@ -27,13 +34,13 @@ export function getCumulativeFeatures(pc: any, classMap: Map<string, number>): U
   if (totalSa > 0) {
     const saSources: string[] = [];
     if (rogueSa > 0) saSources.push(`Rogue Lv.${classMap.get('rogue')} (+${rogueSa}d6)`);
-    activeClasses.forEach((c: any) => {
-      const pDef = PRESTIGE_CLASSES_REGISTRY[c.classType];
+    activeClasses.forEach((c: CharClass) => {
+      const pDef = c.classType ? PRESTIGE_CLASSES_REGISTRY[c.classType] : undefined;
       if (pDef?.features) {
-        Object.values(pDef.features).forEach((f: any) => {
+        (Object.values(pDef.features) as PrestigeFeatureEntry[]).forEach((f) => {
           if (f.type === 'diceStack' && f.pool === 'sneakAttack') {
             const dice = typeof f.diceByLevel === 'function' ? f.diceByLevel(c.level) : 0;
-            const displayName = pDef.name || formatClassName(c.classType);
+            const displayName = pDef.name || formatClassName(c.classType || '');
             if (dice > 0) saSources.push(`${displayName} Lv.${c.level} (+${dice}d6)`);
           }
         });
@@ -79,7 +86,7 @@ A character can sneak attack only living creatures with discernible anatomies—
     if (paladinSmite > 0) smiteSources.push(`Paladin Lv.${classMap.get('paladin')} (${paladinSmite}/day)`);
     if (shadowbaneSmite > 0) smiteSources.push(`Shadowbane Inquisitor Lv.${classMap.get('shadowbane_inquisitor')} (${shadowbaneSmite}/day)`);
 
-    const chaScore = typeof pc.cha?.getValue === 'function' ? pc.cha.getValue() : (pc.cha || 10);
+    const chaScore = extractStatValue(pc.cha, 10);
     const chaMod = Math.max(0, getAblMod(chaScore));
     const palLvl = classMap.get('paladin') || 0;
     const shadowbaneLvl = classMap.get('shadowbane_inquisitor') || 0;
@@ -112,7 +119,7 @@ Shadowbane Inquisitors gain Smite Corrupt, which functions against evil creature
   // ==========================================
   if (classMap.has('paladin') && classMap.get('paladin')! >= 2) {
     const pLvl = classMap.get('paladin')!;
-    const chaScore = typeof pc.cha?.getValue === 'function' ? pc.cha.getValue() : (pc.cha || 10);
+    const chaScore = extractStatValue(pc.cha, 10);
     const chaMod = getAblMod(chaScore);
     const lohMax = Math.max(0, pLvl * chaMod);
 
@@ -162,7 +169,7 @@ Alternatively, a paladin can use any or all of this healing power to deal damage
       }
     }
 
-    const chaScore = typeof pc.cha?.getValue === 'function' ? pc.cha.getValue() : (pc.cha || 10);
+    const chaScore = extractStatValue(pc.cha, 10);
     const chaMod = getAblMod(chaScore);
     const turnMax = Math.max(1, 3 + chaMod);
 

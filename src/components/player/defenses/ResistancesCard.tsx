@@ -5,9 +5,10 @@
 
 import React from 'react';
 import { CombatState } from '@core/state.js';
+import type { Combatant } from '../../../types/combat';
 
 interface ResistancesCardProps {
-  pc: any;
+  pc: Combatant;
 }
 
 export const ResistancesCard: React.FC<ResistancesCardProps> = ({ pc }) => {

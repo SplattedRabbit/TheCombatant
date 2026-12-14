@@ -19,9 +19,10 @@ import {
   getPCDomains,
 } from '@core/rules.js';
 import { SpellSlotCalculator } from '@core/rules/SpellSlotCalculator.js';
+import type { CharClass, Combatant, PreparedSpell } from '../../../types/combat';
 
 interface PCCompactGrimoireViewProps {
-  pc: any;
+  pc: Combatant;
   onOpenCompendium: () => void;
 }
 
@@ -34,13 +35,13 @@ export const PCCompactGrimoireView: React.FC<PCCompactGrimoireViewProps> = ({
   const [isTemplateMenuOpen, setIsTemplateMenuOpen] = useState(false);
 
   const hasClasses = Array.isArray(pc.classes) && pc.classes.length > 0;
-  const isWizard = hasClasses && pc.classes.some((c: any) => c.classType === 'wizard');
+  const isWizard = hasClasses && pc.classes.some((c: CharClass) => c.classType === 'wizard');
   const wizardSpecialization = pc.wizardSpecialization || 'none';
   const hasSpecSlot = isWizard && wizardSpecialization !== 'none';
 
   const activeCasters = useMemo(() => {
     if (!hasClasses) return [];
-    return pc.classes.filter((c: any) =>
+    return pc.classes.filter((c: CharClass) =>
       [
         'cleric',
         'wizard',
@@ -56,16 +57,16 @@ export const PCCompactGrimoireView: React.FC<PCCompactGrimoireViewProps> = ({
     );
   }, [pc.classes, hasClasses]);
 
-  const hasPrepared = activeCasters.some((c: any) =>
+  const hasPrepared = activeCasters.some((c: CharClass) =>
     ['wizard', 'cleric', 'druid', 'paladin', 'ranger', 'duskblade'].includes(c.classType)
   );
-  const hasSpontaneous = activeCasters.some((c: any) =>
+  const hasSpontaneous = activeCasters.some((c: CharClass) =>
     ['sorcerer', 'bard', 'beguiler'].includes(c.classType)
   );
 
   const hasCantrips =
     !hasClasses ||
-    pc.classes.some((c: any) =>
+    pc.classes.some((c: CharClass) =>
       ['cleric', 'wizard', 'sorcerer', 'bard', 'druid'].includes(c.classType)
     );
 
@@ -96,21 +97,21 @@ export const PCCompactGrimoireView: React.FC<PCCompactGrimoireViewProps> = ({
 
   // Caster Modifier for Save DC
   const casterMod = useMemo(() => {
-    const intScore = typeof pc.int?.getValue === 'function' ? pc.int.getValue() : (pc.int || 10);
-    const wisScore = typeof pc.wis?.getValue === 'function' ? pc.wis.getValue() : (pc.wis || 10);
-    const chaScore = typeof pc.cha?.getValue === 'function' ? pc.cha.getValue() : (pc.cha || 10);
+    const intScore = typeof pc.int === 'number' ? pc.int : 10;
+    const wisScore = typeof pc.wis === 'number' ? pc.wis : 10;
+    const chaScore = typeof pc.cha === 'number' ? pc.cha : 10;
 
     const intMod = getAblMod(intScore);
     const wisMod = getAblMod(wisScore);
     const chaMod = getAblMod(chaScore);
 
-    if (activeCasters.some((c: any) => ['wizard', 'duskblade', 'beguiler', 'assassin'].includes(c.classType))) {
+    if (activeCasters.some((c) => ['wizard', 'duskblade', 'beguiler', 'assassin'].includes(c.classType))) {
       return intMod;
     }
-    if (activeCasters.some((c: any) => ['cleric', 'druid', 'paladin', 'ranger'].includes(c.classType))) {
+    if (activeCasters.some((c) => ['cleric', 'druid', 'paladin', 'ranger'].includes(c.classType))) {
       return wisMod;
     }
-    if (activeCasters.some((c: any) => ['sorcerer', 'bard'].includes(c.classType))) {
+    if (activeCasters.some((c) => ['sorcerer', 'bard'].includes(c.classType))) {
       return chaMod;
     }
     return Math.max(intMod, wisMod, chaMod);
@@ -123,21 +124,21 @@ export const PCCompactGrimoireView: React.FC<PCCompactGrimoireViewProps> = ({
   }, [activeLevelFilter, allLevels]);
 
   const levelStats = useMemo(() => {
-    const isSorc = activeCasters.some((c: any) => c.classType === 'sorcerer');
-    const isBard = activeCasters.some((c: any) => c.classType === 'bard');
+    const isSorc = activeCasters.some((c: CharClass) => c.classType === 'sorcerer');
+    const isBard = activeCasters.some((c: CharClass) => c.classType === 'bard');
     const sorcCL = isSorc ? getEffectiveCasterLevel(pc, 'sorcerer') : 0;
     const bardCL = isBard ? getEffectiveCasterLevel(pc, 'bard') : 0;
     const sorcRow = isSorc ? (SORCERER_KNOWN_TABLE[Math.max(1, Math.min(20, sorcCL))] || []) : [];
     const bardRow = isBard ? (BARD_KNOWN_TABLE[Math.max(1, Math.min(20, bardCL))] || []) : [];
 
     const learnedKeysSet = new Set<string>(Array.isArray(pc.learnedSpells) ? pc.learnedSpells : []);
-    const isCleric = Array.isArray(pc.classes) && pc.classes.some((c: any) => c.classType === 'cleric');
+    const isCleric = Array.isArray(pc.classes) && pc.classes.some((c: CharClass) => c.classType === 'cleric');
     if (isCleric) {
       const domains = getPCDomains(pc);
       domains.forEach((domId: string) => {
         const domain = getDomain(domId);
         if (domain && domain.spells) {
-          Object.values(domain.spells).forEach((sKey: any) => learnedKeysSet.add(sKey as string));
+          Object.values(domain.spells).forEach((sKey) => learnedKeysSet.add(String(sKey)));
         }
       });
     }
@@ -159,7 +160,7 @@ export const PCCompactGrimoireView: React.FC<PCCompactGrimoireViewProps> = ({
         emptySlots: number;
       }
     > = {};
-    const preparedSpellsList: any[] = Array.isArray(pc.preparedSpells) ? pc.preparedSpells : [];
+    const preparedSpellsList: PreparedSpell[] = Array.isArray(pc.preparedSpells) ? pc.preparedSpells : [];
     let totalMaxSlots = 0;
     let totalRemainingSlots = 0;
 
@@ -187,19 +188,19 @@ export const PCCompactGrimoireView: React.FC<PCCompactGrimoireViewProps> = ({
       let spentPrepCount = 0;
       let emptySlots = 0;
       if (hasPrepared) {
-        const levelPreps = preparedSpellsList.filter((p: any) => {
+        const levelPreps = preparedSpellsList.filter((p: PreparedSpell) => {
           if (p.preparedLevel !== undefined) return p.preparedLevel === lvl;
           const sp = findSpell(pc, p.spellKey || p.id);
           if (!sp) return false;
-          return SpellSlotCalculator.getAdjustedSpellLevel(sp, p.metamagic, pc) === lvl;
+          return SpellSlotCalculator.getAdjustedSpellLevel(sp, p.metamagic || [], pc) === lvl;
         });
-        const activePreps = levelPreps.filter((p: any) => !p.isUsed);
-        const spentPreps = levelPreps.filter((p: any) => p.isUsed);
+        const activePreps = levelPreps.filter((p: PreparedSpell) => !p.isUsed);
+        const spentPreps = levelPreps.filter((p: PreparedSpell) => p.isUsed);
         activePrepCount = activePreps.length;
         spentPrepCount = spentPreps.length;
-        const spentRegularCount = spentPreps.filter((p: any) => !p.isDomain).length;
+        const spentRegularCount = spentPreps.filter((p: PreparedSpell) => !p.isDomain).length;
         const regularPreparedCount =
-          activePreps.filter((p: any) => !p.isDomain).length + spentRegularCount;
+          activePreps.filter((p: PreparedSpell) => !p.isDomain).length + spentRegularCount;
         emptySlots = Math.max(0, maxSlots - regularPreparedCount);
         if (!hasSpontaneous) {
           usedSlots = spentRegularCount;

@@ -14,9 +14,15 @@ import { ACBreakdownCard } from './ACBreakdownCard.tsx';
 import { InitiativeWidget } from './InitiativeWidget.tsx';
 import { SavingThrowsCard } from './SavingThrowsCard.tsx';
 import { ResistancesCard } from './ResistancesCard.tsx';
+import type { ActiveBuff, Combatant, Feat } from '../../../types/combat';
+
+type DefensesPC = Combatant & {
+  hasFeat?: (id: string) => boolean;
+  iniMisc?: number | string;
+};
 
 interface PCDefensesTabProps {
-  pc: any;
+  pc: DefensesPC;
 }
 
 export const PCDefensesTab: React.FC<PCDefensesTabProps> = ({ pc }) => {
@@ -28,23 +34,23 @@ export const PCDefensesTab: React.FC<PCDefensesTabProps> = ({ pc }) => {
   const intMod = getStatMod(pc.int);
   const chaMod = getStatMod(pc.cha);
 
-  const hasFeat = (id: string) => (typeof pc.hasFeat === 'function' ? pc.hasFeat(id) : (Array.isArray(pc.feats) && pc.feats.some((f: any) => (typeof f === 'string' ? f === id : f?.id === id))));
+  const hasFeat = (id: string) => (typeof pc.hasFeat === 'function' ? pc.hasFeat(id) : (Array.isArray(pc.feats) && pc.feats.some((f: string | Feat) => (typeof f === 'string' ? f === id : f?.id === id))));
   const effRefMod = hasFeat('insightful_reflexes') ? intMod : dexMod;
   const effWilMod = hasFeat('force_of_personality') ? chaMod : (hasFeat('steadfast_determination') ? conMod : wisMod);
 
-  const hasImprovedInit = Array.isArray(pc.feats) && pc.feats.some((f: any) => f.id === 'improved_initiative');
+  const hasImprovedInit = Array.isArray(pc.feats) && pc.feats.some((f: string | Feat) => (typeof f === 'string' ? f === 'improved_initiative' : f.id === 'improved_initiative'));
   let buffInitBonus = 0;
   if (Array.isArray(pc.activeBuffs)) {
-    pc.activeBuffs.forEach((b: any) => {
+    pc.activeBuffs.forEach((b: ActiveBuff) => {
       const effects = Array.isArray(b.effects) ? b.effects : [];
-      effects.forEach((eff: any) => {
+      effects.forEach((eff) => {
         if (eff.target === 'init') {
-          buffInitBonus += parseInt(eff.value) || 0;
+          buffInitBonus += parseInt(String(eff.value), 10) || 0;
         }
       });
     });
   }
-  const totIni = dexMod + (parseInt(pc.iniMisc) || 0) + (hasImprovedInit ? 4 : 0) + buffInitBonus;
+  const totIni = dexMod + (parseInt(String(pc.iniMisc ?? 0), 10) || 0) + (hasImprovedInit ? 4 : 0) + buffInitBonus;
 
   const baseZaVal = extractStatValue(pc.baseZa, 0);
   const baseRefVal = extractStatValue(pc.baseRef, 0);
@@ -93,7 +99,7 @@ export const PCDefensesTab: React.FC<PCDefensesTabProps> = ({ pc }) => {
     const saveStat = type === 'za' ? pc.za : type === 'ref' ? pc.ref : pc.wil;
     const miscVal = type === 'za' ? (pc.zaMisc ?? 0) : type === 'ref' ? (pc.refMisc ?? 0) : (pc.wilMisc ?? 0);
 
-    const total = saveStat?.getValue?.() ?? saveStat?.total ?? 0;
+    const total = typeof saveStat === 'object' && saveStat !== null ? (saveStat.getValue?.() ?? saveStat.total ?? 0) : (saveStat ?? 0);
     const otherMods = total - baseVal - attrMod;
     const extraMods = otherMods - miscVal;
 

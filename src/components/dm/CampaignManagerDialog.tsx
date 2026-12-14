@@ -8,6 +8,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import type { CampaignSummary } from '../../types/campaign.ts';
 import { campaignService, generateInviteCode } from '../../services/campaign/CampaignService.ts';
+import { getErrorMessage } from '../../utils/errorUtils.ts';
 import { showCustomAlert, showCustomConfirm } from '@core/ui/components/dialogs.js';
 import { CampaignCard } from './campaign/CampaignCard.tsx';
 import { CreateCampaignModal } from './campaign/CreateCampaignModal.tsx';
@@ -84,8 +85,8 @@ export const CampaignManagerDialog: React.FC<CampaignManagerDialogProps> = ({
       setIsActionInProgress(true);
       await campaignService.duplicateCampaign(campId);
       await loadCampaigns();
-    } catch (err: any) {
-      showCustomAlert("Duplicate Campaign", `Error duplicating campaign:<br/>${err?.message || err}`, "OK", "⚠️");
+    } catch (err: unknown) {
+      showCustomAlert("Duplicate Campaign", `Error duplicating campaign:<br/>${getErrorMessage(err)}`, "OK", "⚠️");
     } finally {
       setIsActionInProgress(false);
     }
@@ -100,8 +101,8 @@ export const CampaignManagerDialog: React.FC<CampaignManagerDialogProps> = ({
           setIsActionInProgress(true);
           await campaignService.deleteCampaign(campId);
           await loadCampaigns();
-        } catch (err: any) {
-          showCustomAlert("Delete Campaign", `Error deleting campaign:<br/>${err?.message || err}`, "OK", "⚠️");
+        } catch (err: unknown) {
+          showCustomAlert("Delete Campaign", `Error deleting campaign:<br/>${getErrorMessage(err)}`, "OK", "⚠️");
         } finally {
           setIsActionInProgress(false);
         }
@@ -123,8 +124,8 @@ export const CampaignManagerDialog: React.FC<CampaignManagerDialogProps> = ({
         connectRealtime: true,
       });
       onClose();
-    } catch (err: any) {
-      const msg = err?.message || err?.error_description || (typeof err === 'object' ? JSON.stringify(err) : String(err));
+    } catch (err: unknown) {
+      const msg = getErrorMessage(err);
       console.error('[CampaignManagerDialog] Error creating campaign:', err);
       showCustomAlert(
         "Create Campaign",

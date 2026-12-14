@@ -8,15 +8,22 @@ import { ITEM_SLOTS } from '@core/data/magicItems-data.js';
 import { BaseCard } from '../../shared/BaseCard';
 import { BodySlotCard } from './BodySlotCard';
 import { EmptySlotCard } from './EmptySlotCard';
-import { BODY_SLOTS_ORDER } from './armoryHelpers';
+import {
+  BODY_SLOTS_ORDER,
+  type ActiveItemSetInfo,
+  type ArmoryEditData,
+  type ArmoryEquippedEntry,
+  type StackingBreakdownItem,
+} from './armoryHelpers';
+import type { Item } from '../../../types/combat';
 
 interface PaperdollPanelProps {
-  equippedMap: Record<string, { item: any; idx: number; isArmor?: boolean; armorIdx?: number }>;
-  slotlessEquipped: Array<{ item: any; idx: number }>;
-  setBonusData: { activeSets: Array<any>; setEffects: Array<any> };
-  stackingBreakdown: any;
-  onUnequipSlot: (entryOrIdx: any) => void;
-  onEditItem: (data: { item: any; itemIdx?: number; isArmor?: boolean; armorIdx?: number }) => void;
+  equippedMap: Record<string, ArmoryEquippedEntry>;
+  slotlessEquipped: Array<{ item: Partial<Item>; idx: number }>;
+  setBonusData: { activeSets: ActiveItemSetInfo[]; setEffects: Array<Record<string, unknown>> };
+  stackingBreakdown: StackingBreakdownItem[];
+  onUnequipSlot: (entryOrIdx: ArmoryEquippedEntry | number) => void;
+  onEditItem: (data: ArmoryEditData) => void;
   onEmptySlotClick: (slotKey: string) => void;
   onUseItem: (idx: number) => void;
 }
@@ -40,7 +47,8 @@ export const PaperdollPanel: React.FC<PaperdollPanelProps> = ({
         {/* 3-Column Compact Grid */}
         <div className="paperdoll-grid">
           {BODY_SLOTS_ORDER.map(slotKey => {
-            const slotDef = (ITEM_SLOTS as any)[slotKey] || { name: slotKey, icon: '🎒' };
+            const rawSlot = ITEM_SLOTS[slotKey];
+            const slotDef = { name: rawSlot?.name || rawSlot?.label || slotKey, icon: rawSlot?.icon || '🎒' };
             const equippedEntry = equippedMap[slotKey];
 
             if (equippedEntry) {
@@ -76,9 +84,9 @@ export const PaperdollPanel: React.FC<PaperdollPanelProps> = ({
               ✨ Active Item Sets ({setBonusData.activeSets.length})
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-              {setBonusData.activeSets.map((activeSet: any) => (
+              {setBonusData.activeSets.map((activeSet) => (
                 <div
-                  key={activeSet.set.id}
+                  key={activeSet.set?.id || activeSet.setId}
                   style={{
                     background: 'rgba(21, 128, 61, 0.08)',
                     border: '1px solid rgba(21, 128, 61, 0.3)',
@@ -92,7 +100,7 @@ export const PaperdollPanel: React.FC<PaperdollPanelProps> = ({
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <span style={{ fontFamily: 'var(--font-title)', fontSize: '11px', fontWeight: 'bold', color: '#15803d' }}>
-                      {activeSet.set.name}
+                      {activeSet.set?.name || activeSet.setName}
                     </span>
                     <span style={{ fontSize: '8px', background: 'rgba(21, 128, 61, 0.15)', color: '#15803d', padding: '0 4px', borderRadius: '2px', fontWeight: 'bold' }}>
                       {activeSet.equippedCount} / {activeSet.totalPieces} Pieces
@@ -100,9 +108,9 @@ export const PaperdollPanel: React.FC<PaperdollPanelProps> = ({
                   </div>
                   {activeSet.activeBonuses.length > 0 ? (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '1px' }}>
-                      {activeSet.activeBonuses.map((b: any, bIdx: number) => (
+                      {activeSet.activeBonuses.map((b, bIdx: number) => (
                         <div key={bIdx} style={{ fontSize: '8.5px', color: 'var(--ink)', fontFamily: 'var(--font-body)', fontWeight: 600 }}>
-                          • {b.requiredPieces} Pieces: {b.description}
+                          • {(b as { requiredPieces?: number }).requiredPieces ?? b.requiredCount} Pieces: {b.description}
                         </div>
                       ))}
                     </div>

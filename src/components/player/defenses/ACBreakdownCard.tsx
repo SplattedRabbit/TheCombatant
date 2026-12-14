@@ -7,9 +7,10 @@ import React from 'react';
 import { CombatState } from '@core/state.js';
 import { showRollBreakdown } from '@core/ui/components/dialogs.js';
 import { formatMod, extractStatValue } from '../attributeHelper';
+import type { Armor, Combatant, StatModifier, StatValue } from '../../../types/combat';
 
 interface ACBreakdownCardProps {
-  pc: any;
+  pc: Combatant;
   localValues: Record<string, string>;
   onInputChange: (key: string, val: string) => void;
   onCommitNumber: (key: string, val: string, fallback?: number) => void;
@@ -25,10 +26,10 @@ export const ACBreakdownCard: React.FC<ACBreakdownCardProps> = ({
   const acTouchVal = extractStatValue(pc.acTouch, 10);
   const acFlatVal = extractStatValue(pc.acFlat, 10);
 
-  const getAcTooltip = (stat: any, name: string) => {
+  const getAcTooltip = (stat: StatValue | undefined, name: string) => {
     const items = ['Base value: 10'];
-    const modifiers = Array.isArray(stat?.modifiers) ? stat.modifiers : [];
-    modifiers.forEach((m: any) => {
+    const modifiers: StatModifier[] = typeof stat === 'object' && stat !== null && Array.isArray(stat.modifiers) ? stat.modifiers : [];
+    modifiers.forEach((m: StatModifier) => {
       if (m.value !== 0) items.push(`• ${m.source || 'Modifier'}: ${formatMod(m.value)}`);
     });
     return `${name} Breakdown:\n` + items.join('\n');
@@ -46,8 +47,8 @@ export const ACBreakdownCard: React.FC<ACBreakdownCardProps> = ({
     if (!pc.autoAC) return;
     const stat = pc[type];
     const items = [{ label: 'Base value', value: 10 }];
-    const modifiers = Array.isArray(stat?.modifiers) ? stat.modifiers : [];
-    modifiers.forEach((m: any) => {
+    const modifiers: StatModifier[] = typeof stat === 'object' && stat !== null && Array.isArray(stat.modifiers) ? stat.modifiers : [];
+    modifiers.forEach((m: StatModifier) => {
       if (m.value !== 0) items.push({ label: m.source || 'Modifier', value: m.value });
     });
     showRollBreakdown(`${name} - Breakdown`, 'Base 10', items, e.nativeEvent);
@@ -55,7 +56,7 @@ export const ACBreakdownCard: React.FC<ACBreakdownCardProps> = ({
 
   const getEquippedArmor = () => {
     if (Array.isArray(pc.armors)) {
-      return pc.armors.find((a: any) => a.isEquipped);
+      return pc.armors.find((a: Armor) => a.isEquipped);
     }
     return null;
   };
@@ -128,7 +129,7 @@ export const ACBreakdownCard: React.FC<ACBreakdownCardProps> = ({
           <label style={{ fontSize: '8px', fontWeight: 600, color: 'var(--inkl)' }} title="Natural armor bonus (e.g. Amulet)">Natural Armor</label>
           <input
             type="number"
-            value={localValues['acNatural'] !== undefined ? localValues['acNatural'] : (pc.acNatural ?? 0)}
+            value={localValues['acNatural'] !== undefined ? localValues['acNatural'] : extractStatValue(pc.acNatural, 0)}
             onChange={(e) => onInputChange('acNatural', e.target.value)}
             onBlur={(e) => onCommitNumber('acNatural', e.target.value, 0)}
             onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }}
@@ -140,7 +141,7 @@ export const ACBreakdownCard: React.FC<ACBreakdownCardProps> = ({
           <label style={{ fontSize: '8px', fontWeight: 600, color: 'var(--inkl)' }} title="Deflection bonus to AC (e.g. Ring of Protection)">Deflection</label>
           <input
             type="number"
-            value={localValues['acDeflection'] !== undefined ? localValues['acDeflection'] : (pc.acDeflection ?? 0)}
+            value={localValues['acDeflection'] !== undefined ? localValues['acDeflection'] : extractStatValue(pc.acDeflection, 0)}
             onChange={(e) => onInputChange('acDeflection', e.target.value)}
             onBlur={(e) => onCommitNumber('acDeflection', e.target.value, 0)}
             onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }}
@@ -167,7 +168,7 @@ export const ACBreakdownCard: React.FC<ACBreakdownCardProps> = ({
           <label style={{ fontSize: '9px', fontWeight: 600, color: 'var(--inkl)' }}>Spell Resistance (SR)</label>
           <input
             type="number"
-            value={localValues['sr'] !== undefined ? localValues['sr'] : (pc.sr ?? 0)}
+            value={localValues['sr'] !== undefined ? localValues['sr'] : extractStatValue(pc.sr, 0)}
             onChange={(e) => onInputChange('sr', e.target.value)}
             onBlur={(e) => onCommitNumber('sr', e.target.value, 0)}
             onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }}

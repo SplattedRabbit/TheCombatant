@@ -19,17 +19,18 @@ import {
 } from '@core/ui/components/dialogs.js';
 import { WizardSpecializationDialog } from '../../dialogs/BaseDialogs';
 import { getDomain, getMaxSpellLevel, getEffectiveCasterLevel, getPCDomains } from '@core/rules.js';
+import type { Armor, CharClass, Combatant, PreparedSpell, SpellDefinition } from '../../../types/combat';
 
 interface PCSpellbookTabProps {
-  pc: any;
+  pc: Combatant;
 }
 
-export const findSpell = (pc: any, key: string) => {
+export const findSpell = (pc: Partial<Combatant> | undefined, key: string): SpellDefinition | null => {
   if (CombatSpells.REGISTRY?.[key]) {
     return CombatSpells.REGISTRY[key];
   }
-  if (Array.isArray(pc.customSpells)) {
-    const found = pc.customSpells.find((s: any) => s.id === key || s.name === key || s.name === key);
+  if (pc && Array.isArray(pc.customSpells)) {
+    const found = pc.customSpells.find((s: SpellDefinition) => s.id === key || s.name === key);
     if (found) return found;
   }
   return null;
@@ -37,14 +38,14 @@ export const findSpell = (pc: any, key: string) => {
 
 export const PCSpellbookTab: React.FC<PCSpellbookTabProps> = ({ pc }) => {
   const hasClasses = Array.isArray(pc.classes) && pc.classes.length > 0;
-  const activeCasters = hasClasses ? pc.classes.filter((c: any) => [
+  const activeCasters = hasClasses ? pc.classes.filter((c: CharClass) => [
     'cleric', 'wizard', 'sorcerer', 'bard', 'druid', 'paladin', 'ranger',
     'duskblade', 'beguiler'
   ].includes(c.classType)) : [];
   
-  const hasPrepared = activeCasters.some((c: any) => ['wizard', 'cleric', 'druid', 'paladin', 'ranger', 'duskblade'].includes(c.classType));
-  const hasSpontaneous = activeCasters.some((c: any) => ['sorcerer', 'bard', 'beguiler'].includes(c.classType));
-  const hasCantrips = !hasClasses || pc.classes.some((c: any) => ['cleric', 'wizard', 'sorcerer', 'bard', 'druid'].includes(c.classType));
+  const hasPrepared = activeCasters.some((c: CharClass) => ['wizard', 'cleric', 'druid', 'paladin', 'ranger', 'duskblade'].includes(c.classType));
+  const hasSpontaneous = activeCasters.some((c: CharClass) => ['sorcerer', 'bard', 'beguiler'].includes(c.classType));
+  const hasCantrips = !hasClasses || pc.classes.some((c: CharClass) => ['cleric', 'wizard', 'sorcerer', 'bard', 'druid'].includes(c.classType));
 
   const minLvl = hasCantrips ? 0 : 1;
   let maxLvl = 9;
@@ -63,26 +64,22 @@ export const PCSpellbookTab: React.FC<PCSpellbookTabProps> = ({ pc }) => {
 
   // Calculate Arcane Spell Failure (ASF)
   let totalASF = 0;
-  const isWizardOrSorcerer = hasClasses && pc.classes.some((c: any) => c.classType === 'wizard' || c.classType === 'sorcerer');
-  const isBard = hasClasses && pc.classes.some((c: any) => c.classType === 'bard');
+  const isWizardOrSorcerer = hasClasses && pc.classes.some((c: CharClass) => c.classType === 'wizard' || c.classType === 'sorcerer');
+  const isBard = hasClasses && pc.classes.some((c: CharClass) => c.classType === 'bard');
 
   if (isWizardOrSorcerer || isBard) {
-    const equippedArmor = typeof pc.getEquippedArmor === 'function' 
-      ? pc.getEquippedArmor() 
-      : (Array.isArray(pc.armors) ? pc.armors.find((a: any) => a.isEquipped && !a.isShield) : null);
-    const equippedShield = typeof pc.getEquippedShield === 'function' 
-      ? pc.getEquippedShield() 
-      : (Array.isArray(pc.armors) ? pc.armors.find((a: any) => a.isEquipped && a.isShield) : null);
+    const equippedArmor = Array.isArray(pc.armors) ? pc.armors.find((a: Armor) => a.isEquipped && !a.isShield) : null;
+    const equippedShield = Array.isArray(pc.armors) ? pc.armors.find((a: Armor) => a.isEquipped && a.isShield) : null;
 
     if (isWizardOrSorcerer) {
-      if (equippedArmor) totalASF += equippedArmor.spellFailure ?? 0;
-      if (equippedShield) totalASF += equippedShield.spellFailure ?? 0;
+      if (equippedArmor) totalASF += Number(equippedArmor.spellFailure ?? 0);
+      if (equippedShield) totalASF += Number(equippedShield.spellFailure ?? 0);
     } else if (isBard) {
       if (equippedArmor && (equippedArmor.speedCategory === 'medium' || equippedArmor.speedCategory === 'heavy')) {
-        totalASF += equippedArmor.spellFailure ?? 0;
+        totalASF += Number(equippedArmor.spellFailure ?? 0);
       }
       if (equippedShield) {
-        totalASF += equippedShield.spellFailure ?? 0;
+        totalASF += Number(equippedShield.spellFailure ?? 0);
       }
     }
   }
@@ -94,7 +91,7 @@ export const PCSpellbookTab: React.FC<PCSpellbookTabProps> = ({ pc }) => {
   };
 
   const handleRemoveSpell = (key: string) => {
-    CombatState.updatePCBatch((freshPc: any) => {
+    CombatState.updatePCBatch((freshPc: Combatant) => {
       if (Array.isArray(freshPc.learnedSpells)) {
         freshPc.learnedSpells = freshPc.learnedSpells.filter((k: string) => k !== key);
       }
@@ -109,13 +106,13 @@ export const PCSpellbookTab: React.FC<PCSpellbookTabProps> = ({ pc }) => {
     showCastSpontaneousSpellDialog(pc, key, () => {});
   };
 
-  const handleSpellDetails = (spell: any, key: string) => {
+  const handleSpellDetails = (spell: SpellDefinition, key: string) => {
     showSpellDetailsDialog(spell, key, pc);
   };
 
   const handleNewDayReset = () => {
     const performNewDayReset = (templateChoice = 'keep') => {
-      CombatState.updatePCBatch((freshPc: any) => {
+      CombatState.updatePCBatch((freshPc: Combatant) => {
         if (templateChoice === 'empty') {
           freshPc.preparedSpells = [];
         } else if (templateChoice !== 'keep') {
@@ -131,7 +128,7 @@ export const PCSpellbookTab: React.FC<PCSpellbookTabProps> = ({ pc }) => {
         } else {
           // Keep spells, but clear used status
           if (Array.isArray(freshPc.preparedSpells)) {
-            freshPc.preparedSpells.forEach((p: any) => {
+            freshPc.preparedSpells.forEach((p: PreparedSpell) => {
               p.isUsed = false;
             });
           }
@@ -146,12 +143,12 @@ export const PCSpellbookTab: React.FC<PCSpellbookTabProps> = ({ pc }) => {
 
         // Re-inject Domain spells
         if (Array.isArray(freshPc.preparedSpells)) {
-          freshPc.preparedSpells = freshPc.preparedSpells.filter((p: any) => !p.isDomain);
+          freshPc.preparedSpells = freshPc.preparedSpells.filter((p: PreparedSpell) => !p.isDomain);
         } else {
           freshPc.preparedSpells = [];
         }
 
-        const isCleric = Array.isArray(freshPc.classes) && freshPc.classes.some((c: any) => c.classType === 'cleric');
+        const isCleric = Array.isArray(freshPc.classes) && freshPc.classes.some((c: CharClass) => c.classType === 'cleric');
         if (isCleric) {
           const domains = getPCDomains(freshPc);
           domains.forEach((domId: string) => {
@@ -161,6 +158,7 @@ export const PCSpellbookTab: React.FC<PCSpellbookTabProps> = ({ pc }) => {
               for (const [lvlStr, spellKey] of Object.entries(dom.spells)) {
                 const spLvl = Number(lvlStr);
                 if (spLvl <= clericMaxLvl) {
+                  freshPc.preparedSpells = freshPc.preparedSpells || [];
                   freshPc.preparedSpells.push({
                     id: `prep_dom_${domId}_${spLvl}_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`,
                     spellKey,
@@ -193,8 +191,8 @@ export const PCSpellbookTab: React.FC<PCSpellbookTabProps> = ({ pc }) => {
     }
   };
 
-  const isWizard = hasClasses && pc.classes.some((c: any) => c.classType === 'wizard');
-  const isCleric = hasClasses && pc.classes.some((c: any) => c.classType === 'cleric');
+  const isWizard = hasClasses && pc.classes.some((c: CharClass) => c.classType === 'wizard');
+  const isCleric = hasClasses && pc.classes.some((c: CharClass) => c.classType === 'cleric');
 
   const learnedSpellsSet = new Set<string>(Array.isArray(pc.learnedSpells) ? pc.learnedSpells : []);
   
@@ -203,27 +201,30 @@ export const PCSpellbookTab: React.FC<PCSpellbookTabProps> = ({ pc }) => {
     domains.forEach((dKey: string) => {
       const domain = getDomain(dKey);
       if (domain) {
-        Object.values(domain.spells).forEach((sKey: any) => learnedSpellsSet.add(sKey as string));
+        Object.values(domain.spells).forEach((sKey) => learnedSpellsSet.add(String(sKey)));
       }
     });
   }
 
-  const sortedSpells = Array.from(learnedSpellsSet).map((key: string) => {
-    const spell = findSpell(pc, key);
-    return spell ? { ...spell, id: key } : null;
-  }).filter(Boolean) as any[];
+  const sortedSpells = Array.from(learnedSpellsSet)
+    .map((key: string) => {
+      const spell = findSpell(pc, key);
+      return spell ? { ...spell, id: key } : null;
+    })
+    .filter((s): s is SpellDefinition & { id: string } => s !== null);
 
   sortedSpells.sort((a, b) => {
-    if (a.level !== b.level) return a.level - b.level;
+    if ((a.level ?? 0) !== (b.level ?? 0)) return (a.level ?? 0) - (b.level ?? 0);
     const nameA = a.name || '';
     const nameB = b.name || '';
     return nameA.localeCompare(nameB);
   });
 
-  const groupedSpells: Record<number, any[]> = {};
+  const groupedSpells: Record<number, (SpellDefinition & { id: string })[]> = {};
   sortedSpells.forEach(s => {
-    if (!groupedSpells[s.level]) groupedSpells[s.level] = [];
-    groupedSpells[s.level].push(s);
+    const lvl = s.level ?? 0;
+    if (!groupedSpells[lvl]) groupedSpells[lvl] = [];
+    groupedSpells[lvl].push(s);
   });
 
   const [isSpecDialogOpen, setIsSpecDialogOpen] = useState(false);
@@ -263,7 +264,7 @@ export const PCSpellbookTab: React.FC<PCSpellbookTabProps> = ({ pc }) => {
                     <span style={{ color: '#2e7d32', fontWeight: 600 }}>+1 Specialty Slot / Level</span>
                     {[pc.wizardProhibited1, pc.wizardProhibited2].filter(Boolean).length > 0 && (
                       <span style={{ marginLeft: '6px', color: 'var(--red)' }}>
-                        • Banned: {[pc.wizardProhibited1, pc.wizardProhibited2].filter(Boolean).map(getSchoolLabel).join(', ')}
+                        • Banned: {[pc.wizardProhibited1, pc.wizardProhibited2].filter((code): code is string => Boolean(code)).map(getSchoolLabel).join(', ')}
                       </span>
                     )}
                   </>
@@ -332,7 +333,7 @@ export const PCSpellbookTab: React.FC<PCSpellbookTabProps> = ({ pc }) => {
               );
             }
 
-            const isCleric = hasClasses && pc.classes.some((c: any) => c.classType === 'cleric');
+            const isCleric = hasClasses && pc.classes.some((c: CharClass) => c.classType === 'cleric');
             const hasDomainSlot = isCleric && spellLvl >= 1;
 
             return (

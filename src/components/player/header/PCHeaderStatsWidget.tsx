@@ -4,7 +4,7 @@
  */
 
 import React, { useState } from 'react';
-import type { Combatant } from '../../../types/combat';
+import type { Combatant, CombatantCondition } from '../../../types/combat';
 import { CombatState } from '@core/state.js';
 import { useAnchoredPopover } from '../../../hooks/useAnchoredPopover.ts';
 
@@ -23,8 +23,8 @@ export const PCHeaderStatsWidget: React.FC<PCHeaderStatsWidgetProps> = ({ pc, fi
   const { containerRef, align } = useAnchoredPopover(POPOVER_WIDTH, isOpen, () => setIsOpen(false));
 
   // Temp HP
-  const tempHPObj = pc.conditions.find((c: any) => c === 'Temp-HP' || (c && c.n === 'Temp-HP'));
-  const tempHP = tempHPObj ? (parseInt((tempHPObj as any).tmpVal) || 0) : 0;
+  const tempHPObj = pc.conditions.find((c: string | CombatantCondition) => c === 'Temp-HP' || (typeof c === 'object' && c !== null && c.n === 'Temp-HP'));
+  const tempHP = typeof tempHPObj === 'object' && tempHPObj !== null ? (parseInt(String(tempHPObj.tmpVal ?? 0), 10) || 0) : 0;
 
   const baseMaxHP = Math.max(1, pc.maxHP || 1);
   const baseHP = Math.max(0, pc.hp || 0);

@@ -7,13 +7,15 @@ import React, { useMemo } from 'react';
 import { resolveSpellLevelInfo } from './spellSelectionRules';
 import { PCSpellCompendium } from '../../spells/PCSpellCompendium';
 import { findSpell } from '../../spells/PCSpellbookTab';
+import type { LevelConfigDraft } from '../../../../services/levelup/levelUpAdapter';
+import type { DraftPCState } from '../helpers';
 
 export interface Step3SpellSelectionViewProps {
-  currentConfig: any;
+  currentConfig: LevelConfigDraft;
   currentLevelIndex: number;
-  currentDraft: any;
-  updateLevelConfig: (idx: number, key: string, val: any) => void;
-  allLevelConfigs: any[];
+  currentDraft: DraftPCState | null;
+  updateLevelConfig: <K extends keyof LevelConfigDraft>(idx: number, key: K, val: LevelConfigDraft[K]) => void;
+  allLevelConfigs: LevelConfigDraft[];
 }
 
 export const Step3SpellSelectionView: React.FC<Step3SpellSelectionViewProps> = ({
@@ -290,7 +292,7 @@ export const Step3SpellSelectionView: React.FC<Step3SpellSelectionViewProps> = (
           }}
         >
           <PCSpellCompendium
-            pc={currentDraft?.draftPC}
+            pc={currentDraft?.draftPC || {}}
             customLearnedSpells={allSelectedSpells}
             onLearnSpell={handleLearnSpell}
           />

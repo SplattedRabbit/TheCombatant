@@ -5,10 +5,12 @@
 
 import React from 'react';
 import { CombatFeats } from '@core/data/feats-data.js';
+import type { LevelConfigDraft } from '../../../../services/levelup/levelUpAdapter';
+import type { FeatSlotDefinition } from '../helpers.feats';
 
 export interface FeatSlotsSidebarProps {
-  currentFeatSlots: any[];
-  currentConfig: any;
+  currentFeatSlots: FeatSlotDefinition[];
+  currentConfig: LevelConfigDraft;
   featSelectSlotIndex: number | null;
   setFeatSelectSlotIndex: (idx: number | null) => void;
 }
@@ -29,7 +31,7 @@ export const FeatSlotsSidebar: React.FC<FeatSlotsSidebarProps> = ({
           const featVal = currentConfig.feats?.[slotIdx] || slot.defaultFeat;
           const selectedFeatId = typeof featVal === 'object' ? featVal?.id : featVal;
           const selectedOption = typeof featVal === 'object' ? featVal?.option : currentConfig.featOptions?.[slotIdx];
-          const selectedFeat = CombatFeats.REGISTRY[selectedFeatId];
+          const selectedFeat = selectedFeatId ? CombatFeats.REGISTRY[selectedFeatId] : undefined;
           const hasOption = !!(slot.hasOption || selectedFeat?.hasOption);
           const isChoice = (Array.isArray(slot.allowedFeats) && slot.allowedFeats.length > 1) || hasOption;
           const isPreFilled = !!slot.defaultFeat && !isChoice && !hasOption;

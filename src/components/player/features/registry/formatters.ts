@@ -11,7 +11,7 @@ import { PRESTIGE_CLASSES_REGISTRY } from '../../../../../js/data/prestigeClasse
  */
 export function formatClassName(key: string): string {
   if (!key) return '';
-  const cls = CLASSES.find((c: any) => c.key === key);
+  const cls = CLASSES.find((c: { key?: string; name?: string }) => c.key === key);
   if (cls) return cls.name || key;
   const prc = PRESTIGE_CLASSES_REGISTRY[key];
   if (prc?.name) return prc.name;

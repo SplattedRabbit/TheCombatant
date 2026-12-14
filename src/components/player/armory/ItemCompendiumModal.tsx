@@ -4,6 +4,8 @@ import { CombatState } from '@core/state.js';
 import { ITEM_SLOTS, MAGIC_ITEMS_REGISTRY, CONSOLIDATED_COMPENDIUM } from '@core/data/magicItems-data.js';
 import { formatEffectDisplay } from './BodySlotCard';
 import { isConsumableItem, getItemTypeIcon } from './ArmoryTab';
+import type { ArmoryCompendiumEntry } from './armoryHelpers';
+import type { ItemEffect } from '../../../types/combat';
 
 interface ItemCompendiumModalProps {
   initialSlot?: string;
@@ -18,7 +20,7 @@ export const ItemCompendiumModal: React.FC<ItemCompendiumModalProps> = ({
   const [selectedSlot, setSelectedSlot] = useState(initialSlot || 'all');
   const [selectedTiers, setSelectedTiers] = useState<Record<string, string>>({});
 
-  const filteredConsolidated = CONSOLIDATED_COMPENDIUM.filter((entry: any) => {
+  const filteredConsolidated = CONSOLIDATED_COMPENDIUM.filter((entry) => {
     if (selectedSlot !== 'all') {
       if (selectedSlot === 'rings') {
         if (entry.slot !== 'ring1' && entry.slot !== 'ring2' && entry.slot !== 'ring') return false;
@@ -37,9 +39,9 @@ export const ItemCompendiumModal: React.FC<ItemCompendiumModalProps> = ({
     return true;
   });
 
-  const getEffectivePresetKey = (entry: any) => {
+  const getEffectivePresetKey = (entry: ArmoryCompendiumEntry) => {
     const selectedKey = selectedTiers[entry.id];
-    if (selectedKey && entry.variants?.some((v: any) => v.key === selectedKey)) {
+    if (selectedKey && entry.variants?.some((v) => v.key === selectedKey)) {
       return selectedKey;
     }
     return entry.variants?.[0]?.key || entry.id;
@@ -146,10 +148,11 @@ export const ItemCompendiumModal: React.FC<ItemCompendiumModalProps> = ({
               No magic items found.
             </div>
           ) : (
-            filteredConsolidated.map((entry: any) => {
+            filteredConsolidated.map((entry) => {
               const activeKey = getEffectivePresetKey(entry);
               const activePreset = MAGIC_ITEMS_REGISTRY[activeKey] || {};
-              const slotInfo = (ITEM_SLOTS as any)[entry.slot] || { icon: '🎒', name: entry.slot };
+              const slotKey = entry.slot || 'slotless';
+              const slotInfo = ITEM_SLOTS[slotKey] || { icon: '🎒', name: slotKey, label: slotKey };
               const effects = Array.isArray(activePreset.effects) ? activePreset.effects : [];
 
               return (
@@ -186,7 +189,7 @@ export const ItemCompendiumModal: React.FC<ItemCompendiumModalProps> = ({
                     <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                       {entry.variants.length > 1 && (
                         <div style={{ display: 'flex', gap: '2px', marginRight: '4px' }}>
-                          {entry.variants.map((v: any) => (
+                          {entry.variants.map((v) => (
                             <button
                               key={v.key}
                               type="button"
@@ -256,7 +259,7 @@ export const ItemCompendiumModal: React.FC<ItemCompendiumModalProps> = ({
                   {/* Clean Effect Pills */}
                   {effects.length > 0 && (
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '3px' }}>
-                      {effects.map((eff: any, eIdx: number) => (
+                      {effects.map((eff: ItemEffect, eIdx: number) => (
                         <span
                           key={eIdx}
                           style={{

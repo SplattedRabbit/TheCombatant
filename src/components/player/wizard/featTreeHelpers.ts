@@ -3,13 +3,16 @@ import { SKILLS_REGISTRY } from '@core/data/skills-data.js';
 import { WeaponRegistry } from '@core/models/Weapon.js';
 import { getFeatSlotsAtLevel } from './helpers';
 import { isSkillFeat, isTotemFeat, getTotemSkills, getDragonShamanClassSkills, formatSkillName } from '../feats/skillFeatsHelper';
+import type { FeatDefinition } from '../../../types/combat';
+import type { LevelConfigDraft } from '../../../services/levelup/levelUpAdapter';
+import type { FeatSlotDefinition } from './helpers.feats';
 
 export interface FeatTreeNode {
-  feat: any;
+  feat: FeatDefinition;
   depth: number;
 }
 
-export function collectClassGrantedFeatIds(levelConfigs?: any[], currentFeatSlots?: any[]): Set<string> {
+export function collectClassGrantedFeatIds(levelConfigs?: LevelConfigDraft[], currentFeatSlots?: FeatSlotDefinition[]): Set<string> {
   const ids = new Set<string>();
   if (Array.isArray(levelConfigs)) {
     levelConfigs.forEach((cfg, lvl) => {
@@ -29,13 +32,16 @@ export function collectClassGrantedFeatIds(levelConfigs?: any[], currentFeatSlot
   return ids;
 }
 
-export function buildFeatTree(filteredFeats: any[]): FeatTreeNode[] {
+export function buildFeatTree(filteredFeats: Array<FeatDefinition | FeatTreeNode>): FeatTreeNode[] {
   const list: FeatTreeNode[] = [];
   const visited = new Set<string>();
 
-  const featsMap = new Map<string, any>();
-  filteredFeats.forEach((item: any) => {
-    const f = item?.feat || item;
+  const featsMap = new Map<string, FeatDefinition>();
+  filteredFeats.forEach((item) => {
+    const f: FeatDefinition =
+      'depth' in item && typeof item.depth === 'number' && item.feat
+        ? (item as FeatTreeNode).feat
+        : (item as FeatDefinition);
     if (f?.id) featsMap.set(f.id, f);
   });
 
@@ -77,7 +83,7 @@ export function filterDisplayFeats(params: {
   featFilter: string;
   expandedParents: Set<string>;
   reqFeats: string[];
-  activeFeatSlot: any;
+  activeFeatSlot: FeatSlotDefinition | null;
   totemKey?: string;
 }): FeatTreeNode[] {
   const { treeList, featSearch, featFilter, expandedParents, reqFeats, activeFeatSlot, totemKey } = params;
@@ -97,7 +103,7 @@ export function filterDisplayFeats(params: {
           break;
         }
         const parentFeat = CombatFeats.REGISTRY[currentParentId];
-        currentParentId = parentFeat ? parentFeat.parent : null;
+        currentParentId = parentFeat?.parent ?? undefined;
       }
     }
 
@@ -108,7 +114,7 @@ export function filterDisplayFeats(params: {
     return visibleList.filter(item => reqFeats.includes(item.feat.id));
   }
   if (activeFeatSlot?.allowedFeats && activeFeatSlot.allowedFeats.length > 0) {
-    return visibleList.filter(item => activeFeatSlot.allowedFeats.includes(item.feat.id));
+    return visibleList.filter(item => (activeFeatSlot.allowedFeats ?? []).includes(item.feat.id));
   }
   if (featFilter === 'skill') {
     return visibleList.filter(item => isSkillFeat(item.feat));
@@ -122,12 +128,12 @@ export function filterDisplayFeats(params: {
   return visibleList;
 }
 
-export function getOptionsForFeat(featDef: any, slotDef?: any, totemKey?: string): string[] {
+export function getOptionsForFeat(featDef: FeatDefinition | undefined, slotDef?: FeatSlotDefinition | null, totemKey?: string): string[] {
   const optType = featDef?.optionType || slotDef?.optionType || (slotDef?.optionScope ? 'skill' : (slotDef?.defaultFeat === 'skill_focus' ? 'skill' : undefined));
   if (optType === 'weapon') {
-    const weaponNames = Object.values(WeaponRegistry)
-      .filter((w: any) => !w.key?.startsWith('other_'))
-      .map((w: any) => w.name);
+    const weaponNames = (Object.values(WeaponRegistry) as Array<{ key?: string; name: string }>)
+      .filter((w) => typeof w.key === 'string' && !w.key.startsWith('other_'))
+      .map((w) => w.name);
     return Array.from(new Set(weaponNames)).sort((a: string, b: string) => a.localeCompare(b));
   }
   if (optType === 'school') {

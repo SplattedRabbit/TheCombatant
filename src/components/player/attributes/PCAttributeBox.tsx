@@ -7,11 +7,13 @@ import React from 'react';
 import { showAttributeExplanation, getAblMod } from '../attributeHelper';
 import { showRollBreakdown } from '@core/ui/components/dialogs.js';
 
+import type { Combatant, StatBlock, StatModifier } from '../../../types/combat';
+
 interface PCAttributeBoxProps {
   attrKey: 'str' | 'dex' | 'con' | 'int' | 'wis' | 'cha';
   label: string;
   icon: string;
-  pc: any;
+  pc: Combatant;
   localValue: string | undefined;
   onLocalChange: (val: string) => void;
   onCommit: (val: string) => void;
@@ -26,18 +28,19 @@ export const PCAttributeBox: React.FC<PCAttributeBoxProps> = ({
   onLocalChange,
   onCommit,
 }) => {
-  const stat = pc[attrKey];
-  const score = stat?.getValue?.() ?? stat?.total ?? 0;
+  const rawStat = pc[attrKey];
+  const stat: StatBlock | null = typeof rawStat === 'object' && rawStat !== null ? rawStat : null;
+  const score = stat?.getValue?.() ?? stat?.total ?? (typeof rawStat === 'number' ? rawStat : 0);
   const mod = getAblMod(score);
-  const hasModifiers = Array.isArray(stat?.modifiers) && stat.modifiers.some((m: any) => m.value !== 0);
+  const hasModifiers = Array.isArray(stat?.modifiers) && stat.modifiers.some((m: StatModifier) => m.value !== 0);
 
   const formatMod = (val: number) => (val >= 0 ? `+${val}` : `${val}`);
 
   let tooltip = `${label} Score`;
-  if (hasModifiers && stat.modifiers) {
-    const activeMods = stat.modifiers.filter((m: any) => m.value !== 0);
+  if (hasModifiers && stat?.modifiers) {
+    const activeMods = stat.modifiers.filter((m: StatModifier) => m.value !== 0);
     tooltip += `\nBase Value: ${stat.base}\nActive Value: ${score}\nActive Bonuses:\n` + 
-      activeMods.map((m: any) => `• ${m.source}: ${formatMod(m.value)}`).join('\n');
+      activeMods.map((m: StatModifier) => `• ${m.source}: ${formatMod(m.value)}`).join('\n');
   }
 
   const handleRoll = (e: React.MouseEvent) => {
@@ -47,7 +50,7 @@ export const PCAttributeBox: React.FC<PCAttributeBoxProps> = ({
       detailParts.push(`${baseVal} Base`);
     }
     if (Array.isArray(stat?.modifiers)) {
-      stat.modifiers.forEach((m: any) => {
+      stat.modifiers.forEach((m: StatModifier) => {
         if (m.value !== 0) {
           const sign = m.value > 0 ? '+' : '';
           detailParts.push(`${sign}${m.value} ${m.source || 'Mod'}`);

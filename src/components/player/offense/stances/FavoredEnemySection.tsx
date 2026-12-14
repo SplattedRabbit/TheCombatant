@@ -6,9 +6,10 @@
 
 import React from 'react';
 import { CombatState } from '@core/state.js';
+import type { Combatant } from '../../../../types/combat';
 
 interface FavoredEnemySectionProps {
-  pc: any;
+  pc: Combatant;
   rangerLvl: number;
   onOpenDialog: () => void;
 }
@@ -73,7 +74,7 @@ export const FavoredEnemySection: React.FC<FavoredEnemySectionProps> = ({
             <select
               value={pc.activeFavoredEnemyTarget || pc.favoredEnemies[0]?.type || ''}
               onChange={(e) => {
-                CombatState.updatePCBatch((freshPC: any) => {
+                CombatState.updatePCBatch((freshPC: Combatant) => {
                   freshPC.activeFavoredEnemyTarget = e.target.value;
                   freshPC.isFavoredEnemyActive = true;
                 });
@@ -91,7 +92,7 @@ export const FavoredEnemySection: React.FC<FavoredEnemySectionProps> = ({
               }}
               title="Select active target creature type"
             >
-              {pc.favoredEnemies.map((fe: any, idx: number) => (
+              {pc.favoredEnemies.map((fe, idx: number) => (
                 <option key={idx} value={fe.type}>
                   {fe.type} (+{fe.bonus || 2})
                 </option>

@@ -12,6 +12,7 @@ import { CampaignManagerDialog } from '../dm/CampaignManagerDialog.tsx';
 import { JoinCampaignDialog } from '../dialogs/JoinCampaignDialog.tsx';
 
 import { showCustomAlert } from '@core/ui/components/dialogs.js';
+import { getErrorMessage } from '../../utils/errorUtils';
 
 export const UserMenu: React.FC = () => {
   const { user, profile, isAuthenticated, isLoading, isConfigured, signInWithGoogle, signOut } = useAuth();
@@ -81,10 +82,10 @@ export const UserMenu: React.FC = () => {
           showCustomAlert('Sign In Failed', res.error.message || 'Could not connect to Google OAuth.');
         }
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('[UserMenu] Login failed:', err);
       if (typeof showCustomAlert === 'function') {
-        showCustomAlert('Sign In Error', err?.message || 'Unexpected login error.');
+        showCustomAlert('Sign In Error', getErrorMessage(err, 'Unexpected login error.'));
       }
     } finally {
       setIsLoggingIn(false);

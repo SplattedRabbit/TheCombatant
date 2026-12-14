@@ -17,9 +17,10 @@ import { SORCERER_KNOWN_TABLE, BARD_KNOWN_TABLE, ASSASSIN_KNOWN_TABLE } from '@c
 import { getEffectiveCasterLevel, getMaxSpellLevel, getDomain, getPCDomains } from '@core/rules/RulesSpells.js';
 import { SpellSlotCalculator } from '@core/rules/SpellSlotCalculator.js';
 import { computeWizardBudget } from '../wizardBudget';
+import type { CharClass, Combatant } from '../../../../types/combat';
 
 interface SpellLibraryListProps {
-  pc: any;
+  pc: Combatant;
   onOpenCompendium: () => void;
 }
 
@@ -29,7 +30,7 @@ export const SpellLibraryList: React.FC<SpellLibraryListProps> = ({ pc, onOpenCo
 
   const hasClasses = Array.isArray(pc.classes) && pc.classes.length > 0;
   const activeCasters = hasClasses
-    ? pc.classes.filter((c: any) =>
+    ? pc.classes.filter((c: CharClass) =>
         [
           'cleric',
           'wizard',
@@ -45,16 +46,16 @@ export const SpellLibraryList: React.FC<SpellLibraryListProps> = ({ pc, onOpenCo
       )
     : [];
 
-  const hasPrepared = activeCasters.some((c: any) =>
+  const hasPrepared = activeCasters.some((c: CharClass) =>
     ['wizard', 'cleric', 'druid', 'paladin', 'ranger', 'duskblade'].includes(c.classType)
   );
-  const hasSpontaneous = activeCasters.some((c: any) =>
+  const hasSpontaneous = activeCasters.some((c: CharClass) =>
     ['sorcerer', 'bard', 'beguiler'].includes(c.classType)
   );
 
   const hasCantrips =
     !hasClasses ||
-    pc.classes.some((c: any) =>
+    pc.classes.some((c: CharClass) =>
       ['cleric', 'wizard', 'sorcerer', 'bard', 'druid'].includes(c.classType)
     );
 
@@ -76,13 +77,13 @@ export const SpellLibraryList: React.FC<SpellLibraryListProps> = ({ pc, onOpenCo
   // Learned Spells (including domain spells for clerics)
   const learnedSpells = useMemo(() => {
     const learnedKeysSet = new Set<string>(Array.isArray(pc.learnedSpells) ? pc.learnedSpells : []);
-    const isCleric = Array.isArray(pc.classes) && pc.classes.some((c: any) => c.classType === 'cleric');
+    const isCleric = Array.isArray(pc.classes) && pc.classes.some((c: CharClass) => c.classType === 'cleric');
     if (isCleric) {
       const domains = getPCDomains(pc);
       domains.forEach((domId: string) => {
         const domain = getDomain(domId);
         if (domain && domain.spells) {
-          Object.values(domain.spells).forEach((sKey: any) => learnedKeysSet.add(sKey as string));
+          Object.values(domain.spells).forEach((sKey) => learnedKeysSet.add(String(sKey)));
         }
       });
     }
@@ -97,14 +98,14 @@ export const SpellLibraryList: React.FC<SpellLibraryListProps> = ({ pc, onOpenCo
 
   // Quota and capacity calculations (D&D 3.5e RAW)
   const quotaStats = useMemo(() => {
-    const isSorc = activeCasters.some((c: any) => c.classType === 'sorcerer');
-    const isBard = activeCasters.some((c: any) => c.classType === 'bard');
-    const isAssassin = activeCasters.some((c: any) => c.classType === 'assassin');
-    const isWiz = activeCasters.some((c: any) => c.classType === 'wizard');
+    const isSorc = activeCasters.some((c: CharClass) => c.classType === 'sorcerer');
+    const isBard = activeCasters.some((c: CharClass) => c.classType === 'bard');
+    const isAssassin = activeCasters.some((c: CharClass) => c.classType === 'assassin');
+    const isWiz = activeCasters.some((c: CharClass) => c.classType === 'wizard');
 
     const sorcCL = isSorc ? getEffectiveCasterLevel(pc, 'sorcerer') : 0;
     const bardCL = isBard ? getEffectiveCasterLevel(pc, 'bard') : 0;
-    const assassinCL = isAssassin ? (getEffectiveCasterLevel(pc, 'assassin') || activeCasters.find((c: any) => c.classType === 'assassin')?.level || 0) : 0;
+    const assassinCL = isAssassin ? (getEffectiveCasterLevel(pc, 'assassin') || activeCasters.find((c: CharClass) => c.classType === 'assassin')?.level || 0) : 0;
     const wizCL = isWiz ? getEffectiveCasterLevel(pc, 'wizard') : 0;
 
     const sorcRow = isSorc ? (SORCERER_KNOWN_TABLE[Math.max(1, Math.min(20, sorcCL))] || []) : [];
@@ -211,7 +212,7 @@ export const SpellLibraryList: React.FC<SpellLibraryListProps> = ({ pc, onOpenCo
       'Remove Spell?',
       'Do you really want to remove this spell from your spellbook / learned spells?',
       () => {
-        CombatState.updatePCBatch((freshPc: any) => {
+        CombatState.updatePCBatch((freshPc: Combatant) => {
           if (Array.isArray(freshPc.learnedSpells)) {
             freshPc.learnedSpells = freshPc.learnedSpells.filter((k: string) => k !== key);
           }

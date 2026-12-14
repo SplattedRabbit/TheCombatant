@@ -32,36 +32,39 @@ const ARCANE_CLASSES = [
   'spellwarp_sniper',
 ];
 
-export function getArcaneSpellFailureBreakdown(pc: any): ASFBreakdown {
+import type { Combatant } from '../../../types/combat';
+
+export function getArcaneSpellFailureBreakdown(pc: Partial<Combatant> | null | undefined): ASFBreakdown {
   if (!pc || !Array.isArray(pc.classes) || pc.classes.length === 0) {
     return { totalASF: 0, isArcaneCaster: false, items: [] };
   }
 
-  const arcaneClasses = pc.classes.filter((c: any) => ARCANE_CLASSES.includes(c.classType));
+  const arcaneClasses = pc.classes.filter((c) => ARCANE_CLASSES.includes(c.classType));
   const isArcaneCaster = arcaneClasses.length > 0;
 
   if (!isArcaneCaster) {
     return { totalASF: 0, isArcaneCaster: false, items: [] };
   }
 
-  const isOnlyBard = arcaneClasses.every((c: any) => c.classType === 'bard');
-  const isOnlyDuskblade = arcaneClasses.every((c: any) => c.classType === 'duskblade');
-  const duskbladeLevel = pc.classes.find((c: any) => c.classType === 'duskblade')?.level || 0;
+  const isOnlyBard = arcaneClasses.every((c) => c.classType === 'bard');
+  const isOnlyDuskblade = arcaneClasses.every((c) => c.classType === 'duskblade');
+  const duskbladeLevel = pc.classes.find((c) => c.classType === 'duskblade')?.level || 0;
 
   const armors = Array.isArray(pc.armors) ? pc.armors : [];
-  const equipped = armors.filter((a: any) => a && a.isEquipped);
+  const equipped = armors.filter((a) => a && a.isEquipped);
 
   const items: ASFItem[] = [];
   let totalASF = 0;
 
-  equipped.forEach((a: any) => {
-    const def = (ARMOR_REGISTRY as any)[a.type];
+  equipped.forEach((a) => {
+    const armorType = typeof a.type === 'string' ? a.type : '';
+    const def = armorType ? ARMOR_REGISTRY[armorType] : undefined;
     const isShield = a.isShield !== undefined ? !!a.isShield : (def ? !!def.isShield : false);
-    const speedCat = a.speedCategory || def?.speedCategory || 'light';
+    const speedCat = (a as { speedCategory?: string }).speedCategory || def?.speedCategory || 'light';
 
     let rawAsf: number;
     if (a.spellFailureOverride !== '' && a.spellFailureOverride !== undefined && a.spellFailureOverride !== null) {
-      rawAsf = parseInt(a.spellFailureOverride) || 0;
+      rawAsf = parseInt(String(a.spellFailureOverride), 10) || 0;
     } else {
       let base = 0;
       if (typeof a.spellFailure === 'number') {
@@ -107,7 +110,7 @@ export function getArcaneSpellFailureBreakdown(pc: any): ASFBreakdown {
       items.push({
         id: a.id || a.name,
         name: a.name || def?.name || (isShield ? 'Shield' : 'Armor'),
-        type: a.type,
+        type: armorType,
         asf: appliedAsf,
         isShield,
         note,

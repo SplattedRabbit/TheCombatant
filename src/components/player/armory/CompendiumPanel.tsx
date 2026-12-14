@@ -6,10 +6,11 @@
 import React from 'react';
 import { ITEM_SLOTS, MAGIC_ITEMS_REGISTRY } from '@core/data/magicItems-data.js';
 import { formatEffectDisplay } from './BodySlotCard';
-import { isConsumableItem, getItemTypeIcon } from './armoryHelpers';
+import { isConsumableItem, getItemTypeIcon, type ArmoryCompendiumEntry } from './armoryHelpers';
+import type { ItemEffect } from '../../../types/combat';
 
 interface CompendiumPanelProps {
-  filteredCompendium: Array<any>;
+  filteredCompendium: ArmoryCompendiumEntry[];
   selectedTiers: Record<string, string>;
   onSelectTier: (entryId: string, presetKey: string) => void;
   onAddBackpack: (presetKey: string) => void;
@@ -23,9 +24,9 @@ export const CompendiumPanel: React.FC<CompendiumPanelProps> = ({
   onAddBackpack,
   onAddAndEquip,
 }) => {
-  const getEffectivePresetKey = (entry: any) => {
+  const getEffectivePresetKey = (entry: ArmoryCompendiumEntry) => {
     const selectedKey = selectedTiers[entry.id];
-    if (selectedKey && entry.variants.some((v: any) => v.key === selectedKey)) {
+    if (selectedKey && entry.variants.some((v) => v.key === selectedKey)) {
       return selectedKey;
     }
     return entry.variants[0]?.key || entry.id;
@@ -41,13 +42,14 @@ export const CompendiumPanel: React.FC<CompendiumPanelProps> = ({
 
   return (
     <>
-      {filteredCompendium.map((entry: any) => {
+      {filteredCompendium.map((entry) => {
         const activeKey = getEffectivePresetKey(entry);
         const activePreset = MAGIC_ITEMS_REGISTRY[activeKey] || {};
-        const slotInfo = (ITEM_SLOTS as any)[entry.slot] || { icon: '🎒', name: entry.slot };
+        const slotKey = entry.slot || 'slotless';
+        const slotInfo = ITEM_SLOTS[slotKey] || { icon: '🎒', name: slotKey, label: slotKey };
         const rawEffects = Array.isArray(activePreset.effects) ? activePreset.effects : [];
-        const activeEffects = rawEffects.filter((e: any) => (parseInt(e.value) || 0) !== 0);
-        const itemIcon = getItemTypeIcon(activePreset, slotInfo.icon);
+        const activeEffects = rawEffects.filter((e: ItemEffect) => (parseInt(String(e.value), 10) || 0) !== 0);
+        const itemIcon = getItemTypeIcon(activePreset, slotInfo.icon || '🎒');
 
         return (
           <div
@@ -84,7 +86,7 @@ export const CompendiumPanel: React.FC<CompendiumPanelProps> = ({
               <div style={{ display: 'flex', alignItems: 'center', gap: '3px' }}>
                 {entry.variants.length > 1 && (
                   <div style={{ display: 'flex', gap: '2px', marginRight: '3px' }}>
-                    {entry.variants.map((v: any) => (
+                    {entry.variants.map((v) => (
                       <button
                         key={v.key}
                         type="button"
@@ -155,7 +157,7 @@ export const CompendiumPanel: React.FC<CompendiumPanelProps> = ({
 
             {activeEffects.length > 0 && (
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '2px' }}>
-                {activeEffects.map((eff: any, eIdx: number) => (
+                {activeEffects.map((eff: ItemEffect, eIdx: number) => (
                   <span
                     key={eIdx}
                     style={{

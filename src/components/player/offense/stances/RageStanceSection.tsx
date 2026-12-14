@@ -7,9 +7,10 @@
 import React from 'react';
 import { CombatState } from '@core/state.js';
 import { showCustomAlert } from '@core/ui/components/dialogs.js';
+import type { Combatant, DailyAbility } from '../../../../types/combat';
 
 interface RageStanceSectionProps {
-  pc: any;
+  pc: Combatant;
   barbarianLvl: number;
 }
 
@@ -18,15 +19,15 @@ export const RageStanceSection: React.FC<RageStanceSectionProps> = ({ pc, barbar
   const hasBerserkerStrength = activeACFs.includes('barbarian_berserker_strength');
 
   const rageAbility = Array.isArray(pc.dailyAbilities)
-    ? pc.dailyAbilities.find((a: any) => a.name === "Kampfrausch (Rage)" || a.name === "Rage" || a.name?.includes("Rage"))
+    ? pc.dailyAbilities.find((a: DailyAbility) => a.name === "Kampfrausch (Rage)" || a.name === "Rage" || a.name?.includes("Rage"))
     : null;
 
   if (barbarianLvl <= 0 && !rageAbility) {
     return null;
   }
 
-  const rageMax = rageAbility ? rageAbility.max : (barbarianLvl > 0 ? 1 + Math.floor(barbarianLvl / 4) : 0);
-  const rageUsed = rageAbility ? rageAbility.used : 0;
+  const rageMax = rageAbility ? (rageAbility.max || 0) : (barbarianLvl > 0 ? 1 + Math.floor(barbarianLvl / 4) : 0);
+  const rageUsed = rageAbility ? (rageAbility.used || 0) : 0;
   const rageRemaining = Math.max(0, rageMax - rageUsed);
 
   const handleRageToggle = () => {
@@ -38,9 +39,9 @@ export const RageStanceSection: React.FC<RageStanceSectionProps> = ({ pc, barbar
 
   const handleRageBubbleClick = (idx: number, e: React.MouseEvent) => {
     e.stopPropagation();
-    CombatState.updatePCBatch((activePC: any) => {
+    CombatState.updatePCBatch((activePC: Combatant) => {
       const ability = activePC.dailyAbilities?.find(
-        (a: any) => a.name === "Kampfrausch (Rage)" || a.name === "Rage" || a.name?.includes("Rage")
+        (a: DailyAbility) => a.name === "Kampfrausch (Rage)" || a.name === "Rage" || a.name?.includes("Rage")
       );
       if (ability) {
         if (idx <= (ability.used || 0)) {

@@ -9,6 +9,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { CombatState } from '@core/state.js';
+import { getErrorMessage } from '../../utils/errorUtils';
 import type { CombatStateSnapshot } from '../../types/combat';
 import { DMHeader } from './DMHeader';
 import { InitBar } from './InitBar';
@@ -165,8 +166,8 @@ export const DMScreen: React.FC<DMScreenProps> = ({ state }) => {
             CombatState.importEncounterState(loadedState);
           }
         );
-      } catch (err: any) {
-        showCustomAlert("Import Error", "Error reading file: " + err.message, "OK", "⚠️");
+      } catch (err: unknown) {
+        showCustomAlert("Import Error", "Error reading file: " + getErrorMessage(err), "OK", "⚠️");
       }
     };
     reader.readAsText(file);

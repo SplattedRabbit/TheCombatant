@@ -8,17 +8,19 @@ import { CombatState } from '@core/state.js';
 import { AttackEngine } from '@core/rules/AttackEngine.js';
 import { matchesFeatOption, getCritThreatDisplay } from '@core/models/Weapon.js';
 import { OffHandShieldView } from './OffHandShieldView';
+import type { Armor, Combatant, Weapon } from '../../../../types/combat';
+import type { AttackDialogOptions } from '../../../dialogs/AttackChoiceDialog';
 
 export interface OffHandSlotProps {
-  pc: any;
-  offHandWeapon: any;
-  equippedShield: any;
+  pc: Combatant;
+  offHandWeapon: Weapon | null;
+  equippedShield: Armor | null;
   isDoubleWielded: boolean;
   getRarityStyle: (enhancement: number) => { border: string; background: string; boxShadow: string; glowClass: string };
   formatMod: (val: number) => string;
   handleHandSelectChange: (idx: number, val: string) => void;
-  handleRollAttack: (w: any, isOffhand: boolean, e: React.MouseEvent, customOptions?: any) => void;
-  handleRollDamage: (w: any, isOffhand: boolean, e: React.MouseEvent, customOptions?: any) => void;
+  handleRollAttack: (w: Weapon | null, isOffhand: boolean, e: React.MouseEvent, customOptions?: AttackDialogOptions) => void;
+  handleRollDamage: (w: Weapon | null, isOffhand: boolean, e: React.MouseEvent, customOptions?: AttackDialogOptions) => void;
   onOpenWeaponStash?: () => void;
   onOpenArmorStash?: () => void;
 }
@@ -38,7 +40,7 @@ export const OffHandSlot: React.FC<OffHandSlotProps> = ({
 }) => {
   const w = offHandWeapon;
   const sh = equippedShield;
-  const rStyle = getRarityStyle(sh ? sh.enhancement : w ? w.enhancement : 0);
+  const rStyle = getRarityStyle(sh ? (sh.enhancement || 0) : w ? (w.enhancement || 0) : 0);
 
   if (!sh && !w) {
     return (
@@ -136,6 +138,7 @@ export const OffHandSlot: React.FC<OffHandSlotProps> = ({
   }
 
   // Weapon in Offhand
+  if (!w) return null;
   const seq = AttackEngine.calculateAttackSequence(pc, w, false, {
     isOffhandAttack: true,
     smite: pc.isSmiteActive,
@@ -147,7 +150,7 @@ export const OffHandSlot: React.FC<OffHandSlotProps> = ({
   const hasImprovedCritical =
     pc.feats &&
     pc.feats.some(
-      (f: any) =>
+      (f) =>
         (f.id === 'improved_critical' || f.id === 'verbesserter_kritischer_treffer') &&
         matchesFeatOption(w, f.option),
     );

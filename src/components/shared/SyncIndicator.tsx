@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useSyncStatus } from '../../hooks/useSyncStatus.ts';
 import { storageService } from '../../services/storage/StorageService.ts';
 import { showCustomAlert, showCustomConfirm } from '@core/ui/components/dialogs.js';
+import { getErrorMessage } from '../../utils/errorUtils';
 
 export const SyncIndicator: React.FC = () => {
   const { status, adapterName, lastSyncedAt, error, flushPendingSaves } = useSyncStatus();
@@ -45,12 +46,12 @@ export const SyncIndicator: React.FC = () => {
           'Cloud sync completed successfully. All active character changes are backed up.'
         );
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('[SyncIndicator] Manual sync failed:', err);
       if (typeof showCustomAlert === 'function') {
         showCustomAlert(
           'Sync Error',
-          `Could not synchronize with cloud: ${err?.message || 'Network error'}. Local cache is still active.`
+          `Could not synchronize with cloud: ${getErrorMessage(err, 'Network error')}. Local cache is still active.`
         );
       }
     } finally {

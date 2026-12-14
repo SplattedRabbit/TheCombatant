@@ -6,9 +6,11 @@
 import React from 'react';
 import { CLASSES_LIST } from '../../wizard/constants';
 import { extractStatValue, getStatMod, formatMod } from '../../attributeHelper';
+import type { CharClass, Feat, Weapon } from '../../../../types/combat';
+import type { PrintablePC } from '../PrintableCharacterSheetModal';
 
 interface PrintPageProps {
-  pc: any;
+  pc: PrintablePC;
 }
 
 export const PrintPage1CoreCombat: React.FC<PrintPageProps> = ({ pc }) => {
@@ -36,7 +38,7 @@ export const PrintPage1CoreCombat: React.FC<PrintPageProps> = ({ pc }) => {
 
   // Format Class & Level
   const classSummary = (pc.classes || [])
-    .map((c: any) => {
+    .map((c: CharClass) => {
       const matched = CLASSES_LIST.find(x => x.key === c.classType);
       const name = matched ? matched.name : c.classType;
       return `${name} ${c.level}`;
@@ -44,7 +46,7 @@ export const PrintPage1CoreCombat: React.FC<PrintPageProps> = ({ pc }) => {
     .join(' / ') || 'Adventurer 1';
 
   // Total character level
-  const totalLevel = (pc.classes || []).reduce((sum: number, c: any) => sum + (c.level || 0), 0) || 1;
+  const totalLevel = (pc.classes || []).reduce((sum: number, c: CharClass) => sum + (c.level || 0), 0) || 1;
 
   // AC stats
   const totalAC = extractStatValue(pc.ac, 10);
@@ -69,7 +71,7 @@ export const PrintPage1CoreCombat: React.FC<PrintPageProps> = ({ pc }) => {
     };
   };
 
-  const hasFeat = (id: string) => (typeof pc.hasFeat === 'function' ? pc.hasFeat(id) : (Array.isArray(pc.feats) && pc.feats.some((f: any) => (typeof f === 'string' ? f === id : f?.id === id))));
+  const hasFeat = (id: string) => (typeof pc.hasFeat === 'function' ? pc.hasFeat(id) : (Array.isArray(pc.feats) && pc.feats.some((f: string | Feat) => (typeof f === 'string' ? f === id : f?.id === id))));
   const effRefMod = hasFeat('insightful_reflexes') ? intMod : dexMod;
   const effWilMod = hasFeat('force_of_personality') ? chaMod : (hasFeat('steadfast_determination') ? conMod : wisMod);
 
@@ -85,12 +87,12 @@ export const PrintPage1CoreCombat: React.FC<PrintPageProps> = ({ pc }) => {
   const grappleDisplay = formatMod(grappleTotal);
 
   // Initiative
-  const hasImprovedInit = Array.isArray(pc.feats) && pc.feats.some((f: any) => f.id === 'improved_initiative');
-  const initMod = dexMod + (parseInt(pc.iniMisc) || 0) + (hasImprovedInit ? 4 : 0);
+  const hasImprovedInit = Array.isArray(pc.feats) && pc.feats.some((f: string | Feat) => (typeof f === 'string' ? f === 'improved_initiative' : f.id === 'improved_initiative'));
+  const initMod = dexMod + (parseInt(String(pc.iniMisc || 0), 10) || 0) + (hasImprovedInit ? 4 : 0);
   const initDisplay = formatMod(initMod);
 
   // Weapons helper to calculate attack bonus & damage formula dynamically
-  const getWeaponStats = (w: any) => {
+  const getWeaponStats = (w: Weapon | null | undefined) => {
     if (!w || w.isPlaceholder) {
       return { attackBonus: '', damage: '', crit: '', range: '', type: '', notes: '' };
     }
@@ -98,19 +100,19 @@ export const PrintPage1CoreCombat: React.FC<PrintPageProps> = ({ pc }) => {
     const isRanged = w.grip === 'rng' || (w.range && w.range !== 'Melee' && w.range !== '5 ft');
     const isFinesse = (w.isFinesse || (w.name && (w.name.toLowerCase().includes('rapier') || w.name.toLowerCase().includes('dagger')))) && dexMod > strMod;
     const abilityBonus = isRanged ? dexMod : (isFinesse ? dexMod : strMod);
-    const enh = parseInt(w.enhancement) || 0;
+    const enh = parseInt(String(w.enhancement || 0), 10) || 0;
     const totalAtk = bab + abilityBonus + enh;
-    const attackBonus = w.attackBonus || (totalAtk >= 0 ? `+${totalAtk}` : `${totalAtk}`);
+    const attackBonus = (typeof w.attackBonus === 'string' && w.attackBonus) || (totalAtk >= 0 ? `+${totalAtk}` : `${totalAtk}`);
 
-    const dice = w.damageDice || w.damage || '1d8';
+    const dice = (typeof w.damageDice === 'string' && w.damageDice) || w.damage || '1d8';
     const strDmgMult = w.grip === '2h' ? 1.5 : (w.grip === 'off' ? 0.5 : 1.0);
-    const dmgStatBonus = isRanged ? (w.compositeStr ? Math.min(strMod, parseInt(w.compositeStr)) : 0) : Math.floor(strMod * strDmgMult);
+    const dmgStatBonus = isRanged ? (w.compositeStr ? Math.min(strMod, parseInt(String(w.compositeStr), 10)) : 0) : Math.floor(strMod * strDmgMult);
     const totalDmgBonus = dmgStatBonus + enh;
     const damage = w.damage && (w.damage.includes('+') || w.damage.includes('-')) 
       ? w.damage 
       : `${dice}${totalDmgBonus !== 0 ? (totalDmgBonus > 0 ? `+${totalDmgBonus}` : `${totalDmgBonus}`) : ''}`;
 
-    const crit = w.critThreat || w.crit || '20/x2';
+    const crit = String(w.critThreat || w.crit || '20/x2');
     const range = w.range || (isRanged ? '80 ft.' : 'Melee');
     const type = w.damageType || (w.type ? w.type : 'Slashing');
 
@@ -242,7 +244,12 @@ export const PrintPage1CoreCombat: React.FC<PrintPageProps> = ({ pc }) => {
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px' }}>
               <div className="dnd-box" style={{ textAlign: 'center' }}>
                 <div className="dnd-label">Speed</div>
-                <div className="dnd-value">{pc.speed ? (typeof pc.speed === 'number' || /^\d+$/.test(String(pc.speed).trim()) ? `${pc.speed} ft.` : pc.speed) : '30 ft.'}</div>
+                <div className="dnd-value">
+                  {(() => {
+                    const rawSpeed = typeof pc.speed === 'object' && pc.speed !== null ? (pc.speed.total ?? pc.speed.base ?? 30) : pc.speed;
+                    return rawSpeed ? (typeof rawSpeed === 'number' || /^\d+$/.test(String(rawSpeed).trim()) ? `${rawSpeed} ft.` : String(rawSpeed)) : '30 ft.';
+                  })()}
+                </div>
               </div>
               <div className="dnd-box" style={{ textAlign: 'center' }}>
                 <div className="dnd-label">Initiative</div>
@@ -365,18 +372,18 @@ export const PrintPage1CoreCombat: React.FC<PrintPageProps> = ({ pc }) => {
                     </div>
                     <div>
                       <div className="dnd-label">Critical</div>
-                      <div className="dnd-value">{stats.crit}</div>
+                      <div className="dnd-value">{String(stats.crit || '')}</div>
                     </div>
                     <div>
                       <div className="dnd-label">Range / Type</div>
-                      <div className="dnd-value" style={{ fontSize: '7pt' }}>{stats.range} {stats.type ? `(${stats.type})` : ''}</div>
+                      <div className="dnd-value" style={{ fontSize: '7pt' }}>{String(stats.range || '')} {stats.type ? `(${String(stats.type)})` : ''}</div>
                     </div>
                   </div>
 
                   {/* Ammunition & Notes row */}
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '0.5pt dashed var(--dnd-gray-med)', paddingTop: '2px', marginTop: '2px' }}>
                     <div style={{ fontSize: '6.5pt', color: 'var(--dnd-gray-dark)', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                      <strong>Notes:</strong> {stats.notes || (w.isPlaceholder ? '—' : 'Equipped')}
+                      <strong>Notes:</strong> {String(stats.notes || '') || (w.isPlaceholder ? '—' : 'Equipped')}
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '2px' }}>
                       <span style={{ fontSize: '5.5pt', textTransform: 'uppercase', color: 'var(--dnd-gray-med)' }}>Ammo:</span>

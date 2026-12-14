@@ -3,9 +3,11 @@ import { createPortal } from 'react-dom';
 import { CombatState } from '@core/state.js';
 import { showCustomAlert } from '@core/ui/components/dialogs.js';
 import { ClassACFSelector } from './ClassACFSelector';
+import type { Combatant, DailyAbility } from '../../../types/combat';
+import { getErrorMessage } from '../../../utils/errorUtils';
 
 interface DruidFeaturesCardProps {
-  pc: any;
+  pc: Combatant;
   level: number;
 }
 
@@ -15,9 +17,9 @@ export const DruidFeaturesCard: React.FC<DruidFeaturesCardProps> = ({ pc, level 
   const [showSelectModal, setShowSelectModal] = useState(false);
 
   const defaultWildMax = level >= 5 ? (level >= 18 ? 6 : (level >= 14 ? 5 : (level >= 10 ? 4 : (level >= 7 ? 3 : (level >= 6 ? 2 : 1))))) : 0;
-  const wildAbility = pc.dailyAbilities?.find((a: any) => a.name === "Tiergestalt" || a.name === "Wild Shape" || a.name?.includes("Wild Shape") || a.name?.includes("Tiergestalt"));
-  const maxUses = wildAbility ? (parseInt(wildAbility.max) || 0) : defaultWildMax;
-  const usedUses = wildAbility ? (parseInt(wildAbility.used) || 0) : 0;
+  const wildAbility = pc.dailyAbilities?.find((a: DailyAbility) => a.name === "Tiergestalt" || a.name === "Wild Shape" || a.name?.includes("Wild Shape") || a.name?.includes("Tiergestalt"));
+  const maxUses = wildAbility ? (parseInt(String(wildAbility.max ?? 0), 10) || 0) : defaultWildMax;
+  const usedUses = wildAbility ? (parseInt(String(wildAbility.used ?? 0), 10) || 0) : 0;
   const remaining = Math.max(0, maxUses - usedUses);
 
   let sizeText = 'No Wild Shape (starts at level 5)';
@@ -27,16 +29,16 @@ export const DruidFeaturesCard: React.FC<DruidFeaturesCardProps> = ({ pc, level 
   else if (level >= 5) sizeText = 'Small, Medium';
 
   const handleBubbleClick = (idx: number) => {
-    CombatState.updatePCBatch((activePC: any) => {
+    CombatState.updatePCBatch((activePC: Combatant) => {
       if (!Array.isArray(activePC.dailyAbilities)) {
         activePC.dailyAbilities = [];
       }
-      let ability = activePC.dailyAbilities.find((a: any) => a.name === "Tiergestalt" || a.name === "Wild Shape" || a.name?.includes("Wild Shape") || a.name?.includes("Tiergestalt"));
+      let ability = activePC.dailyAbilities.find((a: DailyAbility) => a.name === "Tiergestalt" || a.name === "Wild Shape" || a.name?.includes("Wild Shape") || a.name?.includes("Tiergestalt"));
       if (!ability) {
         ability = { name: "Wild Shape", max: defaultWildMax, used: 0 };
         activePC.dailyAbilities.push(ability);
       }
-      const used = parseInt(ability.used) || 0;
+      const used = Number(ability.used) || 0;
       if (idx <= used) {
         ability.used = Math.max(0, idx - 1);
       } else {
@@ -47,39 +49,39 @@ export const DruidFeaturesCard: React.FC<DruidFeaturesCardProps> = ({ pc, level 
 
   const handleRevertShape = () => {
     try {
-      CombatState.updatePCBatch((activePC: any) => {
-        activePC.exitShape();
+      CombatState.updatePCBatch((activePC: Combatant) => {
+        activePC.exitShape?.();
       });
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Error in exitShape:", err);
-      showCustomAlert("Wild Shape", "Error exiting Wild Shape: " + err.message, "OK", "⚠️");
+      showCustomAlert("Wild Shape", "Error exiting Wild Shape: " + getErrorMessage(err), "OK", "⚠️");
     }
   };
 
   const handleSelectShape = (shape: string) => {
     try {
-      CombatState.updatePCBatch((pcToUpdate: any) => {
+      CombatState.updatePCBatch((pcToUpdate: Combatant) => {
         if (!Array.isArray(pcToUpdate.dailyAbilities)) {
           pcToUpdate.dailyAbilities = [];
         }
-        let innerWild = pcToUpdate.dailyAbilities.find((a: any) => a.name === "Tiergestalt" || a.name === "Wild Shape" || a.name?.includes("Wild Shape") || a.name?.includes("Tiergestalt"));
+        let innerWild = pcToUpdate.dailyAbilities.find((a: DailyAbility) => a.name === "Tiergestalt" || a.name === "Wild Shape" || a.name?.includes("Wild Shape") || a.name?.includes("Tiergestalt"));
         if (!innerWild) {
           innerWild = { name: "Wild Shape", max: defaultWildMax, used: 0 };
           pcToUpdate.dailyAbilities.push(innerWild);
         }
-        const used = parseInt(innerWild.used) || 0;
-        const max = parseInt(innerWild.max) || 0;
+        const used = parseInt(String(innerWild.used ?? 0), 10) || 0;
+        const max = parseInt(String(innerWild.max ?? 0), 10) || 0;
         if (used < max) {
           innerWild.used = used + 1;
-          pcToUpdate.enterShape(shape);
+          pcToUpdate.enterShape?.(shape);
         } else {
           throw new Error("No Wild Shape uses remaining!");
         }
       });
       setShowSelectModal(false);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Error in shape selection:", err);
-      showCustomAlert("Wild Shape", "Error transforming: " + err.message, "OK", "⚠️");
+      showCustomAlert("Wild Shape", "Error transforming: " + getErrorMessage(err), "OK", "⚠️");
     }
   };
 
@@ -260,7 +262,7 @@ export const DruidFeaturesCard: React.FC<DruidFeaturesCardProps> = ({ pc, level 
             <div style={{ fontFamily: 'var(--font-body)', fontSize: '9px', color: 'var(--inkl)', textAlign: 'center', margin: '0 auto 6px', display: 'block' }}>
               Cost: 1 daily use ({remaining} remaining)
             </div>
-            <hr style={{ border: 'none', borderTop: '0.5px solid rgba(200, 169, 110, 0.3)', margin: '3px 0 8px;' } as any} />
+            <hr style={{ border: 'none', borderTop: '0.5px solid rgba(200, 169, 110, 0.3)', margin: '3px 0 8px' }} />
             
             <div style={{ display: 'flex', flexDirection: 'column', gap: '5px', marginBottom: '10px' }}>
               {/* WOLF */}
@@ -279,7 +281,7 @@ export const DruidFeaturesCard: React.FC<DruidFeaturesCardProps> = ({ pc, level 
                   <span>🐺 Wolf</span>
                   <span style={{ fontSize: '7.5px', background: 'rgba(46, 125, 50, 0.1)', color: '#2e7d32', border: '0.5px solid rgba(46, 125, 50, 0.3)', borderRadius: '2px', padding: '0 3px' }}>Level 5+</span>
                 </div>
-                <div style={{ fontFamily: 'var(--font-body)', fontSize: '7.5px', color: 'var(--ink)', lineHeight: 1.2, marginTop: '1px' } as any}>
+                <div style={{ fontFamily: 'var(--font-body)', fontSize: '7.5px', color: 'var(--ink)', lineHeight: 1.2, marginTop: '1px' }}>
                   • STR 13, DEX 15, CON 15 | AC: 14<br />
                   • Bite +3 (1d6+1 + Trip)
                 </div>
@@ -301,7 +303,7 @@ export const DruidFeaturesCard: React.FC<DruidFeaturesCardProps> = ({ pc, level 
                   <span>🐆 Leopard</span>
                   <span style={{ fontSize: '7.5px', background: 'rgba(46, 125, 50, 0.1)', color: '#2e7d32', border: '0.5px solid rgba(46, 125, 50, 0.3)', borderRadius: '2px', padding: '0 3px' }}>Level 6+</span>
                 </div>
-                <div style={{ fontFamily: 'var(--font-body)', fontSize: '7.5px', color: 'var(--ink)', lineHeight: 1.2, marginTop: '1px' } as any}>
+                <div style={{ fontFamily: 'var(--font-body)', fontSize: '7.5px', color: 'var(--ink)', lineHeight: 1.2, marginTop: '1px' }}>
                   • STR 16, DEX 19, CON 15 | AC: 15<br />
                   • Bite +6 (1d6+3) & 2 Claws +1 (1d3+1)
                 </div>
@@ -324,7 +326,7 @@ export const DruidFeaturesCard: React.FC<DruidFeaturesCardProps> = ({ pc, level 
                     <span>🐻 Brown Bear</span>
                     <span style={{ fontSize: '7.5px', background: 'rgba(46, 125, 50, 0.1)', color: '#2e7d32', border: '0.5px solid rgba(46, 125, 50, 0.3)', borderRadius: '2px', padding: '0 3px' }}>Level 8+</span>
                   </div>
-                  <div style={{ fontFamily: 'var(--font-body)', fontSize: '7.5px', color: 'var(--ink)', lineHeight: 1.2, marginTop: '1px' } as any}>
+                  <div style={{ fontFamily: 'var(--font-body)', fontSize: '7.5px', color: 'var(--ink)', lineHeight: 1.2, marginTop: '1px' }}>
                     • STR 27, DEX 13, CON 19 | AC: 15<br />
                     • 2 Claws +11 (1d8+8) & Bite +6 (2d6+4)
                   </div>
@@ -345,7 +347,7 @@ export const DruidFeaturesCard: React.FC<DruidFeaturesCardProps> = ({ pc, level 
                     <span>🐻 Brown Bear</span>
                     <span style={{ fontSize: '7.5px', background: 'rgba(0,0,0,0.05)', color: 'var(--inkl)', border: '0.5px solid rgba(0,0,0,0.08)', borderRadius: '2px', padding: '0 3px' }}>Level 8+</span>
                   </div>
-                  <div style={{ fontFamily: 'var(--font-body)', fontSize: '7.5px', color: 'var(--inkl)', lineHeight: 1.2, marginTop: '1px' } as any}>
+                  <div style={{ fontFamily: 'var(--font-body)', fontSize: '7.5px', color: 'var(--inkl)', lineHeight: 1.2, marginTop: '1px' }}>
                     • Requires Druid level 8.
                   </div>
                 </div>

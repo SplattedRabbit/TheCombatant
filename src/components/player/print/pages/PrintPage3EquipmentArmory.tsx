@@ -2,10 +2,15 @@ import React from 'react';
 import { ARMOR_REGISTRY } from '@core/data/armor-data.js';
 import { extractStatValue } from '../../attributeHelper';
 import { isConsumableItem } from '../../armory/armoryHelpers';
+import type { Armor, Item, Weapon } from '../../../../types/combat';
+import type { PrintablePC } from '../PrintableCharacterSheetModal';
 
 interface PrintPageProps {
-  pc: any;
+  pc: PrintablePC;
 }
+
+type PrintArmor = Armor & { bonus?: number; acBonus?: number; weight?: number | string };
+type PrintItem = Item & { isTacticalBelt?: boolean; count?: number | string; quantity?: number | string; isPlaceholder?: boolean };
 
 export const PrintPage3EquipmentArmory: React.FC<PrintPageProps> = ({ pc }) => {
   const strVal = extractStatValue(pc.str, 10);
@@ -28,60 +33,61 @@ export const PrintPage3EquipmentArmory: React.FC<PrintPageProps> = ({ pc }) => {
   const loads = calculateLoad(strVal);
 
   // Armor & Shield data resolution
-  const armorsList = Array.isArray(pc.armors) ? pc.armors : [];
-  const equippedArmor = armorsList.find((a: any) => a.isEquipped && !a.isShield) || pc.armor || null;
-  const equippedShield = armorsList.find((a: any) => a.isEquipped && a.isShield) || pc.shield || null;
+  const armorsList = (Array.isArray(pc.armors) ? pc.armors : []) as PrintArmor[];
+  const legacyArmor = Array.isArray(pc.armor) ? pc.armor[0] : pc.armor;
+  const equippedArmor: PrintArmor | null = armorsList.find((a) => a.isEquipped && !a.isShield) || legacyArmor || null;
+  const equippedShield: PrintArmor | null = armorsList.find((a) => a.isEquipped && a.isShield) || pc.shield || null;
 
-  const getArmorName = (a: any) => {
+  const getArmorName = (a: PrintArmor | null) => {
     if (!a) return 'None';
-    const reg = (ARMOR_REGISTRY as any)[a.type];
-    const baseName = a.name || reg?.name || a.type;
+    const reg = typeof a.type === 'string' ? ARMOR_REGISTRY[a.type] : undefined;
+    const baseName = a.name || reg?.name || String(a.type || '');
     const enh = a.enhancement ? `+${a.enhancement} ` : '';
     return `${enh}${baseName}`;
   };
 
-  const getArmorBonus = (a: any) => {
+  const getArmorBonus = (a: PrintArmor | null) => {
     if (!a) return '—';
     const baseBonus = typeof a.armorBonus === 'number' ? a.armorBonus : (a.bonus || a.acBonus || 0);
-    const enh = a.enhancement || 0;
+    const enh = Number(a.enhancement || 0);
     const total = baseBonus + enh;
     return total > 0 ? `+${total}` : '0';
   };
 
-  const getArmorType = (a: any) => {
+  const getArmorType = (a: PrintArmor | null) => {
     if (!a) return '—';
     if (a.isShield) return 'Shield';
-    const reg = (ARMOR_REGISTRY as any)[a.type];
-    return reg?.speedCategory ? reg.speedCategory.charAt(0).toUpperCase() + reg.speedCategory.slice(1) : (a.type || 'Armor');
+    const reg = typeof a.type === 'string' ? ARMOR_REGISTRY[a.type] : undefined;
+    return reg?.speedCategory ? reg.speedCategory.charAt(0).toUpperCase() + reg.speedCategory.slice(1) : (String(a.type || 'Armor'));
   };
 
-  const getArmorMaxDex = (a: any) => {
+  const getArmorMaxDex = (a: PrintArmor | null) => {
     if (!a) return '—';
     return a.maxDex !== null && a.maxDex !== undefined ? `+${a.maxDex}` : '—';
   };
 
-  const getArmorCheckPenalty = (a: any) => {
+  const getArmorCheckPenalty = (a: PrintArmor | null) => {
     if (!a) return '0';
     return a.checkPenalty ? `${a.checkPenalty}` : '0';
   };
 
-  const getArmorSpellFailure = (a: any) => {
+  const getArmorSpellFailure = (a: PrintArmor | null) => {
     if (!a) return '0%';
     return a.spellFailure ? `${a.spellFailure}%` : '0%';
   };
 
-  const getArmorWeight = (a: any) => {
+  const getArmorWeight = (a: PrintArmor | null) => {
     if (!a) return '—';
     return a.weight ? `${a.weight} lbs.` : '—';
   };
 
   // Magic item items list
-  const items: any[] = Array.isArray(pc.items) ? pc.items : (Array.isArray(pc.inventory) ? pc.inventory : []);
+  const items: PrintItem[] = Array.isArray(pc.items) ? (pc.items as PrintItem[]) : (Array.isArray(pc.inventory) ? (pc.inventory as PrintItem[]) : []);
 
   // Helper to find equipped item in a specific body slot
   const getEquippedInSlot = (slotKey: string, ...aliases: string[]) => {
     const allKeys = [slotKey, ...aliases];
-    const found = items.find((i: any) => i && i.isEquipped && !isConsumableItem(i) && allKeys.includes(i.slot));
+    const found = items.find((i) => i && i.isEquipped && !isConsumableItem(i) && Boolean(i.slot && allKeys.includes(i.slot)));
     if (found) return found.name || '—';
     for (const k of allKeys) {
       if (pc.equipment?.[k]?.name) return pc.equipment[k].name;
@@ -106,16 +112,16 @@ export const PrintPage3EquipmentArmory: React.FC<PrintPageProps> = ({ pc }) => {
   };
 
   // Tactical Belt items
-  const rawBeltItems = items.filter((i: any) => i && (i.isTacticalBelt || i.slot === 'belt_quick'));
+  const rawBeltItems = items.filter((i) => i && (i.isTacticalBelt || i.slot === 'belt_quick'));
   const beltItems = rawBeltItems.length > 0 
     ? rawBeltItems.slice(0, 4)
-    : items.filter((i: any) => isConsumableItem(i)).slice(0, 4);
+    : items.filter((i) => isConsumableItem(i)).slice(0, 4);
 
   // Possessions & Backpack Inventory items
-  const backpackItems = items.filter((i: any) => !i.isEquipped || isConsumableItem(i) || (!i.slot || i.slot === 'slotless'));
-  const inventory = [...backpackItems.slice(0, 15)];
+  const backpackItems = items.filter((i) => !i.isEquipped || isConsumableItem(i) || (!i.slot || i.slot === 'slotless'));
+  const inventory: PrintItem[] = [...backpackItems.slice(0, 15)];
   while (inventory.length < 13) {
-    inventory.push({ name: '', isPlaceholder: true });
+    inventory.push({ id: `placeholder_${inventory.length}`, name: '', isPlaceholder: true });
   }
 
   // Currency & Total Carried Weight
@@ -124,9 +130,9 @@ export const PrintPage3EquipmentArmory: React.FC<PrintPageProps> = ({ pc }) => {
   const sp = pc.currency?.sp || pc.money?.sp || pc.sp || 0;
   const cp = pc.currency?.cp || pc.money?.cp || pc.cp || 0;
 
-  const armorWeight = (parseFloat(equippedArmor?.weight) || 0) + (parseFloat(equippedShield?.weight) || 0);
-  const weaponsWeight = (pc.weapons || []).reduce((sum: number, w: any) => sum + (parseFloat(w.weight) || 0), 0);
-  const itemsWeight = items.reduce((sum: number, i: any) => sum + ((parseFloat(i.weight) || 0) * (parseInt(i.count) || parseInt(i.quantity) || 1)), 0);
+  const armorWeight = (parseFloat(String(equippedArmor?.weight ?? 0)) || 0) + (parseFloat(String(equippedShield?.weight ?? 0)) || 0);
+  const weaponsWeight = (pc.weapons || []).reduce((sum: number, w: Weapon & { weight?: number | string }) => sum + (parseFloat(String(w.weight ?? 0)) || 0), 0);
+  const itemsWeight = items.reduce((sum: number, i) => sum + ((parseFloat(String(i.weight ?? 0)) || 0) * (parseInt(String(i.count ?? i.quantity ?? 1), 10) || 1)), 0);
   const coinsWeight = Math.floor((pp + gp + sp + cp) / 50);
   const totalWeight = Math.round((armorWeight + weaponsWeight + itemsWeight + coinsWeight) * 10) / 10;
 
@@ -168,7 +174,7 @@ export const PrintPage3EquipmentArmory: React.FC<PrintPageProps> = ({ pc }) => {
               <td style={{ textAlign: 'center' }}>{getArmorCheckPenalty(equippedArmor)}</td>
               <td style={{ textAlign: 'center' }}>{getArmorSpellFailure(equippedArmor)}</td>
               <td style={{ textAlign: 'center' }}>{getArmorWeight(equippedArmor)}</td>
-              <td>{equippedArmor?.notes || (equippedArmor ? 'Equipped Body Armor' : '—')}</td>
+              <td>{String(equippedArmor?.notes || (equippedArmor ? 'Equipped Body Armor' : '—'))}</td>
             </tr>
             <tr>
               <td><strong>{getArmorName(equippedShield)}</strong></td>
@@ -178,7 +184,7 @@ export const PrintPage3EquipmentArmory: React.FC<PrintPageProps> = ({ pc }) => {
               <td style={{ textAlign: 'center' }}>{getArmorCheckPenalty(equippedShield)}</td>
               <td style={{ textAlign: 'center' }}>{getArmorSpellFailure(equippedShield)}</td>
               <td style={{ textAlign: 'center' }}>{getArmorWeight(equippedShield)}</td>
-              <td>{equippedShield?.notes || (equippedShield ? 'Equipped Shield' : '—')}</td>
+              <td>{String(equippedShield?.notes || (equippedShield ? 'Equipped Shield' : '—'))}</td>
             </tr>
           </tbody>
         </table>
@@ -220,10 +226,10 @@ export const PrintPage3EquipmentArmory: React.FC<PrintPageProps> = ({ pc }) => {
               {beltItems.length === 0 ? (
                 <div style={{ fontSize: '6.5pt', color: 'var(--dnd-gray-med)', fontStyle: 'italic' }}>No quick-use items in belt pouches.</div>
               ) : (
-                beltItems.map((item: any, i: number) => (
+                beltItems.map((item, i: number) => (
                   <div key={i} style={{ fontSize: '6.5pt', display: 'flex', justifyContent: 'space-between', padding: '1px 0' }}>
                     <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '130px' }}>
-                      🧪 {item.name || item}
+                      🧪 {item.name || ''}
                     </span>
                     <span style={{ fontWeight: 'bold' }}>x{item.count || item.quantity || 1}</span>
                   </div>
@@ -275,15 +281,15 @@ export const PrintPage3EquipmentArmory: React.FC<PrintPageProps> = ({ pc }) => {
                 </tr>
               </thead>
               <tbody>
-                {inventory.map((item: any, idx: number) => {
+                {inventory.map((item, idx: number) => {
                   const qty = item.isPlaceholder ? '' : (item.count || item.quantity || 1);
-                  const wt = item.isPlaceholder || !item.weight ? '' : `${item.weight * (parseInt(qty) || 1)} lbs.`;
+                  const wt = item.isPlaceholder || !item.weight ? '' : `${Number(item.weight) * (parseInt(String(qty), 10) || 1)} lbs.`;
                   const loc = item.isPlaceholder ? '' : (item.location || (item.slot && item.slot !== 'slotless' ? item.slot : 'Backpack'));
 
                   return (
                     <tr key={idx}>
                       <td style={{ fontWeight: item.isPlaceholder ? 'normal' : 'bold' }}>{item.name || ''}</td>
-                      <td style={{ textAlign: 'center', fontSize: '6pt', textTransform: 'capitalize' }}>{loc}</td>
+                      <td style={{ textAlign: 'center', fontSize: '6pt', textTransform: 'capitalize' }}>{String(loc)}</td>
                       <td style={{ textAlign: 'center' }}>{qty}</td>
                       <td style={{ textAlign: 'center' }}>{wt}</td>
                     </tr>

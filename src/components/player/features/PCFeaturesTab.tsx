@@ -40,11 +40,11 @@ export const PCFeaturesTab: React.FC = () => {
                               activeACFs.includes('ranger_spiritual_guide') || 
                               activeACFs.includes('druid_shapeshift');
   
-  const hasDruid = hasClasses && pc.classes.some((c: any) => c.classType === 'druid');
-  const rangerClass = hasClasses ? pc.classes.find((c: any) => c.classType === 'ranger') : null;
+  const hasDruid = hasClasses && pc.classes.some((c) => c.classType === 'druid');
+  const rangerClass = hasClasses ? pc.classes.find((c) => c.classType === 'ranger') : null;
   const hasRangerClass = !!rangerClass;
-  const hasRanger = hasClasses && pc.classes.some((c: any) => c.classType === 'ranger' && (c.level || 0) >= 4);
-  const hasCleric = hasClasses && pc.classes.some((c: any) => c.classType === 'cleric');
+  const hasRanger = hasClasses && pc.classes.some((c) => c.classType === 'ranger' && (c.level || 0) >= 4);
+  const hasCleric = hasClasses && pc.classes.some((c) => c.classType === 'cleric');
   const hasCompanion = !isCompanionReplaced && ((hasDruid || hasRanger) || (pc.companionType && pc.companionType !== 'none'));
 
   // Check if Familiar is available
@@ -52,9 +52,9 @@ export const PCFeaturesTab: React.FC = () => {
                              activeACFs.includes('sorcerer_metamagic_specialist') || 
                              activeACFs.includes('hexblade_dark_companion');
 
-  const hasWizard = hasClasses && pc.classes.some((c: any) => c.classType === 'wizard');
-  const hasSorcerer = hasClasses && pc.classes.some((c: any) => c.classType === 'sorcerer');
-  const hasHexblade = hasClasses && pc.classes.some((c: any) => c.classType === 'hexblade' && (c.level || 0) >= 4);
+  const hasWizard = hasClasses && pc.classes.some((c) => c.classType === 'wizard');
+  const hasSorcerer = hasClasses && pc.classes.some((c) => c.classType === 'sorcerer');
+  const hasHexblade = hasClasses && pc.classes.some((c) => c.classType === 'hexblade' && (c.level || 0) >= 4);
   const hasFamiliar = !isFamiliarReplaced && ((hasWizard || hasSorcerer || hasHexblade) || (pc.familiarType && pc.familiarType !== 'none'));
 
   const hasCompanionOrFamiliar = hasCompanion || hasFamiliar;
@@ -262,7 +262,7 @@ export const PCFeaturesTab: React.FC = () => {
               className="pc-scroll-features"
             >
               {hasCleric && (
-                <ClericFeaturesCard pc={pc} level={pc.classes.find((c: any) => c.classType === 'cleric')?.level || 1} />
+                <ClericFeaturesCard pc={pc} level={pc.classes.find((c) => c.classType === 'cleric')?.level || 1} />
               )}
 
               {filteredFeatures.length === 0 ? (

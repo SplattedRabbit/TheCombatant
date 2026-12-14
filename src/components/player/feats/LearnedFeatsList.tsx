@@ -6,11 +6,13 @@
 import React, { useState, useMemo } from 'react';
 import { CombatFeats } from '@core/data/feats-data.js';
 import { checkPrerequisites } from '@core/rules/RulesFeats.js';
+import type { Combatant, Feat, FeatDefinition } from '../../../types/combat';
+import type { CombinedFeatEntry } from './PCFeatsTab';
 
 interface LearnedFeatsListProps {
-  pc: any;
-  combinedFeats: any[];
-  activeFeats?: any[];
+  pc: Combatant;
+  combinedFeats: CombinedFeatEntry[];
+  activeFeats?: Feat[];
   totalMax: number;
   generalFilled: number;
   generalMax: number;
@@ -29,7 +31,7 @@ interface LearnedFeatsListProps {
   hasMonk: boolean;
   hasDragonShaman?: boolean;
   hasRanger?: boolean;
-  onFeatClick: (feat: any, isLearned: boolean, option?: string, e?: React.MouseEvent) => void;
+  onFeatClick: (feat: FeatDefinition, isLearned: boolean, option?: string, e?: React.MouseEvent) => void;
 }
 
 export const LearnedFeatsList: React.FC<LearnedFeatsListProps> = ({
@@ -57,7 +59,7 @@ export const LearnedFeatsList: React.FC<LearnedFeatsListProps> = ({
 }) => {
   const [learnedSearch, setLearnedSearch] = useState('');
 
-  const getBonusFeatClass = (feat: any) => {
+  const getBonusFeatClass = (feat: FeatDefinition) => {
     const rangerBonusIds = ['track', 'endurance', 'rapid_shot', 'two_weapon_fighting', 'manyshot', 'improved_two_weapon_fighting', 'improved_precise_shot', 'greater_two_weapon_fighting'];
     if (rangerBonusIds.includes(feat.id)) return 'ranger';
     if (feat.id === 'skill_focus') return 'dragon_shaman';
@@ -69,7 +71,7 @@ export const LearnedFeatsList: React.FC<LearnedFeatsListProps> = ({
   };
 
   const learnedFeatsFiltered = useMemo(() => {
-    return combinedFeats.filter((f: any) => {
+    return combinedFeats.filter((f: CombinedFeatEntry) => {
       const reg = CombatFeats.REGISTRY[f.id];
       const name = (reg?.name) ?? f.id;
       return name.toLowerCase().includes(learnedSearch.toLowerCase().trim());
@@ -106,7 +108,7 @@ export const LearnedFeatsList: React.FC<LearnedFeatsListProps> = ({
             No feats found.
           </div>
         ) : (
-          learnedFeatsFiltered.map((featInst: any, idx: number) => {
+          learnedFeatsFiltered.map((featInst: CombinedFeatEntry, idx: number) => {
             const feat = CombatFeats.REGISTRY[featInst.id];
             if (!feat) return null;
             
@@ -159,7 +161,7 @@ export const LearnedFeatsList: React.FC<LearnedFeatsListProps> = ({
                   <span style={{ fontFamily: 'var(--font-title)', fontSize: '10.5px', fontWeight: 'bold', color: '#245e28', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 }}>
                     {feat.name}{optionLabel}
                     {!prereqsResult.met && (
-                      <span style={{ color: 'var(--red)', marginLeft: '3px', fontSize: '8px' }} title={`Prerequisites not met!\n` + prereqsResult.details.map((d: any) => `${d.met ? '✓' : '✗'} ${d.desc}`).join('\n')}>
+                      <span style={{ color: 'var(--red)', marginLeft: '3px', fontSize: '8px' }} title={`Prerequisites not met!\n` + prereqsResult.details.map((d) => `${d.met ? '✓' : '✗'} ${d.desc}`).join('\n')}>
                         ⚠️
                       </span>
                     )}

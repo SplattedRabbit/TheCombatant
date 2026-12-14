@@ -56,7 +56,7 @@ export const SkillFilterBar: React.FC<SkillFilterBarProps> = ({
       />
       <select
         value={filterType}
-        onChange={(e) => onFilterChange(e.target.value as any)}
+        onChange={(e) => onFilterChange(e.target.value as 'all' | 'class' | 'trained')}
         className="cinput"
         style={{ width: '75px', fontSize: '8px', height: '18px', padding: 0, outline: 'none', cursor: 'pointer', flexShrink: 0 }}
       >

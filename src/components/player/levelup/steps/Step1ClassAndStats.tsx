@@ -5,19 +5,22 @@ import { CombatRules, validatePrestigeClassPrereqs, isOnlySpecialTextUnmet } fro
 import { showCustomAlert, showCustomConfirm } from '@core/ui/components/dialogs.js';
 import { PrestigeSpellLinkSection } from '../../wizard/levelConfig/PrestigeSpellLinkSection';
 import { getAblMod } from '../../attributeHelper';
+import type { CharClass, Combatant } from '../../../../types/combat';
+import type { LevelConfigDraft, LevelUpDraftState } from '../../../../services/levelup/levelUpAdapter';
+import type { DraftPCState } from '../../wizard/helpers';
 
 export interface Step1ClassAndStatsProps {
-  activePC?: any;
-  initialDraft?: any;
-  currentConfig: any;
+  activePC?: Partial<Combatant>;
+  initialDraft?: LevelUpDraftState & { draftPC?: Combatant };
+  currentConfig: LevelConfigDraft;
   currentLevelIndex: number;
   targetLevel: number;
-  updateLevelConfig: (idx: number, key: string, val: any) => void;
+  updateLevelConfig: <K extends keyof LevelConfigDraft>(idx: number, key: K, val: LevelConfigDraft[K]) => void;
   getClassHitDie: (cls: string) => number;
-  currentDraft: any;
-  prevDraft: any;
-  completedDraft: any;
-  levelConfigs?: any[];
+  currentDraft: DraftPCState | null;
+  prevDraft: DraftPCState | null;
+  completedDraft: DraftPCState | null;
+  levelConfigs?: LevelConfigDraft[];
 }
 
 export const Step1ClassAndStats: React.FC<Step1ClassAndStatsProps> = ({
@@ -35,9 +38,9 @@ export const Step1ClassAndStats: React.FC<Step1ClassAndStatsProps> = ({
 
   const filteredClasses = CLASSES_LIST.filter((c) => {
     if (sourceTab === 'prestige' && !c.isPrestige) return false;
-    if (sourceTab === 'phb' && (c.isPrestige || (c as any).source !== 'phb')) return false;
-    if (sourceTab === 'phb2' && (c.isPrestige || (c as any).source !== 'phb2')) return false;
-    if (sourceTab === 'ca' && (c.isPrestige || (c as any).source !== 'ca')) return false;
+    if (sourceTab === 'phb' && (c.isPrestige || c.source !== 'phb')) return false;
+    if (sourceTab === 'phb2' && (c.isPrestige || c.source !== 'phb2')) return false;
+    if (sourceTab === 'ca' && (c.isPrestige || c.source !== 'ca')) return false;
     return true;
   });
 
@@ -45,12 +48,12 @@ export const Step1ClassAndStats: React.FC<Step1ClassAndStatsProps> = ({
   const currentHitDie = getClassHitDie(currentConfig.classType);
 
   const conMod = completedDraft?.statMods?.con ?? currentDraft?.statMods?.con ?? 0;
-  const currentRoll = parseInt(currentConfig.hpRoll) || 0;
+  const currentRoll = Number(currentConfig.hpRoll) || 0;
   const gainedHp = Math.max(1, currentRoll + conMod);
 
   // HP Progression: Active PC base HP + Gained HP (+ retroactive CON if milestone increased CON mod)
   const baseHp = activePC?.maxHP ?? activePC?.maxHp ?? activePC?.hp ?? 10;
-  const oldCon = activePC?.con?.base ?? activePC?.con?.value ?? (typeof activePC?.con === 'number' ? activePC.con : 10);
+  const oldCon = typeof activePC?.con === 'number' ? activePC.con : 10;
   const oldConMod = getAblMod(oldCon);
   const conDiff = conMod - oldConMod;
   const retroactiveConHp = conDiff > 0 ? ((initialDraft?.totalCurrentLevel || (targetLevel - 1)) * conDiff) : 0;
@@ -62,12 +65,12 @@ export const Step1ClassAndStats: React.FC<Step1ClassAndStatsProps> = ({
   // Base Saves Progression
   let totalFort = 0, totalRef = 0, totalWill = 0;
   const classesList = completedDraft?.classesList ?? currentDraft?.classesList ?? [];
-  classesList.forEach((c: any) => {
-    const clsDef = CLASSES.find((x: any) => x.key === c.classType);
+  classesList.forEach((c: CharClass) => {
+    const clsDef = CLASSES.find((x) => x.key === c.classType);
     if (clsDef && clsDef.saves) {
       totalFort += CombatRules.calculateSave(clsDef.saves.fort, c.level);
       totalRef += CombatRules.calculateSave(clsDef.saves.ref, c.level);
-      totalWill += CombatRules.calculateSave(clsDef.saves.wil || (clsDef.saves as any).will, c.level);
+      totalWill += CombatRules.calculateSave(clsDef.saves.wil || clsDef.saves.will || 'poor', c.level);
     }
   });
 
@@ -76,11 +79,11 @@ export const Step1ClassAndStats: React.FC<Step1ClassAndStatsProps> = ({
     if (!clsDef) return;
 
     if (clsDef.isPrestige) {
-      const currentClassLevel = (initialDraft?.draftPC?.classes || []).find((c: any) => c.classType === newClsKey)?.level || 0;
-      const maxAllowedLevel = (clsDef as any).maxLevel;
+      const currentClassLevel = (initialDraft?.draftPC?.classes || []).find((c: CharClass) => c.classType === newClsKey)?.level || 0;
+      const maxAllowedLevel = 'maxLevel' in clsDef ? clsDef.maxLevel : undefined;
       if (maxAllowedLevel && currentClassLevel >= maxAllowedLevel) {
         showCustomAlert(
-          `Class Level Cap: ${(clsDef as any).name || clsDef.key}`,
+          `Class Level Cap: ${clsDef.name || clsDef.key}`,
           `<div style="text-align: left;"><p style="color: var(--ink);">This prestige class has a maximum progression of <strong>${maxAllowedLevel} levels</strong> (currently level ${currentClassLevel}). You cannot gain further levels in this class.</p></div>`,
           'OK',
           '⚠️'
@@ -92,7 +95,7 @@ export const Step1ClassAndStats: React.FC<Step1ClassAndStatsProps> = ({
         const validation = validatePrestigeClassPrereqs(currentDraft.draftPC, newClsKey);
         if (!validation.success) {
           const lines = (validation.metDetails || [])
-            .map((req: any) => {
+            .map((req) => {
               const color = req.met ? '#2e7d32' : '#d32f2f';
               return `<div style="color: ${color}; margin-bottom: 8px;"><strong>${req.label}</strong><br/>[Current: ${req.current} / Required: ${req.required}]</div>`;
             })
@@ -100,17 +103,17 @@ export const Step1ClassAndStats: React.FC<Step1ClassAndStatsProps> = ({
 
           if (isOnlySpecialTextUnmet(validation)) {
             showCustomConfirm(
-              `Prerequisites for ${(clsDef as any).name || (clsDef as any).name || (clsDef as any).name || clsDef.key}`,
+              `Prerequisites for ${clsDef.name || clsDef.key}`,
               `<div style="text-align: left; max-height: 250px; overflow-y: auto;"><p style="margin-bottom: 10px; color: var(--ink);">Prerequisites are met except for special condition:</p>${lines}<p style="margin-top: 10px; color: var(--ink);">Do you confirm this condition is met?</p></div>`,
               () => {
                 updateLevelConfig(currentLevelIndex, 'classType', newClsKey);
-                const hdVal = (clsDef as any).hd || (clsDef as any).hitDie || 8;
+                const hdVal = clsDef.hd || 8;
                 updateLevelConfig(currentLevelIndex, 'hpRoll', Math.ceil(hdVal / 2) + 1);
               }
             );
           } else {
             showCustomAlert(
-              `Prerequisites for ${(clsDef as any).name || (clsDef as any).name || (clsDef as any).name || clsDef.key}`,
+              `Prerequisites for ${clsDef.name || clsDef.key}`,
               `<div style="text-align: left; max-height: 250px; overflow-y: auto;"><p style="margin-bottom: 10px; color: var(--ink);">You do not yet meet the prerequisites for this prestige class:</p>${lines}</div>`,
               'OK',
               '🔒'
@@ -122,7 +125,7 @@ export const Step1ClassAndStats: React.FC<Step1ClassAndStatsProps> = ({
     }
 
     updateLevelConfig(currentLevelIndex, 'classType', newClsKey);
-    const hdVal = (clsDef as any).hd || (clsDef as any).hitDie || 8;
+    const hdVal = clsDef.hd || 8;
     updateLevelConfig(currentLevelIndex, 'hpRoll', Math.ceil(hdVal / 2) + 1);
   };
 
@@ -131,9 +134,9 @@ export const Step1ClassAndStats: React.FC<Step1ClassAndStatsProps> = ({
     if (tab === 'all') return;
     const tabClasses = CLASSES_LIST.filter((c) => {
       if (tab === 'prestige') return c.isPrestige;
-      if (tab === 'phb') return !c.isPrestige && (c as any).source === 'phb';
-      if (tab === 'phb2') return !c.isPrestige && (c as any).source === 'phb2';
-      if (tab === 'ca') return !c.isPrestige && (c as any).source === 'ca';
+      if (tab === 'phb') return !c.isPrestige && c.source === 'phb';
+      if (tab === 'phb2') return !c.isPrestige && c.source === 'phb2';
+      if (tab === 'ca') return !c.isPrestige && c.source === 'ca';
       return true;
     });
 
@@ -202,8 +205,8 @@ export const Step1ClassAndStats: React.FC<Step1ClassAndStatsProps> = ({
           <option value="" disabled>-- Select a class --</option>
           {filteredClasses.map((cls) => {
             const isPrestige = cls.isPrestige;
-            const clsName = (cls as any).name || (cls as any).name || (cls as any).name || cls.key;
-            const clsHd = (cls as any).hd || (cls as any).hitDie || 8;
+            const clsName = cls.name || cls.key;
+            const clsHd = cls.hd || 8;
             const badge = cls.source && cls.source !== 'phb' ? ` [${cls.source.toUpperCase()}]` : '';
             return (
               <option key={cls.key} value={cls.key}>
@@ -394,8 +397,8 @@ export const Step1ClassAndStats: React.FC<Step1ClassAndStatsProps> = ({
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
           <span style={{ fontSize: '9.5px', color: 'var(--inkl)', textTransform: 'uppercase', fontWeight: 600 }}>Current Classes:</span>
           <span style={{ color: 'var(--ink)', fontWeight: 600 }}>
-            {(activePC?.classes || []).map((c: any) => {
-              const name = CLASSES_LIST.find((x: any) => x.key === c.classType)?.name || c.classType;
+            {(activePC?.classes || []).map((c: CharClass) => {
+              const name = CLASSES_LIST.find((x) => x.key === c.classType)?.name || c.classType;
               return `${name} ${c.level}`;
             }).join(' / ') || 'None'}
           </span>
@@ -405,8 +408,8 @@ export const Step1ClassAndStats: React.FC<Step1ClassAndStatsProps> = ({
           <span style={{ color: 'var(--red)', fontWeight: 'bold' }}>➔</span>
           <span style={{ fontSize: '9.5px', color: 'var(--red)', textTransform: 'uppercase', fontWeight: 600 }}>New Build:</span>
           <span style={{ color: 'var(--red)', fontWeight: 'bold' }}>
-            {classesList.map((c: any) => {
-              const name = CLASSES_LIST.find((x: any) => x.key === c.classType)?.name || c.classType;
+            {classesList.map((c: CharClass) => {
+              const name = CLASSES_LIST.find((x) => x.key === c.classType)?.name || c.classType;
               return `${name} ${c.level}`;
             }).join(' / ')}
           </span>

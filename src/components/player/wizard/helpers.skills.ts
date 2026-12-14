@@ -13,7 +13,7 @@ export const getSkillPointsForLevel = (
   clsKey: string,
   selectedRace: string,
   baseStats: { str: number; dex: number; con: number; int: number; wis: number; cha: number },
-  currentDraft: any
+  currentDraft: { statMods: { int: number } } | null
 ) => {
   if (!clsKey) return 0;
   const clsDef = CLASSES_LIST.find(c => c.key === clsKey);

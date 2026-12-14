@@ -8,10 +8,12 @@ import { CombatState } from '@core/state.js';
 import { AttackEngine } from '@core/rules/AttackEngine.js';
 import { ARMOR_REGISTRY } from '@core/data/armor-data.js';
 import { isAnimatedShield } from '@core/models/model-core.js';
+import type { Armor, Combatant, Weapon } from '../../../../types/combat';
+import type { AttackDialogOptions } from '../../../dialogs/AttackChoiceDialog';
 
 interface OffHandShieldViewProps {
-  pc: any;
-  sh: any;
+  pc: Combatant;
+  sh: Armor;
   rStyle: {
     glowClass: string;
     border: string;
@@ -19,8 +21,8 @@ interface OffHandShieldViewProps {
     boxShadow: string;
   };
   formatMod: (val: number) => string;
-  handleRollAttack: (w: any, isOffhand: boolean, e: React.MouseEvent, customOptions?: any) => void;
-  handleRollDamage: (w: any, isOffhand: boolean, e: React.MouseEvent, customOptions?: any) => void;
+  handleRollAttack: (w: Weapon | null, isOffhand: boolean, e: React.MouseEvent, customOptions?: AttackDialogOptions) => void;
+  handleRollDamage: (w: Weapon | null, isOffhand: boolean, e: React.MouseEvent, customOptions?: AttackDialogOptions) => void;
 }
 
 export const OffHandShieldView: React.FC<OffHandShieldViewProps> = ({
@@ -31,16 +33,17 @@ export const OffHandShieldView: React.FC<OffHandShieldViewProps> = ({
   handleRollAttack,
   handleRollDamage,
 }) => {
-  const typeDef = ARMOR_REGISTRY[sh.type] || {};
+  const typeDef = (typeof sh.type === 'string' ? ARMOR_REGISTRY[sh.type] : undefined) || { name: undefined, armorBonus: 0, maxDex: undefined, checkPenalty: 0, spellFailure: 0 };
   const baseName = sh.name || typeDef.name || 'Shield';
-  const totalAC = (sh.armorBonus !== undefined ? sh.armorBonus : (typeDef.armorBonus || 0)) + (parseInt(sh.enhancement) || 0);
+  const totalAC = (sh.armorBonus !== undefined ? Number(sh.armorBonus) : (typeDef.armorBonus || 0)) + (parseInt(String(sh.enhancement || 0), 10) || 0);
   const maxDex = sh.maxDex !== undefined ? sh.maxDex : typeDef.maxDex;
   const checkPenalty = sh.checkPenalty !== undefined ? sh.checkPenalty : (typeDef.checkPenalty || 0);
   const spellFailure = sh.spellFailure !== undefined ? sh.spellFailure : (typeDef.spellFailure || 0);
 
-  const isHeavy = (sh.type || '').includes('heavy') || (sh.name || '').toLowerCase().includes('heavy') || (sh.name || '').toLowerCase().includes('schwer');
-  const isLight = (sh.type || '').includes('light') || (sh.name || '').toLowerCase().includes('light') || (sh.name || '').toLowerCase().includes('leicht');
-  const isSpiked = (sh.name || '').toLowerCase().includes('spike') || (sh.type || '').toLowerCase().includes('spike');
+  const shTypeStr = String(sh.type || '');
+  const isHeavy = shTypeStr.includes('heavy') || (sh.name || '').toLowerCase().includes('heavy') || (sh.name || '').toLowerCase().includes('schwer');
+  const isLight = shTypeStr.includes('light') || (sh.name || '').toLowerCase().includes('light') || (sh.name || '').toLowerCase().includes('leicht');
+  const isSpiked = (sh.name || '').toLowerCase().includes('spike') || shTypeStr.toLowerCase().includes('spike');
   const canBash = isHeavy || isLight;
 
   const isSmall = pc.race === 'halfling' || pc.race === 'gnome' || pc.race === 'deep_halfling' || pc.size === 'small';
@@ -50,7 +53,7 @@ export const OffHandShieldView: React.FC<OffHandShieldViewProps> = ({
   const bashGrip = isLight ? 'light' : '1h';
 
   let stdBashObj = { atkTotal: 0, dmgTotal: 0 };
-  let bashWeapon: any = null;
+  let bashWeapon: Weapon | null = null;
 
   if (canBash) {
     bashWeapon = {
@@ -97,7 +100,7 @@ export const OffHandShieldView: React.FC<OffHandShieldViewProps> = ({
     >
       <button
         className="unequip-slot-btn"
-        onClick={() => CombatState.togglePCArmorEquip(pc.armors.indexOf(sh))}
+        onClick={() => CombatState.togglePCArmorEquip((pc.armors || []).indexOf(sh))}
         style={{
           position: 'absolute',
           top: '2px',
@@ -135,7 +138,7 @@ export const OffHandShieldView: React.FC<OffHandShieldViewProps> = ({
         title={baseName}
       >
         {baseName}
-        {sh.enhancement > 0 && (
+        {(sh.enhancement ?? 0) > 0 && (
           <span style={{ fontSize: '7px', fontWeight: 'bold', marginLeft: '3px', color: 'var(--red)' }}>
             +{sh.enhancement}
           </span>

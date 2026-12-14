@@ -7,17 +7,21 @@ import React, { useState } from 'react';
 import { FeatsTabContent } from '../../wizard/FeatsTabContent';
 import { ACFsTabContent } from '../../wizard/ACFsTabContent';
 import { FeatSlotsSidebar } from '../../wizard/levelConfig/FeatSlotsSidebar';
+import type { LevelConfigDraft } from '../../../../services/levelup/levelUpAdapter';
+import type { DraftPCState } from '../../wizard/helpers';
+import type { FeatDefinition } from '../../../../types/combat';
+import type { FeatSlotDefinition } from '../../wizard/helpers.feats';
 
 export interface Step3FeatsProps {
-  levelConfigs: any[];
-  currentConfig: any;
+  levelConfigs: LevelConfigDraft[];
+  currentConfig: LevelConfigDraft;
   currentLevelIndex: number;
   targetLevel: number;
-  currentDraft: any;
-  updateLevelConfig: (idx: number, key: string, val: any) => void;
-  currentFeatSlots: any[];
-  activeFeatSlot: any;
-  filteredFeats: any[];
+  currentDraft: DraftPCState | null;
+  updateLevelConfig: <K extends keyof LevelConfigDraft>(idx: number, key: K, val: LevelConfigDraft[K]) => void;
+  currentFeatSlots: FeatSlotDefinition[];
+  activeFeatSlot: FeatSlotDefinition | null;
+  filteredFeats: FeatDefinition[];
   featSelectSlotIndex: number | null;
   setFeatSelectSlotIndex: (idx: number | null) => void;
   featSearch: string;

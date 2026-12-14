@@ -12,8 +12,21 @@ import { Step3TargetLevelPrompt } from './Step3TargetLevelPrompt';
 import { Step3SpellSelectionView } from './spells/Step3SpellSelectionView';
 import { Step3LevelConfig } from './Step3LevelConfig';
 import { Step4Review } from './Step4Review';
+import type { LevelConfigDraft } from '../../../services/levelup/levelUpAdapter';
+import type { DraftPCState } from './helpers';
+import type { FeatSlotDefinition } from './helpers.feats';
+import type { FeatDefinition } from '../../../types/combat';
 
-interface CharacterWizardStepContentProps {
+export interface BaseStatsMap {
+  str: number;
+  dex: number;
+  con: number;
+  int: number;
+  wis: number;
+  cha: number;
+}
+
+export interface CharacterWizardStepContentProps {
   step: number;
   name: string;
   setName: (v: string) => void;
@@ -27,25 +40,25 @@ interface CharacterWizardStepContentProps {
   setTargetPrestigeClass: (cls: string) => void;
   setHighlightClass: (cls: string) => void;
   highlightClass: string;
-  baseStats: any;
-  setBaseStats: React.Dispatch<React.SetStateAction<any>>;
+  baseStats: BaseStatsMap;
+  setBaseStats: React.Dispatch<React.SetStateAction<BaseStatsMap>>;
   totalStatsSpent: number;
   isTargetLevelSet: boolean;
   targetLevel: number;
-  setTargetLevel: any;
+  setTargetLevel: React.Dispatch<React.SetStateAction<number>>;
   handleStartLevelConfigs: () => void;
   levelSubView: string;
-  currentConfig: any;
+  currentConfig: LevelConfigDraft | null;
   currentLevelIndex: number;
   setCurrentLevelIndex: (idx: number) => void;
-  currentDraft: any;
-  prevDraft: any;
-  completedDraft: any;
-  updateLevelConfig: (idx: number, key: string, val: any) => void;
-  levelConfigs: any[];
+  currentDraft: DraftPCState | null;
+  prevDraft: DraftPCState | null;
+  completedDraft: DraftPCState | null;
+  updateLevelConfig: <K extends keyof LevelConfigDraft>(idx: number, key: K, val: LevelConfigDraft[K]) => void;
+  levelConfigs: LevelConfigDraft[];
   getClassHitDie: (clsType: string) => number;
-  activeTab: any;
-  setActiveTab: any;
+  activeTab: 'skills' | 'tricks' | 'feats' | 'acfs';
+  setActiveTab: (tab: 'skills' | 'tricks' | 'feats' | 'acfs') => void;
   currentLevelRemainingSkillPoints: number;
   currentLevelMaxSkillPoints: number;
   skillSearch: string;
@@ -56,9 +69,9 @@ interface CharacterWizardStepContentProps {
   setFeatSearch: (v: string) => void;
   featFilter: string;
   setFeatFilter: (f: string) => void;
-  currentFeatSlots: any[];
-  activeFeatSlot: any;
-  filteredFeats: any[];
+  currentFeatSlots: FeatSlotDefinition[];
+  activeFeatSlot: FeatSlotDefinition | null;
+  filteredFeats: FeatDefinition[];
 }
 
 export const CharacterWizardStepContent: React.FC<CharacterWizardStepContentProps> = (props) => {
@@ -155,6 +168,7 @@ export const CharacterWizardStepContent: React.FC<CharacterWizardStepContentProp
       }
 
       if (levelSubView === 'spells') {
+        if (!currentConfig) return null;
         return (
           <Step3SpellSelectionView
             currentConfig={currentConfig}
@@ -166,6 +180,7 @@ export const CharacterWizardStepContent: React.FC<CharacterWizardStepContentProp
         );
       }
 
+      if (!currentConfig) return null;
       return (
         <Step3LevelConfig
           levelConfigs={levelConfigs}

@@ -6,11 +6,13 @@
 import { CombatRules } from '../../../../js/rules.js';
 import { CLASSES_LIST } from './constants.ts';
 import { DRAGON_TOTEMS, isTotemAllowedForAlignment } from '../../../../js/rules/data/dragonTotems.js';
+import type { LevelConfigDraft } from '../../../services/levelup/levelUpAdapter.ts';
+import type { FeatSlotDefinition } from './helpers.feats.ts';
 
 export function getClassHitDie(clsKey: string): number {
-  const listMatch = CLASSES_LIST.find((c: any) => c.key === clsKey);
+  const listMatch = CLASSES_LIST.find((c) => c.key === clsKey);
   if (listMatch?.hd) return listMatch.hd;
-  const rulesMatch = CombatRules.CLASSES.find((c: any) => c.key === clsKey);
+  const rulesMatch = CombatRules.CLASSES.find((c) => c.key === clsKey);
   return rulesMatch?.hitDie || rulesMatch?.hd || 8;
 }
 
@@ -32,10 +34,10 @@ export function validateStep3Config({
   alignmentEthical,
   alignmentMoral,
 }: {
-  currentConfig: any;
+  currentConfig?: LevelConfigDraft | null;
   currentLevelIndex: number;
   currentLevelRemainingSkillPoints: number;
-  currentFeatSlots: any[];
+  currentFeatSlots: FeatSlotDefinition[];
   alignmentEthical?: string;
   alignmentMoral?: string;
 }): StepValidationResult {
@@ -50,7 +52,7 @@ export function validateStep3Config({
       }
     };
   }
-  const hp = parseInt(currentConfig.hpRoll) || 0;
+  const hp = parseInt(String(currentConfig.hpRoll || 0), 10) || 0;
   const hd = getClassHitDie(currentConfig.classType);
   if (hp < 1 || hp > hd) {
     return {

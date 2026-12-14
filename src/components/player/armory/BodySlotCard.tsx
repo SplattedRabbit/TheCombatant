@@ -2,20 +2,23 @@ import React, { useState } from 'react';
 import { CombatState } from '@core/state.js';
 import { ARMOR_REGISTRY } from '@core/data/armor-data.js';
 
+import type { Armor, Item, ItemEffect } from '../../../types/combat';
+import type { StackingBreakdownItem } from './armoryHelpers';
+
 interface BodySlotCardProps {
   slotKey: string;
   slotDef: { name: string; icon: string };
-  item: any;
+  item: Partial<Item> & Partial<Armor>;
   itemIdx: number;
-  stackingBreakdown?: any[];
+  stackingBreakdown?: StackingBreakdownItem[];
   onUnequip: () => void;
   onSwap?: () => void;
   onEdit: () => void;
   onActivateBuff?: (buffKey: string) => void;
 }
 
-export const formatEffectDisplay = (eff: any) => {
-  const val = parseInt(eff.value) || 0;
+export const formatEffectDisplay = (eff: ItemEffect) => {
+  const val = parseInt(String(eff.value), 10) || 0;
   const sign = val >= 0 ? `+${val}` : `${val}`;
   const rawTarget = (eff.target || '').toLowerCase().trim();
   
@@ -92,9 +95,9 @@ export const BodySlotCard: React.FC<BodySlotCardProps> = ({
   const [isAnimating, setIsAnimating] = useState(false);
 
   const rawEffects = Array.isArray(item.effects) ? item.effects : [];
-  const activeEffects = rawEffects.filter((e: any) => (parseInt(e.value) || 0) !== 0);
+  const activeEffects = rawEffects.filter((e) => (parseInt(String(e.value), 10) || 0) !== 0);
 
-  const suppressedEntry = stackingBreakdown.find((s: any) => s.itemIdx === itemIdx && !s.isActive);
+  const suppressedEntry = stackingBreakdown.find((s) => s.itemIdx === itemIdx && !s.isActive);
 
   const handleToggleFlip = (targetState: boolean) => {
     setIsAnimating(true);
@@ -191,7 +194,7 @@ export const BodySlotCard: React.FC<BodySlotCardProps> = ({
                 {activeEffects.length > 1 ? ` +${activeEffects.length - 1}` : ''}
                 {suppressedEntry ? ' ⚠️' : ''}
               </span>
-            ) : (item.armorBonus !== undefined || ARMOR_REGISTRY[item.type]) ? (
+            ) : (item.armorBonus !== undefined || (item.type && ARMOR_REGISTRY[item.type])) ? (
               <span
                 style={{
                   fontSize: '8.5px',
@@ -205,7 +208,7 @@ export const BodySlotCard: React.FC<BodySlotCardProps> = ({
                   lineHeight: '14px'
                 }}
               >
-                +{((item.armorBonus !== undefined ? item.armorBonus : ARMOR_REGISTRY[item.type]?.armorBonus || 0) + (parseInt(item.enhancement) || 0))} AC
+                +{((Number(item.armorBonus !== undefined ? item.armorBonus : (item.type ? ARMOR_REGISTRY[item.type]?.armorBonus : 0)) || 0) + (parseInt(String(item.enhancement ?? 0), 10) || 0))} AC
               </span>
             ) : null}
           </div>

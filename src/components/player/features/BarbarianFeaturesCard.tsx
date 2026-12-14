@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { CombatState } from '@core/state.js';
 import { ClassACFSelector } from './ClassACFSelector';
+import type { Combatant, DailyAbility } from '../../../types/combat';
 
 interface BarbarianFeaturesCardProps {
-  pc: any;
+  pc: Combatant;
   level: number;
 }
 
@@ -12,7 +13,7 @@ export const BarbarianFeaturesCard: React.FC<BarbarianFeaturesCardProps> = ({ pc
   const [rageRulesOpen, setRageRulesOpen] = useState(false);
 
   const totalRageCalculated = 1 + Math.floor(level / 4);
-  const rageAbility = pc.dailyAbilities?.find((a: any) => a.name === "Kampfrausch (Rage)" || a.name === "Rage" || a.name?.includes("Rage"));
+  const rageAbility = pc.dailyAbilities?.find((a: DailyAbility) => a.name === "Kampfrausch (Rage)" || a.name === "Rage" || a.name?.includes("Rage"));
   const maxUses = rageAbility ? rageAbility.max : totalRageCalculated;
   const usedUses = rageAbility ? rageAbility.used : 0;
   const remaining = Math.max(0, maxUses - usedUses);
@@ -31,11 +32,11 @@ export const BarbarianFeaturesCard: React.FC<BarbarianFeaturesCardProps> = ({ pc
   };
 
   const handleToggleRage = () => {
-    CombatState.updatePCBatch((activePC: any) => {
+    CombatState.updatePCBatch((activePC: Combatant) => {
       if (!Array.isArray(activePC.dailyAbilities)) {
         activePC.dailyAbilities = [];
       }
-      let ability = activePC.dailyAbilities.find((a: any) => a.name === "Kampfrausch (Rage)" || a.name === "Rage" || a.name?.includes("Rage"));
+      let ability = activePC.dailyAbilities.find((a: DailyAbility) => a.name === "Kampfrausch (Rage)" || a.name === "Rage" || a.name?.includes("Rage"));
       if (!ability) {
         ability = { name: "Rage", max: totalRageCalculated, used: 0 };
         activePC.dailyAbilities.push(ability);
@@ -43,22 +44,22 @@ export const BarbarianFeaturesCard: React.FC<BarbarianFeaturesCardProps> = ({ pc
 
       if (activePC.isRaging) {
         ability.used = Math.min(ability.max, ability.used + 1);
-        activePC.exitRage();
+        activePC.exitRage?.();
       } else {
         if (ability.used >= ability.max) {
           return;
         }
-        activePC.enterRage();
+        activePC.enterRage?.();
       }
     });
   };
 
   const handleBubbleClick = (idx: number) => {
-    CombatState.updatePCBatch((activePC: any) => {
+    CombatState.updatePCBatch((activePC: Combatant) => {
       if (!Array.isArray(activePC.dailyAbilities)) {
         activePC.dailyAbilities = [];
       }
-      let ability = activePC.dailyAbilities.find((a: any) => a.name === "Kampfrausch (Rage)" || a.name === "Rage" || a.name?.includes("Rage"));
+      let ability = activePC.dailyAbilities.find((a: DailyAbility) => a.name === "Kampfrausch (Rage)" || a.name === "Rage" || a.name?.includes("Rage"));
       if (!ability) {
         ability = { name: "Rage", max: totalRageCalculated, used: 0 };
         activePC.dailyAbilities.push(ability);
@@ -142,7 +143,7 @@ export const BarbarianFeaturesCard: React.FC<BarbarianFeaturesCardProps> = ({ pc
                 onClick={handleToggleRage}
                 disabled={!canRage}
                 className="btn toggle-rage-btn" 
-                style={{ fontFamily: 'var(--font-title)', fontSize: '9px', padding: '4px 10px', width: '100%', borderRadius: '2px', ...getRageBtnStyle() } as any}
+                style={{ fontFamily: 'var(--font-title)', fontSize: '9px', padding: '4px 10px', width: '100%', borderRadius: '2px', ...getRageBtnStyle() } as React.CSSProperties}
               >
                 {rageBtnText}
               </button>
@@ -177,7 +178,7 @@ export const BarbarianFeaturesCard: React.FC<BarbarianFeaturesCardProps> = ({ pc
                 </tr>
                 <tr>
                   <td style={{ padding: '2px 0', color: 'var(--ink)' }}><strong>Hit Points (HP):</strong></td>
-                  <td style={{ textAlign: 'right', fontFamily: 'monospace', fontWeight: 'bold', color: pc.isRaging ? 'var(--red)' : 'var(--ink)' }}>+{2 * pc.level} (+2 per level)</td>
+                  <td style={{ textAlign: 'right', fontFamily: 'monospace', fontWeight: 'bold', color: pc.isRaging ? 'var(--red)' : 'var(--ink)' }}>+{2 * (pc.level || 1)} (+2 per level)</td>
                 </tr>
               </tbody>
             </table>

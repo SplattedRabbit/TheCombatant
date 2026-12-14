@@ -12,22 +12,30 @@ import React from 'react';
 import { BaseCard } from '../../shared/BaseCard';
 import { WeaponStashCard } from './WeaponStashCard';
 import { ArmorStashCard } from './ArmorStashCard';
+import type { Armor, Combatant, Weapon } from '../../../types/combat';
+
+interface RarityStyle {
+  border: string;
+  background: string;
+  boxShadow: string;
+  glowClass: string;
+}
 
 interface ArsenalStashPanelProps {
-  pc: any;
+  pc: Combatant;
   arsenalTab: 'weapons' | 'armors';
   setArsenalTab: (tab: 'weapons' | 'armors') => void;
   weaponSearchQuery: string;
   setWeaponSearchQuery: (val: string) => void;
   armorSearchQuery: string;
   setArmorSearchQuery: (val: string) => void;
-  filteredWeapons: any[];
-  filteredArmors: any[];
+  filteredWeapons: Weapon[];
+  filteredArmors: Armor[];
   expandedWeaponIds: Record<string, boolean>;
   onToggleExpandWeapon: (id: string) => void;
-  getRarityStyle: (enhancement: number) => any;
+  getRarityStyle: (enhancement: number) => RarityStyle;
   handleHandSelectChange: (idx: number, val: string) => void;
-  handleWeaponEquipToggle: (idx: number, w: any) => void;
+  handleWeaponEquipToggle: (idx: number, w: Weapon) => void;
   handleArmorEquipToggle: (idx: number) => void;
   onCreateWeapon: () => void;
   onCreateArmor: () => void;
@@ -127,15 +135,15 @@ export const ArsenalStashPanel: React.FC<ArsenalStashPanelProps> = ({
                 {weaponSearchQuery ? 'No weapons match your search.' : 'No weapons in stash. Click "+ Weapon" to add one.'}
               </div>
             ) : (
-              filteredWeapons.map((w: any) => {
+              filteredWeapons.map((w) => {
                 const originalIdx = pc.weapons.indexOf(w);
                 return (
                   <WeaponStashCard
                     key={w.id || originalIdx}
                     w={w}
                     idx={originalIdx}
-                    isExpanded={!!expandedWeaponIds[w.id]}
-                    onToggleExpand={() => onToggleExpandWeapon(w.id)}
+                    isExpanded={!!expandedWeaponIds[w.id || String(originalIdx)]}
+                    onToggleExpand={() => onToggleExpandWeapon(w.id || String(originalIdx))}
                     getRarityStyle={getRarityStyle}
                     handleHandSelectChange={handleHandSelectChange}
                     handleWeaponEquipToggle={handleWeaponEquipToggle}
@@ -184,7 +192,7 @@ export const ArsenalStashPanel: React.FC<ArsenalStashPanelProps> = ({
                 {armorSearchQuery ? 'No armors match your search.' : 'No armor or shields in stash. Click "+ Armor" to add one.'}
               </div>
             ) : (
-              filteredArmors.map((a: any) => {
+              filteredArmors.map((a) => {
                 const originalIdx = (pc.armors || []).indexOf(a);
                 return (
                   <ArmorStashCard

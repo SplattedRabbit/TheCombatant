@@ -8,10 +8,18 @@ import { findSpell } from '../PCSpellbookTab';
 import { showSpellDetailsDialog } from '@core/ui/components/dialogs.js';
 import { getSpellSaveDC } from '@core/rules.js';
 import { castPreparedSpell, castSpontaneousSpell, unprepareSpell } from './grimoireActions';
+import type { Combatant, PreparedSpell } from '../../../../types/combat';
+
+export type GrimoireSpellItem = Partial<PreparedSpell> & {
+  name?: string;
+  school?: string;
+  level?: number;
+  classKey?: string;
+};
 
 interface GrimoireSpellRowProps {
-  pc: any;
-  item: any;
+  pc: Combatant;
+  item: GrimoireSpellItem;
   idx: number;
   lvl: number;
   casterMod: number;
@@ -31,11 +39,18 @@ export const GrimoireSpellRow: React.FC<GrimoireSpellRowProps> = ({
   hasSpontaneous,
   isDomainSlot,
 }) => {
-  const sp = findSpell(pc, item.spellKey || item.id);
+  const sp = findSpell(pc, item.spellKey || item.id || '');
   if (!sp) return null;
 
   const sName = sp.name || item.spellKey;
-  const preferredClass = item.casterClass || item.classKey || (isDomainSlot ? 'cleric' : null);
+  const preferredClass =
+    typeof item.casterClass === 'string'
+      ? item.casterClass
+      : typeof item.classKey === 'string'
+      ? item.classKey
+      : isDomainSlot
+      ? 'cleric'
+      : null;
   const dc = getSpellSaveDC(pc, sp, sp.level ?? lvl, preferredClass);
   const isSpec = item.isSpecialistSlot;
 
@@ -167,9 +182,9 @@ export const GrimoireSpellRow: React.FC<GrimoireSpellRowProps> = ({
           type="button"
           onClick={() => {
             if (hasPrepared) {
-              castPreparedSpell(pc, item.id);
+              if (item.id) castPreparedSpell(pc, item.id);
             } else if (hasSpontaneous) {
-              castSpontaneousSpell(pc, item.spellKey || sp.id);
+              castSpontaneousSpell(pc, item.spellKey || sp.id || '');
             }
           }}
           disabled={remainingSlots === 0 && !hasPrepared}
@@ -201,7 +216,7 @@ export const GrimoireSpellRow: React.FC<GrimoireSpellRowProps> = ({
         {hasPrepared && (
           <button
             type="button"
-            onClick={() => unprepareSpell(item.id)}
+            onClick={() => { if (item.id) unprepareSpell(item.id); }}
             style={{
               border: 'none',
               background: 'transparent',

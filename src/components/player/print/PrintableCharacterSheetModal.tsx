@@ -11,8 +11,36 @@ import { PrintPage3EquipmentArmory } from './pages/PrintPage3EquipmentArmory';
 import { PrintPage4SpellsCompanion } from './pages/PrintPage4SpellsCompanion';
 import './styles/printableSheet.css';
 
+import type { Armor, Combatant, Item } from '../../../types/combat';
+
+export type PrintablePC = Combatant & {
+  shield?: Armor | null;
+  inventory?: Item[];
+  equipment?: Record<string, { name?: string }>;
+  money?: { gp?: number; sp?: number; cp?: number };
+  gp?: number;
+  sp?: number;
+  cp?: number;
+  spellsPerDay?: Record<number, number>;
+  spellbook?: Array<{ key?: string; name?: string; level?: number; school?: string; range?: string; duration?: string; save?: string; shortDesc?: string; description?: string; desc?: string }>;
+  spells?: Record<string, unknown>;
+  getSpellDC?: (lvl: number) => number;
+  hasFeat?: (id: string) => boolean;
+  companionHP?: number;
+  companionMaxHP?: number;
+  familiarHP?: number;
+  gender?: string;
+  age?: string | number;
+  height?: string;
+  eyes?: string;
+  hair?: string;
+  speed?: string | number | { base?: number; total?: number };
+  languages?: string[] | string;
+  currency?: { pp?: number; gp?: number; sp?: number; cp?: number };
+};
+
 export interface PrintableCharacterSheetModalProps {
-  pc: any;
+  pc: PrintablePC;
   isOpen: boolean;
   onClose: () => void;
 }
@@ -35,11 +63,11 @@ export const PrintableCharacterSheetModal: React.FC<PrintableCharacterSheetModal
   useEffect(() => {
     if (pc) {
       const casterClasses = ['wizard', 'sorcerer', 'cleric', 'druid', 'bard', 'paladin', 'ranger', 'beguiler', 'duskblade', 'mystic_theurge', 'arcane_trickster'];
-      const isCaster = (pc.classes || []).some((c: any) => casterClasses.includes(c.classType)) || (pc.spells && Object.keys(pc.spells).length > 0);
-      const hasPet = (pc.companionType && pc.companionType !== 'none') || (pc.familiarType && pc.familiarType !== 'none');
+      const isCaster = (pc.classes || []).some((c) => casterClasses.includes(c.classType)) || (pc.spells && Object.keys(pc.spells).length > 0);
+      const hasPet = Boolean((pc.companionType && pc.companionType !== 'none') || (pc.familiarType && pc.familiarType !== 'none'));
       setSelectedPages(prev => ({
         ...prev,
-        4: isCaster || hasPet,
+        4: Boolean(isCaster || hasPet),
       }));
     }
   }, [pc]);

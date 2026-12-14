@@ -3,6 +3,70 @@
  * @summary   Helper functions, slot definitions and icon resolvers for the Armory tab.
  */
 
+import type { Item, ItemEffect, ItemSetBonus } from '../../../types/combat';
+
+export interface ArmoryEquippedEntry {
+  item: Partial<Item>;
+  idx: number;
+  isArmor?: boolean;
+  armorIdx?: number;
+  defaultSlot?: string;
+}
+
+export interface ArmoryEditData {
+  item?: Partial<Item>;
+  itemIdx?: number;
+  isArmor?: boolean;
+  armorIdx?: number;
+  defaultSlot?: string;
+}
+
+export interface ArmoryCompendiumVariant {
+  key: string;
+  label?: string;
+  name?: string;
+  slot?: string;
+  priceGp?: number;
+  description?: string;
+  effects?: ItemEffect[];
+  [key: string]: unknown;
+}
+
+export interface ArmoryCompendiumEntry {
+  id: string;
+  name: string;
+  baseName?: string;
+  slot?: string;
+  category?: string;
+  setId?: string;
+  description?: string;
+  variants: ArmoryCompendiumVariant[];
+  [key: string]: unknown;
+}
+
+export interface ActiveItemSetInfo {
+  setId: string;
+  setName: string;
+  equippedCount: number;
+  totalPieces: number;
+  equippedPieces: string[];
+  activeBonuses: ItemSetBonus[];
+  set?: { id: string; name?: string; [key: string]: unknown };
+  [key: string]: unknown;
+}
+
+export interface StackingBreakdownItem {
+  itemIdx?: number;
+  itemName?: string;
+  source?: string;
+  target?: string;
+  bonusType?: string;
+  value?: number;
+  isActive?: boolean;
+  suppressed?: boolean;
+  [key: string]: unknown;
+}
+
 export const BODY_SLOTS_ORDER = [
   'head', 'face', 'neck',
   'shoulders', 'torso', 'body',
@@ -28,7 +92,7 @@ export const FILTER_CHIPS = [
   { key: 'slotless', label: '🎒 Slotless' }
 ];
 
-export function isConsumableItem(item: any): boolean {
+export function isConsumableItem(item: Partial<Item> | null | undefined): boolean {
   if (!item) return false;
   const slot = item.slot;
   const type = item.type;
@@ -43,14 +107,14 @@ export function isConsumableItem(item: any): boolean {
     return false;
   }
   
-  const hasPassiveEffects = Array.isArray(item.effects) && item.effects.some((e: any) => (parseInt(e.value) || 0) !== 0);
+  const hasPassiveEffects = Array.isArray(item.effects) && item.effects.some((e: ItemEffect) => (parseInt(String(e.value), 10) || 0) !== 0);
   if (!hasPassiveEffects && (item.healingFormula || item.damageFormula || item.activation?.appliedBuffKey || item.charges?.max === 1)) {
     return true;
   }
   return false;
 }
 
-export function getItemTypeIcon(itemOrPreset: any, defaultIcon: string = '🎒'): string {
+export function getItemTypeIcon(itemOrPreset: (Partial<Item> & { key?: string }) | null | undefined, defaultIcon: string = '🎒'): string {
   if (!itemOrPreset) return defaultIcon;
   const type = (itemOrPreset.type || '').toLowerCase();
   const name = (itemOrPreset.name || '').toLowerCase();

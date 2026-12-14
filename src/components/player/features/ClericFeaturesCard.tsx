@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { CombatState } from '@core/state.js';
 import { DEITIES_REGISTRY, DOMAINS_REGISTRY, getDeity, getDomain, isAlignmentWithinOneStep } from '@core/rules.js';
+import type { Combatant } from '../../../types/combat';
 
 interface ClericFeaturesCardProps {
-  pc: any;
+  pc: Combatant;
   level: number;
 }
 
@@ -38,7 +39,7 @@ export const ClericFeaturesCard: React.FC<ClericFeaturesCardProps> = ({ pc, leve
       newD2 = validDomains.find((d: string) => d !== newD1) || validDomains[0] || 'healing';
     }
 
-    CombatState.updatePCBatch((activePC: any) => {
+    CombatState.updatePCBatch((activePC: Combatant) => {
       activePC.deity = newDeityId;
       activePC.clericDomains = [newD1, newD2];
     });
@@ -51,7 +52,7 @@ export const ClericFeaturesCard: React.FC<ClericFeaturesCardProps> = ({ pc, leve
       const alt = currentDeity.domains.find((d: string) => d !== newD1);
       if (alt) newD2 = alt;
     }
-    CombatState.updatePCBatch((activePC: any) => {
+    CombatState.updatePCBatch((activePC: Combatant) => {
       activePC.clericDomains = [newD1, newD2];
     });
   };
@@ -63,7 +64,7 @@ export const ClericFeaturesCard: React.FC<ClericFeaturesCardProps> = ({ pc, leve
       const alt = currentDeity.domains.find((d: string) => d !== newD2);
       if (alt) newD1 = alt;
     }
-    CombatState.updatePCBatch((activePC: any) => {
+    CombatState.updatePCBatch((activePC: Combatant) => {
       activePC.clericDomains = [newD1, newD2];
     });
   };
@@ -115,7 +116,7 @@ export const ClericFeaturesCard: React.FC<ClericFeaturesCardProps> = ({ pc, leve
                   onChange={handleDeityChange}
                   style={{ fontSize: '8px', padding: '1px 3px', border: '0.5px solid var(--pb)', borderRadius: '2px', background: 'var(--p, #fdfbf7)', color: 'var(--ink)', fontFamily: 'var(--font-body)', maxWidth: '170px' }}
                 >
-                  {Object.values(DEITIES_REGISTRY).map((d: any) => (
+                  {Object.values(DEITIES_REGISTRY).map((d) => (
                     <option key={d.id} value={d.id}>
                       {d.name} ({d.alignment})
                     </option>

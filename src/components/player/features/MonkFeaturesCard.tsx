@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { CombatState } from '@core/state.js';
 import { ClassACFSelector } from './ClassACFSelector';
-import { getAblMod } from '../attributeHelper';
+import { getAblMod, extractStatValue } from '../attributeHelper';
+import type { Combatant, DailyAbility } from '../../../types/combat';
 
 interface MonkFeaturesCardProps {
-  pc: any;
+  pc: Combatant;
   level: number;
 }
 
@@ -15,33 +16,33 @@ export const MonkFeaturesCard: React.FC<MonkFeaturesCardProps> = ({ pc, level })
   const [quiveringRulesOpen, setQuiveringRulesOpen] = useState(false);
   const [emptyRulesOpen, setEmptyRulesOpen] = useState(false);
 
-  const wisValue = pc.wis ? pc.wis.getValue() : 10;
+  const wisValue = extractStatValue(pc.wis, 10);
   const wisMod = getAblMod(wisValue);
   const levelBonus = Math.floor(level / 5);
   const totalMonkAC = Math.max(0, wisMod) + levelBonus;
 
-  const stepAbility = pc.dailyAbilities?.find((a: any) => a.name === "Abundant Step" || a.name === "Joch des Geistes (Abundant Step)" || a.name === "Joch des Geistes");
+  const stepAbility = pc.dailyAbilities?.find((a: DailyAbility) => a.name === "Abundant Step" || a.name === "Joch des Geistes (Abundant Step)" || a.name === "Joch des Geistes");
   const stepSpent = stepAbility ? (stepAbility.used > 0) : false;
 
-  const palmAbility = pc.dailyAbilities?.find((a: any) => a.name === "Quivering Palm" || a.name === "Zitternde Hand (Quivering Palm)" || a.name === "Zitternde Hand");
+  const palmAbility = pc.dailyAbilities?.find((a: DailyAbility) => a.name === "Quivering Palm" || a.name === "Zitternde Hand (Quivering Palm)" || a.name === "Zitternde Hand");
   const palmSpent = palmAbility ? (palmAbility.used > 0) : false;
   const palmDC = 10 + Math.floor(level / 2) + wisMod;
 
-  const bodyAbility = pc.dailyAbilities?.find((a: any) => a.name === "Empty Body" || a.name === "Unbefleckter Körper (Empty Body)" || a.name === "Unbefleckter Körper");
+  const bodyAbility = pc.dailyAbilities?.find((a: DailyAbility) => a.name === "Empty Body" || a.name === "Unbefleckter Körper (Empty Body)" || a.name === "Unbefleckter Körper");
   const bodySpent = bodyAbility ? (bodyAbility.used > 0) : false;
 
   const handleFlurryToggle = (e: React.ChangeEvent<HTMLInputElement>) => {
-    CombatState.updatePCBatch((activePC: any) => {
+    CombatState.updatePCBatch((activePC: Combatant) => {
       activePC.isFlurrying = e.target.checked;
     });
   };
 
   const handleKiBubbleClick = (name: string, fallbackMax = 1) => {
-    CombatState.updatePCBatch((activePC: any) => {
+    CombatState.updatePCBatch((activePC: Combatant) => {
       if (!Array.isArray(activePC.dailyAbilities)) {
         activePC.dailyAbilities = [];
       }
-      let ability = activePC.dailyAbilities.find((a: any) =>
+      let ability = activePC.dailyAbilities.find((a: DailyAbility) =>
         a.name === name ||
         (name === "Abundant Step" && (a.name === "Joch des Geistes (Abundant Step)" || a.name === "Joch des Geistes")) ||
         (name === "Quivering Palm" && (a.name === "Zitternde Hand (Quivering Palm)" || a.name === "Zitternde Hand")) ||

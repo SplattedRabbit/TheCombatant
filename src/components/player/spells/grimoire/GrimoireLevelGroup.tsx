@@ -4,7 +4,8 @@
  */
 
 import React from 'react';
-import { GrimoireSpellRow } from './GrimoireSpellRow';
+import { GrimoireSpellRow, type GrimoireSpellItem } from './GrimoireSpellRow';
+import type { CharClass, Combatant, PreparedSpell, SpellDefinition } from '../../../../types/combat';
 import { GrimoireEmptySlotRow } from './GrimoireEmptySlotRow';
 import { GrimoireSpentSpells } from './GrimoireSpentSpells';
 import { openPrepareSlotDialog } from './grimoireActions';
@@ -19,7 +20,7 @@ import {
 
 
 interface GrimoireLevelGroupProps {
-  pc: any;
+  pc: Combatant;
   lvl: number;
   casterMod: number;
   hasPrepared: boolean;
@@ -44,15 +45,15 @@ export const GrimoireLevelGroup: React.FC<GrimoireLevelGroupProps> = ({
   const max = pc.spellSlots?.[lvl]?.max || 0;
   const rawUsed = pc.spellSlots?.[lvl]?.used || 0;
 
-  const preparedSpells: any[] = Array.isArray(pc.preparedSpells) ? pc.preparedSpells : [];
-  const learnedSpells: any[] = Array.isArray(pc.learnedSpells) ? pc.learnedSpells : [];
+  const preparedSpells: PreparedSpell[] = Array.isArray(pc.preparedSpells) ? pc.preparedSpells : [];
+  const learnedSpells: (string | SpellDefinition)[] = Array.isArray(pc.learnedSpells) ? pc.learnedSpells : [];
 
   const learnedCountAtLvl = learnedSpells
-    .map((k: any) => (typeof k === 'string' ? findSpell(pc, k) : k))
-    .filter((s: any) => s && s.level === lvl).length;
+    .map((k) => (typeof k === 'string' ? findSpell(pc, k) : k))
+    .filter((s): s is SpellDefinition => Boolean(s && s.level === lvl)).length;
 
-  const isSorc = Array.isArray(pc.classes) && pc.classes.some((c: any) => c.classType === 'sorcerer');
-  const isBard = Array.isArray(pc.classes) && pc.classes.some((c: any) => c.classType === 'bard');
+  const isSorc = Array.isArray(pc.classes) && pc.classes.some((c: CharClass) => c.classType === 'sorcerer');
+  const isBard = Array.isArray(pc.classes) && pc.classes.some((c: CharClass) => c.classType === 'bard');
 
   let maxKnown: number | undefined = undefined;
   if (isSorc) {
@@ -67,7 +68,7 @@ export const GrimoireLevelGroup: React.FC<GrimoireLevelGroupProps> = ({
   }
 
   // Wizard access calculation
-  const isWiz = Array.isArray(pc.classes) && pc.classes.some((c: any) => c.classType === 'wizard');
+  const isWiz = Array.isArray(pc.classes) && pc.classes.some((c: CharClass) => c.classType === 'wizard');
   let wizAccessible = false;
   let wizIntSufficient = false;
   let wizMaxLvl = -1;
@@ -75,34 +76,34 @@ export const GrimoireLevelGroup: React.FC<GrimoireLevelGroupProps> = ({
     const wizCL = getEffectiveCasterLevel(pc, 'wizard');
     wizMaxLvl = getMaxSpellLevel('wizard', wizCL);
     wizAccessible = lvl === 0 || lvl <= wizMaxLvl; // cantrips always accessible
-    const intScore = typeof pc.int?.getValue === 'function' ? pc.int.getValue() : (pc.int || 10);
+    const intScore = typeof pc.int === 'number' ? pc.int : 10;
     wizIntSufficient = lvl === 0 || intScore >= (10 + lvl); // RAW: INT score ≥ 10 + spell level
   }
 
-  let activeLevelSpells: any[] = [];
-  let spentLevelSpells: any[] = [];
+  let activeLevelSpells: GrimoireSpellItem[] = [];
+  let spentLevelSpells: PreparedSpell[] = [];
 
   if (hasPrepared) {
-    const levelPreps = preparedSpells.filter((p: any) => {
+    const levelPreps = preparedSpells.filter((p: PreparedSpell) => {
       if (p.preparedLevel !== undefined && p.preparedLevel === lvl) return true;
       const sp = findSpell(pc, p.spellKey || p.id);
       if (!sp) return false;
-      const finalLvl = SpellSlotCalculator.getAdjustedSpellLevel(sp, p.metamagic, pc);
+      const finalLvl = SpellSlotCalculator.getAdjustedSpellLevel(sp, p.metamagic || [], pc);
       return finalLvl === lvl;
     });
-    activeLevelSpells = levelPreps.filter((p: any) => !p.isUsed);
-    spentLevelSpells = levelPreps.filter((p: any) => p.isUsed);
+    activeLevelSpells = levelPreps.filter((p: PreparedSpell) => !p.isUsed);
+    spentLevelSpells = levelPreps.filter((p: PreparedSpell) => p.isUsed);
   } else if (hasSpontaneous) {
     const knownAtLvl = learnedSpells
-      .map((k: any) => (typeof k === 'string' ? findSpell(pc, k) : k))
-      .filter((s: any) => s && s.level === lvl);
+      .map((k) => (typeof k === 'string' ? findSpell(pc, k) : k))
+      .filter((s): s is SpellDefinition => Boolean(s && s.level === lvl));
     activeLevelSpells = knownAtLvl;
   }
 
   // Filter by search query if present
   if (searchQuery) {
     const q = searchQuery.toLowerCase().trim();
-    activeLevelSpells = activeLevelSpells.filter((item: any) => {
+    activeLevelSpells = activeLevelSpells.filter((item: GrimoireSpellItem) => {
       const name = (item.name || item.spellKey || '').toLowerCase();
       const school = (item.school || '').toLowerCase();
       return name.includes(q) || school.includes(q);
@@ -115,8 +116,8 @@ export const GrimoireLevelGroup: React.FC<GrimoireLevelGroupProps> = ({
   }
 
   // Calculate empty slots & true remaining slots for prepared casters (excluding domain spells which do not consume normal slots)
-  const spentRegularCount = spentLevelSpells.filter((p: any) => !p.isDomain).length;
-  const regularPreparedCount = activeLevelSpells.filter((p: any) => !p.isDomain).length + spentRegularCount;
+  const spentRegularCount = spentLevelSpells.filter((p: PreparedSpell) => !p.isDomain).length;
+  const regularPreparedCount = activeLevelSpells.filter((p: GrimoireSpellItem) => !p.isDomain).length + spentRegularCount;
   const emptySlotCount = hasPrepared && !searchQuery ? Math.max(0, max - regularPreparedCount) : 0;
   const effectiveUsed = hasPrepared && !hasSpontaneous ? spentRegularCount : rawUsed;
   const remaining = Math.max(0, max - effectiveUsed);
@@ -157,7 +158,7 @@ export const GrimoireLevelGroup: React.FC<GrimoireLevelGroupProps> = ({
                 🔒 Level {lvl <= wizMaxLvl + 1 ? `${lvl * 2 - 1} req.` : 'not yet'}
               </span>
             ) : (
-              <span title={`INT too low: need ${10 + lvl}, have ${typeof pc.int?.getValue === 'function' ? pc.int.getValue() : (pc.int || 10)}`}
+              <span title={`INT too low: need ${10 + lvl}, have ${typeof pc.int === 'number' ? pc.int : 10}`}
                 style={{ color: '#c0392b', cursor: 'help' }}>
                 ⚠️ INT zu niedrig
               </span>
@@ -170,7 +171,7 @@ export const GrimoireLevelGroup: React.FC<GrimoireLevelGroupProps> = ({
       </div>
 
       {/* Active Ready Spells */}
-      {activeLevelSpells.map((item: any, idx: number) => {
+      {activeLevelSpells.map((item: GrimoireSpellItem, idx: number) => {
         return (
           <GrimoireSpellRow
             key={item.id || `${item.spellKey}-${idx}`}

@@ -11,20 +11,21 @@ import { CombatSpells } from '@core/spells.js';
 import { showCustomAlert, showCustomConfirm } from '@core/ui/components/dialogs.js';
 
 import { useDialog } from '../../context/DialogContext.tsx';
+import type { Combatant, Feat, SpellDefinition } from '../../types/combat';
 
-function findSpell(pc: any, key: string) {
+function findSpell(pc: Combatant, key: string): SpellDefinition | null {
   if (CombatSpells.REGISTRY[key]) {
     return CombatSpells.REGISTRY[key];
   }
   if (Array.isArray(pc.customSpells)) {
-    const found = pc.customSpells.find((s: any) => s.id === key || s.name === key);
+    const found = pc.customSpells.find((s: SpellDefinition) => s.id === key || s.name === key);
     if (found) return found;
   }
   return null;
 }
 
 export interface CastSpontaneousSpellDialogProps {
-  pc: any;
+  pc: Combatant;
   spellKey: string;
   onConfirm: () => void;
   onCancel: () => void;
@@ -48,14 +49,14 @@ export const CastSpontaneousSpellDialog: React.FC<CastSpontaneousSpellDialogProp
     { id: 'quicken_spell', label: 'Quicken Spell (+4 Levels) [Not usable]', cost: 4, name: 'Quickened', disabled: true }
   ];
 
-  const learnedFeats = metamagicFeats.filter((f) => pc.feats && pc.feats.some((feat: any) => feat.id === f.id));
+  const learnedFeats = metamagicFeats.filter((f) => pc.feats && pc.feats.some((feat: string | Feat) => (typeof feat === 'string' ? feat === f.id : feat.id === f.id)));
 
   const metaCost = selectedMeta.reduce((acc, featId) => {
     const feat = learnedFeats.find(f => f.id === featId);
     return acc + (feat ? feat.cost : 0);
   }, 0);
 
-  const finalLevel = spell.level + metaCost;
+  const finalLevel = (spell.level ?? 0) + metaCost;
   const isTooHigh = finalLevel > 9;
 
   const handleMetaToggle = (featId: string) => {
@@ -68,8 +69,8 @@ export const CastSpontaneousSpellDialog: React.FC<CastSpontaneousSpellDialogProp
     if (isTooHigh) return;
 
     const performCast = () => {
-      CombatState.updatePCBatch((freshPc: any) => {
-        freshPc.castSpontaneousSpell(spellKey, finalLevel);
+      CombatState.updatePCBatch((freshPc: Combatant) => {
+        freshPc.castSpontaneousSpell?.(spellKey, finalLevel);
       });
 
       const selectedMetaNames = selectedMeta
@@ -79,7 +80,7 @@ export const CastSpontaneousSpellDialog: React.FC<CastSpontaneousSpellDialogProp
       const timeText = selectedMetaNames.length > 0 ? "1 full action (Spontaneous Metamagic)" : (spell.castingTime || '1 standard action');
       const metaSuffix = selectedMetaNames.length > 0 ? ` (${selectedMetaNames.join(', ')})` : '';
 
-      if (spell.effects && spell.effects.length > 0) {
+      if (Array.isArray(spell.effects) && spell.effects.length > 0) {
         showCastSuccess(pc, spell, spellKey, selectedMeta, () => {
           onConfirm();
         });
@@ -103,8 +104,8 @@ export const CastSpontaneousSpellDialog: React.FC<CastSpontaneousSpellDialogProp
       }
     };
 
-    const maxSlots = pc.spellSlots[finalLevel]?.max || 0;
-    const usedSlots = pc.spellSlots[finalLevel]?.used || 0;
+    const maxSlots = pc.spellSlots?.[finalLevel]?.max || 0;
+    const usedSlots = pc.spellSlots?.[finalLevel]?.used || 0;
 
     if (maxSlots === 0) {
       showCustomConfirm("No Slots!", `You have no spell slots of level ${finalLevel}. Do you want to cast "${spell.name}" anyway?`, () => {

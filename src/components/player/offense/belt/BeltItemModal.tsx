@@ -6,9 +6,10 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
 import { getPotionAesthetic } from './BeltSlot';
+import type { Item, ItemEffect } from '../../../../types/combat';
 
 export interface BeltItemModalProps {
-  selectedItem: { item: any; originalIdx: number };
+  selectedItem: { item: Item; originalIdx: number };
   onClose: () => void;
   onUseItem: (originalIdx: number, e: React.MouseEvent) => void;
 }
@@ -59,8 +60,8 @@ export const BeltItemModal: React.FC<BeltItemModalProps> = ({
     ? `Deals ${item.damageFormula} damage.`
     : item.activation?.effectDescription || item.description || 'Usable combat item.';
 
-  const rawEffects = Array.isArray(item.effects) ? item.effects : [];
-  const activeEffects = rawEffects.filter((e: any) => (parseInt(e.value, 10) || 0) !== 0);
+  const rawEffects: ItemEffect[] = Array.isArray(item.effects) ? item.effects : [];
+  const activeEffects = rawEffects.filter((e: ItemEffect) => (parseInt(String(e.value), 10) || 0) !== 0);
 
   const content = (
     <div
@@ -231,8 +232,8 @@ export const BeltItemModal: React.FC<BeltItemModalProps> = ({
                 Passive / Applied Modifiers:
               </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '3px' }}>
-                {activeEffects.map((eff: any, eIdx: number) => {
-                  const sign = (parseInt(eff.value, 10) || 0) >= 0 ? '+' : '';
+                {activeEffects.map((eff: ItemEffect, eIdx: number) => {
+                  const sign = (parseInt(String(eff.value), 10) || 0) >= 0 ? '+' : '';
                   return (
                     <span
                       key={eIdx}

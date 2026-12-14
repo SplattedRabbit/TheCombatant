@@ -14,38 +14,39 @@ import { MonkStanceSection } from './stances/MonkStanceSection';
 import { BardicMusicSection } from './stances/BardicMusicSection';
 import { SpecialPowersSection } from './stances/SpecialPowersSection';
 import { FavoredEnemySection } from './stances/FavoredEnemySection';
+import type { CharClass, Combatant, DailyAbility } from '../../../types/combat';
 
 interface ClassCombatAbilitiesCardProps {
-  pc: any;
+  pc: Combatant & { getFavoredEnemyBonus?: (target?: string) => number };
 }
 
 export const ClassCombatAbilitiesCard: React.FC<ClassCombatAbilitiesCardProps> = ({ pc }) => {
   const [isFavoredEnemyDialogOpen, setIsFavoredEnemyDialogOpen] = useState(false);
   const activeClasses = Array.isArray(pc.classes) ? pc.classes : [];
 
-  const barbarianClass = activeClasses.find((c: any) => c.classType === 'barbarian');
+  const barbarianClass = activeClasses.find((c: CharClass) => c.classType === 'barbarian');
   const barbarianLvl = barbarianClass ? barbarianClass.level : 0;
 
-  const monkClass = activeClasses.find((c: any) => c.classType === 'monk');
+  const monkClass = activeClasses.find((c: CharClass) => c.classType === 'monk');
   const monkLvl = monkClass ? monkClass.level : 0;
 
-  const bardClass = activeClasses.find((c: any) => c.classType === 'bard');
+  const bardClass = activeClasses.find((c: CharClass) => c.classType === 'bard');
   const bardLvl = bardClass ? bardClass.level : 0;
 
-  const assassinClass = activeClasses.find((c: any) => c.classType === 'assassin');
+  const assassinClass = activeClasses.find((c: CharClass) => c.classType === 'assassin');
   const assassinLvl = assassinClass ? assassinClass.level : 0;
 
-  const battleTricksterClass = activeClasses.find((c: any) => c.classType === 'battle_trickster');
+  const battleTricksterClass = activeClasses.find((c: CharClass) => c.classType === 'battle_trickster');
   const battleTricksterLvl = battleTricksterClass ? battleTricksterClass.level : 0;
 
-  const dragonDiscipleClass = activeClasses.find((c: any) => c.classType === 'dragon_disciple');
+  const dragonDiscipleClass = activeClasses.find((c: CharClass) => c.classType === 'dragon_disciple');
   const dragonDiscipleLvl = dragonDiscipleClass ? dragonDiscipleClass.level : 0;
 
-  const rangerClass = activeClasses.find((c: any) => c.classType === 'ranger');
+  const rangerClass = activeClasses.find((c: CharClass) => c.classType === 'ranger');
   const rangerLvl = rangerClass ? rangerClass.level : 0;
 
   const rageAbility = Array.isArray(pc.dailyAbilities)
-    ? pc.dailyAbilities.find((a: any) => a.name === "Kampfrausch (Rage)" || a.name === "Rage" || a.name?.includes("Rage"))
+    ? pc.dailyAbilities.find((a: DailyAbility) => a.name === "Kampfrausch (Rage)" || a.name === "Rage" || a.name?.includes("Rage"))
     : null;
   const favoredEnemyBonus = typeof pc.getFavoredEnemyBonus === 'function' ? pc.getFavoredEnemyBonus() : 0;
 

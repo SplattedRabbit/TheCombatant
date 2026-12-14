@@ -6,23 +6,36 @@ import { getACF } from '@core/data/acf-data.js';
 import { CombatRules } from '@core/rules.js';
 import { getStatMod } from '../../attributeHelper';
 import { RACES } from '../../wizard/constants';
+import type { CharClass, DailyAbility, Feat, LearnedSkillTrick, StatValue } from '../../../../types/combat';
+import type { PrintablePC } from '../PrintableCharacterSheetModal';
 
 interface PrintPageProps {
-  pc: any;
+  pc: PrintablePC;
 }
+
+type SkillDefExtra = {
+  name?: string;
+  attr?: string;
+  attribute?: string;
+  stat?: string;
+  trainedOnly?: boolean;
+  acp?: boolean;
+  armorCheck?: boolean;
+};
 
 export const PrintPage2SkillsFeatures: React.FC<PrintPageProps> = ({ pc }) => {
   // Extract all skills and calculate totals canonically
-  const allSkills = Object.entries(SKILLS_REGISTRY).map(([key, def]: [string, any]) => {
+  const allSkills = Object.entries(SKILLS_REGISTRY).map(([key, rawDef]) => {
+    const def = rawDef as SkillDefExtra;
     const rawSkill = pc.skills?.[key];
     const ranks = typeof rawSkill === 'object' ? (rawSkill.ranks || 0) : (Number(rawSkill) || 0);
-    const keyAttr = (def.attribute || def.stat || 'str').toLowerCase();
-    const attrMod = getStatMod(pc[keyAttr]);
+    const keyAttr = (def.attr || def.attribute || def.stat || 'str').toLowerCase() as 'str' | 'dex' | 'con' | 'int' | 'wis' | 'cha';
+    const attrMod = getStatMod(pc[keyAttr] as StatValue);
     const misc = typeof rawSkill === 'object' ? (rawSkill.misc || 0) : 0;
     const total = ranks > 0 || !def.trainedOnly ? ranks + attrMod + misc : attrMod + misc;
     
     // Check if class skill in any class
-    const isClassSkill = (pc.classes || []).some((c: any) => {
+    const isClassSkill = (pc.classes || []).some((c: CharClass) => {
       const clsSkills = CombatRules.CLASS_SKILLS?.[c.classType] || [];
       return clsSkills.includes(key) || (key.startsWith('knowledge_') && ['wizard', 'bard'].includes(c.classType));
     });
@@ -33,7 +46,7 @@ export const PrintPage2SkillsFeatures: React.FC<PrintPageProps> = ({ pc }) => {
       attr: keyAttr.toUpperCase(),
       isClassSkill,
       trainedOnly: !!def.trainedOnly,
-      armorCheck: !!def.armorCheck,
+      armorCheck: !!(def.acp || def.armorCheck),
       ranks,
       attrMod,
       misc,
@@ -50,9 +63,9 @@ export const PrintPage2SkillsFeatures: React.FC<PrintPageProps> = ({ pc }) => {
   const rightSkills = allSkills.slice(midIndex);
 
   // Feats
-  const featsList = (pc.feats || []).map((f: any) => {
+  const featsList = (pc.feats || []).map((f: string | Feat) => {
     const fid = typeof f === 'object' ? f.id : f;
-    const featDef = (CombatFeats.REGISTRY as any)[fid];
+    const featDef = CombatFeats.REGISTRY[fid];
     return {
       id: fid,
       name: featDef?.name || fid,
@@ -62,9 +75,9 @@ export const PrintPage2SkillsFeatures: React.FC<PrintPageProps> = ({ pc }) => {
   });
 
   // Skill Tricks
-  const skillTricksList = (pc.skillTricks || []).map((t: any) => {
+  const skillTricksList = (pc.skillTricks || []).map((t: string | LearnedSkillTrick) => {
     const tid = typeof t === 'object' ? t.id : t;
-    const trickDef = (SKILL_TRICKS_REGISTRY as any)[tid];
+    const trickDef = SKILL_TRICKS_REGISTRY[tid];
     return {
       id: tid,
       name: trickDef?.name || tid,
@@ -80,7 +93,7 @@ export const PrintPage2SkillsFeatures: React.FC<PrintPageProps> = ({ pc }) => {
       id: aid,
       name: acfDef?.name || aid,
       replaces: acfDef?.replaces || '—',
-      desc: acfDef?.description || acfDef?.desc || '—',
+      desc: acfDef?.description || (typeof acfDef?.desc === 'string' ? acfDef.desc : '') || '—',
     };
   });
 
@@ -93,13 +106,13 @@ export const PrintPage2SkillsFeatures: React.FC<PrintPageProps> = ({ pc }) => {
   // Core class features compilation
   const classFeatures: Array<{ name: string; value: string }> = [];
   if (Array.isArray(pc.dailyAbilities) && pc.dailyAbilities.length > 0) {
-    pc.dailyAbilities.forEach((ab: any) => {
+    pc.dailyAbilities.forEach((ab: DailyAbility & { uses?: number; total?: number; max?: number }) => {
       classFeatures.push({ name: ab.name, value: `${ab.uses || ab.total || ab.max || '—'} / Day` });
     });
   }
 
   // Synthesize common 3.5e class features from classes if not in dailyAbilities
-  (pc.classes || []).forEach((c: any) => {
+  (pc.classes || []).forEach((c: CharClass) => {
     if (c.classType === 'rogue' && c.level >= 1) {
       const sneakD6 = Math.ceil(c.level / 2);
       if (!classFeatures.some(f => f.name.includes('Sneak Attack'))) {
@@ -200,7 +213,7 @@ export const PrintPage2SkillsFeatures: React.FC<PrintPageProps> = ({ pc }) => {
               <div style={{ fontSize: '7pt', color: 'var(--dnd-gray-med)', fontStyle: 'italic', padding: '6px' }}>No feats recorded.</div>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                {featsList.map((f: any) => (
+                {featsList.map((f) => (
                   <div key={f.id} style={{ borderBottom: '0.5pt solid var(--dnd-gray-light)', paddingBottom: '2px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
                       <strong style={{ fontSize: '7.5pt', color: 'var(--dnd-red)' }}>{f.name}</strong>
@@ -218,7 +231,7 @@ export const PrintPage2SkillsFeatures: React.FC<PrintPageProps> = ({ pc }) => {
             <div>
               <div className="dnd-section-banner">Skill Tricks</div>
               <div className="dnd-box" style={{ padding: '4px' }}>
-                {skillTricksList.map((st: any) => (
+                {skillTricksList.map((st) => (
                   <div key={st.id} style={{ marginBottom: '3px' }}>
                     <strong style={{ fontSize: '7pt' }}>{st.name}</strong>
                     <span style={{ fontSize: '6pt', color: 'var(--dnd-gray-med)', marginLeft: '4px' }}>({st.type})</span>
@@ -238,7 +251,7 @@ export const PrintPage2SkillsFeatures: React.FC<PrintPageProps> = ({ pc }) => {
             {acfsList.length > 0 && (
               <div style={{ marginBottom: '6px' }}>
                 <div className="dnd-sub-banner" style={{ marginBottom: '3px' }}>Alternative Class Features (ACFs)</div>
-                {acfsList.map((acf: any) => (
+                {acfsList.map((acf) => (
                   <div key={acf.id} style={{ marginBottom: '3px', borderBottom: '0.5pt dotted var(--dnd-gray-med)', paddingBottom: '2px' }}>
                     <strong style={{ fontSize: '7pt', color: 'var(--dnd-red)' }}>🎭 {acf.name}</strong>
                     <span style={{ fontSize: '5.5pt', color: '#b7950b', marginLeft: '4px' }}>(Replaces: {acf.replaces})</span>
@@ -252,7 +265,7 @@ export const PrintPage2SkillsFeatures: React.FC<PrintPageProps> = ({ pc }) => {
             <div>
               <div className="dnd-sub-banner" style={{ marginBottom: '3px' }}>Class Abilities</div>
               {classFeatures.length > 0 ? (
-                classFeatures.map((ab: any) => (
+                classFeatures.map((ab) => (
                   <div key={ab.name} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '7pt', padding: '1px 0' }}>
                     <span>✦ {ab.name}</span>
                     <span style={{ fontWeight: 'bold' }}>{ab.value}</span>

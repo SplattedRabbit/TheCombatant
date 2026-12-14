@@ -9,9 +9,10 @@
 import React, { useState } from 'react';
 import { PCSpellCompendium } from './PCSpellCompendium';
 import { SpellLibraryList } from './grimoire/SpellLibraryList';
+import type { Combatant } from '../../../types/combat';
 
 interface PCSpellLibraryPanelProps {
-  pc: any;
+  pc: Combatant;
   activeTab?: 'spellbook' | 'compendium';
   onTabChange?: (tab: 'spellbook' | 'compendium') => void;
 }
@@ -33,8 +34,8 @@ export const PCSpellLibraryPanel: React.FC<PCSpellLibraryPanelProps> = ({
   const hasClasses = Array.isArray(pc.classes) && pc.classes.length > 0;
   const isSpontaneousOnly =
     hasClasses &&
-    pc.classes.some((c: any) => ['sorcerer', 'bard', 'beguiler'].includes(c.classType)) &&
-    !pc.classes.some((c: any) => ['wizard', 'cleric', 'druid', 'paladin', 'ranger', 'duskblade'].includes(c.classType));
+    pc.classes.some((c) => ['sorcerer', 'bard', 'beguiler'].includes(c.classType)) &&
+    !pc.classes.some((c) => ['wizard', 'cleric', 'druid', 'paladin', 'ranger', 'duskblade'].includes(c.classType));
 
   const tabTitle = isSpontaneousOnly ? '✨ Known Spells' : '📖 Spell Library';
 

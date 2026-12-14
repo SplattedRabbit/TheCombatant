@@ -6,12 +6,14 @@
 import React from 'react';
 import { AttackEngine } from '@core/rules/AttackEngine.js';
 import { SHAPE_ATTACKS } from '@core/models/helpers/classes/DruidHelper.js';
+import type { Combatant, Weapon } from '../../../../types/combat';
+import type { AttackDialogOptions } from '../../../dialogs/AttackChoiceDialog';
 
 export interface NaturalAttacksSectionProps {
-  pc: any;
+  pc: Combatant;
   formatMod: (val: number) => string;
-  handleRollAttack: (w: any, isOffhand: boolean, e: React.MouseEvent, customOptions?: any) => void;
-  handleRollDamage: (w: any, isOffhand: boolean, e: React.MouseEvent, customOptions?: any) => void;
+  handleRollAttack: (w: Weapon | null, isOffhand: boolean, e: React.MouseEvent, customOptions?: AttackDialogOptions) => void;
+  handleRollDamage: (w: Weapon | null, isOffhand: boolean, e: React.MouseEvent, customOptions?: AttackDialogOptions) => void;
 }
 
 export const NaturalAttacksSection: React.FC<NaturalAttacksSectionProps> = ({
@@ -52,7 +54,7 @@ export const NaturalAttacksSection: React.FC<NaturalAttacksSectionProps> = ({
         🐾 Natural Attacks (Wild Shape)
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-        {(SHAPE_ATTACKS[pc.activeShape] || []).map((atk: any, idx: number) => {
+        {(SHAPE_ATTACKS[pc.activeShape] || []).map((atk, idx: number) => {
           const w = {
             name: atk.name,
             damageDice: atk.damageDice,

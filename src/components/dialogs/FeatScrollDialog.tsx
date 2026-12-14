@@ -7,10 +7,15 @@ import { SKILLS_REGISTRY } from '@core/data/skills-data.js';
 import { getTotemSkills, formatSkillName } from '../player/feats/skillFeatsHelper';
 import { FeatScrollParchment } from './feats/FeatScrollParchment.tsx';
 import { FeatScrollActions } from './feats/FeatScrollActions.tsx';
+import type { CharClass, Combatant, Feat, FeatDefinition } from '../../types/combat';
+
+type FeatScrollPC = Combatant & {
+  getAutomaticFeats?: () => Feat[];
+};
 
 interface FeatScrollDialogProps {
-  feat: any;
-  pc: any;
+  feat: FeatDefinition;
+  pc: FeatScrollPC;
   isLearned: boolean;
   option?: string;
   onClose: () => void;
@@ -34,18 +39,18 @@ export const FeatScrollDialog: React.FC<FeatScrollDialogProps> = ({
       { combat: 'Combat Feat', metamagic: 'Metamagic Feat', item_creation: 'Item Creation Feat', general: 'General Feat' } as Record<string, string>
     )[feat.category] || 'General Feat';
 
-  const currentPC = (CombatState && typeof CombatState.getActivePC === 'function' ? CombatState.getActivePC() : null) || pc;
+  const currentPC: FeatScrollPC = (CombatState && typeof CombatState.getActivePC === 'function' ? CombatState.getActivePC() : null) || pc;
   const activeFeatsList = currentPC.feats || [];
 
   const { met, details: prereqsDetails } = checkPrerequisites(feat, currentPC);
 
   const autoFeats = typeof currentPC.getAutomaticFeats === 'function' ? currentPC.getAutomaticFeats() : [];
-  const autoFeatObj = autoFeats.find((af: any) => af.id === feat.id);
+  const autoFeatObj = autoFeats.find((af: Feat) => af.id === feat.id);
   const isAutomatic = !!autoFeatObj;
-  const isActuallyLearned = isLearned || activeFeatsList.some((f: any) => f.id === feat.id) || isAutomatic;
+  const isActuallyLearned = isLearned || activeFeatsList.some((f: string | Feat) => (typeof f === 'string' ? f === feat.id : f.id === feat.id)) || isAutomatic;
 
-  const isStackable = feat.specialRaw && feat.specialRaw.toLowerCase().includes('multiple times');
-  const learnedInstances = activeFeatsList.filter((f: any) => f.id === feat.id);
+  const isStackable = Boolean(feat.specialRaw && feat.specialRaw.toLowerCase().includes('multiple times'));
+  const learnedInstances = activeFeatsList.filter((f): f is Feat => typeof f !== 'string' && f.id === feat.id);
 
   let optionsList: string[] = [];
   if (feat.hasOption && (!isLearned || isStackable)) {
@@ -75,10 +80,10 @@ export const FeatScrollDialog: React.FC<FeatScrollDialogProps> = ({
     }
   }
 
-  const learnedOptions = learnedInstances.map((inst: any) => inst.option).filter(Boolean);
+  const learnedOptions = learnedInstances.map((inst: Feat) => inst.option).filter((o): o is string => Boolean(o));
   const filteredOptions = optionsList.filter((o) => !learnedOptions.includes(o));
 
-  const hasDragonShaman = Array.isArray(currentPC.classes) && currentPC.classes.some((c: any) => c.classType === 'dragon_shaman');
+  const hasDragonShaman = Array.isArray(currentPC.classes) && currentPC.classes.some((c: CharClass) => c.classType === 'dragon_shaman');
   const totemKey: string | undefined = currentPC.dragonTotem || (hasDragonShaman ? 'red' : undefined);
   const dsTotemSkills = (feat.optionType === 'skill' && hasDragonShaman && totemKey)
     ? getTotemSkills(totemKey).map(formatSkillName)

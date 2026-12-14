@@ -8,15 +8,17 @@ import { getAllCompendiumSpells } from '@core/rules/RulesSpells.js';
 import { LevelUpSpellQuota, getEligibleSpellsForLevelUp } from '../../../../services/levelup/levelUpSpellRules';
 import { getSpellSchoolCode, getSchoolLabel } from '@core/spells.js';
 import { SpellInspectorPanel } from './SpellInspectorPanel';
-import { SelectedSpellsBar } from './SelectedSpellsBar';
+import { SelectedSpellsBar, type LevelUpSpellItem } from './SelectedSpellsBar';
 import { SpellFilterControls } from './SpellFilterControls';
+import type { Combatant } from '../../../../types/combat';
+import type { LevelConfigDraft } from '../../../../services/levelup/levelUpAdapter';
 
 export interface StepSpellsProps {
-  activePC: any;
-  currentConfig: any;
+  activePC: Combatant;
+  currentConfig: LevelConfigDraft;
   currentLevelIndex: number;
   targetLevel: number;
-  updateLevelConfig: (idx: number, key: string, val: any) => void;
+  updateLevelConfig: <K extends keyof LevelConfigDraft>(idx: number, key: K, val: LevelConfigDraft[K]) => void;
   quota: LevelUpSpellQuota;
 }
 
@@ -31,18 +33,18 @@ export const StepSpells: React.FC<StepSpellsProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [levelFilter, setLevelFilter] = useState<string>('all');
   const [schoolFilter, setSchoolFilter] = useState<string>('all');
-  const [previewSpell, setPreviewSpell] = useState<any | null>(null);
+  const [previewSpell, setPreviewSpell] = useState<LevelUpSpellItem | null>(null);
 
   const chosenSpellKeys: string[] = useMemo(() => {
     return Array.isArray(currentConfig.spells) ? currentConfig.spells : [];
   }, [currentConfig.spells]);
 
   const allCompendiumSpells = useMemo(() => {
-    return getAllCompendiumSpells(activePC) as any[];
+    return getAllCompendiumSpells(activePC) as LevelUpSpellItem[];
   }, [activePC]);
 
   const spellsByIdOrKey = useMemo(() => {
-    const map = new Map<string, any>();
+    const map = new Map<string, LevelUpSpellItem>();
     allCompendiumSpells.forEach(s => {
       if (s.id) map.set(s.id, s);
       if (s.key) map.set(s.key, s);
@@ -50,8 +52,8 @@ export const StepSpells: React.FC<StepSpellsProps> = ({
     return map;
   }, [allCompendiumSpells]);
 
-  const chosenSpells = useMemo(() => {
-    return chosenSpellKeys.map(k => spellsByIdOrKey.get(k) || { id: k, key: k, name: k });
+  const chosenSpells = useMemo((): LevelUpSpellItem[] => {
+    return chosenSpellKeys.map(k => spellsByIdOrKey.get(k) || { id: k, key: k, name: k, level: 0, school: '' });
   }, [chosenSpellKeys, spellsByIdOrKey]);
 
   const eligibleSpells = useMemo(() => {
@@ -80,7 +82,7 @@ export const StepSpells: React.FC<StepSpellsProps> = ({
         if (!isChosen) return false;
       } else if (levelFilter !== 'all') {
         const clMatch = Array.isArray(spell.classLevels)
-          ? spell.classLevels.find((cl: any) => cl.class === quota.casterClass)
+          ? spell.classLevels.find((cl: { class: string; level: number }) => cl.class === quota.casterClass)
           : null;
         const spLvl = clMatch ? clMatch.level : spell.level;
         if (String(spLvl) !== levelFilter) return false;
@@ -113,7 +115,7 @@ export const StepSpells: React.FC<StepSpellsProps> = ({
     return new Set<string>(Array.isArray(activePC.learnedSpells) ? activePC.learnedSpells : []);
   }, [activePC.learnedSpells]);
 
-  const handleToggleSelectSpell = (spellKey: string, _spell?: any) => {
+  const handleToggleSelectSpell = (spellKey: string, _spell?: LevelUpSpellItem) => {
     const next = [...chosenSpellKeys];
     const idx = next.indexOf(spellKey);
     if (idx !== -1) {
@@ -140,7 +142,7 @@ export const StepSpells: React.FC<StepSpellsProps> = ({
   const availableLevels = useMemo(() => {
     const s = new Set<number>();
     eligibleSpells.forEach(sp => {
-      const match = (sp.classLevels || []).find((c: any) => c.class === quota.casterClass);
+      const match = (sp.classLevels || []).find((c: { class: string; level: number }) => c.class === quota.casterClass);
       const lvl = match ? match.level : sp.level;
       if (typeof lvl === 'number') s.add(lvl);
     });
@@ -216,7 +218,7 @@ export const StepSpells: React.FC<StepSpellsProps> = ({
                   Choose 2 free spells of any level up to Level {quota.maxSpellLevel} for your Spellbook.
                   <span style={{ marginLeft: '6px', fontWeight: 'bold', color: 'var(--red)' }}>
                     {activePC.wizardSpecialization && activePC.wizardSpecialization !== 'none'
-                      ? `• Specialist: ${getSchoolLabel(activePC.wizardSpecialization)}${[activePC.wizardProhibited1, activePC.wizardProhibited2].filter(Boolean).length > 0 ? ` (Banned: ${[activePC.wizardProhibited1, activePC.wizardProhibited2].filter(Boolean).map(getSchoolLabel).join(', ')})` : ''}`
+                      ? `• Specialist: ${getSchoolLabel(activePC.wizardSpecialization)}${[activePC.wizardProhibited1, activePC.wizardProhibited2].filter((c): c is string => Boolean(c)).length > 0 ? ` (Banned: ${[activePC.wizardProhibited1, activePC.wizardProhibited2].filter((c): c is string => Boolean(c)).map(getSchoolLabel).join(', ')})` : ''}`
                       : '• Universalist (All schools accessible)'}
                   </span>
                 </div>
@@ -293,7 +295,7 @@ export const StepSpells: React.FC<StepSpellsProps> = ({
                 const isSelected = chosenSpellKeys.includes(sKey);
                 const isAlreadyLearned = alreadyLearnedKeys.has(sKey);
                 const isPreview = previewSpell && (previewSpell.id === sKey || previewSpell.key === sKey);
-                const clMatch = (spell.classLevels || []).find((c: any) => c.class === quota.casterClass);
+                const clMatch = (spell.classLevels || []).find((c) => c.class === quota.casterClass);
                 const displayLevel = clMatch ? clMatch.level : spell.level;
 
                 return (

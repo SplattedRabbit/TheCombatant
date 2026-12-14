@@ -6,6 +6,8 @@
  */
 
 import React, { useState, useMemo, useEffect } from 'react';
+import type { LevelConfigDraft } from '../../services/levelup/levelUpAdapter';
+import type { FeatDefinition } from '../../types/combat';
 import { CombatState } from '@core/state.js';
 import { CombatFeats } from '@core/data/feats-data.js';
 import { showCustomAlert } from '@core/ui/components/dialogs.js';
@@ -66,7 +68,7 @@ export const CharacterWizardDialog: React.FC<CharacterWizardDialogProps> = ({ on
   // Step 3 State (Level Progression Loop)
   const [targetLevel, setTargetLevel] = useState<number>(1);
   const [isTargetLevelSet, setIsTargetLevelSet] = useState(false);
-  const [levelConfigs, setLevelConfigs] = useState<any[]>([]);
+  const [levelConfigs, setLevelConfigs] = useState<LevelConfigDraft[]>([]);
   const [currentLevelIndex, setCurrentLevelIndex] = useState(0);
 
   // Feat Selection Sub-Modal State
@@ -102,7 +104,7 @@ export const CharacterWizardDialog: React.FC<CharacterWizardDialogProps> = ({ on
     setCurrentLevelIndex(0);
   };
 
-  const updateLevelConfig = (idx: number, key: string, val: any) => {
+  const updateLevelConfig = <K extends keyof LevelConfigDraft>(idx: number, key: K, val: LevelConfigDraft[K]) => {
     setLevelConfigs(prev => {
       const next = [...prev];
       next[idx] = { ...next[idx], [key]: val };
@@ -139,7 +141,7 @@ export const CharacterWizardDialog: React.FC<CharacterWizardDialogProps> = ({ on
 
   const currentLevelRemainingSkillPoints = useMemo(() => {
     if (!currentConfig) return 0;
-    const spentOnSkills = Object.values(currentConfig.skills || {}).reduce((sum: number, val: any) => sum + (parseInt(val) || 0), 0);
+    const spentOnSkills = Object.values(currentConfig.skills || {}).reduce((sum: number, val: number) => sum + (Number(val) || 0), 0);
     let freeTricks = 0;
     if (currentConfig.classType === 'battle_trickster') {
       let btLevel = 0;
@@ -182,13 +184,16 @@ export const CharacterWizardDialog: React.FC<CharacterWizardDialogProps> = ({ on
     const q = featSearch.toLowerCase().trim();
     const alreadyChosenIds = new Set<string>();
     levelConfigs.forEach(cfg => {
-      (cfg.feats || []).forEach((fid: string) => alreadyChosenIds.add(fid));
+      (cfg.feats || []).forEach((rawFid) => {
+        const fid = typeof rawFid === 'object' && rawFid !== null ? rawFid.id : rawFid;
+        if (fid) alreadyChosenIds.add(fid);
+      });
     });
 
     const reqFeats = targetPrestigeClass ? (PRESTIGE_PREREQS[targetPrestigeClass]?.feats || []) : [];
     const totemKey = activeFeatSlot?.totemKey || currentConfig?.dragonTotem || (levelConfigs?.find((c: { dragonTotem?: string }) => c.dragonTotem)?.dragonTotem);
 
-    return Object.values(CombatFeats.REGISTRY).filter((feat: any) => {
+    return Object.values(CombatFeats.REGISTRY).filter((feat: FeatDefinition) => {
       if (featFilter === 'prc_target') {
         if (!reqFeats.includes(feat.id)) return false;
       } else if (featFilter === 'skill') {

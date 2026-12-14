@@ -5,12 +5,15 @@
 
 import React from 'react';
 import { CLASSES_LIST } from '../constants';
+import type { LevelConfigDraft, PrestigeSpellLinkEntry } from '../../../../services/levelup/levelUpAdapter';
+import type { DraftPCState } from '../helpers';
+import type { CharClass } from '../../../../types/combat';
 
 export interface PrestigeSpellLinkSectionProps {
-  currentConfig: any;
-  currentDraft: any;
+  currentConfig: LevelConfigDraft;
+  currentDraft: DraftPCState | null;
   currentLevelIndex: number;
-  updateLevelConfig: (idx: number, key: string, val: any) => void;
+  updateLevelConfig: <K extends keyof LevelConfigDraft>(idx: number, key: K, val: LevelConfigDraft[K]) => void;
 }
 
 export const PrestigeSpellLinkSection: React.FC<PrestigeSpellLinkSectionProps> = ({
@@ -21,7 +24,9 @@ export const PrestigeSpellLinkSection: React.FC<PrestigeSpellLinkSectionProps> =
 }) => {
   if (!currentDraft) return null;
 
-  const classes: any[] = currentDraft.classes || currentDraft.classesList || currentDraft.draftPC?.classes || [];
+  const classes: CharClass[] = currentDraft.classesList || currentDraft.draftPC?.classes || [];
+  const mtRaw = currentConfig.prestigeSpellLinks?.mystic_theurge;
+  const mtLinks: PrestigeSpellLinkEntry = typeof mtRaw === 'object' && mtRaw !== null ? mtRaw : {};
 
   if (currentConfig.classType === 'mystic_theurge') {
     return (
@@ -44,9 +49,9 @@ export const PrestigeSpellLinkSection: React.FC<PrestigeSpellLinkSectionProps> =
         <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
           <label style={{ fontSize: '10px', fontWeight: 'bold' }}>Arcane Class (+1 Caster Level)</label>
           <select
-            value={currentConfig.prestigeSpellLinks?.mystic_theurge?.arcane || ''}
+            value={mtLinks.arcane || ''}
             onChange={(e) => {
-              const links = { ...currentConfig.prestigeSpellLinks?.mystic_theurge, arcane: e.target.value };
+              const links = { ...mtLinks, arcane: e.target.value };
               updateLevelConfig(currentLevelIndex, 'prestigeSpellLinks', {
                 ...currentConfig.prestigeSpellLinks,
                 mystic_theurge: links,
@@ -59,8 +64,8 @@ export const PrestigeSpellLinkSection: React.FC<PrestigeSpellLinkSectionProps> =
               -- Select Arcane Class --
             </option>
             {classes
-              .filter((cl: any) => ['wizard', 'sorcerer', 'bard'].includes(cl.classType))
-              .map((cl: any) => (
+              .filter((cl: CharClass) => ['wizard', 'sorcerer', 'bard'].includes(cl.classType))
+              .map((cl: CharClass) => (
                 <option key={cl.classType} value={cl.classType}>
                   {CLASSES_LIST.find((x) => x.key === cl.classType)?.name || cl.classType} (Lvl {cl.level})
                 </option>
@@ -71,9 +76,9 @@ export const PrestigeSpellLinkSection: React.FC<PrestigeSpellLinkSectionProps> =
         <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', marginTop: '6px' }}>
           <label style={{ fontSize: '10px', fontWeight: 'bold' }}>Divine Class (+1 Caster Level)</label>
           <select
-            value={currentConfig.prestigeSpellLinks?.mystic_theurge?.divine || ''}
+            value={mtLinks.divine || ''}
             onChange={(e) => {
-              const links = { ...currentConfig.prestigeSpellLinks?.mystic_theurge, divine: e.target.value };
+              const links = { ...mtLinks, divine: e.target.value };
               updateLevelConfig(currentLevelIndex, 'prestigeSpellLinks', {
                 ...currentConfig.prestigeSpellLinks,
                 mystic_theurge: links,
@@ -86,8 +91,8 @@ export const PrestigeSpellLinkSection: React.FC<PrestigeSpellLinkSectionProps> =
               -- Select Divine Class --
             </option>
             {classes
-              .filter((cl: any) => ['cleric', 'druid', 'paladin', 'ranger'].includes(cl.classType))
-              .map((cl: any) => (
+              .filter((cl: CharClass) => ['cleric', 'druid', 'paladin', 'ranger'].includes(cl.classType))
+              .map((cl: CharClass) => (
                 <option key={cl.classType} value={cl.classType}>
                   {CLASSES_LIST.find((x) => x.key === cl.classType)?.name || cl.classType} (Lvl {cl.level})
                 </option>
@@ -119,7 +124,7 @@ export const PrestigeSpellLinkSection: React.FC<PrestigeSpellLinkSectionProps> =
         <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
           <label style={{ fontSize: '10px', fontWeight: 'bold' }}>Arcane Class (+1 Caster Level)</label>
           <select
-            value={currentConfig.prestigeSpellLinks?.arcane_trickster || ''}
+            value={typeof currentConfig.prestigeSpellLinks?.arcane_trickster === 'string' ? currentConfig.prestigeSpellLinks.arcane_trickster : ''}
             onChange={(e) => {
               updateLevelConfig(currentLevelIndex, 'prestigeSpellLinks', {
                 ...currentConfig.prestigeSpellLinks,
@@ -133,8 +138,8 @@ export const PrestigeSpellLinkSection: React.FC<PrestigeSpellLinkSectionProps> =
               -- Select Arcane Class --
             </option>
             {classes
-              .filter((cl: any) => ['wizard', 'sorcerer', 'bard'].includes(cl.classType))
-              .map((cl: any) => (
+              .filter((cl) => ['wizard', 'sorcerer', 'bard'].includes(cl.classType))
+              .map((cl) => (
                 <option key={cl.classType} value={cl.classType}>
                   {CLASSES_LIST.find((x) => x.key === cl.classType)?.name || cl.classType} (Lvl {cl.level})
                 </option>
@@ -146,7 +151,7 @@ export const PrestigeSpellLinkSection: React.FC<PrestigeSpellLinkSectionProps> =
   }
 
   if (currentConfig.classType === 'spellwarp_sniper') {
-    const casterClasses = classes.filter((cl: any) =>
+    const casterClasses = classes.filter((cl: CharClass) =>
       ['wizard', 'sorcerer', 'bard', 'cleric', 'druid', 'duskblade', 'beguiler'].includes(cl.classType)
     );
     return (
@@ -169,7 +174,7 @@ export const PrestigeSpellLinkSection: React.FC<PrestigeSpellLinkSectionProps> =
         <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
           <label style={{ fontSize: '10px', fontWeight: 'bold' }}>Spellcasting Class (+1 Caster Level & Slots)</label>
           <select
-            value={currentConfig.prestigeSpellLinks?.spellwarp_sniper || ''}
+            value={typeof currentConfig.prestigeSpellLinks?.spellwarp_sniper === 'string' ? currentConfig.prestigeSpellLinks.spellwarp_sniper : ''}
             onChange={(e) => {
               updateLevelConfig(currentLevelIndex, 'prestigeSpellLinks', {
                 ...currentConfig.prestigeSpellLinks,
@@ -182,7 +187,7 @@ export const PrestigeSpellLinkSection: React.FC<PrestigeSpellLinkSectionProps> =
             <option value="" disabled>
               -- Select Spellcasting Class --
             </option>
-            {casterClasses.map((cl: any) => (
+            {casterClasses.map((cl: CharClass) => (
               <option key={cl.classType} value={cl.classType}>
                 {CLASSES_LIST.find((x) => x.key === cl.classType)?.name || cl.classType} (Lvl {cl.level})
               </option>

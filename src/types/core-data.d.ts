@@ -67,13 +67,19 @@ declare module '@core/data/magicItems-data.js' {
   type ItemDef = import('./combat').Item;
   export interface ItemSlotMeta {
     id?: string;
+    name?: string;
     label: string;
     icon?: string;
     [key: string]: unknown;
   }
+  export interface CompendiumEntryDef extends ItemDef {
+    id: string;
+    baseName?: string;
+    variants: Array<{ key: string; label?: string; [key: string]: unknown }>;
+  }
   export const MAGIC_ITEMS_REGISTRY: Record<string, ItemDef>;
   export const ITEM_SLOTS: Record<string, ItemSlotMeta>;
-  export const CONSOLIDATED_COMPENDIUM: ItemDef[];
+  export const CONSOLIDATED_COMPENDIUM: CompendiumEntryDef[];
 }
 
 declare module '@core/data/prestigeClasses-data.js' {

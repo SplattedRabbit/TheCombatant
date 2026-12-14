@@ -2,9 +2,11 @@ import React, { useState } from 'react';
 import { CombatState } from '@core/state.js';
 import { showCustomAlert } from '@core/ui/components/dialogs.js';
 import { RACIAL_TRAITS_DATA } from './racialTraitsData';
+import { extractStatValue } from '../attributeHelper';
+import type { Combatant, DailyAbility } from '../../../types/combat';
 
 interface RacialTraitsCardProps {
-  pc: any;
+  pc: Combatant;
 }
 
 export const RacialTraitsCard: React.FC<RacialTraitsCardProps> = ({ pc }) => {
@@ -30,9 +32,9 @@ export const RacialTraitsCard: React.FC<RacialTraitsCardProps> = ({ pc }) => {
   const totalMod = craftRanks + intMod;
 
   const repairAbilityIdx = Array.isArray(pc.dailyAbilities) 
-    ? pc.dailyAbilities.findIndex((ab: any) => ab.name === 'Manuelle Reparatur' || ab.name === 'Manual Repair') 
+    ? pc.dailyAbilities.findIndex((ab: DailyAbility) => ab.name === 'Manuelle Reparatur' || ab.name === 'Manual Repair') 
     : -1;
-  const repairAbility = repairAbilityIdx >= 0 ? pc.dailyAbilities[repairAbilityIdx] : null;
+  const repairAbility = repairAbilityIdx >= 0 ? pc.dailyAbilities?.[repairAbilityIdx] : null;
   const usedSlots = repairAbility ? repairAbility.used : 0;
   const maxSlots = repairAbility ? repairAbility.max : 4;
 
@@ -63,7 +65,7 @@ export const RacialTraitsCard: React.FC<RacialTraitsCardProps> = ({ pc }) => {
   const renderTraitList = () => {
     const traits = RACIAL_TRAITS_DATA[race];
     if (!traits) return null;
-    const conScore = pc.con?.total || pc.con?.base || 10;
+    const conScore = extractStatValue(pc.con, 10);
     const placeholders: Record<string, string> = { holdBreathRounds: String(conScore * 4) };
     return (
       <ul style={{ margin: 0, paddingLeft: '12px', fontSize: '9px', fontFamily: 'var(--font-body)', lineHeight: 1.3, color: 'var(--inkm)' }}>

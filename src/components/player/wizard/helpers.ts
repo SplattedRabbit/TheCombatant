@@ -8,10 +8,12 @@
 import { CombatRules } from '@core/rules.js';
 import { getSneakAttackDiceFromPrestigeClasses } from '@core/rules/prestigeClassEngine.js';
 import { getFeatSlotsAtLevel } from './helpers.feats';
+import type { LevelConfigDraft, LevelConfigFeatEntry, PrestigeSpellLinkEntry } from '../../../services/levelup/levelUpAdapter';
 
 // Re-export domain-specific helpers to preserve all existing import paths
 export { getFeatSlotsAtLevel } from './helpers.feats';
 export { getSkillPointsForLevel } from './helpers.skills';
+export type DraftPCState = ReturnType<typeof getDraftPCState>;
 
 import { getRacialModifier, getMod, getRacialModifierString } from './helpers.racial';
 export { getRacialModifier, getMod, getRacialModifierString };
@@ -21,7 +23,7 @@ export const getDraftPCState = (
   lvlIdx: number,
   baseStats: { str: number; dex: number; con: number; int: number; wis: number; cha: number },
   selectedRace: string,
-  levelConfigs: any[],
+  levelConfigs: LevelConfigDraft[],
   alignment?: string
 ) => {
   const stats = { ...baseStats };
@@ -64,7 +66,7 @@ export const getDraftPCState = (
   // Calculate BAB up to lvlIdx
   let babVal = 0;
   classesList.forEach(c => {
-    const clsDef = CombatRules.CLASSES.find((x: any) => x.key === c.classType);
+    const clsDef = CombatRules.CLASSES.find((x) => x.key === c.classType);
     if (clsDef && clsDef.key !== 'custom') {
       babVal += CombatRules.calculateBab(clsDef.bab, c.level);
     }
@@ -77,11 +79,13 @@ export const getDraftPCState = (
     if (cfg) {
       const slots = getFeatSlotsAtLevel(i, cfg.classType, selectedRace, levelConfigs);
       slots.forEach((slot, sIdx) => {
-        const fid = cfg.feats?.[sIdx] || slot.defaultFeat;
+        const rawFid = cfg.feats?.[sIdx] || slot.defaultFeat;
+        const fid = typeof rawFid === 'object' && rawFid !== null ? rawFid.id : rawFid;
         if (fid && !featsList.includes(fid)) featsList.push(fid);
       });
       if (Array.isArray(cfg.feats)) {
-        cfg.feats.forEach((fid: string) => {
+        cfg.feats.forEach((rawFid: LevelConfigFeatEntry) => {
+          const fid = typeof rawFid === 'object' && rawFid !== null ? rawFid.id : rawFid;
           if (fid && !featsList.includes(fid)) featsList.push(fid);
         });
       }
@@ -111,7 +115,7 @@ export const getDraftPCState = (
     }
   }
 
-  const prestigeSpellLinks: Record<string, any> = {};
+  const prestigeSpellLinks: Record<string, string | PrestigeSpellLinkEntry> = {};
   for (let i = 0; i <= lvlIdx; i++) {
     const cfg = levelConfigs[i];
     if (cfg && cfg.prestigeSpellLinks) {
@@ -132,7 +136,7 @@ export const getDraftPCState = (
   }
 
   // Skill tricks up to lvlIdx
-  const skillTricksList: any[] = [];
+  const skillTricksList: Array<{ id: string; isBonus?: boolean }> = [];
   for (let i = 0; i <= lvlIdx; i++) {
     const cfg = levelConfigs[i];
     if (cfg && Array.isArray(cfg.skillTricks)) {
@@ -225,7 +229,7 @@ export const getCompletedDraftPCState = (
   lvlIdx: number,
   baseStats: { str: number; dex: number; con: number; int: number; wis: number; cha: number },
   selectedRace: string,
-  levelConfigs: any[],
+  levelConfigs: LevelConfigDraft[],
   alignment?: string
 ) => {
   const stats = { ...baseStats };
@@ -268,7 +272,7 @@ export const getCompletedDraftPCState = (
   // Calculate BAB up to lvlIdx
   let babVal = 0;
   classesList.forEach(c => {
-    const clsDef = CombatRules.CLASSES.find((x: any) => x.key === c.classType);
+    const clsDef = CombatRules.CLASSES.find((x) => x.key === c.classType);
     if (clsDef && clsDef.key !== 'custom') {
       babVal += CombatRules.calculateBab(clsDef.bab, c.level);
     }
@@ -281,11 +285,13 @@ export const getCompletedDraftPCState = (
     if (cfg) {
       const slots = getFeatSlotsAtLevel(i, cfg.classType, selectedRace, levelConfigs);
       slots.forEach((slot, sIdx) => {
-        const fid = cfg.feats?.[sIdx] || slot.defaultFeat;
+        const rawFid = cfg.feats?.[sIdx] || slot.defaultFeat;
+        const fid = typeof rawFid === 'object' && rawFid !== null ? rawFid.id : rawFid;
         if (fid && !featsList.includes(fid)) featsList.push(fid);
       });
       if (Array.isArray(cfg.feats)) {
-        cfg.feats.forEach((fid: string) => {
+        cfg.feats.forEach((rawFid: LevelConfigFeatEntry) => {
+          const fid = typeof rawFid === 'object' && rawFid !== null ? rawFid.id : rawFid;
           if (fid && !featsList.includes(fid)) featsList.push(fid);
         });
       }
@@ -315,7 +321,7 @@ export const getCompletedDraftPCState = (
     }
   }
 
-  const prestigeSpellLinks: Record<string, any> = {};
+  const prestigeSpellLinks: Record<string, string | PrestigeSpellLinkEntry> = {};
   for (let i = 0; i <= lvlIdx; i++) {
     const cfg = levelConfigs[i];
     if (cfg && cfg.prestigeSpellLinks) {
@@ -336,7 +342,7 @@ export const getCompletedDraftPCState = (
   }
 
   // Skill tricks up to lvlIdx (inclusive)
-  const skillTricksList: any[] = [];
+  const skillTricksList: Array<{ id: string; isBonus?: boolean }> = [];
   for (let i = 0; i <= lvlIdx; i++) {
     const cfg = levelConfigs[i];
     if (cfg && Array.isArray(cfg.skillTricks)) {

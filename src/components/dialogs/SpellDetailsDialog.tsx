@@ -3,12 +3,14 @@ import { CombatState } from '@core/state.js';
 import { CombatSpells } from '@core/spells.js';
 import { CombatRules, getSpellDomains, isDomainSpellForPC } from '@core/rules.js';
 
-function findSpell(pc: any, key: string) {
+import type { CharClass, Combatant, SpellDefinition } from '../../types/combat';
+
+function findSpell(pc: Combatant, key: string): SpellDefinition | null {
   if (CombatSpells.REGISTRY?.[key]) {
     return CombatSpells.REGISTRY[key];
   }
   if (Array.isArray(pc.customSpells)) {
-    const found = pc.customSpells.find((s: any) => s.id === key || s.name === key || s.name === key);
+    const found = pc.customSpells.find((s: SpellDefinition) => s.id === key || s.name === key);
     if (found) return found;
   }
   return null;
@@ -17,9 +19,9 @@ function findSpell(pc: any, key: string) {
 import { useDialog } from '../../context/DialogContext.tsx';
 
 interface SpellDetailsDialogProps {
-  spell: any;
+  spell: SpellDefinition | null;
   spellKey: string;
-  pc: any;
+  pc: Combatant;
   onClose: () => void;
   onLearnSpell?: (spellKey: string, shouldLearn: boolean) => void;
 }
@@ -58,7 +60,7 @@ export const SpellDetailsDialog: React.FC<SpellDetailsDialogProps> = ({ spell, s
       return;
     }
 
-    CombatState.updatePCBatch((freshPc: any) => {
+    CombatState.updatePCBatch((freshPc: Combatant) => {
       if (!Array.isArray(freshPc.learnedSpells)) freshPc.learnedSpells = [];
       const freshIdx = freshPc.learnedSpells.indexOf(spellKey);
       if (shouldLearn) {
@@ -131,15 +133,15 @@ export const SpellDetailsDialog: React.FC<SpellDetailsDialogProps> = ({ spell, s
   }
 
   const classLevelsText = Array.isArray(spell.classLevels)
-    ? spell.classLevels.map((cl: any) => `${cl.class} ${cl.level}`).join(', ')
+    ? spell.classLevels.map((cl: { class: string; level: number }) => `${cl.class} ${cl.level}`).join(', ')
     : Array.isArray(spell.classes)
     ? spell.classes.join(', ')
     : '';
 
   let bestCL = 0;
   if (Array.isArray(pc.classes)) {
-     pc.classes.forEach((cls: any) => {
-        const classMatch = (spell.classLevels || []).find((c: any) => c.class === cls.classType);
+     pc.classes.forEach((cls: CharClass) => {
+        const classMatch = (spell.classLevels || []).find((c: { class: string; level: number }) => c.class === cls.classType);
         const isDomainSpell = cls.classType === 'cleric' && isDomainSpellForPC(spell.id || spellKey, pc);
         if (classMatch || isDomainSpell) {
            const cl = CombatRules.getEffectiveCasterLevel(pc, cls.classType, spell);
@@ -242,7 +244,7 @@ export const SpellDetailsDialog: React.FC<SpellDetailsDialogProps> = ({ spell, s
             <div><strong>Duration:</strong> {spell.duration || 'Instantaneous'}</div>
             <div><strong>Saving Throw:</strong> {spell.savingThrow || 'None'}</div>
             <div><strong>Spell Resistance:</strong> {spell.spellResistance || 'No'}</div>
-            {spell.targetOrEffectOrArea && (
+            {typeof spell.targetOrEffectOrArea === 'string' && spell.targetOrEffectOrArea && (
               <div style={{ gridColumn: 'span 2' }}>
                 <strong>Target/Area/Effect:</strong> {spell.targetOrEffectOrArea}
               </div>

@@ -16,9 +16,10 @@ import { ActiveBuffsPills } from './ActiveBuffsPills.tsx';
 import { QuickBuffsSection } from './QuickBuffsSection.tsx';
 import { BuffSearchSection } from './BuffSearchSection.tsx';
 import { useDialog } from '../../../context/DialogContext.tsx';
+import type { ActiveBuff, Combatant } from '../../../types/combat';
 
 interface PCBuffsTabProps {
-  pc: any;
+  pc: Combatant;
 }
 
 export const PCBuffsTab: React.FC<PCBuffsTabProps> = ({ pc }) => {
@@ -27,7 +28,7 @@ export const PCBuffsTab: React.FC<PCBuffsTabProps> = ({ pc }) => {
   const quickBuffs = Array.isArray(pc.quickBuffs) ? pc.quickBuffs : [];
 
   const handleRemoveActiveBuff = (idx: number) => {
-    CombatState.updatePCBatch((freshPc: any) => {
+    CombatState.updatePCBatch((freshPc: Combatant) => {
       if (Array.isArray(freshPc.activeBuffs)) {
         freshPc.activeBuffs.splice(idx, 1);
       }
@@ -35,7 +36,7 @@ export const PCBuffsTab: React.FC<PCBuffsTabProps> = ({ pc }) => {
   };
 
   const handleActiveBuffRoundsChange = (idx: number, rounds: number) => {
-    CombatState.updatePCBatch((freshPc: any) => {
+    CombatState.updatePCBatch((freshPc: Combatant) => {
       if (Array.isArray(freshPc.activeBuffs) && freshPc.activeBuffs[idx]) {
         if (rounds <= 0) {
           freshPc.activeBuffs.splice(idx, 1);
@@ -49,19 +50,19 @@ export const PCBuffsTab: React.FC<PCBuffsTabProps> = ({ pc }) => {
   const handleBuffDetailClick = (idx: number) => {
     const buff = activeBuffs[idx];
     if (!buff) return;
-    showBuffDetails(pc, buff.spellKey, false, idx);
+    showBuffDetails(pc, buff.spellKey || '', false, idx);
   };
 
-  const handleQuickBuffClick = (qb: any) => {
-    const isCurrentlyActive = activeBuffs.some((b: any) => b.spellKey === qb.key);
+  const handleQuickBuffClick = (qb: { key: string; name: string; isClass?: boolean }) => {
+    const isCurrentlyActive = activeBuffs.some((b: ActiveBuff) => b.spellKey === qb.key);
     if (isCurrentlyActive) {
-      CombatState.updatePCBatch((freshPc: any) => {
+      CombatState.updatePCBatch((freshPc: Combatant) => {
         if (Array.isArray(freshPc.activeBuffs)) {
-          freshPc.activeBuffs = freshPc.activeBuffs.filter((b: any) => b.spellKey !== qb.key);
+          freshPc.activeBuffs = freshPc.activeBuffs.filter((b: ActiveBuff) => b.spellKey !== qb.key);
         }
       });
     } else {
-      activateBuffByKey(pc, qb.key, qb.isClass, {
+      activateBuffByKey(pc, qb.key, !!qb.isClass, {
         showCustomConfirm,
         showCustomAlert,
         showCustomPrompt: (title: string, msg: string, defaultValue: string, onConfirm: (val: string) => void) => {
@@ -78,19 +79,19 @@ export const PCBuffsTab: React.FC<PCBuffsTabProps> = ({ pc }) => {
   };
 
   const handleRemoveQuickBuff = (key: string) => {
-    CombatState.updatePCBatch((freshPc: any) => {
+    CombatState.updatePCBatch((freshPc: Combatant) => {
       if (Array.isArray(freshPc.quickBuffs)) {
-        freshPc.quickBuffs = freshPc.quickBuffs.filter((b: any) => b.key !== key);
+        freshPc.quickBuffs = freshPc.quickBuffs.filter((b) => b.key !== key);
       }
     });
   };
 
-  const handleEquipmentBuffClick = (eb: any) => {
-    const isCurrentlyActive = activeBuffs.some((b: any) => b.spellKey === eb.buffKey);
+  const handleEquipmentBuffClick = (eb: { buffKey: string; availableUses: number; itemName: string; itemIdx: number; cost?: number; costType?: string }) => {
+    const isCurrentlyActive = activeBuffs.some((b: ActiveBuff) => b.spellKey === eb.buffKey);
     if (isCurrentlyActive) {
-      CombatState.updatePCBatch((freshPc: any) => {
+      CombatState.updatePCBatch((freshPc: Combatant) => {
         if (Array.isArray(freshPc.activeBuffs)) {
-          freshPc.activeBuffs = freshPc.activeBuffs.filter((b: any) => b.spellKey !== eb.buffKey);
+          freshPc.activeBuffs = freshPc.activeBuffs.filter((b: ActiveBuff) => b.spellKey !== eb.buffKey);
         }
       });
     } else {
@@ -118,7 +119,7 @@ export const PCBuffsTab: React.FC<PCBuffsTabProps> = ({ pc }) => {
     }
   };
 
-  const handleSelectSearchResult = (m: any) => {
+  const handleSelectSearchResult = (m: { key: string; isClass: boolean }) => {
     showBuffDetails(pc, m.key, m.isClass);
   };
 

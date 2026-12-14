@@ -4,9 +4,10 @@ import { getSchoolCodeFromInput } from '@core/spells.js';
 import { cleanProhibitedSpells } from '@core/rules/SpellRules.js';
 import { showCustomAlert } from '@core/ui/components/dialogs.js';
 import { ClassACFSelector } from './ClassACFSelector';
+import type { Combatant } from '../../../types/combat';
 
 interface WizardFeaturesCardProps {
-  pc: any;
+  pc: Combatant;
   level: number;
 }
 

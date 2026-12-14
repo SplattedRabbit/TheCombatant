@@ -6,7 +6,7 @@
 
 import React, { useState } from 'react';
 import { CombatState } from '@core/state.js';
-import type { CombatStateSnapshot } from '../../types/combat';
+import type { Armor, CombatStateSnapshot, Combatant, Item, ItemEffect, Weapon } from '../../types/combat';
 import { BaseCard } from '../shared/BaseCard';
 import { WeaponEditorModal } from '../dialogs/modals/WeaponEditorModal';
 import { ArmorEditorModal } from '../dialogs/modals/ArmorEditorModal';
@@ -31,18 +31,18 @@ const cardItemStyle: React.CSSProperties = {
 };
 
 export const DMStashTab: React.FC<DMStashTabProps> = ({ state }) => {
-  const dmStash = (state.meta as any)?.dmStash || { weapons: [], armors: [], items: [] };
-  const weapons: any[] = Array.isArray(dmStash.weapons) ? dmStash.weapons : [];
-  const armors: any[] = Array.isArray(dmStash.armors) ? dmStash.armors : [];
-  const items: any[] = Array.isArray(dmStash.items) ? dmStash.items : [];
+  const dmStash = state.meta?.dmStash || { weapons: [], armors: [], items: [] };
+  const weapons: Weapon[] = Array.isArray(dmStash.weapons) ? dmStash.weapons : [];
+  const armors: Armor[] = Array.isArray(dmStash.armors) ? dmStash.armors : [];
+  const items: Item[] = Array.isArray(dmStash.items) ? dmStash.items : [];
 
   const pcs = Array.isArray(state.combatants)
-    ? state.combatants.filter((c: any) => c.type === 'p' || c.side === 'p')
+    ? state.combatants.filter((c: Combatant) => c.type === 'p')
     : [];
 
-  const [editingWeapon, setEditingWeapon] = useState<{ item?: any; index?: number } | null>(null);
-  const [editingArmor, setEditingArmor] = useState<{ item?: any; index?: number } | null>(null);
-  const [editingItem, setEditingItem] = useState<{ item?: any; index?: number } | null>(null);
+  const [editingWeapon, setEditingWeapon] = useState<{ item?: Weapon; index?: number } | null>(null);
+  const [editingArmor, setEditingArmor] = useState<{ item?: Armor; index?: number } | null>(null);
+  const [editingItem, setEditingItem] = useState<{ item?: Item; index?: number } | null>(null);
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
 
   const [distributeData, setDistributeData] = useState<{
@@ -76,7 +76,7 @@ export const DMStashTab: React.FC<DMStashTabProps> = ({ state }) => {
   const filteredArmors = armors.filter(a => {
     if (!armorSearch) return true;
     const term = armorSearch.toLowerCase();
-    return (a.name || '').toLowerCase().includes(term) || (a.type || '').toLowerCase().includes(term);
+    return (a.name || '').toLowerCase().includes(term) || String(a.type || '').toLowerCase().includes(term);
   });
 
   const filteredItems = items.filter(i => {
@@ -159,8 +159,8 @@ export const DMStashTab: React.FC<DMStashTabProps> = ({ state }) => {
               ) : (
                 filteredWeapons.map((w) => {
                   const originalIdx = weapons.indexOf(w);
-                  const typeDef = (WeaponRegistry as any)[w.type] || {};
-                  const typeName = typeDef.name || w.type || 'Weapon';
+                  const typeDef = w.type ? WeaponRegistry[w.type] : undefined;
+                  const typeName = typeDef?.name || w.type || 'Weapon';
 
                   return (
                     <div key={w.id || originalIdx} style={cardItemStyle}>
@@ -169,9 +169,9 @@ export const DMStashTab: React.FC<DMStashTabProps> = ({ state }) => {
                           <span style={{ fontWeight: 'bold', fontSize: '11px', fontFamily: 'var(--font-title)', color: 'var(--ink)' }}>
                             {w.name || typeName}
                           </span>
-                          {(w.enhancement > 0 || w.magicBonus > 0) && (
+                          {((w.enhancement ?? 0) > 0 || Number(w.magicBonus ?? 0) > 0) && (
                             <span style={{ fontSize: '8.5px', fontWeight: 'bold', color: 'var(--red)', background: 'rgba(139, 26, 26, 0.08)', padding: '0 4px', borderRadius: '2px' }}>
-                              +{w.enhancement || w.magicBonus}
+                              +{w.enhancement || Number(w.magicBonus)}
                             </span>
                           )}
                         </div>
@@ -186,7 +186,7 @@ export const DMStashTab: React.FC<DMStashTabProps> = ({ state }) => {
                       </div>
 
                       <div style={{ fontSize: '8px', color: 'var(--inkm)' }}>
-                        {typeName} ({w.damage || w.damageDice || typeDef.damage || '1d8'}, {w.critRange || 20}/x{w.critMult || 2})
+                        {typeName} ({w.damage || w.damageDice || typeDef?.damage || '1d8'}, {w.critRange || 20}/x{w.critMult || 2})
                         {w.isKeen && ' • Keen'}
                         {w.extraDamage && ` • +${w.extraDamage}`}
                       </div>
@@ -247,9 +247,10 @@ export const DMStashTab: React.FC<DMStashTabProps> = ({ state }) => {
               ) : (
                 filteredArmors.map((a) => {
                   const originalIdx = armors.indexOf(a);
-                  const typeDef = (ARMOR_REGISTRY as any)[a.type || a.presetKey] || {};
-                  const typeName = typeDef.name || a.type || 'Armor';
-                  const acBonus = (a.armorBonus !== undefined ? a.armorBonus : (typeDef.armorBonus || 0)) + (parseInt(a.enhancement || a.magicBonus) || 0);
+                  const armorKey = typeof a.type === 'string' ? a.type : (typeof a.presetKey === 'string' ? a.presetKey : '');
+                  const typeDef = armorKey ? ARMOR_REGISTRY[armorKey] : undefined;
+                  const typeName = typeDef?.name || armorKey || 'Armor';
+                  const acBonus = (a.armorBonus !== undefined ? Number(a.armorBonus) : (typeDef?.armorBonus || 0)) + (Number(a.enhancement ?? a.magicBonus ?? 0) || 0);
 
                   return (
                     <div key={a.id || originalIdx} style={cardItemStyle}>
@@ -258,9 +259,9 @@ export const DMStashTab: React.FC<DMStashTabProps> = ({ state }) => {
                           <span style={{ fontWeight: 'bold', fontSize: '11px', fontFamily: 'var(--font-title)', color: 'var(--ink)' }}>
                             {a.name || typeName}
                           </span>
-                          {(a.enhancement > 0 || a.magicBonus > 0) && (
+                          {((a.enhancement ?? 0) > 0 || Number(a.magicBonus ?? 0) > 0) && (
                             <span style={{ fontSize: '8.5px', fontWeight: 'bold', color: 'var(--red)', background: 'rgba(139, 26, 26, 0.08)', padding: '0 4px', borderRadius: '2px' }}>
-                              +{a.enhancement || a.magicBonus}
+                              +{a.enhancement || Number(a.magicBonus)}
                             </span>
                           )}
                         </div>
@@ -335,7 +336,7 @@ export const DMStashTab: React.FC<DMStashTabProps> = ({ state }) => {
                 filteredItems.map((item) => {
                   const originalIdx = items.indexOf(item);
                   const effectsSummary = Array.isArray(item.effects)
-                    ? item.effects.map((e: any) => `${e.value >= 0 ? '+' : ''}${e.value} ${e.target} (${e.bonusType})`).join(', ')
+                    ? item.effects.map((e: ItemEffect) => `${Number(e.value) >= 0 ? '+' : ''}${e.value} ${e.target} (${e.bonusType})`).join(', ')
                     : '';
 
                   return (

@@ -12,14 +12,18 @@ import React from 'react';
 import { checkFeatPrerequisites, CombatFeats } from '@core/data/feats-data.js';
 import { translatePrereq } from './constants';
 import { isTotemFeat } from '../feats/skillFeatsHelper';
+import type { FeatDefinition } from '../../../types/combat';
+import type { LevelConfigDraft, LevelConfigFeatEntry } from '../../../services/levelup/levelUpAdapter';
+import type { DraftPCState } from './helpers';
+import type { FeatSlotDefinition } from './helpers.feats';
 
 interface WizardFeatRowProps {
-  feat: any;
+  feat: FeatDefinition;
   depth: number;
-  currentConfig: any;
-  currentDraft: any;
-  featSelectSlotIndex: number;
-  activeFeatSlot: any;
+  currentConfig: LevelConfigDraft;
+  currentDraft: DraftPCState | null;
+  featSelectSlotIndex: number | null;
+  activeFeatSlot: FeatSlotDefinition | null;
   currentSlotFeatId: string | null;
   currentSlotOption: string;
   reqFeats: string[];
@@ -52,10 +56,10 @@ export const WizardFeatRow: React.FC<WizardFeatRowProps> = ({
 }) => {
   const prereqsResult = currentDraft?.draftPC ? checkFeatPrerequisites(feat.id, currentDraft.draftPC) : { met: true, unmetDescs: [] };
   const isAlreadySelected = Array.isArray(currentConfig?.feats)
-    ? currentConfig.feats.some((f: any, i: number) => {
+    ? currentConfig.feats.some((f: LevelConfigFeatEntry, i: number) => {
         if (i === featSelectSlotIndex) return false;
-        const fid = typeof f === 'object' ? f?.id : f;
-        const fOpt = typeof f === 'object' ? f?.option : currentConfig?.featOptions?.[i];
+        const fid = typeof f === 'object' && f !== null ? f.id : f;
+        const fOpt = typeof f === 'object' && f !== null ? f.option : (Array.isArray(currentConfig?.featOptions) ? currentConfig.featOptions[i] : currentConfig?.featOptions?.[i]);
         if (fid === 'skill_focus' && feat.id === 'skill_focus') {
           return fOpt && fOpt === currentSlotOption;
         }
@@ -63,12 +67,11 @@ export const WizardFeatRow: React.FC<WizardFeatRowProps> = ({
       })
     : false;
   const isAlreadyLearned = Array.isArray(currentDraft?.featsList)
-    ? currentDraft.featsList.some((f: any) => {
-        const fid = typeof f === 'object' ? f?.id : f;
-        if (fid === 'skill_focus' && feat.id === 'skill_focus') {
+    ? currentDraft.featsList.some((f: string) => {
+        if (f === 'skill_focus' && feat.id === 'skill_focus') {
           return false;
         }
-        return fid === feat.id;
+        return f === feat.id;
       })
     : false;
   const isSelectedInThisSlot = featSelectSlotIndex !== null && currentSlotFeatId === feat.id;
@@ -248,7 +251,7 @@ export const WizardFeatRow: React.FC<WizardFeatRowProps> = ({
           </div>
 
           <div style={{ fontFamily: 'var(--font-body)', fontSize: '10px', color: isEligible || isAlreadyLearned || isAlreadySelected ? 'var(--inkm)' : 'var(--inkl)', lineHeight: 1.3, marginTop: '2px' }}>
-            {feat.benefit || feat.description}
+            {feat.benefit || (typeof feat.description === 'string' ? feat.description : '')}
           </div>
 
           {feat.prereqs && feat.prereqs.length > 0 && (

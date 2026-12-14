@@ -17,8 +17,9 @@ import {
   getFeatSlotsAtLevel, 
   getSkillPointsForLevel 
 } from '../wizard/helpers';
-import { createLevelUpDraft } from '../../../services/levelup/levelUpAdapter';
+import { createLevelUpDraft, type LevelConfigDraft, type LevelConfigFeatEntry } from '../../../services/levelup/levelUpAdapter';
 import { applyLevelUpToActivePC, normalizeFeatsList } from './levelUpSaveHelper';
+import type { Combatant, FeatDefinition, SpellDefinition } from '../../../types/combat';
 import { Step1ClassAndStats } from './steps/Step1ClassAndStats';
 import { Step2Skills } from './steps/Step2Skills';
 import { Step3Feats } from './steps/Step3Feats';
@@ -30,13 +31,13 @@ import { getAllCompendiumSpells } from '@core/rules/RulesSpells.js';
 import { calculateLevelUpSpellQuota, validateLevelUpSpellSelection } from '../../../services/levelup/levelUpSpellRules';
 
 interface LevelUpDialogProps {
-  activePC: any;
+  activePC: Combatant;
   isOpen: boolean;
   onClose: () => void;
 }
 
 interface LevelUpDialogContentProps {
-  activePC: any;
+  activePC: Combatant;
   onClose: () => void;
 }
 
@@ -46,7 +47,7 @@ const LevelUpDialogContent: React.FC<LevelUpDialogContentProps> = ({ activePC, o
   const hasAppliedRef = useRef(false);
 
   const [step, setStep] = useState<number>(1);
-  const [levelConfigs, setLevelConfigs] = useState<any[]>(() => initialDraft.levelConfigs);
+  const [levelConfigs, setLevelConfigs] = useState<LevelConfigDraft[]>(() => initialDraft.levelConfigs);
   const [skillSearch, setSkillSearch] = useState('');
   const [featSelectSlotIndex, setFeatSelectSlotIndex] = useState<number | null>(null);
   const [featSearch, setFeatSearch] = useState('');
@@ -58,7 +59,7 @@ const LevelUpDialogContent: React.FC<LevelUpDialogContentProps> = ({ activePC, o
   const selectedRace = initialDraft.selectedRace;
   const baseStats = initialDraft.baseStats;
 
-  const updateLevelConfig = (idx: number, key: string, val: any) => {
+  const updateLevelConfig = <K extends keyof LevelConfigDraft>(idx: number, key: K, val: LevelConfigDraft[K]) => {
     setLevelConfigs(prev => {
       const next = [...prev];
       next[idx] = { ...next[idx], [key]: val };
@@ -79,7 +80,7 @@ const LevelUpDialogContent: React.FC<LevelUpDialogContentProps> = ({ activePC, o
   }, [newLevelIndex, baseStats, selectedRace, levelConfigs, activePC?.alignment]);
 
   const getClassHitDie = (clsKey: string): number => {
-    const cls = CLASSES_LIST.find((c: any) => c.key === clsKey);
+    const cls = CLASSES_LIST.find((c) => c.key === clsKey);
     return cls?.hd || 8;
   };
 
@@ -88,7 +89,7 @@ const LevelUpDialogContent: React.FC<LevelUpDialogContentProps> = ({ activePC, o
     ? getSkillPointsForLevel(newLevelIndex, currentConfig.classType, selectedRace, baseStats, prevDraft)
     : 0;
 
-  const spentOnSkills = Object.values(currentConfig?.skills || {}).reduce((sum: number, val: any) => sum + (parseInt(val) || 0), 0);
+  const spentOnSkills = Object.values(currentConfig?.skills || {}).reduce((sum: number, val) => sum + (Number(val) || 0), 0);
   const spentOnTricks = (currentConfig?.skillTricks || []).length * 2;
   const currentLevelRemainingSkillPoints = currentLevelMaxSkillPoints - (spentOnSkills + spentOnTricks);
 
@@ -104,11 +105,11 @@ const LevelUpDialogContent: React.FC<LevelUpDialogContentProps> = ({ activePC, o
     }
     let featsChanged = false;
     const rawFeats = currentConfig.feats;
-    const currentFeats: any[] = Array.isArray(rawFeats)
+    const currentFeats: LevelConfigFeatEntry[] = Array.isArray(rawFeats)
       ? [...rawFeats]
-      : Object.entries(rawFeats || {}).reduce((acc: any[], [k, v]) => {
+      : Object.entries(rawFeats || {}).reduce((acc: LevelConfigFeatEntry[], [k, v]) => {
           const idx = Number(k);
-          if (!Number.isNaN(idx)) acc[idx] = v;
+          if (!Number.isNaN(idx) && typeof v === 'string') acc[idx] = v;
           return acc;
         }, []);
     currentFeatSlots.forEach((slot, sIdx) => {
@@ -145,7 +146,7 @@ const LevelUpDialogContent: React.FC<LevelUpDialogContentProps> = ({ activePC, o
 
     const totemKey = activeFeatSlot?.totemKey || currentConfig?.dragonTotem || activePC?.dragonTotem || (levelConfigs?.find((c: { dragonTotem?: string }) => c.dragonTotem)?.dragonTotem);
 
-    return Object.values(CombatFeats.REGISTRY).filter((feat: any) => {
+    return Object.values(CombatFeats.REGISTRY).filter((feat: FeatDefinition) => {
       if (featFilter === 'skill') {
         if (!isSkillFeat(feat)) return false;
       } else if (featFilter === 'totem') {
@@ -192,7 +193,7 @@ const LevelUpDialogContent: React.FC<LevelUpDialogContentProps> = ({ activePC, o
         showCustomAlert('Class Required', 'Please select a class for your new level before proceeding.', 'OK', '⚠️');
         return;
       }
-      const clsDef = CLASSES_LIST.find((c: any) => c.key === currentConfig.classType);
+      const clsDef = CLASSES_LIST.find((c) => c.key === currentConfig.classType);
       if (clsDef?.isPrestige && currentDraft?.draftPC) {
         const validation = validatePrestigeClassPrereqs(currentDraft.draftPC, currentConfig.classType);
         if (!validation.success && !currentConfig.prestigeSpecialTextConfirmed?.[currentConfig.classType]) {
@@ -210,14 +211,14 @@ const LevelUpDialogContent: React.FC<LevelUpDialogContentProps> = ({ activePC, o
         showCustomAlert('Milestone Choice Required', `Level ${targetLevel} grants +1 to an Ability Score. Please select an attribute before proceeding.`, 'OK', '✨');
         return;
       }
-      if (!currentConfig.hpRoll || parseInt(currentConfig.hpRoll) <= 0) {
+      if (!currentConfig.hpRoll || Number(currentConfig.hpRoll) <= 0) {
         const defaultRoll = Math.ceil(getClassHitDie(currentConfig.classType) / 2) + 1;
         updateLevelConfig(newLevelIndex, 'hpRoll', defaultRoll);
       }
     } else if (currentStepId === 'spells') {
       if (spellQuota.requiresSpellSelection) {
-        const allSpells = getAllCompendiumSpells(activePC);
-        const allSpellsMap = Object.fromEntries(allSpells.map((s: any) => [s.id || s.key, s]));
+        const allSpells = getAllCompendiumSpells(activePC) as (SpellDefinition & { key?: string })[];
+        const allSpellsMap = Object.fromEntries(allSpells.map((s) => [s.id || s.key || '', s]));
         const val = validateLevelUpSpellSelection(currentConfig.spells || [], spellQuota, allSpellsMap);
         if (!val.valid) {
           showCustomAlert('Spell Selection Incomplete', val.reason || 'Please complete your spell selection before continuing.', 'OK', '⚠️');

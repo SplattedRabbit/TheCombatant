@@ -6,18 +6,19 @@
 
 import React, { useState } from 'react';
 import { DialogOverlay } from './DialogOverlay.tsx';
-import { CombatState, upsertPCCustomItemSet } from '@core/state.js';
+import { CombatState, getActivePC, upsertPCCustomItemSet } from '@core/state.js';
 import { ITEM_SLOTS } from '@core/data/magicItems-data.js';
 import { getDefaultBonusType } from '@core/models/Item.js';
 import { ItemEffectsEditor } from '../../player/armory/ItemEffectsEditor.tsx';
 import { ItemActivationSection } from '../../player/armory/ItemActivationSection.tsx';
 import { ItemSetSection, type CustomSetDraft } from './itemEditor/ItemSetSection.tsx';
+import type { Item, ItemEffect } from '../../../types/combat';
 
 export interface ItemEditorModalProps {
-  item?: any;
+  item?: Partial<Item>;
   itemIdx?: number;
   defaultSlot?: string;
-  onSave?: (itemData: any) => void;
+  onSave?: (itemData: Partial<Item>) => void;
   onClose: () => void;
 }
 
@@ -36,12 +37,12 @@ export const ItemEditorModal: React.FC<ItemEditorModalProps> = ({
   const [setId, setSetId] = useState(item?.setId || '');
   const [customSetDraft, setCustomSetDraft] = useState<CustomSetDraft | null>(null);
   const weightLbs = item?.weightLbs || 0;
-  const activePC = CombatState.getActivePC();
+  const activePC = getActivePC();
 
   // Effects
-  const [effects, setEffects] = useState<any[]>(
+  const [effects, setEffects] = useState<ItemEffect[]>(
     Array.isArray(item?.effects) && item.effects.length > 0
-      ? JSON.parse(JSON.stringify(item.effects))
+      ? (JSON.parse(JSON.stringify(item.effects)) as ItemEffect[])
       : [{ type: 'attribute', target: 'str', value: 2, bonusType: 'enhancement', condition: '' }]
   );
 
@@ -72,7 +73,7 @@ export const ItemEditorModal: React.FC<ItemEditorModalProps> = ({
     setEffects(prev => prev.filter((_, i) => i !== idx));
   };
 
-  const handleEffectChange = (idx: number, field: string, val: any) => {
+  const handleEffectChange = (idx: number, field: string, val: string | number) => {
     setEffects(prev => {
       const next = [...prev];
       next[idx] = { ...next[idx], [field]: val };
@@ -86,58 +87,76 @@ export const ItemEditorModal: React.FC<ItemEditorModalProps> = ({
   const handleSave = () => {
     if (!name.trim()) return;
 
-    let resolvedCustomSetDef = item?.customSetDef || null;
+    let resolvedCustomSetDef = (item as { customSetDef?: CustomSetDraft | null } | undefined)?.customSetDef || null;
     if (customSetDraft && customSetDraft.name.trim() && setId === customSetDraft.id) {
       resolvedCustomSetDef = {
         ...customSetDraft,
         name: customSetDraft.name.trim(),
         bonuses: customSetDraft.bonuses.filter((b) => b.description.trim() || (b.effects && b.effects.length > 0)),
       };
-      upsertPCCustomItemSet(resolvedCustomSetDef);
+      upsertPCCustomItemSet({
+        id: resolvedCustomSetDef.id,
+        name: resolvedCustomSetDef.name,
+        bonuses: resolvedCustomSetDef.bonuses.map((b) => ({
+          requiredCount: b.requiredPieces,
+          description: b.description,
+          effects: b.effects,
+        })),
+      });
     } else if (setId && Array.isArray(activePC?.customItemSets)) {
-      const existingCustom = activePC.customItemSets.find((s: any) => s && s.id === setId);
+    const existingCustom = activePC.customItemSets.find((s) => s && s.id === setId);
       if (existingCustom) {
-        resolvedCustomSetDef = existingCustom;
+        resolvedCustomSetDef = {
+          id: existingCustom.id,
+          name: existingCustom.name,
+          totalPieces: existingCustom.totalPieces || 4,
+          description: existingCustom.description,
+          bonuses: existingCustom.bonuses.map((b) => ({
+            requiredPieces: (b as { requiredPieces?: number }).requiredPieces ?? b.requiredCount,
+            description: b.description,
+            effects: b.effects,
+          })),
+        };
       }
     } else if (!setId) {
       resolvedCustomSetDef = null;
     }
 
-    const itemData: any = {
+    const itemData: Partial<Item> & Record<string, unknown> = {
       ...(item || {}),
       name: name.trim(),
       slot,
       setId: setId.trim(),
       customSetDef: resolvedCustomSetDef,
       description: description.trim(),
-      weightLbs: parseFloat(weightLbs as any) || 0,
+      weightLbs: parseFloat(String(weightLbs)) || 0,
       effects: effects.map(e => ({
         type: e.type,
         target: e.target,
-        value: parseInt(e.value) || 0,
+        value: parseInt(String(e.value), 10) || 0,
         bonusType: e.bonusType || getDefaultBonusType(e.type, e.target),
-        condition: e.condition || ''
+        condition: (e as { condition?: string }).condition || ''
       })),
-      charges: hasCharges ? { current: parseInt(chargesCur as any) || 0, max: parseInt(chargesMax as any) || 0 } : null,
-      dailyUses: hasDailyUses ? { current: parseInt(dailyUsesCur as any) || 0, max: parseInt(dailyUsesMax as any) || 0 } : null,
+      charges: hasCharges ? { current: parseInt(String(chargesCur), 10) || 0, max: parseInt(String(chargesMax), 10) || 0 } : undefined,
+      dailyUses: hasDailyUses ? { current: parseInt(String(dailyUsesCur), 10) || 0, max: parseInt(String(dailyUsesMax), 10) || 0 } : undefined,
       activation: hasActivation ? {
         actionType,
         costType,
-        cost: parseInt(cost as any) || 0,
+        cost: parseInt(String(cost), 10) || 0,
         appliedBuffKey: appliedBuffKey.trim(),
         effectDescription: activationDesc.trim()
-      } : null
+      } : undefined
     };
 
     if (typeof onSave === 'function') {
       onSave(itemData);
     } else {
       // Default: save into active PC's items array
-      const activePC = CombatState.getActivePC();
+      const activePC = getActivePC();
       if (activePC) {
-        CombatState.updatePCBatch((freshPc: any) => {
+        CombatState.updatePCBatch((freshPc) => {
           freshPc.items = Array.isArray(freshPc.items) ? freshPc.items : [];
-          freshPc.items.push(itemData);
+          freshPc.items.push(itemData as Item);
         });
       }
     }
@@ -227,7 +246,7 @@ export const ItemEditorModal: React.FC<ItemEditorModalProps> = ({
                   cursor: 'pointer'
                 }}
               >
-                {Object.entries(ITEM_SLOTS).map(([k, def]: [string, any]) => (
+                {Object.entries(ITEM_SLOTS).map(([k, def]) => (
                   <option key={k} value={k}>
                     {def.name}
                   </option>

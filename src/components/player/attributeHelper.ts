@@ -1,4 +1,5 @@
 import { showCustomAlert } from '../../../js/ui/components/dialogs.js';
+import type { StatValue } from '../../types/combat';
 
 // ---------------------------------------------------------------------------
 // Kanonische Attribut-Hilfsfunktionen — zentrale Implementierung für alle Komponenten.
@@ -16,11 +17,14 @@ export const getAblMod = (score: number): number => Math.floor((score - 10) / 2)
  * Snapshot-kompatibel: prüft ob getValue() vorhanden ist, fällt sonst auf .base zurück.
  * Verwendung: getStatMod(pc.str), getStatMod(pc.dex)
  */
-export const getStatMod = (statObj: any): number => {
+export const getStatMod = (statObj: StatValue | string | null | undefined): number => {
   if (!statObj) return 0;
-  if (typeof statObj.getValue === 'function') return Math.floor((statObj.getValue() - 10) / 2);
-  const base = statObj.base ?? statObj;
-  return Math.floor(((typeof base === 'number' ? base : 10) - 10) / 2);
+  if (typeof statObj === 'object') {
+    if (typeof statObj.getValue === 'function') return Math.floor((statObj.getValue() - 10) / 2);
+    const base = statObj.base ?? 10;
+    return Math.floor(((typeof base === 'number' ? base : 10) - 10) / 2);
+  }
+  return Math.floor(((typeof statObj === 'number' ? statObj : parseInt(String(statObj), 10) || 10) - 10) / 2);
 };
 
 /**
@@ -33,14 +37,17 @@ export const formatMod = (val: number): string => (val >= 0 ? `+${val}` : `${val
  * Extrahiert sicher einen numerischen Wert aus Stat-Objekten, Zahlen oder Strings mit Fallback.
  * Garantiert, dass niemals [object Object] oder NaN erzeugt wird.
  */
-export const extractStatValue = (stat: any, fallback: number = 0): number => {
+export const extractStatValue = (stat: StatValue | string | null | undefined, fallback: number = 0): number => {
   if (stat === null || stat === undefined) return fallback;
   if (typeof stat === 'number') return isNaN(stat) ? fallback : stat;
-  if (typeof stat.getValue === 'function') {
-    const val = stat.getValue();
-    return typeof val === 'number' && !isNaN(val) ? val : fallback;
+  if (typeof stat === 'object') {
+    if (typeof stat.getValue === 'function') {
+      const val = stat.getValue();
+      return typeof val === 'number' && !isNaN(val) ? val : fallback;
+    }
+    if (typeof stat.base === 'number') return isNaN(stat.base) ? fallback : stat.base;
+    return fallback;
   }
-  if (typeof stat.base === 'number') return isNaN(stat.base) ? fallback : stat.base;
   const parsed = parseInt(String(stat), 10);
   return isNaN(parsed) ? fallback : parsed;
 };

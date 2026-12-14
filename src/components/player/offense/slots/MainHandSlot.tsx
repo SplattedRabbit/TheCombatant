@@ -8,15 +8,17 @@ import { CombatState } from '@core/state.js';
 import { AttackEngine } from '@core/rules/AttackEngine.js';
 import { matchesFeatOption, getCritThreatDisplay } from '@core/models/Weapon.js';
 import { isWeaponTwoHanded } from './slotsHelper';
+import type { Combatant, Weapon } from '../../../../types/combat';
+import type { AttackDialogOptions } from '../../../dialogs/AttackChoiceDialog';
 
 export interface MainHandSlotProps {
-  pc: any;
-  mainHandWeapon: any;
+  pc: Combatant;
+  mainHandWeapon: Weapon | null;
   getRarityStyle: (enhancement: number) => { border: string; background: string; boxShadow: string; glowClass: string };
   formatMod: (val: number) => string;
   handleHandSelectChange: (idx: number, val: string) => void;
-  handleRollAttack: (w: any, isOffhand: boolean, e: React.MouseEvent, customOptions?: any) => void;
-  handleRollDamage: (w: any, isOffhand: boolean, e: React.MouseEvent, customOptions?: any) => void;
+  handleRollAttack: (w: Weapon | null, isOffhand: boolean, e: React.MouseEvent, customOptions?: AttackDialogOptions) => void;
+  handleRollDamage: (w: Weapon | null, isOffhand: boolean, e: React.MouseEvent, customOptions?: AttackDialogOptions) => void;
   onOpenWeaponStash?: () => void;
 }
 
@@ -31,7 +33,7 @@ export const MainHandSlot: React.FC<MainHandSlotProps> = ({
   onOpenWeaponStash,
 }) => {
   const w = mainHandWeapon;
-  const rStyle = getRarityStyle(w ? w.enhancement : 0);
+  const rStyle = getRarityStyle(w ? (w.enhancement || 0) : 0);
 
   if (!w) {
     return (
@@ -74,7 +76,7 @@ export const MainHandSlot: React.FC<MainHandSlotProps> = ({
   const hasImprovedCritical =
     pc.feats &&
     pc.feats.some(
-      (f: any) =>
+      (f) =>
         (f.id === 'improved_critical' || f.id === 'verbesserter_kritischer_treffer') &&
         matchesFeatOption(w, f.option),
     );
@@ -178,7 +180,7 @@ export const MainHandSlot: React.FC<MainHandSlotProps> = ({
           <select
             className="cinput weapon-hand-select"
             value="main"
-            onChange={(e) => handleHandSelectChange(pc.weapons.indexOf(w), e.target.value)}
+            onChange={(e) => handleHandSelectChange(pc.weapons.indexOf(w), e.target.value as 'main' | 'off')}
             style={{
               fontSize: '6.5px',
               padding: '0 1px',
@@ -199,7 +201,7 @@ export const MainHandSlot: React.FC<MainHandSlotProps> = ({
       </div>
       <div style={{ fontSize: '6px', color: 'var(--inkm)', padding: '1px 0', overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis' }}>
         {seq.length > 1 ? (
-          <span>Iterative: {seq.map((s: any) => formatMod(s.atkTotal)).join(' / ')}</span>
+          <span>Iterative: {seq.map((s) => formatMod(s.atkTotal)).join(' / ')}</span>
         ) : (
           <span>Primary Attack • Standard BAB</span>
         )}

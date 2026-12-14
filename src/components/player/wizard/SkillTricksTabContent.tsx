@@ -2,14 +2,16 @@ import React, { useState } from 'react';
 import { SKILL_TRICKS_REGISTRY } from '@core/data/skillTricks-data.js';
 import { CombatRules } from '@core/rules.js';
 import { showCustomAlert } from '@core/ui/components/dialogs.js';
+import type { LevelConfigDraft } from '../../../services/levelup/levelUpAdapter';
+import type { DraftPCState } from './helpers';
 
 interface SkillTricksTabContentProps {
-  currentConfig: any;
-  levelConfigs: any[];
+  currentConfig: LevelConfigDraft;
+  levelConfigs: LevelConfigDraft[];
   currentLevelIndex: number;
-  currentDraft: any;
+  currentDraft: DraftPCState | null;
   currentLevelRemainingSkillPoints: number;
-  updateLevelConfig: (idx: number, key: string, val: any) => void;
+  updateLevelConfig: <K extends keyof LevelConfigDraft>(idx: number, key: K, val: LevelConfigDraft[K]) => void;
 }
 
 export const SkillTricksTabContent: React.FC<SkillTricksTabContentProps> = ({
@@ -56,7 +58,7 @@ export const SkillTricksTabContent: React.FC<SkillTricksTabContentProps> = ({
 
     const { met, details } = CombatRules.checkSkillTrickPrerequisites(trickKey, draftPC);
     if (!met) {
-      const unmetList = details.filter((d: any) => !d.met).map((d: any) => `• ${d.desc}`).join('<br/>');
+      const unmetList = details.filter((d) => !d.met).map((d) => `• ${d.desc}`).join('<br/>');
       showCustomAlert("Prerequisites Missing", `<div style="text-align:left;">You do not meet the prerequisites for this Skill Trick yet:<br/><br/>${unmetList}</div>`, "OK", "🔒");
       return;
     }
@@ -70,7 +72,7 @@ export const SkillTricksTabContent: React.FC<SkillTricksTabContentProps> = ({
     updateLevelConfig(currentLevelIndex, 'skillTricks', nextTricks);
   };
 
-  const allTricks = Object.values(SKILL_TRICKS_REGISTRY) as any[];
+  const allTricks = Object.values(SKILL_TRICKS_REGISTRY);
 
   const filteredTricks = allTricks.filter(trick => {
     if (categoryFilter !== 'all' && trick.category !== categoryFilter) return false;
@@ -173,9 +175,10 @@ export const SkillTricksTabContent: React.FC<SkillTricksTabContentProps> = ({
               </div>
             ) : (
               filteredTricks.map((trick) => {
-                const isPrior = !!priorLearnedMap[trick.key];
-                const isCurrent = currentLevelTricks.includes(trick.key);
-                const { met, details } = CombatRules.checkSkillTrickPrerequisites(trick.key, draftPC);
+                const trickKey = trick.key || trick.id || '';
+                const isPrior = !!priorLearnedMap[trickKey];
+                const isCurrent = currentLevelTricks.includes(trickKey);
+                const { met, details } = CombatRules.checkSkillTrickPrerequisites(trickKey, draftPC);
 
                 const categoryLabel = (({
                   movement: 'Movement',
@@ -246,12 +249,12 @@ export const SkillTricksTabContent: React.FC<SkillTricksTabContentProps> = ({
                       <div>
                         {isPrior ? (
                           <span style={{ fontSize: '7.5px', color: '#245e28', fontWeight: 'bold', background: 'rgba(50, 115, 55, 0.12)', border: '0.5px solid rgba(50, 115, 55, 0.35)', padding: '1px 4px', borderRadius: '1.5px' }}>
-                            ✓ Lvl {priorLearnedMap[trick.key]}
+                            ✓ Lvl {priorLearnedMap[trickKey]}
                           </span>
                         ) : isCurrent ? (
                           <button
                             type="button"
-                            onClick={() => handleRemove(trick.key)}
+                            onClick={() => handleRemove(trickKey)}
                             className="xbtn"
                             style={{
                               fontSize: '8px',
@@ -271,7 +274,7 @@ export const SkillTricksTabContent: React.FC<SkillTricksTabContentProps> = ({
                             type="button"
                             onClick={() => {
                               if (!met) {
-                                const unmetList = details.filter((d: any) => !d.met).map((d: any) => `• ${d.desc}`).join('<br/>');
+                                const unmetList = details.filter((d) => !d.met).map((d) => `• ${d.desc}`).join('<br/>');
                                 showCustomAlert(
                                   "Prerequisites Missing",
                                   `<div style="text-align:left;">Prerequisites for <strong>${trick.name}</strong>:<br/><br/>${unmetList}</div>`,
@@ -279,7 +282,7 @@ export const SkillTricksTabContent: React.FC<SkillTricksTabContentProps> = ({
                                   "🔒"
                                 );
                               } else {
-                                handleLearn(trick.key);
+                                handleLearn(trickKey);
                               }
                             }}
                             className="btn"
@@ -305,7 +308,7 @@ export const SkillTricksTabContent: React.FC<SkillTricksTabContentProps> = ({
                     {/* Prerequisites inline list */}
                     {details.length > 0 && (
                       <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', fontSize: '8px' }}>
-                        {details.map((d: any, idx: number) => (
+                        {details.map((d, idx: number) => (
                           <span
                             key={idx}
                             style={{

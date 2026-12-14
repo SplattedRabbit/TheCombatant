@@ -105,7 +105,7 @@ export const InitBar: React.FC<InitBarProps> = ({ combatants, turn, round }) => 
     if (activeCombatant) {
       // Fetch sorted combatants from engine after sorting
       const sorted = CombatState.getState().combatants;
-      const newTurn = sorted.findIndex((x: any) => x.id === activeCombatant.id);
+      const newTurn = sorted.findIndex((x: { id?: string }) => x.id === activeCombatant.id);
       if (newTurn !== -1) {
         CombatState.getState().turn = newTurn;
         CombatState.saveToStorage();
@@ -148,7 +148,7 @@ export const InitBar: React.FC<InitBarProps> = ({ combatants, turn, round }) => 
 
             // Filter conditions
             const activeConds = Array.isArray(c.conditions) 
-              ? (c.conditions as any[]).filter(cd => {
+              ? c.conditions.filter((cd) => {
                   const name = typeof cd === 'string' ? cd : (cd && cd.n);
                   return name && name !== 'Temp-HP';
                 })

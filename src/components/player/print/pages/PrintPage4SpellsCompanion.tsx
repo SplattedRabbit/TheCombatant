@@ -3,9 +3,23 @@ import { CombatSpells } from '@core/spells.js';
 import { CompanionRules } from '@core/rules/CompanionRules.js';
 import { FamiliarRules } from '@core/rules/FamiliarRules.js';
 import { getStatMod, formatMod } from '../../attributeHelper';
+import type { CharClass, PreparedSpell } from '../../../../types/combat';
+import type { PrintablePC } from '../PrintableCharacterSheetModal';
 
 interface PrintPageProps {
-  pc: any;
+  pc: PrintablePC;
+}
+
+interface PrintSpellRow {
+  level: number | string;
+  name: string;
+  school: string;
+  range: string;
+  duration: string;
+  save: string;
+  desc: string;
+  isUsed?: boolean;
+  isPlaceholder?: boolean;
 }
 
 /**
@@ -37,20 +51,22 @@ export const PrintPage4SpellsCompanion: React.FC<PrintPageProps> = ({ pc }) => {
   const hasFamiliar = pc.familiarType && pc.familiarType !== 'none';
 
   const effectiveDruidLvl = CompanionRules.calculateEffectiveDruidLevel(pc);
-  const companionBase = hasCompanion ? CompanionRules.getCompanionBaseStats(pc.companionType, effectiveDruidLvl) : null;
-  const familiarBase = hasFamiliar ? FamiliarRules.getFamiliarBaseStats(pc.familiarType) : null;
+  const compType = pc.companionType || '';
+  const famType = pc.familiarType || '';
+  const companionBase = hasCompanion ? CompanionRules.getCompanionBaseStats(compType, effectiveDruidLvl) : null;
+  const familiarBase = hasFamiliar ? FamiliarRules.getFamiliarBaseStats(famType) : null;
 
   const petName = hasCompanion 
-    ? (pc.companionName || companionBase?.name || `${pc.companionType} (Animal Companion)`)
-    : (hasFamiliar ? (pc.familiarName || familiarBase?.name || `${pc.familiarType} (Familiar)`) : 'None');
+    ? (pc.companionName || companionBase?.name || `${compType} (Animal Companion)`)
+    : (hasFamiliar ? (pc.familiarName || familiarBase?.name || `${famType} (Familiar)`) : 'None');
 
   const petType = hasCompanion 
-    ? (companionBase?.name && companionBase.name.toLowerCase() !== pc.companionType.toLowerCase() ? `${companionBase.name} (${pc.companionType})` : (companionBase?.name || pc.companionType)) 
-    : (hasFamiliar ? (familiarBase?.name && familiarBase.name.toLowerCase() !== pc.familiarType.toLowerCase() ? `${familiarBase.name} (${pc.familiarType})` : (familiarBase?.name || pc.familiarType)) : '—');
-  const petHD = hasCompanion ? (companionBase?.hd || `${effectiveDruidLvl} HD`) : (hasFamiliar ? `${(pc.classes || []).reduce((s: number, c: any) => s + (c.level || 0), 0)} HD` : '—');
-  const petHP = hasCompanion ? (pc.companionHP || pc.companionMaxHP || companionBase?.maxHP || '—') : (hasFamiliar ? (pc.familiarHP || Math.floor((pc.maxHP || 10) / 2)) : '—');
+    ? (companionBase?.name && companionBase.name.toLowerCase() !== compType.toLowerCase() ? `${companionBase.name} (${compType})` : (companionBase?.name || compType)) 
+    : (hasFamiliar ? (familiarBase?.name && familiarBase.name.toLowerCase() !== famType.toLowerCase() ? `${familiarBase.name} (${famType})` : (familiarBase?.name || famType)) : '—');
+  const petHD = hasCompanion ? (companionBase?.hd || `${effectiveDruidLvl} HD`) : (hasFamiliar ? `${(pc.classes || []).reduce((s: number, c: CharClass) => s + (c.level || 0), 0)} HD` : '—');
+  const petHP = hasCompanion ? (pc.companionHP || pc.companionMaxHP || companionBase?.maxHP || '—') : (hasFamiliar ? (pc.familiarHP || Math.floor((Number(pc.maxHP) || 10) / 2)) : '—');
   const petSpeed = hasCompanion ? (companionBase?.speed || '40 ft.') : (hasFamiliar ? (familiarBase?.speed || '30 ft.') : '—');
-  const petInit = hasCompanion ? (companionBase?.init !== undefined ? formatMod(companionBase.init) : '+2') : (hasFamiliar ? (familiarBase?.init !== undefined ? formatMod(familiarBase.init) : '+2') : '—');
+  const petInit = hasCompanion ? (companionBase?.init !== undefined ? formatMod(Number(companionBase.init)) : '+2') : (hasFamiliar ? (familiarBase?.init !== undefined ? formatMod(Number(familiarBase.init)) : '+2') : '—');
   const petAC = hasCompanion ? (companionBase?.ac || '14') : (hasFamiliar ? (familiarBase?.ac || '14') : '—');
   const petAttack = hasCompanion ? (companionBase?.attack || companionBase?.attacks?.[0]?.name || 'Natural Attack') : (hasFamiliar ? (familiarBase?.attack || familiarBase?.attacks?.[0]?.name || 'Natural Attack') : '—');
   const petSpecial = hasCompanion 
@@ -58,8 +74,8 @@ export const PrintPage4SpellsCompanion: React.FC<PrintPageProps> = ({ pc }) => {
     : (hasFamiliar ? (familiarBase?.specialQualities || 'Alertness, Improved Evasion, Share Spells, Empathic Link.') : '—');
 
   // Determine Primary Spellcasting Attribute (WIS, CHA, or INT)
-  const isWisCaster = (pc.classes || []).some((c: any) => ['cleric', 'druid', 'ranger'].includes(c.classType));
-  const isChaCaster = (pc.classes || []).some((c: any) => ['sorcerer', 'bard', 'paladin', 'favored_soul'].includes(c.classType));
+  const isWisCaster = (pc.classes || []).some((c: CharClass) => ['cleric', 'druid', 'ranger'].includes(c.classType));
+  const isChaCaster = (pc.classes || []).some((c: CharClass) => ['sorcerer', 'bard', 'paladin', 'favored_soul'].includes(c.classType));
   const casterMod = isWisCaster ? getStatMod(pc.wis) : (isChaCaster ? getStatMod(pc.cha) : getStatMod(pc.int));
 
   // Spells per day and DCs
@@ -72,12 +88,12 @@ export const PrintPage4SpellsCompanion: React.FC<PrintPageProps> = ({ pc }) => {
   });
 
   // Extract prepared / known spells
-  const preparedSpells: any[] = [];
+  const preparedSpells: PrintSpellRow[] = [];
   const addedKeys = new Set<string>();
 
   // 1. Prepared spells directly from combatant
   if (Array.isArray(pc.preparedSpells)) {
-    pc.preparedSpells.forEach((sp: any) => {
+    pc.preparedSpells.forEach((sp: PreparedSpell & { key?: string; name?: string; school?: string; range?: string; duration?: string; save?: string; desc?: string; notes?: string }) => {
       if (!sp) return;
       const key = sp.key || sp.spellKey || sp.name;
       const reg = key ? (CombatSpells.REGISTRY?.[key] || (typeof CombatSpells.getSpellDetails === 'function' ? CombatSpells.getSpellDetails(key) : null)) : null;
@@ -88,8 +104,8 @@ export const PrintPage4SpellsCompanion: React.FC<PrintPageProps> = ({ pc }) => {
         school: reg?.school || sp.school || 'Universal',
         range: reg?.range || sp.range || 'Close',
         duration: reg?.duration || sp.duration || 'Instant',
-        save: reg?.save || sp.save || 'None',
-        desc: formatSpellSummary(reg?.shortDesc || reg?.description || reg?.desc || sp.desc || sp.notes || '—'),
+        save: String(reg?.save || sp.save || 'None'),
+        desc: formatSpellSummary(String(reg?.shortDesc || reg?.description || reg?.desc || sp.desc || sp.notes || '—')),
         isUsed: !!sp.isUsed,
       });
       if (key) addedKeys.add(key);
@@ -98,7 +114,7 @@ export const PrintPage4SpellsCompanion: React.FC<PrintPageProps> = ({ pc }) => {
 
   // 2. Spellbook spells
   if (Array.isArray(pc.spellbook)) {
-    pc.spellbook.forEach((sp: any) => {
+    pc.spellbook.forEach((sp) => {
       if (!sp) return;
       const key = sp.key || sp.name;
       if (key && !addedKeys.has(key)) {
@@ -139,7 +155,7 @@ export const PrintPage4SpellsCompanion: React.FC<PrintPageProps> = ({ pc }) => {
   }
 
   // Sort spells by level then name safely
-  preparedSpells.sort((a, b) => ((parseInt(a.level) || 0) - (parseInt(b.level) || 0)) || (a.name || '').localeCompare(b.name || ''));
+  preparedSpells.sort((a, b) => ((parseInt(String(a.level), 10) || 0) - (parseInt(String(b.level), 10) || 0)) || (a.name || '').localeCompare(b.name || ''));
 
   // Pad prepared spells list for clean printable lines
   const displaySpells = [...preparedSpells.slice(0, 16)];

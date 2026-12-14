@@ -6,9 +6,12 @@
 
 import React from 'react';
 import { DialogOverlay } from './DialogOverlay';
+import type { Armor, Item, Weapon } from '../../../types/combat';
+
+export type LootItem = Partial<Item> & Partial<Weapon> & Partial<Armor>;
 
 export interface LootRevealModalProps {
-  item: any;
+  item: LootItem;
   category?: 'weapons' | 'armors' | 'items' | string;
   onClose: () => void;
 }
@@ -48,7 +51,7 @@ export const LootRevealModal: React.FC<LootRevealModalProps> = ({
       categoryLabel = `Equipment (${item.slot})`;
     }
     if (item?.effectSummary) {
-      detailsText = item.effectSummary;
+      detailsText = String(item.effectSummary);
     } else if (item?.description) {
       detailsText = item.description.slice(0, 100) + (item.description.length > 100 ? '...' : '');
     }

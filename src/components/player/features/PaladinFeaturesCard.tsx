@@ -2,10 +2,11 @@ import React, { useState } from 'react';
 import { CombatState } from '@core/state.js';
 import { showRollBreakdown } from '@core/ui/components/dialogs.js';
 import { ClassACFSelector } from './ClassACFSelector';
-import { getAblMod } from '../attributeHelper';
+import { getAblMod, extractStatValue } from '../attributeHelper';
+import type { Combatant, DailyAbility } from '../../../types/combat';
 
 interface PaladinFeaturesCardProps {
-  pc: any;
+  pc: Combatant;
   level: number;
 }
 
@@ -17,15 +18,15 @@ export const PaladinFeaturesCard: React.FC<PaladinFeaturesCardProps> = ({ pc, le
   const [turnRulesOpen, setTurnRulesOpen] = useState(false);
 
 
-  const chaValue = pc.cha ? pc.cha.getValue() : 10;
+  const chaValue = extractStatValue(pc.cha, 10);
   const chaMod = getAblMod(chaValue);
   
   const defaultSmiteMax = Math.max(1, 1 + Math.floor((level - 1) / 4));
   const defaultLohMax = Math.max(0, level * Math.max(0, chaMod));
   const defaultTurnMax = Math.max(1, 3 + chaMod);
 
-  const smiteAbility = pc.dailyAbilities?.find((a: any) => a.name === "Böses niederstrecken" || a.name === "Smite Evil" || a.name?.includes("Smite Evil") || a.name?.includes("Böses niederstrecken"));
-  const lohAbility = pc.dailyAbilities?.find((a: any) => a.name === "Hände auflegen" || a.name === "Lay on Hands" || a.name?.includes("Lay on Hands") || a.name?.includes("Hände auflegen"));
+  const smiteAbility = pc.dailyAbilities?.find((a: DailyAbility) => a.name === "Böses niederstrecken" || a.name === "Smite Evil" || a.name?.includes("Smite Evil") || a.name?.includes("Böses niederstrecken"));
+  const lohAbility = pc.dailyAbilities?.find((a: DailyAbility) => a.name === "Hände auflegen" || a.name === "Lay on Hands" || a.name?.includes("Lay on Hands") || a.name?.includes("Hände auflegen"));
   
   const smiteMax = smiteAbility ? smiteAbility.max : defaultSmiteMax;
   const smiteUsed = smiteAbility ? smiteAbility.used : 0;
@@ -35,17 +36,17 @@ export const PaladinFeaturesCard: React.FC<PaladinFeaturesCardProps> = ({ pc, le
   const lohUsed = lohAbility ? lohAbility.used : 0;
   const lohRemaining = lohMax - lohUsed;
 
-  const turnAbility = pc.dailyAbilities?.find((a: any) => a.name === "Untote vertreiben" || a.name === "Turn Undead" || a.name?.includes("Turn Undead") || a.name?.includes("Untote vertreiben"));
+  const turnAbility = pc.dailyAbilities?.find((a: DailyAbility) => a.name === "Untote vertreiben" || a.name === "Turn Undead" || a.name?.includes("Turn Undead") || a.name?.includes("Untote vertreiben"));
   const turnMax = turnAbility ? turnAbility.max : defaultTurnMax;
   const turnUsed = turnAbility ? turnAbility.used : 0;
   const turnRemaining = Math.max(0, turnMax - turnUsed);
 
   const handleSmiteBubbleClick = (idx: number) => {
-    CombatState.updatePCBatch((activePC: any) => {
+    CombatState.updatePCBatch((activePC: Combatant) => {
       if (!Array.isArray(activePC.dailyAbilities)) {
         activePC.dailyAbilities = [];
       }
-      let ability = activePC.dailyAbilities.find((a: any) => a.name === "Böses niederstrecken" || a.name === "Smite Evil" || a.name?.includes("Smite Evil") || a.name?.includes("Böses niederstrecken"));
+      let ability = activePC.dailyAbilities.find((a: DailyAbility) => a.name === "Böses niederstrecken" || a.name === "Smite Evil" || a.name?.includes("Smite Evil") || a.name?.includes("Böses niederstrecken"));
       if (!ability) {
         ability = { name: "Smite Evil", max: defaultSmiteMax, used: 0 };
         activePC.dailyAbilities.push(ability);
@@ -59,11 +60,11 @@ export const PaladinFeaturesCard: React.FC<PaladinFeaturesCardProps> = ({ pc, le
   };
 
   const handleTurnBubbleClick = (idx: number) => {
-    CombatState.updatePCBatch((activePC: any) => {
+    CombatState.updatePCBatch((activePC: Combatant) => {
       if (!Array.isArray(activePC.dailyAbilities)) {
         activePC.dailyAbilities = [];
       }
-      let ability = activePC.dailyAbilities.find((a: any) => a.name === "Untote vertreiben" || a.name === "Turn Undead" || a.name?.includes("Turn Undead") || a.name?.includes("Untote vertreiben"));
+      let ability = activePC.dailyAbilities.find((a: DailyAbility) => a.name === "Untote vertreiben" || a.name === "Turn Undead" || a.name?.includes("Turn Undead") || a.name?.includes("Untote vertreiben"));
       if (!ability) {
         ability = { name: "Turn Undead", max: defaultTurnMax, used: 0 };
         activePC.dailyAbilities.push(ability);
@@ -77,19 +78,19 @@ export const PaladinFeaturesCard: React.FC<PaladinFeaturesCardProps> = ({ pc, le
   };
 
   const handleToggleDivineGrace = () => {
-    CombatState.updatePCBatch((activePC: any) => {
+    CombatState.updatePCBatch((activePC: Combatant) => {
       activePC.divineGraceActive = !activePC.divineGraceActive;
-      activePC.rebuildStatModifiers();
+      activePC.rebuildStatModifiers?.();
     });
   };
 
   const handleLohChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = parseInt(e.target.value) || 0;
-    CombatState.updatePCBatch((activePC: any) => {
+    CombatState.updatePCBatch((activePC: Combatant) => {
       if (!Array.isArray(activePC.dailyAbilities)) {
         activePC.dailyAbilities = [];
       }
-      let ability = activePC.dailyAbilities.find((a: any) => a.name === "Hände auflegen" || a.name === "Lay on Hands" || a.name?.includes("Lay on Hands") || a.name?.includes("Hände auflegen"));
+      let ability = activePC.dailyAbilities.find((a: DailyAbility) => a.name === "Hände auflegen" || a.name === "Lay on Hands" || a.name?.includes("Lay on Hands") || a.name?.includes("Hände auflegen"));
       if (!ability) {
         ability = { name: "Lay on Hands", max: defaultLohMax, used: 0 };
         activePC.dailyAbilities.push(ability);
@@ -99,11 +100,11 @@ export const PaladinFeaturesCard: React.FC<PaladinFeaturesCardProps> = ({ pc, le
   };
 
   const handleAdjustLoh = (dir: number) => {
-    CombatState.updatePCBatch((activePC: any) => {
+    CombatState.updatePCBatch((activePC: Combatant) => {
       if (!Array.isArray(activePC.dailyAbilities)) {
         activePC.dailyAbilities = [];
       }
-      let ability = activePC.dailyAbilities.find((a: any) => a.name === "Hände auflegen" || a.name === "Lay on Hands" || a.name?.includes("Lay on Hands") || a.name?.includes("Hände auflegen"));
+      let ability = activePC.dailyAbilities.find((a: DailyAbility) => a.name === "Hände auflegen" || a.name === "Lay on Hands" || a.name?.includes("Lay on Hands") || a.name?.includes("Hände auflegen"));
       if (!ability) {
         ability = { name: "Lay on Hands", max: defaultLohMax, used: 0 };
         activePC.dailyAbilities.push(ability);

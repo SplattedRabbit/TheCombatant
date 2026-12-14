@@ -20,31 +20,33 @@ import { SkillsLegend } from './SkillsLegend';
 import { SkillRow } from './SkillRow';
 import { SkillTricksSubPanel } from './SkillTricksSubPanel';
 
-export function getSkillRanks(pc: any, key: string): number {
-  return pc?.skills && pc.skills[key] ? parseFloat(pc.skills[key].ranks) || 0 : 0;
+import type { Combatant, SkillDefinition } from '../../../types/combat';
+
+export function getSkillRanks(pc: Partial<Combatant> | null | undefined, key: string): number {
+  return pc?.skills && pc.skills[key] ? parseFloat(String(pc.skills[key].ranks)) || 0 : 0;
 }
 
-export function getSkillMisc(pc: any, key: string): number {
-  return pc?.skills && pc.skills[key] ? parseInt(pc.skills[key].misc, 10) || 0 : 0;
+export function getSkillMisc(pc: Partial<Combatant> | null | undefined, key: string): number {
+  return pc?.skills && pc.skills[key] ? parseInt(String(pc.skills[key].misc), 10) || 0 : 0;
 }
 
-export function getArmorCheckPenalty(pc: any): number {
+export function getArmorCheckPenalty(pc: Partial<Combatant> | null | undefined): number {
   let acp = 0;
   if (Array.isArray(pc?.armors)) {
-    pc.armors.forEach((a: any) => {
+    pc.armors.forEach((a) => {
       if (a.isEquipped) {
-        acp += parseInt(a.checkPenaltyOverride, 10) || parseInt(a.checkPenalty, 10) || 0;
+        acp += parseInt(String(a.checkPenaltyOverride ?? ''), 10) || parseInt(String(a.checkPenalty ?? ''), 10) || 0;
       }
     });
   }
   return acp;
 }
 
-export function getSkillMod(pc: any, key: string): number {
+export function getSkillMod(pc: Partial<Combatant> | null | undefined, key: string): number {
   if (typeof pc?.getSkillModifier === 'function') {
     return pc.getSkillModifier(key);
   }
-  return calculateSkillModifier(pc, key);
+  return calculateSkillModifier(pc || {}, key);
 }
 
 import { usePC } from '../../../context/PCContext';
@@ -106,7 +108,7 @@ export const PCSkillsTab: React.FC = () => {
   // Roll skill
   const handleRollSkill = (
     key: string,
-    skill: any,
+    skill: SkillDefinition,
     _ranks: number,
     _attrMod: number,
     _misc: number,
@@ -152,10 +154,10 @@ export const PCSkillsTab: React.FC = () => {
     const maxAllowed = isClass ? Math.floor(maxRanks) : Math.floor(maxRanks * 2) / 2;
     if (num > maxAllowed) num = maxAllowed;
 
-    CombatState.updatePCBatch((freshPC: any) => {
+    CombatState.updatePCBatch((freshPC) => {
       if (!freshPC.skills) freshPC.skills = {};
       if (!freshPC.skills[key]) freshPC.skills[key] = { ranks: 0, misc: 0 };
-      const oldRanks = parseFloat(freshPC.skills[key].ranks) || 0;
+      const oldRanks = parseFloat(String(freshPC.skills[key].ranks)) || 0;
       const rankDiff = num - oldRanks;
       freshPC.skills[key].ranks = num;
       if (freshPC.skills[key].spent !== undefined) {
@@ -163,7 +165,7 @@ export const PCSkillsTab: React.FC = () => {
           freshPC.skills[key].spent = 0;
         } else {
           const costDiff = rankDiff * (isClass ? 1 : 2);
-          freshPC.skills[key].spent = Math.max(0, (parseFloat(freshPC.skills[key].spent) || 0) + costDiff);
+          freshPC.skills[key].spent = Math.max(0, (parseFloat(String(freshPC.skills[key].spent)) || 0) + costDiff);
         }
       }
     });
@@ -173,7 +175,7 @@ export const PCSkillsTab: React.FC = () => {
     let num = parseInt(val, 10);
     if (isNaN(num)) num = 0;
 
-    CombatState.updatePCBatch((freshPC: any) => {
+    CombatState.updatePCBatch((freshPC) => {
       if (!freshPC.skills) freshPC.skills = {};
       if (!freshPC.skills[key]) freshPC.skills[key] = { ranks: 0, misc: 0 };
       freshPC.skills[key].misc = num;
@@ -217,7 +219,7 @@ export const PCSkillsTab: React.FC = () => {
                   const misc = getSkillMisc(pc, key);
                   const maxRanks = CombatRules.getPCMaxRanks(key, pc);
                   const totalMod = getSkillMod(pc, key);
-                  const attrMod = getStatMod((pc as any)[skill.abl]);
+                  const attrMod = getStatMod(pc[skill.abl]);
                   const isTrainedOnlyDisabled = Boolean(skill.trainedOnly) && ranks === 0;
                   const hasSkillExtras = totalMod !== ranks + attrMod + misc;
                   const tooltipText = getSkillTooltip(key, totalMod);

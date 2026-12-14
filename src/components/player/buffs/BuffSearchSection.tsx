@@ -9,10 +9,21 @@ import { CLASS_BUFFS } from '@core/data/class-buffs-data.js';
 import { isBuffEligible, checkBuffConflict } from '@core/rules/BuffRules.js';
 import { showCustomAlert, showCustomConfirm } from '@core/ui/components/dialogs.js';
 import { CombatState } from '@core/state.js';
+import type { Combatant } from '../../../types/combat';
+
+export interface BuffSearchResultItem {
+  key: string;
+  name: string;
+  school: string;
+  duration: string;
+  isClass: boolean;
+  isAura?: boolean;
+  isAllyBuff?: boolean;
+}
 
 interface BuffSearchSectionProps {
-  pc: any;
-  onSelectSearchResult: (m: any) => void;
+  pc: Combatant;
+  onSelectSearchResult: (m: BuffSearchResultItem) => void;
 }
 
 export const BuffSearchSection: React.FC<BuffSearchSectionProps> = ({
@@ -44,10 +55,10 @@ export const BuffSearchSection: React.FC<BuffSearchSectionProps> = ({
     const q = searchQuery.toLowerCase().trim();
     if (!q) return [];
 
-    const matchedClassBuffs = CLASS_BUFFS.filter((b: any) =>
+    const matchedClassBuffs: BuffSearchResultItem[] = CLASS_BUFFS.filter((b) =>
       (b.name.toLowerCase().includes(q) || b.key.toLowerCase().includes(q)) &&
       (isBuffEligible(pc, b.key, true) || b.isAura || b.isAllyBuff)
-    ).map((b: any) => ({
+    ).map((b) => ({
       key: b.key,
       name: b.name,
       school: b.school || (b.isAura ? 'Aura' : 'Class'),
@@ -57,7 +68,7 @@ export const BuffSearchSection: React.FC<BuffSearchSectionProps> = ({
       isAllyBuff: !!b.isAllyBuff
     }));
 
-    const matchedSpellBuffs: any[] = [];
+    const matchedSpellBuffs: BuffSearchResultItem[] = [];
     if (CombatSpells.REGISTRY) {
       for (const key of Object.keys(CombatSpells.REGISTRY)) {
         const spell = CombatSpells.REGISTRY[key];
@@ -79,7 +90,7 @@ export const BuffSearchSection: React.FC<BuffSearchSectionProps> = ({
     return [...matchedClassBuffs, ...matchedSpellBuffs];
   };
 
-  const handleSearchResultClick = (m: any) => {
+  const handleSearchResultClick = (m: BuffSearchResultItem) => {
     setIsSearchOpen(false);
     setSearchQuery('');
     onSelectSearchResult(m);
@@ -93,7 +104,7 @@ export const BuffSearchSection: React.FC<BuffSearchSectionProps> = ({
     }
 
     const performCustomAdd = () => {
-      CombatState.updatePCBatch((freshPc: any) => {
+      CombatState.updatePCBatch((freshPc: Combatant) => {
         if (!Array.isArray(freshPc.activeBuffs)) freshPc.activeBuffs = [];
         freshPc.activeBuffs.push({
           id: 'custom_' + Date.now(),
@@ -171,7 +182,7 @@ export const BuffSearchSection: React.FC<BuffSearchSectionProps> = ({
                 No matches found in the rulebook.
               </div>
             ) : (
-              searchResults.map((m: any) => {
+              searchResults.map((m: BuffSearchResultItem) => {
                 const conflict = checkBuffConflict(pc, m.key);
                 const isSuppressed = conflict.status === 'suppressed';
                 const warningBadge = isSuppressed ? ' ⚠️' : '';

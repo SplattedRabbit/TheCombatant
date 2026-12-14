@@ -5,10 +5,11 @@
 
 import React from 'react';
 import { showSpellDetailsDialog } from '@core/ui/components/dialogs.js';
+import type { Combatant, SpellDefinition } from '../../../../types/combat';
 
 interface SpellLibraryItemRowProps {
-  pc: any;
-  s: any;
+  pc: Combatant;
+  s: SpellDefinition;
   idx: number;
   hasPrepared: boolean;
   hasSpontaneous: boolean;
@@ -133,7 +134,7 @@ export const SpellLibraryItemRow: React.FC<SpellLibraryItemRowProps> = ({
         {hasPrepared ? (
           <button
             type="button"
-            onClick={() => onPrepare(s.id)}
+            onClick={() => onPrepare(s.id || '')}
             className="btn"
             style={{
               fontSize: '7.5px',
@@ -157,7 +158,7 @@ export const SpellLibraryItemRow: React.FC<SpellLibraryItemRowProps> = ({
         ) : hasSpontaneous ? (
           <button
             type="button"
-            onClick={() => onCastSpontaneous(s.id)}
+            onClick={() => onCastSpontaneous(s.id || '')}
             className="btn"
             style={{
               fontSize: '7.5px',
@@ -184,7 +185,7 @@ export const SpellLibraryItemRow: React.FC<SpellLibraryItemRowProps> = ({
       <div style={{ textAlign: 'right' }}>
         <button
           type="button"
-          onClick={() => onRemove(s.id)}
+          onClick={() => onRemove(s.id || '')}
           style={{
             border: 'none',
             background: 'transparent',

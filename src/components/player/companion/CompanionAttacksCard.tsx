@@ -7,8 +7,15 @@ import React from 'react';
 import { showRollBreakdown } from '@core/ui/components/dialogs.js';
 import { formatMod } from '../attributeHelper';
 
+export interface CompanionAttackEntry {
+  name: string;
+  bonus: number;
+  damage: string;
+  note?: string;
+}
+
 export interface CompanionAttacksCardProps {
-  attacks: any[];
+  attacks: CompanionAttackEntry[];
   companionName: string;
 }
 
@@ -63,7 +70,7 @@ export const CompanionAttacksCard: React.FC<CompanionAttacksCardProps> = ({
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
         {attacks && attacks.length > 0 ? (
-          attacks.map((att: any, idx: number) => (
+          attacks.map((att: CompanionAttackEntry, idx: number) => (
             <div
               key={idx}
               style={{

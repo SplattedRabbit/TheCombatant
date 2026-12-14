@@ -14,12 +14,13 @@ import { getSchoolLabel } from '@core/spells.js';
 import { showCustomConfirm, showCustomAlert, showCustomPrompt } from '@core/ui/components/dialogs.js';
 import { findSpell } from './PCSpellbookTab';
 import { SpellTemplateBar } from './SpellTemplateBar';
-import { PreparedSlotRow } from './PreparedSlotRow';
+import { PreparedSlotRow, type ResolvedPreparedSpell } from './PreparedSlotRow';
 
 import { useDialog } from '../../../context/DialogContext.tsx';
+import type { CharClass, Combatant, PreparedSpell } from '../../../types/combat';
 
 interface PCSpellPreparationProps {
-  pc: any;
+  pc: Combatant;
 }
 
 export const PCSpellPreparation: React.FC<PCSpellPreparationProps> = ({ pc }) => {
@@ -27,11 +28,11 @@ export const PCSpellPreparation: React.FC<PCSpellPreparationProps> = ({ pc }) =>
   const [selectedTemplate, setSelectedTemplate] = useState('');
 
   const hasClasses = Array.isArray(pc.classes) && pc.classes.length > 0;
-  const activeCasters = hasClasses ? pc.classes.filter((c: any) => [
+  const activeCasters = hasClasses ? pc.classes.filter((c: CharClass) => [
     'cleric', 'wizard', 'sorcerer', 'bard', 'druid', 'paladin', 'ranger',
     'duskblade', 'beguiler'
   ].includes(c.classType)) : [];
-  const hasPrepared = activeCasters.some((c: any) => ['wizard', 'cleric', 'druid', 'paladin', 'ranger', 'duskblade'].includes(c.classType));
+  const hasPrepared = activeCasters.some((c: CharClass) => ['wizard', 'cleric', 'druid', 'paladin', 'ranger', 'duskblade'].includes(c.classType));
 
   if (!hasPrepared) {
     return (
@@ -41,7 +42,7 @@ export const PCSpellPreparation: React.FC<PCSpellPreparationProps> = ({ pc }) =>
     );
   }
 
-  const hasCantrips = !hasClasses || pc.classes.some((c: any) => ['cleric', 'wizard', 'sorcerer', 'bard', 'druid'].includes(c.classType));
+  const hasCantrips = !hasClasses || pc.classes.some((c: CharClass) => ['cleric', 'wizard', 'sorcerer', 'bard', 'druid'].includes(c.classType));
   const minLvl = hasCantrips ? 0 : 1;
   let maxLvl = 9;
   if (activeCasters.length === 1 && ['paladin', 'ranger'].includes(activeCasters[0].classType)) {
@@ -54,24 +55,24 @@ export const PCSpellPreparation: React.FC<PCSpellPreparationProps> = ({ pc }) =>
   const levelsToRender = [];
   for (let i = minLvl; i <= maxLvl; i++) levelsToRender.push(i);
 
-  const isWizard = pc.classes && pc.classes.some((c: any) => c.classType === 'wizard');
+  const isWizard = pc.classes && pc.classes.some((c: CharClass) => c.classType === 'wizard');
   const wizardSpecialization = pc.wizardSpecialization || 'none';
   const hasSpecSlot = isWizard && wizardSpecialization !== 'none';
 
   const handleCastPrepared = (id: string) => {
-    let castPrep: any = null;
-    CombatState.updatePCBatch((freshPc: any) => {
-      const p = freshPc.preparedSpells?.find((s: any) => s.id === id);
+    let castPrep: PreparedSpell | null = null;
+    CombatState.updatePCBatch((freshPc: Combatant) => {
+      const p = freshPc.preparedSpells?.find((s: PreparedSpell) => s.id === id);
       if (p && !p.isUsed) {
         p.isUsed = true;
-        castPrep = JSON.parse(JSON.stringify(p));
+        castPrep = JSON.parse(JSON.stringify(p)) as PreparedSpell;
 
         // Deduct slot bubble usage
-        const spell = findSpell(freshPc, p.spellKey);
+        const spell = findSpell(freshPc, p.spellKey || '');
         if (spell) {
           const METAMAGIC_COSTS: Record<string, number> = { extend_spell: 1, empower_spell: 2, maximize_spell: 3, quicken_spell: 4 };
-          const metamagicAdjustment = p.metamagic.reduce((sum: number, fId: string) => sum + (METAMAGIC_COSTS[fId] || 0), 0);
-          const finalLevel = spell.level + metamagicAdjustment;
+          const metamagicAdjustment = (p.metamagic || []).reduce((sum: number, fId: string) => sum + (METAMAGIC_COSTS[fId] || 0), 0);
+          const finalLevel = (spell.level ?? 0) + metamagicAdjustment;
           if (freshPc.spellSlots?.[finalLevel]) {
             freshPc.spellSlots[finalLevel].used = Math.min(
               freshPc.spellSlots[finalLevel].max || 0,
@@ -83,18 +84,20 @@ export const PCSpellPreparation: React.FC<PCSpellPreparationProps> = ({ pc }) =>
     });
 
     if (castPrep) {
-      const spell = findSpell(pc, castPrep.spellKey);
+      const resolvedPrep: PreparedSpell = castPrep;
+      const spellKey = resolvedPrep.spellKey || '';
+      const spell = findSpell(pc, spellKey);
       if (spell) {
-        if (spell.effects && spell.effects.length > 0) {
-          showCastSuccess(pc, spell, castPrep.spellKey, castPrep.metamagic || [], () => {});
+        if (Array.isArray(spell.effects) && spell.effects.length > 0) {
+          showCastSuccess(pc, spell, spellKey, resolvedPrep.metamagic || [], () => {});
         } else {
           const METAMAGIC_COSTS: Record<string, number> = { extend_spell: 1, empower_spell: 2, maximize_spell: 3, quicken_spell: 4 };
           const metamagicNames: Record<string, string> = { extend_spell: 'Extended', empower_spell: 'Empowered', maximize_spell: 'Maximized', quicken_spell: 'Quickened' };
-          const appliedMeta = castPrep.metamagic.map((mId: string) => metamagicNames[mId] || mId);
+          const appliedMeta = (resolvedPrep.metamagic || []).map((mId: string) => metamagicNames[mId] || mId);
           const metaSuffix = appliedMeta.length > 0 ? ` (${appliedMeta.join(', ')})` : '';
 
-          const metamagicAdjustment = castPrep.metamagic.reduce((sum: number, fId: string) => sum + (METAMAGIC_COSTS[fId] || 0), 0);
-          const finalLevel = spell.level + metamagicAdjustment;
+          const metamagicAdjustment = (resolvedPrep.metamagic || []).reduce((sum: number, fId: string) => sum + (METAMAGIC_COSTS[fId] || 0), 0);
+          const finalLevel = (spell.level ?? 0) + metamagicAdjustment;
 
           showCustomAlert(
             "Spell Cast! ✨",
@@ -120,21 +123,21 @@ export const PCSpellPreparation: React.FC<PCSpellPreparationProps> = ({ pc }) =>
   };
 
   const handleUnprepare = (id: string) => {
-    CombatState.updatePCBatch((freshPc: any) => {
-      const prep = freshPc.preparedSpells?.find((s: any) => s.id === id);
+    CombatState.updatePCBatch((freshPc: Combatant) => {
+      const prep = freshPc.preparedSpells?.find((s: PreparedSpell) => s.id === id);
       if (prep) {
         if (prep.isUsed) {
-          const spell = findSpell(freshPc, prep.spellKey);
+          const spell = findSpell(freshPc, prep.spellKey || '');
           if (spell) {
             const METAMAGIC_COSTS: Record<string, number> = { extend_spell: 1, empower_spell: 2, maximize_spell: 3, quicken_spell: 4 };
-            const metamagicLevelAdjustment = prep.metamagic.reduce((sum: number, fId: string) => sum + (METAMAGIC_COSTS[fId] || 0), 0);
-            const adjustedLevel = spell.level + metamagicLevelAdjustment;
+            const metamagicLevelAdjustment = (prep.metamagic || []).reduce((sum: number, fId: string) => sum + (METAMAGIC_COSTS[fId] || 0), 0);
+            const adjustedLevel = (spell.level ?? 0) + metamagicLevelAdjustment;
             if (freshPc.spellSlots?.[adjustedLevel]) {
               freshPc.spellSlots[adjustedLevel].used = Math.max(0, (freshPc.spellSlots[adjustedLevel].used || 0) - 1);
             }
           }
         }
-        freshPc.preparedSpells = freshPc.preparedSpells.filter((s: any) => s.id !== id);
+        freshPc.preparedSpells = (freshPc.preparedSpells || []).filter((s: PreparedSpell) => s.id !== id);
       }
     });
   };
@@ -150,9 +153,9 @@ export const PCSpellPreparation: React.FC<PCSpellPreparationProps> = ({ pc }) =>
       if (!name) return;
       const exists = pc.spellTemplates?.[name];
       const saveAction = () => {
-        CombatState.updatePCBatch((freshPc: any) => {
+        CombatState.updatePCBatch((freshPc: Combatant) => {
           if (!freshPc.spellTemplates) freshPc.spellTemplates = {};
-          freshPc.spellTemplates[name] = JSON.parse(JSON.stringify(freshPc.preparedSpells));
+          freshPc.spellTemplates[name] = JSON.parse(JSON.stringify(freshPc.preparedSpells || []));
         });
         showCustomAlert("Saved", `The template "${name}" has been successfully saved.`, "Great", "✨");
       };
@@ -174,7 +177,7 @@ export const PCSpellPreparation: React.FC<PCSpellPreparationProps> = ({ pc }) =>
     }
 
     showCustomConfirm("Delete Template?", `Do you really want to permanently delete the template "${selectedTemplate}"?`, () => {
-      CombatState.updatePCBatch((freshPc: any) => {
+      CombatState.updatePCBatch((freshPc: Combatant) => {
         if (freshPc.spellTemplates) {
           delete freshPc.spellTemplates[selectedTemplate];
         }
@@ -186,7 +189,7 @@ export const PCSpellPreparation: React.FC<PCSpellPreparationProps> = ({ pc }) =>
   const handleLoadTemplate = (name: string) => {
     if (!name) return;
     setSelectedTemplate(name);
-    CombatState.updatePCBatch((freshPc: any) => {
+    CombatState.updatePCBatch((freshPc: Combatant) => {
       const template = freshPc.spellTemplates?.[name];
       if (template) {
         freshPc.preparedSpells = JSON.parse(JSON.stringify(template));
@@ -240,20 +243,22 @@ export const PCSpellPreparation: React.FC<PCSpellPreparationProps> = ({ pc }) =>
           const hasSpecSlotAtLvl = hasSpecSlot && lvl >= 1;
           const specSchoolName = hasSpecSlotAtLvl ? getSchoolLabel(wizardSpecialization) : '';
 
-          const isCleric = pc.classes && pc.classes.some((c: any) => c.classType === 'cleric');
+          const isCleric = pc.classes && pc.classes.some((c: CharClass) => c.classType === 'cleric');
           const hasDomainSlotAtLvl = isCleric && lvl >= 1;
 
           // Get prepared spells at this level
-          const preps = (pc.preparedSpells || []).map((p: any) => {
-            const spell = findSpell(pc, p.spellKey);
-            if (!spell) return null;
-            const adjustedLevel = SpellSlotCalculator.getAdjustedSpellLevel(spell, p.metamagic, pc);
-            return { ...p, spell, adjustedLevel };
-          }).filter((p: any) => p && p.adjustedLevel === lvl);
+          const preps = (pc.preparedSpells || [])
+            .map((p: PreparedSpell): ResolvedPreparedSpell | null => {
+              const spell = findSpell(pc, p.spellKey || '');
+              if (!spell) return null;
+              const adjustedLevel = SpellSlotCalculator.getAdjustedSpellLevel(spell, p.metamagic || [], pc);
+              return { ...p, spell, adjustedLevel };
+            })
+            .filter((p): p is ResolvedPreparedSpell => p !== null && p.adjustedLevel === lvl);
 
-          const specPreps = preps.filter((p: any) => p.isSpecialist);
-          const domainPreps = preps.filter((p: any) => p.isDomain);
-          const regPreps = preps.filter((p: any) => !p.isSpecialist && !p.isDomain);
+          const specPreps = preps.filter((p) => p.isSpecialist);
+          const domainPreps = preps.filter((p) => p.isDomain);
+          const regPreps = preps.filter((p) => !p.isSpecialist && !p.isDomain);
 
           const numSpecSlots = hasSpecSlotAtLvl ? 1 : 0;
           const numDomainSlots = hasDomainSlotAtLvl ? 1 : 0;
@@ -309,7 +314,7 @@ export const PCSpellPreparation: React.FC<PCSpellPreparationProps> = ({ pc }) =>
 
           // If there are extra prepared spells, render them too
           const extraRegPreps = regPreps.slice(numRegSlots);
-          extraRegPreps.forEach((p: any, extraIdx: number) => {
+          extraRegPreps.forEach((p: ResolvedPreparedSpell, extraIdx: number) => {
             slotsListHtml.push(
               <PreparedSlotRow
                 key={`extra_${extraIdx}`}

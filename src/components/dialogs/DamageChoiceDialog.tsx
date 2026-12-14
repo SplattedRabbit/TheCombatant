@@ -1,11 +1,16 @@
 import React, { useState } from 'react';
 import { AttackEngine } from '@core/rules/AttackEngine.js';
 import { CombatState } from '@core/state.js';
+import type { CharClass, Combatant, DailyAbility, Weapon } from '../../types/combat';
+import type { AttackDialogOptions } from './AttackChoiceDialog';
 
 interface DamageChoiceDialogProps {
-  pc: any;
-  weapon: any;
-  options?: any;
+  pc: Combatant & {
+    getFavoredEnemyBonus?: (target?: string) => number;
+    getSneakAttackDiceCount?: () => number;
+  };
+  weapon: Weapon;
+  options?: AttackDialogOptions;
   onClose: () => void;
 }
 
@@ -22,10 +27,10 @@ export const DamageChoiceDialog: React.FC<DamageChoiceDialogProps> = ({
   );
   const [sneakActive, setSneakActive] = useState<boolean>(options.sneakAttack !== undefined ? !!options.sneakAttack : !!pc.isSneakAttacking);
 
-  const hasPaladin = Array.isArray(pc.classes) && pc.classes.some((c: any) => c.classType === 'paladin');
-  const paladinClass = hasPaladin ? pc.classes.find((c: any) => c.classType === 'paladin') : null;
-  const hasInquisitor = Array.isArray(pc.classes) && pc.classes.some((c: any) => c.classType === 'shadowbane_inquisitor' && c.level >= 2);
-  const inquisitorClass = hasInquisitor ? pc.classes.find((c: any) => c.classType === 'shadowbane_inquisitor') : null;
+  const hasPaladin = Array.isArray(pc.classes) && pc.classes.some((c: CharClass) => c.classType === 'paladin');
+  const paladinClass = hasPaladin ? pc.classes.find((c: CharClass) => c.classType === 'paladin') : null;
+  const hasInquisitor = Array.isArray(pc.classes) && pc.classes.some((c: CharClass) => c.classType === 'shadowbane_inquisitor' && c.level >= 2);
+  const inquisitorClass = hasInquisitor ? pc.classes.find((c: CharClass) => c.classType === 'shadowbane_inquisitor') : null;
   const favoredEnemyBonus = typeof pc.getFavoredEnemyBonus === 'function' ? pc.getFavoredEnemyBonus(selectedTarget) : 0;
   const sneakAttackDice = typeof pc.getSneakAttackDiceCount === 'function' ? pc.getSneakAttackDiceCount() : 0;
 
@@ -34,8 +39,8 @@ export const DamageChoiceDialog: React.FC<DamageChoiceDialogProps> = ({
 
   const smiteRemaining = Array.isArray(pc.dailyAbilities)
     ? pc.dailyAbilities
-        .filter((a: any) => a.name === "Böses niederstrecken" || a.name === "Smite Evil" || a.name === "Smite (Inquisitor)" || a.name === "Smite Corrupt")
-        .reduce((sum: number, a: any) => sum + Math.max(0, a.max - a.used), 0)
+        .filter((a: DailyAbility) => a.name === "Böses niederstrecken" || a.name === "Smite Evil" || a.name === "Smite (Inquisitor)" || a.name === "Smite Corrupt")
+        .reduce((sum: number, a: DailyAbility) => sum + Math.max(0, (a.max || 0) - (a.used || 0)), 0)
     : 0;
 
   const handleSmiteChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -77,8 +82,8 @@ export const DamageChoiceDialog: React.FC<DamageChoiceDialogProps> = ({
   };
 
   let modsSum = 0;
-  const rows = (stdAtkObj.dmgBreakdown || []).map((item: any) => {
-    const val = parseInt(item.value) || 0;
+  const rows = (stdAtkObj.dmgBreakdown || []).map((item) => {
+    const val = parseInt(String(item.value), 10) || 0;
     modsSum += val;
     return {
       label: item.label,
@@ -163,7 +168,7 @@ export const DamageChoiceDialog: React.FC<DamageChoiceDialogProps> = ({
                     value={selectedTarget}
                     onChange={(e) => {
                       setSelectedTarget(e.target.value);
-                      CombatState.updatePCBatch((freshPC: any) => {
+                      CombatState.updatePCBatch((freshPC: Combatant) => {
                         freshPC.activeFavoredEnemyTarget = e.target.value;
                         freshPC.isFavoredEnemyActive = true;
                       });
@@ -171,7 +176,7 @@ export const DamageChoiceDialog: React.FC<DamageChoiceDialogProps> = ({
                     className="cinput"
                     style={{ fontSize: '8.5px', padding: '1px 4px', height: '18px', cursor: 'pointer' }}
                   >
-                    {pc.favoredEnemies.map((fe: any, idx: number) => (
+                    {(pc.favoredEnemies || []).map((fe, idx: number) => (
                       <option key={idx} value={fe.type}>
                         {fe.type} (+{fe.bonus || 2})
                       </option>
@@ -181,8 +186,8 @@ export const DamageChoiceDialog: React.FC<DamageChoiceDialogProps> = ({
               </div>
             )}
             {sneakAttackDice > 0 && (() => {
-              const hasNinja = Array.isArray(pc?.classes) && pc.classes.some((c: any) => c.classType === 'ninja');
-              const hasOtherSA = Array.isArray(pc?.classes) && pc.classes.some((c: any) =>
+              const hasNinja = Array.isArray(pc?.classes) && pc.classes.some((c: CharClass) => c.classType === 'ninja');
+              const hasOtherSA = Array.isArray(pc?.classes) && pc.classes.some((c: CharClass) =>
                 ['rogue', 'spellthief', 'assassin', 'arcane_trickster', 'shadowbane_inquisitor', 'spellwarp_sniper'].includes(c.classType)
               );
               const precisionLabel = hasNinja && hasOtherSA
@@ -212,7 +217,7 @@ export const DamageChoiceDialog: React.FC<DamageChoiceDialogProps> = ({
               Damage Modifiers
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px', color: 'var(--inkm)' }}>
-              {rows.map((row: any, idx: number) => (
+              {rows.map((row, idx: number) => (
                 <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', padding: '1px 0' }}>
                   <span style={{ fontFamily: 'var(--font-body)', fontSize: '11px', color: 'var(--inkm)' }}>{row.label}:</span>
                   <span style={{ fontFamily: 'var(--font-body)', fontSize: '11px', fontWeight: 'bold', color: 'var(--ink)' }}>{row.sign}{row.value}</span>

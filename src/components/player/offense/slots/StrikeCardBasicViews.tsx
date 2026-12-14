@@ -4,20 +4,29 @@
  */
 
 import React from 'react';
+import type { Combatant, Weapon } from '../../../../types/combat';
+import type { AttackDialogOptions } from '../../../dialogs/AttackChoiceDialog';
+
+export interface StrikeAttackPreview {
+  atkTotal: number;
+  dmgTotal: number;
+  damageDice?: string;
+  [key: string]: unknown;
+}
 
 export interface StrikeCardBaseProps {
-  pc: any;
-  w: any;
+  pc: Combatant;
+  w: Weapon;
   formatMod: (val: number) => string;
   selectorDropdown?: React.ReactNode;
-  handleRollAttack: (w: any, isOffhand: boolean, e: React.MouseEvent, customOptions?: any) => void;
-  handleRollDamage: (w: any, isOffhand: boolean, e: React.MouseEvent, customOptions?: any) => void;
+  handleRollAttack: (w: Weapon | null, isOffhand: boolean, e: React.MouseEvent, customOptions?: AttackDialogOptions) => void;
+  handleRollDamage: (w: Weapon | null, isOffhand: boolean, e: React.MouseEvent, customOptions?: AttackDialogOptions) => void;
 }
 
 export const SmiteStrikeCard: React.FC<StrikeCardBaseProps & {
   smiteTitle: string;
   hasChargingSmite?: boolean;
-  stdSmite: any;
+  stdSmite: StrikeAttackPreview;
   chaMod: number;
   smiteDmgText: string;
   smiteMax: number;
@@ -113,7 +122,7 @@ export const SmiteStrikeCard: React.FC<StrikeCardBaseProps & {
 
 export const SneakStrikeCard: React.FC<StrikeCardBaseProps & {
   sneakAttackDice: number;
-  stdSneak: any;
+  stdSneak: StrikeAttackPreview;
   baseDmgDice: string;
   cardTitle?: string;
   categoryLabel?: string;
@@ -188,7 +197,7 @@ export const SneakStrikeCard: React.FC<StrikeCardBaseProps & {
   </div>
 );
 
-export const DuskbladeStrikeCard: React.FC<StrikeCardBaseProps & { stdDusk: any }> = ({
+export const DuskbladeStrikeCard: React.FC<StrikeCardBaseProps & { stdDusk: StrikeAttackPreview }> = ({
   pc,
   w,
   formatMod,

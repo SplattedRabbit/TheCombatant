@@ -15,9 +15,10 @@ import { CompanionAbilityDetailsDialog, CompanionAbilityData } from '../../dialo
 import { getCompanionAbilityDetails } from './companionAbilitiesRules';
 import { CompanionEmptyState } from './CompanionEmptyState';
 import { CompanionAttacksCard } from './CompanionAttacksCard';
+import type { Combatant } from '../../../types/combat';
 
 interface CompanionSheetProps {
-  pc: any;
+  pc: Combatant;
   onUpdate: () => void;
 }
 
@@ -32,7 +33,7 @@ export const CompanionSheet: React.FC<CompanionSheetProps> = ({ pc, onUpdate }) 
   const baseStats = CompanionRules.getCompanionBaseStats(type, effectiveDruidLvl);
 
   const handleSpeciesChange = (newType: string) => {
-    CombatState.updatePCBatch((activePC: any) => {
+    CombatState.updatePCBatch((activePC: Combatant) => {
       activePC.companionType = newType;
 
       if (newType !== 'none') {
@@ -53,7 +54,7 @@ export const CompanionSheet: React.FC<CompanionSheetProps> = ({ pc, onUpdate }) 
 
   const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value;
-    CombatState.updatePCBatch((activePC: any) => {
+    CombatState.updatePCBatch((activePC: Combatant) => {
       activePC.companionName = val;
     });
     onUpdate();
@@ -61,7 +62,7 @@ export const CompanionSheet: React.FC<CompanionSheetProps> = ({ pc, onUpdate }) 
 
   const handleHpCurChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = parseInt(e.target.value, 10) || 0;
-    CombatState.updatePCBatch((activePC: any) => {
+    CombatState.updatePCBatch((activePC: Combatant) => {
       activePC.companionHP = Math.max(0, Math.min(activePC.companionMaxHP || 0, val));
     });
     onUpdate();
@@ -69,7 +70,7 @@ export const CompanionSheet: React.FC<CompanionSheetProps> = ({ pc, onUpdate }) 
 
   const handleHpMaxChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = parseInt(e.target.value, 10) || 1;
-    CombatState.updatePCBatch((activePC: any) => {
+    CombatState.updatePCBatch((activePC: Combatant) => {
       activePC.companionMaxHP = val;
       activePC.companionHP = Math.min(activePC.companionHP || 0, val);
     });
@@ -77,7 +78,7 @@ export const CompanionSheet: React.FC<CompanionSheetProps> = ({ pc, onUpdate }) 
   };
 
   const handleHpAdjust = (dir: number) => {
-    CombatState.updatePCBatch((activePC: any) => {
+    CombatState.updatePCBatch((activePC: Combatant) => {
       activePC.companionHP = Math.max(0, Math.min(activePC.companionMaxHP || 0, (activePC.companionHP || 0) + dir));
     });
     onUpdate();

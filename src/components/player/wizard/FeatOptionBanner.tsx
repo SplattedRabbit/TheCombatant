@@ -10,20 +10,23 @@
 
 import React from 'react';
 import { getTotemSkills, formatSkillName } from '../feats/skillFeatsHelper';
+import type { LevelConfigDraft } from '../../../services/levelup/levelUpAdapter';
+import type { FeatDefinition } from '../../../types/combat';
+import type { FeatSlotDefinition } from './helpers.feats';
 
 interface FeatOptionBannerProps {
-  currentConfig: any;
+  currentConfig: LevelConfigDraft;
   currentLevelIndex: number;
   featSelectSlotIndex: number;
   currentSlotFeatId: string;
   currentSlotOption: string;
-  currentSlotFeatDef: any;
-  activeFeatSlot: any;
+  currentSlotFeatDef?: FeatDefinition;
+  activeFeatSlot: FeatSlotDefinition | null;
   effectiveOptionType?: string;
   totemKey?: string;
   totemName: string;
   availableOptionsForSlot: string[];
-  updateLevelConfig: (idx: number, key: string, val: any) => void;
+  updateLevelConfig: <K extends keyof LevelConfigDraft>(idx: number, key: K, val: LevelConfigDraft[K]) => void;
 }
 
 export const FeatOptionBanner: React.FC<FeatOptionBannerProps> = ({

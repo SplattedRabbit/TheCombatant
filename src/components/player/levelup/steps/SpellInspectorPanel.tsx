@@ -5,12 +5,13 @@
  */
 
 import React from 'react';
+import type { LevelUpSpellItem } from './SelectedSpellsBar';
 
 interface SpellInspectorPanelProps {
-  previewSpell: any | null;
+  previewSpell: LevelUpSpellItem | null;
   chosenSpellKeys: string[];
   alreadyLearnedKeys: Set<string>;
-  onToggleSpell: (key: string, spell: any) => void;
+  onToggleSpell: (key: string, spell: LevelUpSpellItem) => void;
 }
 
 export const SpellInspectorPanel: React.FC<SpellInspectorPanelProps> = ({
@@ -79,16 +80,16 @@ export const SpellInspectorPanel: React.FC<SpellInspectorPanelProps> = ({
 
           {/* Action Button inside Inspector */}
           <div style={{ marginTop: 'auto', paddingTop: '10px' }}>
-            {!alreadyLearnedKeys.has(previewSpell.id || previewSpell.key) && (
+            {!alreadyLearnedKeys.has(previewSpell.id || previewSpell.key || '') && (
               <button
                 type="button"
-                onClick={() => onToggleSpell(previewSpell.id || previewSpell.key, previewSpell)}
+                onClick={() => onToggleSpell(previewSpell.id || previewSpell.key || '', previewSpell)}
                 style={{
                   width: '100%',
                   padding: '6px 12px',
                   borderRadius: '4px',
                   border: 'none',
-                  background: chosenSpellKeys.includes(previewSpell.id || previewSpell.key) ? '#2e7d32' : 'var(--red)',
+                  background: chosenSpellKeys.includes(previewSpell.id || previewSpell.key || '') ? '#2e7d32' : 'var(--red)',
                   color: '#fff',
                   fontFamily: 'var(--font-title)',
                   fontWeight: 'bold',
@@ -96,7 +97,7 @@ export const SpellInspectorPanel: React.FC<SpellInspectorPanelProps> = ({
                   cursor: 'pointer',
                 }}
               >
-                {chosenSpellKeys.includes(previewSpell.id || previewSpell.key) ? '✓ Deselect Spell' : '+ Add Spell to Selection'}
+                {chosenSpellKeys.includes(previewSpell.id || previewSpell.key || '') ? '✓ Deselect Spell' : '+ Add Spell to Selection'}
               </button>
             )}
           </div>

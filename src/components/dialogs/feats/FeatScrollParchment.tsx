@@ -7,21 +7,22 @@ import React, { useState, useMemo } from 'react';
 import { getTotemSkills, getDragonShamanClassSkills, formatSkillName } from '../../player/feats/skillFeatsHelper';
 import { DRAGON_TOTEMS } from '@core/rules/data/dragonTotems.js';
 import type { DragonTotemDef } from '@core/rules/data/dragonTotems.js';
+import type { Combatant, Feat, FeatDefinition } from '../../../types/combat';
 
 interface FeatScrollParchmentProps {
-  feat: any;
+  feat: FeatDefinition;
   categoryEn: string;
   met: boolean;
-  prereqsDetails: any[];
+  prereqsDetails: Array<{ met: boolean; desc: string }>;
   isLearned: boolean;
   isStackable: boolean;
   selectedOption: string;
   setSelectedOption: (opt: string) => void;
   filteredOptions: string[];
-  learnedInstances: any[];
+  learnedInstances: Feat[];
   onRemoveInstance: (instOption: string) => void;
   translateAppEffect: (text: string) => string;
-  pc?: any;
+  pc?: Combatant;
 }
 
 export const FeatScrollParchment: React.FC<FeatScrollParchmentProps> = ({
@@ -137,7 +138,7 @@ export const FeatScrollParchment: React.FC<FeatScrollParchmentProps> = ({
         <div style={{ gridColumn: 'span 2' }}>
           <strong>App Mechanics:</strong>{' '}
           <span style={{ color: '#8b1a1a', fontWeight: 'bold' }}>
-            {translateAppEffect(feat.appEffect) || 'No automatic stat changes'}
+            {translateAppEffect(feat.appEffect || '') || 'No automatic stat changes'}
           </span>
         </div>
       </div>
@@ -150,7 +151,7 @@ export const FeatScrollParchment: React.FC<FeatScrollParchmentProps> = ({
           {prereqsDetails.length === 0 ? (
             <div style={{ color: '#2a6a2a', fontWeight: 'bold', fontSize: '9px' }}>None</div>
           ) : (
-            prereqsDetails.map((pr: any, idx: number) => {
+            prereqsDetails.map((pr, idx: number) => {
               const color = pr.met ? '#2a6a2a' : '#8b1a1a';
               const mark = pr.met ? '✓' : '✗';
               return (
@@ -334,7 +335,7 @@ export const FeatScrollParchment: React.FC<FeatScrollParchmentProps> = ({
         <div style={{ marginTop: '6px', fontFamily: 'var(--font-body)', fontSize: '9.5px', borderTop: '0.5px dashed rgba(139,26,26,0.3)', paddingTop: '6px' }}>
           <div style={{ fontWeight: 'bold', color: '#5a3a1a', marginBottom: '2px' }}>Already learned instances:</div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
-            {learnedInstances.map((inst: any, idx: number) => {
+            {learnedInstances.map((inst: Feat, idx: number) => {
               const optText = inst.option ? `(${inst.option})` : '';
               return (
                 <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(0,0,0,0.03)', border: '0.5px solid rgba(0,0,0,0.1)', borderRadius: '2px', padding: '2px 4px', fontSize: '8.5px' }}>

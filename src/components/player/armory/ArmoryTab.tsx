@@ -17,14 +17,20 @@ import { ItemEditorModal } from './ItemEditorModal';
 import { ItemInspectorModal } from '../../dialogs/modals/ItemInspectorModal';
 import { ArmorEditorModal } from '../../dialogs/modals/ArmorEditorModal.tsx';
 import { ImportInventoryPackageModal } from '../../dialogs/modals/ImportInventoryPackageModal';
-import { isConsumableItem, getItemTypeIcon } from './armoryHelpers';
+import {
+  isConsumableItem,
+  getItemTypeIcon,
+  type ArmoryEditData,
+  type ArmoryEquippedEntry,
+} from './armoryHelpers';
 import { isShieldItem } from '@core/models/model-core.js';
+import type { Combatant, Item } from '../../../types/combat';
 
 // Re-export helpers for backward compatibility across the app
 export { isConsumableItem, getItemTypeIcon };
 
 interface ArmoryTabProps {
-  pc: any;
+  pc: Combatant;
 }
 
 export const ArmoryTab: React.FC<ArmoryTabProps> = ({ pc }) => {
@@ -33,8 +39,8 @@ export const ArmoryTab: React.FC<ArmoryTabProps> = ({ pc }) => {
   const [slotFilter, setSlotFilter] = useState('all');
   const [selectedTiers, setSelectedTiers] = useState<Record<string, string>>({});
   const [activeEquipSlot, setActiveEquipSlot] = useState<string | null>(null);
-  const [editingItemData, setEditingItemData] = useState<{ item?: any; itemIdx?: number; isArmor?: boolean; armorIdx?: number; defaultSlot?: string } | null>(null);
-  const [inspectingItemData, setInspectingItemData] = useState<{ item?: any; itemIdx?: number; isArmor?: boolean; armorIdx?: number; defaultSlot?: string } | null>(null);
+  const [editingItemData, setEditingItemData] = useState<ArmoryEditData | null>(null);
+  const [inspectingItemData, setInspectingItemData] = useState<ArmoryEditData | null>(null);
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
   const [actionFeedback, setActionFeedback] = useState<string | null>(null);
   const [draggedBackpackIdx, setDraggedBackpackIdx] = useState<number | null>(null);
@@ -112,10 +118,10 @@ export const ArmoryTab: React.FC<ArmoryTabProps> = ({ pc }) => {
   const items = Array.isArray(pc.items) ? pc.items : [];
 
   // Map equipped items to slot (excluding consumables)
-  const equippedMap: Record<string, { item: any; idx: number; isArmor?: boolean; armorIdx?: number }> = {};
-  const slotlessEquipped: Array<{ item: any; idx: number }> = [];
+  const equippedMap: Record<string, ArmoryEquippedEntry> = {};
+  const slotlessEquipped: Array<{ item: Partial<Item>; idx: number }> = [];
 
-  items.forEach((item: any, idx: number) => {
+  items.forEach((item, idx: number) => {
     if (item && item.isEquipped && !isConsumableItem(item)) {
       if (item.slot && item.slot !== 'slotless') {
         equippedMap[item.slot] = { item, idx };
@@ -127,7 +133,7 @@ export const ArmoryTab: React.FC<ArmoryTabProps> = ({ pc }) => {
 
   // Bridge equipped suit of armor from pc.armors into the 'body' slot if not already occupied
   if (Array.isArray(pc.armors)) {
-    const equippedArmorIdx = pc.armors.findIndex((a: any) => a.isEquipped && !isShieldItem(a));
+    const equippedArmorIdx = pc.armors.findIndex((a) => a.isEquipped && !isShieldItem(a));
     if (equippedArmorIdx !== -1 && !equippedMap['body']) {
       const equippedArmor = pc.armors[equippedArmorIdx];
       equippedMap['body'] = {
@@ -140,12 +146,12 @@ export const ArmoryTab: React.FC<ArmoryTabProps> = ({ pc }) => {
   }
 
   // Backpack entries: unequipped items + all consumables + unequipped body armors
-  const backpackEntries: Array<{ item: any; idx: number; isArmor?: boolean; armorIdx?: number }> = items
-    .map((item: any, idx: number) => ({ item, idx }))
-    .filter(({ item }: { item: any }) => !item.isEquipped || isConsumableItem(item));
+  const backpackEntries: ArmoryEquippedEntry[] = items
+    .map((item, idx: number) => ({ item, idx }))
+    .filter(({ item }) => !item.isEquipped || isConsumableItem(item));
 
   if (Array.isArray(pc.armors)) {
-    pc.armors.forEach((a: any, aIdx: number) => {
+    pc.armors.forEach((a, aIdx: number) => {
       if (!a.isEquipped && !isShieldItem(a)) {
         backpackEntries.push({
           item: { ...a, slot: 'body' },
@@ -157,7 +163,7 @@ export const ArmoryTab: React.FC<ArmoryTabProps> = ({ pc }) => {
     });
   }
 
-  const filteredBackpack = backpackEntries.filter(({ item }: { item: any }) => {
+  const filteredBackpack = backpackEntries.filter(({ item }) => {
     if (slotFilter !== 'all') {
       if (slotFilter === 'rings') {
         if (item.slot !== 'ring' && item.slot !== 'ring1' && item.slot !== 'ring2') return false;
@@ -177,7 +183,7 @@ export const ArmoryTab: React.FC<ArmoryTabProps> = ({ pc }) => {
   });
 
   // Consolidated Compendium entries
-  const filteredCompendium = CONSOLIDATED_COMPENDIUM.filter((entry: any) => {
+  const filteredCompendium = CONSOLIDATED_COMPENDIUM.filter((entry) => {
     if (slotFilter !== 'all') {
       if (slotFilter === 'rings') {
         if (entry.slot !== 'ring1' && entry.slot !== 'ring2' && entry.slot !== 'ring') return false;
@@ -189,7 +195,7 @@ export const ArmoryTab: React.FC<ArmoryTabProps> = ({ pc }) => {
     }
     if (search.trim()) {
       const q = search.toLowerCase();
-      const matchName = entry.baseName.toLowerCase().includes(q);
+      const matchName = (entry.baseName || entry.name || '').toLowerCase().includes(q);
       const matchDesc = entry.description && entry.description.toLowerCase().includes(q);
       return matchName || matchDesc;
     }
@@ -202,20 +208,21 @@ export const ArmoryTab: React.FC<ArmoryTabProps> = ({ pc }) => {
 
   const handleAddBackpack = (presetKey: string) => {
     CombatState.addPCItemFromCompendium(presetKey, false);
-    const preset = (MAGIC_ITEMS_REGISTRY as any)[presetKey];
+    const preset = MAGIC_ITEMS_REGISTRY[presetKey];
     const name = preset?.name || 'Item';
     showToast(`✨ ${name} added to Stash.`);
   };
 
   const handleAddAndEquip = (presetKey: string) => {
     CombatState.addPCItemFromCompendium(presetKey, true);
-    const preset = (MAGIC_ITEMS_REGISTRY as any)[presetKey];
+    const preset = MAGIC_ITEMS_REGISTRY[presetKey];
     const name = preset?.name || 'Item';
-    const slotInfo = (ITEM_SLOTS as any)[preset?.slot] || { name: preset?.slot || 'Slot' };
-    showToast(`⚡ ${name} equipped to ${slotInfo.name}.`);
+    const slotKey = preset?.slot || '';
+    const slotInfo = ITEM_SLOTS[slotKey] || { name: preset?.slot || 'Slot', label: preset?.slot || 'Slot' };
+    showToast(`⚡ ${name} equipped to ${slotInfo.name || slotInfo.label}.`);
   };
 
-  const handleUnequipSlot = (target: any) => {
+  const handleUnequipSlot = (target: ArmoryEquippedEntry | number) => {
     if (typeof target === 'object' && target !== null && target.isArmor) {
       const armorIdx = target.armorIdx !== undefined ? target.armorIdx : target.idx;
       CombatState.togglePCArmorEquip(armorIdx);
@@ -273,7 +280,7 @@ export const ArmoryTab: React.FC<ArmoryTabProps> = ({ pc }) => {
         <PaperdollPanel
           equippedMap={equippedMap}
           slotlessEquipped={slotlessEquipped}
-          setBonusData={setBonusData}
+          setBonusData={setBonusData as unknown as React.ComponentProps<typeof PaperdollPanel>['setBonusData']}
           stackingBreakdown={stackingBreakdown}
           onUnequipSlot={handleUnequipSlot}
           onEditItem={(data) => {
@@ -318,7 +325,7 @@ export const ArmoryTab: React.FC<ArmoryTabProps> = ({ pc }) => {
             const item = pc.items && pc.items[idx];
             CombatState.equipPCItem(idx, slot);
             if (item) {
-              const slotDef = (ITEM_SLOTS as any)[slot] || { name: slot };
+              const slotDef = ITEM_SLOTS[slot] || { name: slot, label: slot };
               showToast(`⚡ ${item.name} equipped to ${slotDef.name}.`);
             }
           }}

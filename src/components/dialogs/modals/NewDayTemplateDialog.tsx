@@ -5,9 +5,10 @@
 
 import React, { useState } from 'react';
 import { DialogOverlay } from './DialogOverlay';
+import type { PreparedSpell } from '../../../types/combat';
 
 export interface NewDayTemplateDialogProps {
-  templates: Record<string, any>;
+  templates: Record<string, PreparedSpell[]>;
   onConfirm: (choice: string) => void;
   onCancel: () => void;
 }

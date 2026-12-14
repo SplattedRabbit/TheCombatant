@@ -31,7 +31,7 @@ import { CombatState } from '@core/state.js';
 
 import type { Combatant, Weapon, FeatDefinition, SpellDefinition, PreparedSpell, Item, Armor } from '../types/combat';
 
-type DialogPC = Partial<Combatant> | Record<string, unknown> | object | null | undefined;
+type DialogPC = Combatant;
 type LootEntry = Partial<Item> | Partial<Weapon> | Partial<Armor>;
 
 export interface DialogContextType {
@@ -43,15 +43,15 @@ export interface DialogContextType {
   showNewDayTemplate: (templates: Record<string, PreparedSpell[]>, onConfirm: (choice: string) => void) => void;
   showRollBreakdown: (title: string, diceFormula: string, breakdownItems: Array<{ label: string; value: number }>, event?: Event | HTMLElement | null) => void;
   showSampleChoice: (isPlayer: boolean, onConfirm: (choice: string) => void) => void;
-  showAttackChoice: (pc: DialogPC, weapon: Partial<Weapon>, event?: Event | null, options?: Record<string, unknown>) => void;
-  showDamageChoice: (pc: DialogPC, weapon: Partial<Weapon>, event?: Event | null, options?: Record<string, unknown>) => void;
+  showAttackChoice: (pc: DialogPC, weapon: Weapon, event?: Event | null, options?: Record<string, unknown>) => void;
+  showDamageChoice: (pc: DialogPC, weapon: Weapon, event?: Event | null, options?: Record<string, unknown>) => void;
   showPrepareSpell: (pc: DialogPC, spellKey: string, onComplete?: () => void) => void;
   showCastSpontaneousSpell: (pc: DialogPC, spellKey: string, onComplete?: () => void) => void;
   showSpellScroll: (spell: Partial<SpellDefinition> | string, isLearned: boolean, onToggleLearn?: () => void) => void;
-  showFeatScroll: (feat: Partial<FeatDefinition> | string, pc: DialogPC, isLearned: boolean, option?: string, event?: Event | null) => void;
+  showFeatScroll: (feat: FeatDefinition, pc: DialogPC, isLearned: boolean, option?: string, event?: Event | null) => void;
   showBuffDetails: (pc: DialogPC, key: string, isClass: boolean, isAlreadyActiveIndex?: number | null) => void;
   showCastSuccess: (pc: DialogPC, spell: Partial<SpellDefinition> | null, spellKey: string, metamagic?: string[], onAppliedCallback?: () => void) => void;
-  showSpellDetails: (spell: Partial<SpellDefinition> | string, spellKey: string, pc: DialogPC, onLearnSpell?: (spellKey: string, shouldLearn: boolean) => void) => void;
+  showSpellDetails: (spell: SpellDefinition | null, spellKey: string, pc: DialogPC, onLearnSpell?: (spellKey: string, shouldLearn: boolean) => void) => void;
   showSpellCreator: (pc: DialogPC) => void;
   showParchmentMessage: (text: string, sender?: string) => { dismiss: () => void };
   showLootReveal: (item: LootEntry, category?: string, onAcknowledge?: () => void) => void;
@@ -210,7 +210,7 @@ export const DialogProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }));
   }, [closeDialog, pushModal]);
 
-  const showAttackChoice = useCallback((pc: DialogPC, weapon: Partial<Weapon>, _event?: Event | null, options?: Record<string, unknown>) => {
+  const showAttackChoice = useCallback((pc: DialogPC, weapon: Weapon, _event?: Event | null, options?: Record<string, unknown>) => {
     pushModal('attackChoice', (id) => ({
       pc,
       weapon,
@@ -219,7 +219,7 @@ export const DialogProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }));
   }, [closeDialog, pushModal]);
 
-  const showDamageChoice = useCallback((pc: DialogPC, weapon: Partial<Weapon>, _event?: Event | null, options?: Record<string, unknown>) => {
+  const showDamageChoice = useCallback((pc: DialogPC, weapon: Weapon, _event?: Event | null, options?: Record<string, unknown>) => {
     pushModal('damageChoice', (id) => ({
       pc,
       weapon,
@@ -255,21 +255,21 @@ export const DialogProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   const showSpellScroll = useCallback((spell: Partial<SpellDefinition> | string, isLearned: boolean, onToggleLearn?: () => void) => {
     pushModal('spellScroll', (id) => ({
-      spell,
+      spell: typeof spell === 'string' ? { name: spell } : spell,
       isLearned,
       onToggleLearn: onToggleLearn || (() => {}),
       onClose: () => closeDialog(id),
     }));
   }, [closeDialog, pushModal]);
 
-  const showFeatScroll = useCallback((feat: Partial<FeatDefinition> | string, pc: DialogPC, isLearned: boolean, option?: string, _event?: Event | null) => {
+  const showFeatScroll = useCallback((feat: FeatDefinition, pc: DialogPC, isLearned: boolean, option?: string, _event?: Event | null) => {
     const livePC = (CombatState && typeof CombatState.getActivePC === 'function' ? CombatState.getActivePC() : null) || pc;
-    const featId = typeof feat === 'string' ? feat : feat.id;
-    const pcObj = livePC as Partial<Combatant> | null | undefined;
+    const featId = feat.id;
+    const pcObj = livePC as Combatant & { hasFeat?: (id: string) => boolean };
     pushModal('featScroll', (id) => ({
       feat,
       pc: livePC,
-      isLearned: (pcObj?.feats || []).some((f) => f.id === featId) || (typeof pcObj?.hasFeat === 'function' && featId ? pcObj.hasFeat(featId) : false),
+      isLearned: (pcObj?.feats || []).some((f) => (typeof f === 'string' ? f === featId : f.id === featId)) || (typeof pcObj?.hasFeat === 'function' && featId ? pcObj.hasFeat(featId) : false),
       option,
       onClose: () => closeDialog(id),
       onRefresh: () => {
@@ -301,7 +301,7 @@ export const DialogProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }));
   }, [closeDialog, pushModal]);
 
-  const showSpellDetails = useCallback((spell: Partial<SpellDefinition> | string, spellKey: string, pc: DialogPC, onLearnSpell?: (spellKey: string, shouldLearn: boolean) => void) => {
+  const showSpellDetails = useCallback((spell: SpellDefinition | null, spellKey: string, pc: DialogPC, onLearnSpell?: (spellKey: string, shouldLearn: boolean) => void) => {
     pushModal('spellDetails', (id) => ({
       spell,
       spellKey,

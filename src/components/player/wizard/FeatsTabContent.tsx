@@ -11,22 +11,26 @@ import {
   filterDisplayFeats,
   getOptionsForFeat,
 } from './featTreeHelpers';
+import type { LevelConfigDraft } from '../../../services/levelup/levelUpAdapter';
+import type { DraftPCState } from './helpers';
+import type { FeatSlotDefinition } from './helpers.feats';
+import type { FeatDefinition } from '../../../types/combat';
 
 interface FeatsTabContentProps {
-  currentConfig: any;
-  currentDraft: any;
+  currentConfig: LevelConfigDraft;
+  currentDraft: DraftPCState | null;
   featSelectSlotIndex: number | null;
   featSearch: string;
   setFeatSearch: (val: string) => void;
   featFilter: string;
   setFeatFilter: (val: string) => void;
-  activeFeatSlot: any;
-  filteredFeats: any[];
-  updateLevelConfig: (idx: number, key: string, val: any) => void;
+  activeFeatSlot: FeatSlotDefinition | null;
+  filteredFeats: FeatDefinition[];
+  updateLevelConfig: <K extends keyof LevelConfigDraft>(idx: number, key: K, val: LevelConfigDraft[K]) => void;
   currentLevelIndex: number;
   targetPrestigeClass?: string;
-  levelConfigs?: any[];
-  currentFeatSlots?: any[];
+  levelConfigs?: LevelConfigDraft[];
+  currentFeatSlots?: FeatSlotDefinition[];
 }
 
 export const FeatsTabContent: React.FC<FeatsTabContentProps> = ({
@@ -99,7 +103,7 @@ export const FeatsTabContent: React.FC<FeatsTabContentProps> = ({
 
   const availableOptionsForSlot = useMemo(() => {
     if (!needsOption) return [];
-    return getOptionsForFeat(currentSlotFeatDef, activeFeatSlot, totemKey);
+    return getOptionsForFeat(currentSlotFeatDef ?? undefined, activeFeatSlot, totemKey);
   }, [needsOption, currentSlotFeatDef, activeFeatSlot, totemKey]);
 
   return (
@@ -164,8 +168,8 @@ export const FeatsTabContent: React.FC<FeatsTabContentProps> = ({
               currentLevelIndex={currentLevelIndex}
               featSelectSlotIndex={featSelectSlotIndex}
               currentSlotFeatId={currentSlotFeatId}
-              currentSlotOption={currentSlotOption}
-              currentSlotFeatDef={currentSlotFeatDef}
+              currentSlotOption={currentSlotOption ?? ''}
+              currentSlotFeatDef={currentSlotFeatDef ?? undefined}
               activeFeatSlot={activeFeatSlot}
               effectiveOptionType={effectiveOptionType}
               totemKey={totemKey}
@@ -191,20 +195,20 @@ export const FeatsTabContent: React.FC<FeatsTabContentProps> = ({
                 No matching feats found.
               </div>
             ) : (
-              displayFeats.map((item: any) => {
-                const feat = item?.feat || item;
+              displayFeats.map((item) => {
+                const feat = 'feat' in item ? item.feat : item;
                 if (!feat || !feat.id) return null;
                 return (
                   <WizardFeatRow
                     key={feat.id}
                     feat={feat}
-                    depth={item?.depth || 0}
+                    depth={'depth' in item ? (item.depth || 0) : 0}
                     currentConfig={currentConfig}
                     currentDraft={currentDraft}
                     featSelectSlotIndex={featSelectSlotIndex}
                     activeFeatSlot={activeFeatSlot}
-                    currentSlotFeatId={currentSlotFeatId}
-                    currentSlotOption={currentSlotOption}
+                    currentSlotFeatId={currentSlotFeatId ?? null}
+                    currentSlotOption={currentSlotOption ?? ''}
                     reqFeats={reqFeats}
                     classGrantedFeatIds={classGrantedFeatIds}
                     expandedParents={expandedParents}

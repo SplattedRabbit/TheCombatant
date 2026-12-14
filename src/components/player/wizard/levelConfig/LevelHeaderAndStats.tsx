@@ -10,16 +10,18 @@ import { WizardSpecializationSection } from './WizardSpecializationSection';
 import { DragonShamanTotemSection } from './DragonShamanTotemSection';
 import { CLASS_KEY_ATTRIBUTES } from '../constants';
 import { getAblMod } from '../../attributeHelper';
+import type { LevelConfigDraft } from '../../../../services/levelup/levelUpAdapter';
+import type { DraftPCState } from '../helpers';
 
 export interface LevelHeaderAndStatsProps {
   currentLevelIndex: number;
-  currentConfig: any;
-  currentDraft: any;
-  prevDraft: any;
-  completedDraft: any;
+  currentConfig: LevelConfigDraft;
+  currentDraft: DraftPCState | null;
+  prevDraft: DraftPCState | null;
+  completedDraft: DraftPCState | null;
   getClassHitDie: (cls: string) => number;
-  updateLevelConfig: (idx: number, key: string, val: any) => void;
-  allLevelConfigs?: any[];
+  updateLevelConfig: <K extends keyof LevelConfigDraft>(idx: number, key: K, val: LevelConfigDraft[K]) => void;
+  allLevelConfigs?: LevelConfigDraft[];
   alignmentEthical?: string;
   setAlignmentEthical?: (val: string) => void;
   alignmentMoral?: string;

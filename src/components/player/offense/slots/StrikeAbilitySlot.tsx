@@ -16,13 +16,21 @@ import {
   DragonBreathStrikeCard,
 } from './StrikeCardViews.tsx';
 import { DRAGON_TOTEMS } from '@core/rules/data/dragonTotems.js';
+import type { CharClass, Combatant, DailyAbility, Weapon } from '../../../../types/combat';
+import type { AttackDialogOptions } from '../../../dialogs/AttackChoiceDialog';
+
+type StrikePC = Combatant & {
+  getSneakAttackDiceCount?: () => number;
+  getFavoredEnemyBonus?: (target?: string) => number;
+  getWeaponDamageDice?: (w: Weapon) => string;
+};
 
 export interface StrikeAbilitySlotProps {
-  pc: any;
-  mainHandWeapon: any;
+  pc: StrikePC;
+  mainHandWeapon: Weapon | null;
   formatMod: (val: number) => string;
-  handleRollAttack: (w: any, isOffhand: boolean, e: React.MouseEvent, customOptions?: any) => void;
-  handleRollDamage: (w: any, isOffhand: boolean, e: React.MouseEvent, customOptions?: any) => void;
+  handleRollAttack: (w: Weapon | null, isOffhand: boolean, e: React.MouseEvent, customOptions?: AttackDialogOptions) => void;
+  handleRollDamage: (w: Weapon | null, isOffhand: boolean, e: React.MouseEvent, customOptions?: AttackDialogOptions) => void;
 }
 
 export const StrikeAbilitySlot: React.FC<StrikeAbilitySlotProps> = ({
@@ -33,34 +41,34 @@ export const StrikeAbilitySlot: React.FC<StrikeAbilitySlotProps> = ({
   handleRollDamage,
 }) => {
   const activeClasses = Array.isArray(pc.classes) ? pc.classes : [];
-  const paladinClass = activeClasses.find((c: any) => c.classType === 'paladin');
+  const paladinClass = activeClasses.find((c: CharClass) => c.classType === 'paladin');
   const paladinLvl = paladinClass ? paladinClass.level : 0;
 
-  const rangerClass = activeClasses.find((c: any) => c.classType === 'ranger');
+  const rangerClass = activeClasses.find((c: CharClass) => c.classType === 'ranger');
   const rangerLvl = rangerClass ? rangerClass.level : 0;
 
-  const duskbladeClass = activeClasses.find((c: any) => c.classType === 'duskblade');
-  const scoutClass = activeClasses.find((c: any) => c.classType === 'scout');
-  const ninjaClass = activeClasses.find((c: any) => c.classType === 'ninja');
-  const shadowbaneClass = activeClasses.find((c: any) => c.classType === 'shadowbane_inquisitor');
+  const duskbladeClass = activeClasses.find((c: CharClass) => c.classType === 'duskblade');
+  const scoutClass = activeClasses.find((c: CharClass) => c.classType === 'scout');
+  const ninjaClass = activeClasses.find((c: CharClass) => c.classType === 'ninja');
+  const shadowbaneClass = activeClasses.find((c: CharClass) => c.classType === 'shadowbane_inquisitor');
   const shadowbaneLvl = shadowbaneClass ? shadowbaneClass.level : 0;
 
-  const dragonShamanClass = activeClasses.find((c: any) => c.classType === 'dragon_shaman');
+  const dragonShamanClass = activeClasses.find((c: CharClass) => c.classType === 'dragon_shaman');
   const dragonShamanLvl = dragonShamanClass ? dragonShamanClass.level : 0;
-  const conValue = pc.con ? (typeof pc.con.getValue === 'function' ? pc.con.getValue() : pc.con) : 10;
+  const conValue = typeof pc.con === 'number' ? pc.con : (typeof pc.con?.getValue === 'function' ? pc.con.getValue() : (pc.con?.base ?? 10));
   const conMod = getAblMod(conValue);
 
   const sneakAttackDice = typeof pc.getSneakAttackDiceCount === 'function' ? pc.getSneakAttackDiceCount() : 0;
   const favoredEnemyBonus = typeof pc.getFavoredEnemyBonus === 'function' ? pc.getFavoredEnemyBonus() : 0;
 
   const palSmiteAbility = Array.isArray(pc.dailyAbilities)
-    ? pc.dailyAbilities.find((a: any) => a.name === 'Böses niederstrecken' || a.name === 'Smite Evil')
+    ? pc.dailyAbilities.find((a: DailyAbility) => a.name === 'Böses niederstrecken' || a.name === 'Smite Evil')
     : null;
   const inqSmiteAbility = Array.isArray(pc.dailyAbilities)
-    ? pc.dailyAbilities.find((a: any) => a.name === 'Smite (Inquisitor)' || a.name === 'Smite Corrupt')
+    ? pc.dailyAbilities.find((a: DailyAbility) => a.name === 'Smite (Inquisitor)' || a.name === 'Smite Corrupt')
     : null;
 
-  const chaValue = pc.cha ? (typeof pc.cha.getValue === 'function' ? pc.cha.getValue() : pc.cha) : 10;
+  const chaValue = typeof pc.cha === 'number' ? pc.cha : (typeof pc.cha?.getValue === 'function' ? pc.cha.getValue() : (pc.cha?.base ?? 10));
   const chaMod = getAblMod(chaValue);
 
   const activeACFs: string[] = Array.isArray(pc.acfs) ? pc.acfs : [];
@@ -148,7 +156,7 @@ export const StrikeAbilitySlot: React.FC<StrikeAbilitySlotProps> = ({
   // 3. Fallback generic smite
   if (!hasPaladinSmite && !hasInquisitorSmite) {
     const genericSmite = Array.isArray(pc.dailyAbilities)
-      ? pc.dailyAbilities.find((a: any) => (a.name || '').toLowerCase().includes('smite'))
+      ? pc.dailyAbilities.find((a) => (a.name || '').toLowerCase().includes('smite'))
       : null;
     if (genericSmite) {
       const smiteMax = genericSmite.max || 0;
@@ -188,9 +196,9 @@ export const StrikeAbilitySlot: React.FC<StrikeAbilitySlotProps> = ({
   // See AGENT.md section 6.1 and docs/CHANGELOG.md for details.
   // =========================================================================
   const hasNinja = !!ninjaClass;
-  const hasRogue = activeClasses.some((c: any) => c.classType === 'rogue');
-  const hasSpellthief = activeClasses.some((c: any) => c.classType === 'spellthief');
-  const hasPrestigeSA = activeClasses.some((c: any) =>
+  const hasRogue = activeClasses.some((c) => c.classType === 'rogue');
+  const hasSpellthief = activeClasses.some((c) => c.classType === 'spellthief');
+  const hasPrestigeSA = activeClasses.some((c) =>
     ['assassin', 'arcane_trickster', 'shadowbane_inquisitor', 'spellwarp_sniper'].includes(c.classType)
   );
   const hasOtherSA = hasRogue || hasSpellthief || hasPrestigeSA;
@@ -319,7 +327,8 @@ export const StrikeAbilitySlot: React.FC<StrikeAbilitySlotProps> = ({
   // 6. Dragon Shaman Breath Weapon (Lv. 4+)
   if (dragonShamanLvl >= 4) {
     const totemKey = pc.dragonTotem || 'red';
-    const totem = (DRAGON_TOTEMS as any)[totemKey] || (DRAGON_TOTEMS as any).red;
+    const totemsMap = DRAGON_TOTEMS as Record<string, { name?: string; shape?: string; energy?: string }>;
+    const totem = totemsMap[totemKey] || totemsMap.red;
     const dsBreathDice = `${2 + Math.floor((dragonShamanLvl - 4) / 2)}d6`;
     const dsBreathDC = 10 + Math.floor(dragonShamanLvl / 2) + conMod;
     const dsRangeText = totem?.shape === 'cone'

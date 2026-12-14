@@ -6,9 +6,10 @@
 import React, { useState, useEffect } from 'react';
 import { DialogOverlay } from './DialogOverlay';
 import { CombatState } from '@core/state.js';
+import type { CharClass, Combatant } from '../../../types/combat';
 
 export interface FavoredEnemyDialogProps {
-  pc: any;
+  pc: Combatant;
   isOpen: boolean;
   onClose: () => void;
 }
@@ -59,7 +60,7 @@ export const FavoredEnemyDialog: React.FC<FavoredEnemyDialogProps> = ({
   onClose,
 }) => {
   const rangerClass = Array.isArray(pc?.classes)
-    ? pc.classes.find((c: any) => c.classType === 'ranger')
+    ? pc.classes.find((c: CharClass) => c.classType === 'ranger')
     : null;
   const rLvl = rangerClass?.level || 1;
 
@@ -73,7 +74,7 @@ export const FavoredEnemyDialog: React.FC<FavoredEnemyDialogProps> = ({
     if (!isOpen) return;
 
     if (Array.isArray(pc?.favoredEnemies) && pc.favoredEnemies.length > 0) {
-      setEnemies(pc.favoredEnemies.map((e: any) => ({ type: e.type || '', bonus: Number(e.bonus) || 2 })));
+      setEnemies(pc.favoredEnemies.map((e) => ({ type: e.type || '', bonus: Number(e.bonus) || 2 })));
     } else if (pc?.favoredEnemy) {
       // Parse legacy string e.g. "Orcs (+4), Undead (+2)" or simply "Orcs"
       const parts = String(pc.favoredEnemy).split(',').map(s => s.trim()).filter(Boolean);

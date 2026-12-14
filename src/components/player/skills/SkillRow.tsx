@@ -6,10 +6,12 @@
 import React from 'react';
 import { formatMod } from '../attributeHelper';
 
+import type { Combatant, SkillDefinition } from '../../../types/combat';
+
 export interface SkillRowProps {
   skillKey: string;
-  skill: any;
-  pc: any;
+  skill: SkillDefinition;
+  pc: Combatant;
   isClass: boolean;
   ranks: number;
   misc: number;
@@ -29,7 +31,7 @@ export interface SkillRowProps {
   onFocusMisc: (key: string, currentVal: number) => void;
   onChangeMiscVal: (val: string) => void;
   onBlurMisc: (key: string) => void;
-  onRollSkill: (key: string, skill: any, ranks: number, attrMod: number, misc: number, e: React.MouseEvent) => void;
+  onRollSkill: (key: string, skill: SkillDefinition, ranks: number, attrMod: number, misc: number, e: React.MouseEvent) => void;
   onRanksChange: (key: string, val: string) => void;
 }
 

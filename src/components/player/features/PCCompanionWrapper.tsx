@@ -9,9 +9,10 @@
 import React from 'react';
 import { CompanionSheet } from '../companion/CompanionSheet';
 import { FamiliarSheet } from '../companion/FamiliarSheet';
+import type { Combatant } from '../../../types/combat';
 
 interface PCCompanionWrapperProps {
-  pc: any;
+  pc: Combatant;
   type: 'companion' | 'familiar';
   onUpdate: () => void;
 }

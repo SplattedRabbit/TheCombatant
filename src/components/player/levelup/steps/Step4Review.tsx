@@ -11,13 +11,16 @@ import { getACF } from '@core/data/acf-data.js';
 import { CombatSpells } from '@core/spells.js';
 import { CLASSES_LIST } from '../../wizard/constants';
 import { normalizeFeatsList } from '../levelUpSaveHelper';
+import type { LevelConfigDraft } from '../../../../services/levelup/levelUpAdapter';
+import type { DraftPCState } from '../../wizard/helpers';
+import type { CharClass } from '../../../../types/combat';
 
 export interface Step4ReviewProps {
-  currentConfig: any;
+  currentConfig: LevelConfigDraft;
   targetLevel: number;
-  prevDraft?: any;
-  currentDraft: any;
-  completedDraft: any;
+  prevDraft?: DraftPCState | null;
+  currentDraft: DraftPCState | null;
+  completedDraft: DraftPCState | null;
   currentLevelRemainingSkillPoints: number;
 }
 
@@ -29,17 +32,17 @@ export const Step4Review: React.FC<Step4ReviewProps> = ({
   currentLevelRemainingSkillPoints,
 }) => {
   const conMod = completedDraft?.statMods?.con ?? currentDraft?.statMods?.con ?? 0;
-  const gainedHp = Math.max(1, (parseInt(currentConfig.hpRoll) || 1) + conMod);
+  const gainedHp = Math.max(1, (Number(currentConfig.hpRoll) || 1) + conMod);
 
-  const clsDef = CLASSES_LIST.find((c: any) => c.key === currentConfig.classType);
+  const clsDef = CLASSES_LIST.find((c) => c.key === currentConfig.classType);
   const className = clsDef ? (clsDef.name || clsDef.key) : (currentConfig.classType ? currentConfig.classType.replace(/_/g, ' ').replace(/\b\w/g, (l: string) => l.toUpperCase()) : 'No class selected');
-  const classLvlEntry = (completedDraft?.classes || completedDraft?.classesList || []).find((c: any) => c.classType === currentConfig.classType);
+  const classLvlEntry = (completedDraft?.classes || completedDraft?.classesList || []).find((c: CharClass) => c.classType === currentConfig.classType);
   const classDisplay = classLvlEntry ? `${className} (Level ${classLvlEntry.level})` : className;
 
   const allocatedSkills = Object.entries(currentConfig.skills || {})
-    .filter(([_, pts]) => (parseInt(pts as any) || 0) > 0)
+    .filter(([_, pts]) => (Number(pts) || 0) > 0)
     .map(([key, pts]) => {
-      const def = (SKILLS_REGISTRY as any)[key];
+      const def = SKILLS_REGISTRY[key];
       return {
         key,
         name: def?.name || key,
@@ -48,12 +51,12 @@ export const Step4Review: React.FC<Step4ReviewProps> = ({
     });
 
   const chosenFeats = normalizeFeatsList(currentConfig.feats).map((fid) => {
-    const feat = (CombatFeats.REGISTRY as any)[fid];
+    const feat = CombatFeats.REGISTRY[fid];
     return feat ? (feat.name || fid) : fid;
   });
 
   const chosenSkillTricks = (currentConfig.skillTricks || []).map((tKey: string) => {
-    const trick = (SKILL_TRICKS_REGISTRY as any)[tKey];
+    const trick = SKILL_TRICKS_REGISTRY[tKey];
     return trick ? (trick.name || tKey) : tKey;
   });
 
@@ -114,7 +117,7 @@ export const Step4Review: React.FC<Step4ReviewProps> = ({
           <div style={{ background: 'rgba(200, 169, 110, 0.12)', padding: '8px 10px', borderRadius: '4px', border: '0.5px solid var(--pb)' }}>
             <span style={{ fontSize: '10px', color: 'var(--inkl)', textTransform: 'uppercase', display: 'block' }}>Combat Stats Preview</span>
             <div style={{ fontSize: '12px', marginTop: '2px' }}>
-              BAB: <strong>+{completedDraft?.bab ?? currentDraft?.bab ?? 0}</strong> • Fort: <strong>+{completedDraft?.saves?.fort ?? 0}</strong> • Ref: <strong>+{completedDraft?.saves?.ref ?? 0}</strong> • Will: <strong>+{completedDraft?.saves?.will ?? 0}</strong>
+              BAB: <strong>+{completedDraft?.babVal ?? currentDraft?.babVal ?? 0}</strong>
             </div>
           </div>
         </div>
@@ -186,7 +189,7 @@ export const Step4Review: React.FC<Step4ReviewProps> = ({
               </span>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', marginTop: '4px' }}>
                 {currentConfig.spells.map((sKey: string) => {
-                  const sp = (CombatSpells.REGISTRY as any)?.[sKey];
+                  const sp = (CombatSpells.REGISTRY as Record<string, { name?: string }> | undefined)?.[sKey];
                   const name = sp?.name || sKey;
                   return (
                     <span

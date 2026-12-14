@@ -7,9 +7,10 @@
 import React from 'react';
 import { CombatState } from '@core/state.js';
 import { getAblMod } from '../../attributeHelper';
+import type { Combatant } from '../../../../types/combat';
 
 interface MonkStanceSectionProps {
-  pc: any;
+  pc: Combatant;
   monkLvl: number;
 }
 
@@ -21,7 +22,7 @@ export const MonkStanceSection: React.FC<MonkStanceSectionProps> = ({ pc, monkLv
   const activeACFs: string[] = Array.isArray(pc.acfs) ? pc.acfs : [];
   const hasDecisiveStrike = activeACFs.includes('monk_decisive_strike');
 
-  const wisValue = pc.wis ? (typeof pc.wis.getValue === 'function' ? pc.wis.getValue() : pc.wis) : 10;
+  const wisValue = typeof pc.wis === 'number' ? pc.wis : (typeof pc.wis?.getValue === 'function' ? pc.wis.getValue() : (pc.wis?.base ?? 10));
   const wisMod = getAblMod(wisValue);
   const stunDC = 10 + Math.floor(monkLvl / 2) + Math.max(0, wisMod);
 

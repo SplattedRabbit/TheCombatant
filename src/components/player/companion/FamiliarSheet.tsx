@@ -16,9 +16,10 @@ import { CompanionAbilityDetailsDialog, CompanionAbilityData } from '../../dialo
 import { getCompanionAbilityDetails } from './companionAbilitiesRules';
 import { FamiliarEmptyState } from './FamiliarEmptyState';
 import { FamiliarAttacksCard } from './FamiliarAttacksCard';
+import type { Combatant } from '../../../types/combat';
 
 interface FamiliarSheetProps {
-  pc: any;
+  pc: Combatant;
   onUpdate: () => void;
 }
 
@@ -38,7 +39,7 @@ export const FamiliarSheet: React.FC<FamiliarSheetProps> = ({ pc, onUpdate }) =>
     if (oldType === newType) return;
 
     const applySpeciesChange = () => {
-      CombatState.updatePCBatch((freshPC: any) => {
+      CombatState.updatePCBatch((freshPC: Combatant) => {
         // Old Toad HP bonus removal
         if (oldType === 'toad') {
           freshPC.maxHP = Math.max(1, (freshPC.maxHP || 0) - 3);
@@ -82,7 +83,7 @@ export const FamiliarSheet: React.FC<FamiliarSheetProps> = ({ pc, onUpdate }) =>
 
   const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value;
-    CombatState.updatePCBatch((activePC: any) => {
+    CombatState.updatePCBatch((activePC: Combatant) => {
       activePC.familiarName = val;
     });
     onUpdate();
@@ -90,7 +91,7 @@ export const FamiliarSheet: React.FC<FamiliarSheetProps> = ({ pc, onUpdate }) =>
 
   const handleHpCurChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = parseInt(e.target.value, 10) || 0;
-    CombatState.updatePCBatch((activePC: any) => {
+    CombatState.updatePCBatch((activePC: Combatant) => {
       const computedMax = Math.floor((activePC.maxHP || 1) / 2);
       activePC.familiarHP = Math.max(0, Math.min(computedMax, val));
     });
@@ -98,7 +99,7 @@ export const FamiliarSheet: React.FC<FamiliarSheetProps> = ({ pc, onUpdate }) =>
   };
 
   const handleHpAdjust = (dir: number) => {
-    CombatState.updatePCBatch((activePC: any) => {
+    CombatState.updatePCBatch((activePC: Combatant) => {
       const computedMax = Math.floor((activePC.maxHP || 1) / 2);
       activePC.familiarHP = Math.max(0, Math.min(computedMax, (activePC.familiarHP || 0) + dir));
     });
@@ -133,15 +134,20 @@ export const FamiliarSheet: React.FC<FamiliarSheetProps> = ({ pc, onUpdate }) =>
   const pct = maxHP > 0 ? Math.max(0, Math.min(100, Math.floor((curHP / maxHP) * 100))) : 0;
   const fc = curHP <= 0 ? 'fill-dead' : (pct > 50 ? 'fill-ok' : (pct > 25 ? 'fill-warn' : 'fill-crit'));
 
-  const masterFort = pc.baseZa ? pc.baseZa.base : 0;
-  const masterRef = pc.baseRef ? pc.baseRef.base : 0;
-  const masterWil = pc.baseWil ? pc.baseWil.base : 0;
+  const getBaseVal = (stat: unknown): number =>
+    typeof stat === 'object' && stat !== null && 'base' in stat
+      ? Number((stat as { base?: number }).base ?? 0)
+      : (typeof stat === 'number' ? stat : 0);
+
+  const masterFort = getBaseVal(pc.baseZa);
+  const masterRef = getBaseVal(pc.baseRef);
+  const masterWil = getBaseVal(pc.baseWil);
 
   const famFort = Math.max(masterFort, 2) + getAblMod(con);
   const famRef = Math.max(masterRef, 2) + getAblMod(dex);
   const famWil = Math.max(masterWil, 0) + getAblMod(wis);
 
-  const masterBab = pc.bab ? pc.bab.base : 0;
+  const masterBab = getBaseVal(pc.bab);
   const attacks = FamiliarRules.getFamiliarAttacks(type, masterBab, str, dex);
 
   const specialsList = ['Alertness (Feat to Master)', 'Improved Evasion (Ex)', 'Share Spells', 'Empathic Link (1 mile)'];

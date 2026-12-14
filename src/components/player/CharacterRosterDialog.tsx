@@ -13,6 +13,7 @@ import { CombatState } from '@core/state.js';
 import { CharacterCard } from './roster/CharacterCard.tsx';
 import { CreateCharacterModal } from './roster/CreateCharacterModal.tsx';
 import { RosterToolbar } from './roster/RosterToolbar.tsx';
+import { getErrorMessage } from '../../utils/errorUtils.ts';
 
 interface CharacterRosterDialogProps {
   isOpen: boolean;
@@ -82,8 +83,8 @@ export const CharacterRosterDialog: React.FC<CharacterRosterDialogProps> = ({
       setIsActionInProgress(true);
       await characterService.duplicateCharacter(charId);
       await loadCharacters();
-    } catch (err: any) {
-      showCustomAlert("Duplicate Character", `Error duplicating character:<br/>${err?.message || err}`, "OK", "⚠️");
+    } catch (err: unknown) {
+      showCustomAlert("Duplicate Character", `Error duplicating character:<br/>${getErrorMessage(err)}`, "OK", "⚠️");
     } finally {
       setIsActionInProgress(false);
     }
@@ -98,8 +99,8 @@ export const CharacterRosterDialog: React.FC<CharacterRosterDialogProps> = ({
           setIsActionInProgress(true);
           await characterService.deleteCharacter(charId);
           await loadCharacters();
-        } catch (err: any) {
-          showCustomAlert("Delete Character", `Error deleting character:<br/>${err?.message || err}`, "OK", "⚠️");
+        } catch (err: unknown) {
+          showCustomAlert("Delete Character", `Error deleting character:<br/>${getErrorMessage(err)}`, "OK", "⚠️");
         } finally {
           setIsActionInProgress(false);
         }
@@ -136,8 +137,8 @@ export const CharacterRosterDialog: React.FC<CharacterRosterDialogProps> = ({
       setShowCreateModal(false);
       await characterService.switchActiveCharacter(created.id);
       onClose();
-    } catch (err: any) {
-      showCustomAlert("Create Character", `Error creating character:<br/>${err?.message || err}`, "OK", "⚠️");
+    } catch (err: unknown) {
+      showCustomAlert("Create Character", `Error creating character:<br/>${getErrorMessage(err)}`, "OK", "⚠️");
     } finally {
       setIsActionInProgress(false);
     }
@@ -174,8 +175,8 @@ export const CharacterRosterDialog: React.FC<CharacterRosterDialogProps> = ({
         let parsedInfo;
         try {
           parsedInfo = characterService.parseImportData(rawContent);
-        } catch (parseErr: any) {
-          showCustomAlert("Import Character", "Invalid file format: " + parseErr.message, "OK", "⚠️");
+        } catch (parseErr: unknown) {
+          showCustomAlert("Import Character", "Invalid file format: " + getErrorMessage(parseErr), "OK", "⚠️");
           return;
         }
 
@@ -200,8 +201,8 @@ export const CharacterRosterDialog: React.FC<CharacterRosterDialogProps> = ({
                 // Stay on current character
               }
             );
-          } catch (err: any) {
-            showCustomAlert("Import Error", "Failed to import character: " + (err.message || err), "OK", "⚠️");
+          } catch (err: unknown) {
+            showCustomAlert("Import Error", "Failed to import character: " + getErrorMessage(err), "OK", "⚠️");
           } finally {
             setIsActionInProgress(false);
           }
@@ -220,8 +221,8 @@ export const CharacterRosterDialog: React.FC<CharacterRosterDialogProps> = ({
         } else {
           await executeImport(parsedInfo.originalName);
         }
-      } catch (err: any) {
-        showCustomAlert("Import Error", "Error reading file: " + err.message, "OK", "⚠️");
+      } catch (err: unknown) {
+        showCustomAlert("Import Error", "Error reading file: " + getErrorMessage(err), "OK", "⚠️");
       }
     };
     reader.readAsText(file);
@@ -249,8 +250,8 @@ export const CharacterRosterDialog: React.FC<CharacterRosterDialogProps> = ({
       } else {
         showCustomAlert("Save Error", "Failed to save character to roster.", "OK", "⚠️");
       }
-    } catch (err: any) {
-      showCustomAlert("Save Error", `Error saving character: ${err?.message || err}`, "OK", "⚠️");
+    } catch (err: unknown) {
+      showCustomAlert("Save Error", `Error saving character: ${getErrorMessage(err)}`, "OK", "⚠️");
     } finally {
       setIsActionInProgress(false);
     }

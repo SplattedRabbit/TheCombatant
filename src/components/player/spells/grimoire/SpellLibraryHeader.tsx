@@ -9,6 +9,7 @@
  */
 
 import React from 'react';
+import type { WizardBudget } from '../wizardBudget';
 
 interface SpellLibraryHeaderProps {
   quotaStats: {
@@ -24,7 +25,7 @@ interface SpellLibraryHeaderProps {
       wizardCap?: number;
       isWizardOverCap?: boolean;
     }>;
-    wizBudget: any;
+    wizBudget: WizardBudget | null;
   };
   wizTooltip: string;
   levelsToRender: number[];

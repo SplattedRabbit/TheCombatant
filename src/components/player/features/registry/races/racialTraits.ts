@@ -4,12 +4,13 @@
  */
 
 import type { UnifiedFeature } from '../types.ts';
+import type { Combatant } from '../../../../../types/combat.ts';
 import { RACES } from '../../../wizard/constants.ts';
 
-export function getRacialTraits(pc: any): UnifiedFeature[] {
+export function getRacialTraits(pc: Combatant): UnifiedFeature[] {
   const features: UnifiedFeature[] = [];
   const rKey = pc?.race || 'human';
-  const raceDef = RACES.find((r: any) => r.key === rKey);
+  const raceDef = RACES.find((r) => r.key === rKey);
 
   if (raceDef) {
     const traitsList: string[] = raceDef.traits || [];

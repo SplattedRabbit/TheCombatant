@@ -6,10 +6,12 @@ import { ARMOR_REGISTRY } from '@core/data/armor-data.js';
 import { isShieldItem } from '@core/models/model-core.js';
 import { formatEffectDisplay } from './BodySlotCard';
 import { isConsumableItem } from './ArmoryTab';
+import type { ArmoryCompendiumEntry, ArmoryEquippedEntry } from './armoryHelpers';
+import type { Combatant, ItemEffect } from '../../../types/combat';
 
 interface SlotEquipModalProps {
   slotKey: string;
-  pc: any;
+  pc: Combatant;
   onClose: () => void;
   onOpenCompendium: (defaultSlot?: string) => void;
   onOpenCustomEditor: (defaultSlot?: string) => void;
@@ -27,12 +29,13 @@ export const SlotEquipModal: React.FC<SlotEquipModalProps> = ({
   const [search, setSearch] = useState('');
   const [selectedTiers, setSelectedTiers] = useState<Record<string, string>>({});
 
-  const slotDef = (ITEM_SLOTS as any)[slotKey] || { name: slotKey, icon: '🎒' };
+  const rawSlot = ITEM_SLOTS[slotKey];
+  const slotDef = { name: rawSlot?.name || rawSlot?.label || slotKey, icon: rawSlot?.icon || '🎒' };
   const items = Array.isArray(pc.items) ? pc.items : [];
 
   // 1. Matching backpack items
-  const backpackCandidates: Array<{ item: any; idx: number; isArmor?: boolean; armorIdx?: number }> = [];
-  items.forEach((item: any, idx: number) => {
+  const backpackCandidates: ArmoryEquippedEntry[] = [];
+  items.forEach((item, idx: number) => {
     if (!item.isEquipped) {
       const isDirectMatch = item.slot === slotKey && !isConsumableItem(item);
       const isRingMatch = (slotKey === 'ring1' || slotKey === 'ring2') && (item.slot === 'ring' || item.slot === 'ring1' || item.slot === 'ring2');
@@ -45,7 +48,7 @@ export const SlotEquipModal: React.FC<SlotEquipModalProps> = ({
   });
 
   if (slotKey === 'body' && Array.isArray(pc.armors)) {
-    pc.armors.forEach((a: any, aIdx: number) => {
+    pc.armors.forEach((a, aIdx: number) => {
       if (!a.isEquipped && !isShieldItem(a)) {
         backpackCandidates.push({
           item: { ...a, slot: 'body' },
@@ -58,7 +61,7 @@ export const SlotEquipModal: React.FC<SlotEquipModalProps> = ({
   }
 
   // 2. Matching consolidated compendium entries for this slot
-  const slotConsolidated = CONSOLIDATED_COMPENDIUM.filter((entry: any) => {
+  const slotConsolidated = CONSOLIDATED_COMPENDIUM.filter((entry) => {
     if (slotKey === 'ring1' || slotKey === 'ring2') {
       return entry.slot === 'ring1' || entry.slot === 'ring2' || entry.slot === 'ring';
     }
@@ -68,9 +71,9 @@ export const SlotEquipModal: React.FC<SlotEquipModalProps> = ({
     return entry.slot === slotKey;
   });
 
-  const getEffectivePresetKey = (entry: any) => {
+  const getEffectivePresetKey = (entry: ArmoryCompendiumEntry) => {
     const selectedKey = selectedTiers[entry.id];
-    if (selectedKey && entry.variants.some((v: any) => v.key === selectedKey)) {
+    if (selectedKey && entry.variants.some((v) => v.key === selectedKey)) {
       return selectedKey;
     }
     return entry.variants[0]?.key || entry.id;
@@ -80,7 +83,7 @@ export const SlotEquipModal: React.FC<SlotEquipModalProps> = ({
     setSelectedTiers(prev => ({ ...prev, [entryId]: presetKey }));
   };
 
-  const handleEquipBackpackItem = (candidate: { item: any; idx: number; isArmor?: boolean; armorIdx?: number }) => {
+  const handleEquipBackpackItem = (candidate: ArmoryEquippedEntry) => {
     if (candidate.isArmor) {
       const aIdx = candidate.armorIdx !== undefined ? candidate.armorIdx : candidate.idx;
       CombatState.togglePCArmorEquip(aIdx);
@@ -103,7 +106,7 @@ export const SlotEquipModal: React.FC<SlotEquipModalProps> = ({
     CombatState.addPCItemFromCompendium(presetKey, true);
     onClose();
     if (onFeedback) {
-      const preset = (MAGIC_ITEMS_REGISTRY as any)[presetKey];
+      const preset = MAGIC_ITEMS_REGISTRY[presetKey];
       const name = preset?.name || 'Item';
       onFeedback(`⚡ ${name} equipped to ${slotDef.name}.`);
     }
@@ -163,7 +166,7 @@ export const SlotEquipModal: React.FC<SlotEquipModalProps> = ({
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
                 {backpackCandidates
-                  .filter(({ item }) => !search.trim() || item.name.toLowerCase().includes(search.toLowerCase()))
+                  .filter(({ item }) => !search.trim() || (item.name || '').toLowerCase().includes(search.toLowerCase()))
                   .map((candidate) => (
                     <div
                       key={candidate.isArmor ? `armor_${candidate.idx}` : (candidate.item.id || candidate.idx)}
@@ -185,11 +188,11 @@ export const SlotEquipModal: React.FC<SlotEquipModalProps> = ({
                         <div style={{ fontSize: '9px', color: 'var(--inkm)', fontFamily: 'var(--font-body)' }}>
                           {candidate.isArmor ? (
                             <span style={{ fontWeight: 600, color: '#1e3a8a' }}>
-                              🛡️ +{((candidate.item.armorBonus !== undefined ? candidate.item.armorBonus : ARMOR_REGISTRY[candidate.item.type]?.armorBonus || 0) + (parseInt(candidate.item.enhancement) || 0))} AC
+                              🛡️ +{((Number(candidate.item.armorBonus !== undefined ? candidate.item.armorBonus : (candidate.item.type ? ARMOR_REGISTRY[candidate.item.type]?.armorBonus : 0)) || 0) + (parseInt(String(candidate.item.enhancement ?? 0), 10) || 0))} AC
                               {candidate.item.enhancement ? ` (+${candidate.item.enhancement} enh)` : ''}
                             </span>
                           ) : (
-                            (candidate.item.effects || []).map((e: any) => formatEffectDisplay(e)).join(', ')
+                            (candidate.item.effects || []).map((e: ItemEffect) => formatEffectDisplay(e)).join(', ')
                           )}
                         </div>
                       </div>
@@ -245,8 +248,8 @@ export const SlotEquipModal: React.FC<SlotEquipModalProps> = ({
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
               {slotConsolidated
-                .filter((entry: any) => !search.trim() || entry.baseName.toLowerCase().includes(search.toLowerCase()))
-                .map((entry: any) => {
+                .filter((entry) => !search.trim() || (entry.baseName || entry.name || '').toLowerCase().includes(search.toLowerCase()))
+                .map((entry) => {
                   const activeKey = getEffectivePresetKey(entry);
                   const activePreset = MAGIC_ITEMS_REGISTRY[activeKey] || {};
 
@@ -284,7 +287,7 @@ export const SlotEquipModal: React.FC<SlotEquipModalProps> = ({
                       <div style={{ display: 'flex', alignItems: 'center', gap: '3px' }}>
                         {entry.variants.length > 1 && (
                           <div style={{ display: 'flex', gap: '2px', marginRight: '3px' }}>
-                            {entry.variants.map((v: any) => (
+                            {entry.variants.map((v) => (
                               <button
                                 key={v.key}
                                 type="button"

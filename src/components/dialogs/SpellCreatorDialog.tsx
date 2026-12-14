@@ -3,12 +3,14 @@ import { CombatState } from '@core/state.js';
 import { CombatRules } from '@core/rules.js';
 import { CombatSpells } from '@core/spells.js';
 
-function findSpell(pc: any, key: string) {
+import type { CharClass, Combatant, SpellDefinition } from '../../types/combat';
+
+function findSpell(pc: Combatant, key: string): SpellDefinition | null {
   if (CombatSpells.REGISTRY?.[key]) {
     return CombatSpells.REGISTRY[key];
   }
   if (Array.isArray(pc.customSpells)) {
-    const found = pc.customSpells.find((s: any) => s.id === key || s.name === key);
+    const found = pc.customSpells.find((s: SpellDefinition) => s.id === key || s.name === key);
     if (found) return found;
   }
   return null;
@@ -17,7 +19,7 @@ function findSpell(pc: any, key: string) {
 import { useDialog } from '../../context/DialogContext.tsx';
 
 interface SpellCreatorDialogProps {
-  pc: any;
+  pc: Combatant;
   onClose: () => void;
 }
 
@@ -44,7 +46,7 @@ export const SpellCreatorDialog: React.FC<SpellCreatorDialogProps> = ({ pc: _pc,
 
     const classLevels: { class: string; level: number }[] = [];
     if (Array.isArray(activePC.classes)) {
-      activePC.classes.forEach((c: any) => {
+      activePC.classes.forEach((c: CharClass) => {
         if (['cleric', 'wizard', 'sorcerer', 'bard', 'druid', 'paladin', 'ranger'].includes(c.classType)) {
           classLevels.push({ class: c.classType, level });
         }
@@ -67,11 +69,11 @@ export const SpellCreatorDialog: React.FC<SpellCreatorDialogProps> = ({ pc: _pc,
 
     const check = CombatRules.checkSpellKnownLimit(activePC, newSpell, (k: string) => findSpell(activePC, k));
     if (!check.success) {
-      showAlert('Spell Limit Exceeded', check.error || 'You cannot learn any more known spells of this level.');
+      showAlert('Spell Limit Exceeded', check.message || 'You cannot learn any more known spells of this level.');
       return;
     }
 
-    CombatState.updatePCBatch((freshPc: any) => {
+    CombatState.updatePCBatch((freshPc: Combatant) => {
       if (!Array.isArray(freshPc.customSpells)) freshPc.customSpells = [];
       freshPc.customSpells.push(newSpell);
 

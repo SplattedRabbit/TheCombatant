@@ -4,16 +4,28 @@ import { getPrestigeClassFeatures } from '@core/rules/prestigeClassEngine.js';
 import { PRESTIGE_CLASSES_REGISTRY } from '@core/data/prestigeClasses-data.js';
 import { CLASSES } from '@core/rules/RulesData.js';
 import { sanitizeHtml } from '../../../utils/sanitize';
+import type { Combatant, DailyAbility } from '../../../types/combat';
 
 interface PrestigeClassFeaturesCardProps {
-  pc: any;
+  pc: Combatant;
   level: number;
   classKey: string;
 }
 
+interface PrestigeUiRowDef {
+  featureKey: string;
+  label: string;
+  format?: string;
+  activeText?: string;
+  trueText?: string;
+  falseText?: string;
+  highlight?: boolean;
+  showIf?: (features: Record<string, unknown>) => boolean;
+}
+
 const formatClassName = (key: string) => {
   if (!key) return 'Not selected';
-  const cls = CLASSES.find((c: any) => c.key === key);
+  const cls = CLASSES.find((c: { key?: string; name?: string }) => c.key === key);
   if (cls) return cls.name || key;
   const prc = PRESTIGE_CLASSES_REGISTRY[key];
   if (prc?.name) return prc.name;
@@ -23,29 +35,32 @@ const formatClassName = (key: string) => {
     .join(' ');
 };
 
-function formatHeadline(format: string, value: any): string {
+function formatHeadline(format: string, value: unknown): string {
   switch (format) {
     case 'dc': return `DC ${value}`;
     case 'plus': return `+${value}`;
-    case 'classLink': return formatClassName(value);
+    case 'classLink': return formatClassName(String(value ?? ''));
     case 'dualClassLink': {
-      const links = value || {};
-      return `Arcane: ${formatClassName(links.arcane)} / Divine: ${formatClassName(links.divine)}`;
+      const links = (value as { arcane?: string; divine?: string } | undefined) || {};
+      return `Arcane: ${formatClassName(links.arcane || '')} / Divine: ${formatClassName(links.divine || '')}`;
     }
     default: return String(value ?? '');
   }
 }
 
-function formatRow(row: any, value: any, allFeatures: Record<string, any>): string | null {
+function formatRow(row: PrestigeUiRowDef, value: unknown, allFeatures: Record<string, unknown>): string | null {
   switch (row.format) {
     case 'plusd6': return `+${value}d6`;
     case 'plus': return `+${value}`;
     case 'perDay': return `${value}/day`;
-    case 'activeFlag': return value ? row.activeText : null;
-    case 'boolText': return value ? row.trueText : row.falseText;
+    case 'activeFlag': return value ? (row.activeText ?? null) : null;
+    case 'boolText': return value ? (row.trueText ?? null) : (row.falseText ?? null);
     case 'plain': return String(value ?? '');
     case 'abilityBoosts': {
-      const { strengthBoost = 0, constitutionBoost = 0, intelligenceBoost = 0, charismaBoost = 0 } = allFeatures;
+      const strengthBoost = Number(allFeatures.strengthBoost) || 0;
+      const constitutionBoost = Number(allFeatures.constitutionBoost) || 0;
+      const intelligenceBoost = Number(allFeatures.intelligenceBoost) || 0;
+      const charismaBoost = Number(allFeatures.charismaBoost) || 0;
       if (!strengthBoost && !constitutionBoost && !intelligenceBoost && !charismaBoost) return 'None';
       let text = '';
       if (strengthBoost > 0) text += `+${strengthBoost} STR `;
@@ -66,7 +81,7 @@ export const PrestigeClassFeaturesCard: React.FC<PrestigeClassFeaturesCardProps>
 
   const features = getPrestigeClassFeatures(pc, classKey);
   const ui = classDef.ui;
-  const clsInfo = CLASSES.find((c: any) => c.key === classKey);
+  const clsInfo = CLASSES.find((c: { key?: string; name?: string }) => c.key === classKey);
   const displayName = clsInfo?.name || formatClassName(classKey);
 
   const featuresMap = classDef.features || {};
@@ -87,9 +102,9 @@ export const PrestigeClassFeaturesCard: React.FC<PrestigeClassFeaturesCardProps>
   };
 
   const empowerAbilityIdx = Array.isArray(pc.dailyAbilities)
-    ? pc.dailyAbilities.findIndex((ab: any) => ab.name === 'Ray Mastery: Empower')
+    ? pc.dailyAbilities.findIndex((ab: DailyAbility) => ab.name === 'Ray Mastery: Empower')
     : -1;
-  const empowerAbility = empowerAbilityIdx >= 0 ? pc.dailyAbilities[empowerAbilityIdx] : null;
+  const empowerAbility = empowerAbilityIdx >= 0 ? pc.dailyAbilities?.[empowerAbilityIdx] : null;
   const empowerAbilityUsed = empowerAbility ? empowerAbility.used : 0;
 
   const handleUpdateEmpowerUsed = (diff: number) => {
@@ -98,7 +113,7 @@ export const PrestigeClassFeaturesCard: React.FC<PrestigeClassFeaturesCardProps>
     }
   };
 
-  const rows = (ui.rows || []).filter((row: any) => !row.showIf || row.showIf(features));
+  const rows = ((ui.rows || []) as PrestigeUiRowDef[]).filter((row) => !row.showIf || row.showIf(features));
 
   return (
     <div className={`class-card ${isExpanded ? 'expanded' : ''}`} style={{ border: '0.5px solid var(--pb)', borderRadius: '3px', marginBottom: '5px', background: 'rgba(200, 169, 110, 0.03)', width: '100%' }}>
@@ -120,7 +135,7 @@ export const PrestigeClassFeaturesCard: React.FC<PrestigeClassFeaturesCardProps>
               <button
                 onClick={() => setRulesOpen(!rulesOpen)}
                 className="btn"
-                style={{ fontSize: '8px', padding: '2px 5px', borderRadius: '2px', cursor: 'pointer', background: 'rgba(200, 169, 110, 0.08)', border: '0.5px solid var(--pb)', color: 'var(--inkm)', fontFamily: 'var(--font-title)', fontWeight: 'bold', height: '15px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' } as any}
+                style={{ fontSize: '8px', padding: '2px 5px', borderRadius: '2px', cursor: 'pointer', background: 'rgba(200, 169, 110, 0.08)', border: '0.5px solid var(--pb)', color: 'var(--inkm)', fontFamily: 'var(--font-title)', fontWeight: 'bold', height: '15px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
                 title="Show rules"
               >
                 📖 {rulesOpen ? '▲' : '▼'}
@@ -139,7 +154,7 @@ export const PrestigeClassFeaturesCard: React.FC<PrestigeClassFeaturesCardProps>
 
           {rows.length > 0 && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', fontSize: '8px', marginTop: '2px' }}>
-              {rows.map((row: any) => {
+              {rows.map((row) => {
                 const display = formatRow(row, features[row.featureKey], features);
                 if (display === null) return null;
                 return (

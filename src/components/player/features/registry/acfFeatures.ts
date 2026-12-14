@@ -4,10 +4,11 @@
  */
 
 import type { UnifiedFeature } from './types.ts';
+import type { Combatant } from '../../../../types/combat.ts';
 import { getACF } from '../../../../../js/data/acf-data.js';
 import { formatClassName } from './formatters.ts';
 
-export function getGenericActiveACFFeatures(pc: any): UnifiedFeature[] {
+export function getGenericActiveACFFeatures(pc: Combatant | null | undefined): UnifiedFeature[] {
   if (!pc || !Array.isArray(pc.acfs) || pc.acfs.length === 0) return [];
 
   const features: UnifiedFeature[] = [];

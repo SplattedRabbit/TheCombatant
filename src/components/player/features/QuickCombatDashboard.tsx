@@ -5,9 +5,10 @@
 
 import React from 'react';
 import { CombatState } from '@core/state.js';
+import type { Combatant, DailyAbility } from '../../../types/combat';
 
 interface QuickCombatDashboardProps {
-  pc: any;
+  pc: Combatant;
   onUpdate?: () => void;
 }
 
@@ -16,7 +17,7 @@ export const QuickCombatDashboard: React.FC<QuickCombatDashboardProps> = ({ pc, 
 
   // Helper to find daily ability by keyword
   const findAbility = (keyword: string) => {
-    const idx = dailyAbilities.findIndex((a: any) => 
+    const idx = dailyAbilities.findIndex((a: DailyAbility) => 
       a && a.name && a.name.toLowerCase().includes(keyword.toLowerCase())
     );
     return idx >= 0 ? { ability: dailyAbilities[idx], index: idx } : null;

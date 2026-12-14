@@ -4,13 +4,14 @@
  */
 
 import React from 'react';
+import type { Feat } from '../../../types/combat';
 
 interface FeatScrollActionsProps {
   isActuallyLearned: boolean;
   isStackable: boolean;
   isLearnBlocked: boolean;
   isAutomatic: boolean;
-  autoFeatObj: any;
+  autoFeatObj?: Feat;
   onLearn: () => void;
   onUnlearn: () => void;
   onClose: () => void;

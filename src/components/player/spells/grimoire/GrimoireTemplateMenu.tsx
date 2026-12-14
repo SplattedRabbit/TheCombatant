@@ -7,9 +7,10 @@ import React from 'react';
 import { CombatState } from '@core/state.js';
 import { showCustomConfirm } from '@core/ui/components/dialogs.js';
 import { saveCurrentTemplate, loadTemplate, deleteTemplate } from './grimoireActions';
+import type { Combatant } from '../../../../types/combat';
 
 interface GrimoireTemplateMenuProps {
-  pc: any;
+  pc: Combatant;
   isOpen: boolean;
   onToggle: () => void;
   onClose: () => void;

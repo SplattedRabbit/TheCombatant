@@ -7,14 +7,16 @@ import React, { useState } from 'react';
 import { CLASSES_LIST } from '../constants';
 import { validatePrestigeClassPrereqs, isOnlySpecialTextUnmet } from '@core/rules.js';
 import { showCustomAlert, showCustomConfirm } from '@core/ui/components/dialogs.js';
+import type { LevelConfigDraft } from '../../../../services/levelup/levelUpAdapter';
+import type { DraftPCState } from '../helpers';
 
 export interface ClassSelectorProps {
   currentLevelIndex: number;
-  currentConfig: any;
-  prevDraft: any;
-  completedDraft: any;
+  currentConfig: LevelConfigDraft;
+  prevDraft: DraftPCState | null;
+  completedDraft: DraftPCState | null;
   getClassHitDie: (cls: string) => number;
-  updateLevelConfig: (idx: number, key: string, val: any) => void;
+  updateLevelConfig: <K extends keyof LevelConfigDraft>(idx: number, key: K, val: LevelConfigDraft[K]) => void;
 }
 
 export const ClassSelector: React.FC<ClassSelectorProps> = ({
@@ -29,9 +31,9 @@ export const ClassSelector: React.FC<ClassSelectorProps> = ({
 
   const filteredWizardClasses = CLASSES_LIST.filter((c) => {
     if (sourceTab === 'prestige' && !c.isPrestige) return false;
-    if (sourceTab === 'phb' && (c.isPrestige || (c as any).source !== 'phb')) return false;
-    if (sourceTab === 'phb2' && (c.isPrestige || (c as any).source !== 'phb2')) return false;
-    if (sourceTab === 'ca' && (c.isPrestige || (c as any).source !== 'ca')) return false;
+    if (sourceTab === 'phb' && (c.isPrestige || c.source !== 'phb')) return false;
+    if (sourceTab === 'phb2' && (c.isPrestige || c.source !== 'phb2')) return false;
+    if (sourceTab === 'ca' && (c.isPrestige || c.source !== 'ca')) return false;
     return true;
   });
 
@@ -46,7 +48,7 @@ export const ClassSelector: React.FC<ClassSelectorProps> = ({
     }
   };
 
-  const handleLockedClassClick = (c: any) => {
+  const handleLockedClassClick = (c: (typeof CLASSES_LIST)[number]) => {
     const className = c.name || c.key;
     const title = `Prerequisites for ${className}`;
     const activeDraft = completedDraft || prevDraft;
@@ -54,7 +56,7 @@ export const ClassSelector: React.FC<ClassSelectorProps> = ({
       ? validatePrestigeClassPrereqs(activeDraft.draftPC, c.key)
       : { success: false, metDetails: [] };
 
-    const lines = detailValidation.metDetails.map((req: any) => {
+    const lines = detailValidation.metDetails.map((req) => {
       const color = req.met ? '#2e7d32' : '#d32f2f';
       return `<div style="color: ${color}; margin-bottom: 6px; font-size: 10px; line-height: 1.35;"><strong>${req.label}</strong><br/>[Current: ${req.current} / Required: ${req.required}]</div>`;
     });
@@ -87,7 +89,7 @@ export const ClassSelector: React.FC<ClassSelectorProps> = ({
   };
 
   const selectedClass = CLASSES_LIST.find((c) => c.key === currentConfig.classType);
-  const srcLabel = selectedClass && (selectedClass as any).source ? (selectedClass as any).source.toUpperCase() : 'PHB';
+  const srcLabel = selectedClass && selectedClass.source ? selectedClass.source.toUpperCase() : 'PHB';
 
   return (
     <>
@@ -171,21 +173,21 @@ export const ClassSelector: React.FC<ClassSelectorProps> = ({
         {sourceTab === 'all' ? (
           <>
             <optgroup label="Core Classes (PHB)">
-              {CLASSES_LIST.filter((c) => !c.isPrestige && (c as any).source === 'phb').map((c) => (
+              {CLASSES_LIST.filter((c) => !c.isPrestige && c.source === 'phb').map((c) => (
                 <option key={c.key} value={c.key}>
                   {c.name} (d{c.hd}, {c.skillBase}+INT Skills)
                 </option>
               ))}
             </optgroup>
             <optgroup label="Player's Handbook II (PHB2)">
-              {CLASSES_LIST.filter((c) => !c.isPrestige && (c as any).source === 'phb2').map((c) => (
+              {CLASSES_LIST.filter((c) => !c.isPrestige && c.source === 'phb2').map((c) => (
                 <option key={c.key} value={c.key}>
                   {c.name} (d{c.hd}, {c.skillBase}+INT Skills)
                 </option>
               ))}
             </optgroup>
             <optgroup label="Complete Adventurer (CA)">
-              {CLASSES_LIST.filter((c) => !c.isPrestige && (c as any).source === 'ca').map((c) => (
+              {CLASSES_LIST.filter((c) => !c.isPrestige && c.source === 'ca').map((c) => (
                 <option key={c.key} value={c.key}>
                   {c.name} (d{c.hd}, {c.skillBase}+INT Skills)
                 </option>

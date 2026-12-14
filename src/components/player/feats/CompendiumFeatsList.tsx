@@ -9,16 +9,18 @@ import { checkPrerequisites } from '@core/rules/RulesFeats.js';
 import { isSkillFeat, isTotemFeat } from './skillFeatsHelper';
 import { DRAGON_TOTEMS } from '@core/rules/data/dragonTotems.js';
 import type { DragonTotemDef } from '@core/rules/data/dragonTotems.js';
+import type { CharClass, Combatant, Feat, FeatDefinition } from '../../../types/combat';
+import type { CombinedFeatEntry } from './PCFeatsTab';
 
 interface CompendiumFeatsListProps {
-  pc: any;
-  activeFeats: any[];
-  combinedFeats?: any[];
+  pc: Combatant;
+  activeFeats: Feat[];
+  combinedFeats?: CombinedFeatEntry[];
   totalMax: number;
   selectableFilled?: number;
   selectableMax?: number;
   isLimitReached: boolean;
-  onFeatClick: (feat: any, isLearned: boolean, option?: string, e?: React.MouseEvent) => void;
+  onFeatClick: (feat: FeatDefinition, isLearned: boolean, option?: string, e?: React.MouseEvent) => void;
 }
 
 export const CompendiumFeatsList: React.FC<CompendiumFeatsListProps> = ({
@@ -43,7 +45,7 @@ export const CompendiumFeatsList: React.FC<CompendiumFeatsListProps> = ({
   }, [compendiumSearch, compendiumFilter, sourceFilter, showOnlyMet]);
 
   const compendiumList = useMemo(() => {
-    const list: Array<{ feat: any; depth: number }> = [];
+    const list: Array<{ feat: FeatDefinition; depth: number }> = [];
     const visited = new Set<string>();
 
     const addFeatWithChildren = (featId: string, depth: number) => {
@@ -75,7 +77,7 @@ export const CompendiumFeatsList: React.FC<CompendiumFeatsListProps> = ({
 
   const totemKey: string | undefined = useMemo(() => {
     if (pc?.dragonTotem) return pc.dragonTotem;
-    if (Array.isArray(pc?.classes) && pc.classes.some((c: any) => c.classType === 'dragon_shaman')) {
+    if (Array.isArray(pc?.classes) && pc.classes.some((c: CharClass) => c.classType === 'dragon_shaman')) {
       return 'red';
     }
     return undefined;
@@ -85,7 +87,7 @@ export const CompendiumFeatsList: React.FC<CompendiumFeatsListProps> = ({
   const totemName = totemDef ? (totemDef.name) : 'Totem';
 
   const compendiumFiltered = useMemo(() => {
-    const visibleList: Array<{ feat: any; depth: number }> = [];
+    const visibleList: Array<{ feat: FeatDefinition; depth: number }> = [];
     const isSearching = compendiumSearch.trim().length > 0;
     
     compendiumList.forEach(item => {
@@ -99,7 +101,7 @@ export const CompendiumFeatsList: React.FC<CompendiumFeatsListProps> = ({
             break;
           }
           const parentFeat = CombatFeats.REGISTRY[currentParentId];
-          currentParentId = parentFeat ? parentFeat.parent : null;
+          currentParentId = parentFeat?.parent ?? undefined;
         }
       }
       if (showItem) {
@@ -255,10 +257,10 @@ export const CompendiumFeatsList: React.FC<CompendiumFeatsListProps> = ({
               
               const prereqsResult = checkPrerequisites(feat, pc);
               const allKnownFeats = combinedFeats || activeFeats;
-              const isAlreadyLearned = allKnownFeats.some((f: any) => f.id === feat.id);
+              const isAlreadyLearned = allKnownFeats.some((f: Feat | CombinedFeatEntry) => f.id === feat.id);
               const isEligible = prereqsResult.met && !isAlreadyLearned && !isLimitReached;
 
-              const matchingInstance = allKnownFeats.find((f: any) => f.id === feat.id);
+              const matchingInstance = allKnownFeats.find((f: Feat | CombinedFeatEntry) => f.id === feat.id);
               const option = matchingInstance ? matchingInstance.option : '';
 
               const childCount = Object.keys(CombatFeats.REGISTRY).filter(childId => CombatFeats.REGISTRY[childId].parent === feat.id).length;

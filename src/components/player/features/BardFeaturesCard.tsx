@@ -4,10 +4,11 @@ import { showCustomConfirm, showRollBreakdown, showCustomAlert } from '@core/ui/
 import { applyFeatSkillBonuses } from '@core/models/helpers/skills/SkillFeatApplier.js';
 import { SKILLS_REGISTRY } from '@core/data/skills-data.js';
 import { ClassACFSelector } from './ClassACFSelector';
-import { getAblMod } from '../attributeHelper';
+import { getAblMod, extractStatValue } from '../attributeHelper';
+import type { Combatant, CombatantCondition, DailyAbility } from '../../../types/combat';
 
 interface BardFeaturesCardProps {
-  pc: any;
+  pc: Combatant;
   level: number;
 }
 
@@ -83,7 +84,7 @@ export const BardFeaturesCard: React.FC<BardFeaturesCardProps> = ({ pc, level })
   const [bkRulesOpen, setBkRulesOpen] = useState(false);
 
   const extraMusic = pc.bardicMusicExtra || 0;
-  const musicAbility = pc.dailyAbilities?.find((a: any) => a.name === "Bardisches Lied" || a.name === "Bardic Music");
+  const musicAbility = pc.dailyAbilities?.find((a: DailyAbility) => a.name === "Bardisches Lied" || a.name === "Bardic Music");
   const musicMax = musicAbility ? musicAbility.max : 0;
   const musicUsed = musicAbility ? musicAbility.used : 0;
   const musicRemaining = Math.max(0, musicMax - musicUsed);
@@ -94,11 +95,11 @@ export const BardFeaturesCard: React.FC<BardFeaturesCardProps> = ({ pc, level })
   else if (level >= 8) inspireBonus = 2;
 
   const handleBubbleClick = (idx: number) => {
-    CombatState.updatePCBatch((activePC: any) => {
+    CombatState.updatePCBatch((activePC: Combatant) => {
       if (!Array.isArray(activePC.dailyAbilities)) {
         activePC.dailyAbilities = [];
       }
-      let ability = activePC.dailyAbilities.find((a: any) => a.name === "Bardisches Lied" || a.name === "Bardic Music" || a.name?.includes("Bardic Music") || a.name?.includes("Bardisches Lied"));
+      let ability = activePC.dailyAbilities.find((a: DailyAbility) => a.name === "Bardisches Lied" || a.name === "Bardic Music" || a.name?.includes("Bardic Music") || a.name?.includes("Bardisches Lied"));
       if (!ability) {
         ability = { name: "Bardic Music", max: level + extraMusic, used: 0 };
         activePC.dailyAbilities.push(ability);
@@ -113,15 +114,15 @@ export const BardFeaturesCard: React.FC<BardFeaturesCardProps> = ({ pc, level })
 
   const handleExtraMusicChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = parseInt(e.target.value) || 0;
-    CombatState.updatePCBatch((activePC: any) => {
+    CombatState.updatePCBatch((activePC: Combatant) => {
       activePC.bardicMusicExtra = val;
     });
   };
 
   const handleRollPerform = (e: React.MouseEvent) => {
-    const ranks = pc.getSkillRanks('perform');
-    const attrMod = pc.getAttributeMod('cha');
-    const misc = pc.getSkillMisc('perform');
+    const ranks = pc.getSkillRanks?.('perform') ?? 0;
+    const attrMod = pc.getAttributeMod?.('cha') ?? 0;
+    const misc = pc.getSkillMisc?.('perform') ?? 0;
     
     const breakdown = [
       { label: "Perform Ranks", value: ranks },
@@ -137,7 +138,7 @@ export const BardFeaturesCard: React.FC<BardFeaturesCardProps> = ({ pc, level })
       breakdown.push({ label: "Feat Bonuses", value: featBonus });
     }
     
-    const hasShaken = pc.conditions.some((c: any) => c === 'Erschüttet' || (c && c.n === 'Erschüttet') || c === 'Schüttelnd' || (c && c.n === 'Schüttelnd'));
+    const hasShaken = pc.conditions.some((c: string | CombatantCondition) => c === 'Erschüttet' || (typeof c === 'object' && c !== null && c.n === 'Erschüttet') || c === 'Schüttelnd' || (typeof c === 'object' && c !== null && c.n === 'Schüttelnd'));
     if (hasShaken) {
       breakdown.push({ label: 'Condition (Shaken)', value: -2 });
     }
@@ -146,7 +147,7 @@ export const BardFeaturesCard: React.FC<BardFeaturesCardProps> = ({ pc, level })
   };
 
   const handleRollBardicKnowledge = () => {
-    const intValue = pc.int ? pc.int.getValue() : 10;
+    const intValue = extractStatValue(pc.int, 10);
     const intMod = getAblMod(intValue);
     const totalBonus = level + intMod;
 
@@ -212,8 +213,8 @@ export const BardFeaturesCard: React.FC<BardFeaturesCardProps> = ({ pc, level })
     const performCast = () => {
       const isZeroCost = song.key === 'suggestion' || song.key === 'mass_suggestion';
       if (!isZeroCost) {
-        CombatState.updatePCBatch((pcToUpdate: any) => {
-          const innerAbility = pcToUpdate.dailyAbilities.find((a: any) => a.name === "Bardisches Lied" || a.name === "Bardic Music");
+        CombatState.updatePCBatch((pcToUpdate: Combatant) => {
+          const innerAbility = (pcToUpdate.dailyAbilities || []).find((a: DailyAbility) => a.name === "Bardisches Lied" || a.name === "Bardic Music");
           if (innerAbility) {
             innerAbility.used = Math.min(innerAbility.max, innerAbility.used + 1);
           }
@@ -221,7 +222,7 @@ export const BardFeaturesCard: React.FC<BardFeaturesCardProps> = ({ pc, level })
       }
 
       let effectHtml = song.effect;
-      const chaValue = pc.cha ? pc.cha.getValue() : 10;
+      const chaValue = extractStatValue(pc.cha, 10);
       const chaMod = getAblMod(chaValue);
 
       if (song.key === 'inspire_courage') {
@@ -260,7 +261,7 @@ export const BardFeaturesCard: React.FC<BardFeaturesCardProps> = ({ pc, level })
     } else performCast();
   };
 
-  const bardicKnowledgeBonus = level + (pc.int ? getAblMod(pc.int.getValue()) : 0);
+  const bardicKnowledgeBonus = level + (pc.int ? getAblMod(extractStatValue(pc.int, 10)) : 0);
 
   return (
     <div className={`class-card ${isExpanded ? 'expanded' : ''}`} style={{ border: '0.5px solid var(--pb)', borderRadius: '3px', marginBottom: '5px', background: 'rgba(200, 169, 110, 0.03)', width: '100%' }}>
@@ -285,7 +286,7 @@ export const BardFeaturesCard: React.FC<BardFeaturesCardProps> = ({ pc, level })
                 <button 
                   onClick={(e) => { e.stopPropagation(); setMusicRulesOpen(!musicRulesOpen); }}
                   className="btn btn-toggle-rules-music" 
-                  style={{ fontSize: '8px', padding: '2px 5px', borderRadius: '2px', cursor: 'pointer', background: 'rgba(200, 169, 110, 0.08)', border: '0.5px solid var(--pb)', color: 'var(--inkm)', fontFamily: 'var(--font-title)', fontWeight: 'bold', height: '15px', display: 'inline-flex', alignItems: 'center' } as any} 
+                  style={{ fontSize: '8px', padding: '2px 5px', borderRadius: '2px', cursor: 'pointer', background: 'rgba(200, 169, 110, 0.08)', border: '0.5px solid var(--pb)', color: 'var(--inkm)', fontFamily: 'var(--font-title)', fontWeight: 'bold', height: '15px', display: 'inline-flex', alignItems: 'center' }} 
                   title="Show rules"
                 >
                   📖 {musicRulesOpen ? '▲' : '▼'}
@@ -340,7 +341,7 @@ export const BardFeaturesCard: React.FC<BardFeaturesCardProps> = ({ pc, level })
                 <button 
                   onClick={(e) => { e.stopPropagation(); setBkRulesOpen(!bkRulesOpen); }}
                   className="btn btn-toggle-rules-bk" 
-                  style={{ fontSize: '8px', padding: '2px 5px', borderRadius: '2px', cursor: 'pointer', background: 'rgba(200, 169, 110, 0.08)', border: '0.5px solid var(--pb)', color: 'var(--inkm)', fontFamily: 'var(--font-title)', fontWeight: 'bold', height: '15px', display: 'inline-flex', alignItems: 'center' } as any} 
+                  style={{ fontSize: '8px', padding: '2px 5px', borderRadius: '2px', cursor: 'pointer', background: 'rgba(200, 169, 110, 0.08)', border: '0.5px solid var(--pb)', color: 'var(--inkm)', fontFamily: 'var(--font-title)', fontWeight: 'bold', height: '15px', display: 'inline-flex', alignItems: 'center' }} 
                   title="Show rules"
                 >
                   📖 {bkRulesOpen ? '▲' : '▼'}
@@ -353,7 +354,7 @@ export const BardFeaturesCard: React.FC<BardFeaturesCardProps> = ({ pc, level })
               <div className="bk-rules-box" style={{ background: 'rgba(0, 0, 0, 0.02)', border: '0.5px solid rgba(200, 169, 110, 0.25)', borderRadius: '2px', padding: '4px', fontSize: '7.5px', color: 'var(--inkm)', lineHeight: 1.25, marginTop: '3.5px', fontFamily: 'var(--font-body)', marginBottom: '2px' }}>
                 <strong style={{ color: 'var(--red)', fontFamily: 'var(--font-title)' }}>Bardic Knowledge:</strong><br />
                 A bard may make a special bardic knowledge check to see whether he knows some relevant information about local notable people, legendary items, or noteworthy places.<br />
-                • <strong>Bonus:</strong> 1d20 + <strong>{level}</strong> (Bard Level) + <strong>{getAblMod(pc.int ? pc.int.getValue() : 10)}</strong> (INT) = <strong>+{bardicKnowledgeBonus}</strong>.<br />
+                • <strong>Bonus:</strong> 1d20 + <strong>{level}</strong> (Bard Level) + <strong>{getAblMod(extractStatValue(pc.int, 10))}</strong> (INT) = <strong>+{bardicKnowledgeBonus}</strong>.<br />
                 • <strong>DCs:</strong> 10 (Common), 20 (Uncommon), 25 (Obscure), 30 (Extremely heroic/ancient).
               </div>
             )}

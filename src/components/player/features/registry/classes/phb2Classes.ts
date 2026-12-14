@@ -5,10 +5,11 @@
  */
 
 import type { UnifiedFeature } from '../types.ts';
-import { getAblMod } from '../../../attributeHelper.ts';
+import type { Combatant } from '../../../../../types/combat.ts';
+import { getAblMod, extractStatValue } from '../../../attributeHelper.ts';
 import { DRAGON_TOTEMS } from '../../../../../../js/rules/data/dragonTotems.js';
 
-export function getPHB2ClassFeatures(pc: any, classMap: Map<string, number>): UnifiedFeature[] {
+export function getPHB2ClassFeatures(pc: Combatant, classMap: Map<string, number>): UnifiedFeature[] {
   const features: UnifiedFeature[] = [];
 
   // ==========================================
@@ -140,7 +141,7 @@ At 8th level, you also gain a +2 bonus on caster level checks to overcome the ta
   // ==========================================
   if (classMap.has('knight')) {
     const kLvl = classMap.get('knight')!;
-    const chaScore = typeof pc.cha?.getValue === 'function' ? pc.cha.getValue() : (pc.cha || 10);
+    const chaScore = extractStatValue(pc.cha, 10);
     const chaMod = Math.max(0, getAblMod(chaScore));
     const challengeUses = Math.max(1, Math.floor(kLvl / 2) + chaMod);
 
@@ -261,7 +262,7 @@ ${dsLvl >= 13 ? '\n• Communal Adaptation (13th level): As a swift action, you 
     if (dsLvl >= 4) {
       const breathDiceCount = 2 + Math.floor((dsLvl - 4) / 2);
       const breathDice = `${breathDiceCount}d6`;
-      const conScore = typeof pc.con?.getValue === 'function' ? pc.con.getValue() : (pc.con || 10);
+      const conScore = extractStatValue(pc.con, 10);
       const conMod = getAblMod(conScore);
       const breathDc = 10 + Math.floor(dsLvl / 2) + conMod;
       const rangeText = totem.shape === 'cone'
@@ -289,7 +290,7 @@ Once you breathe, you must wait 1d4 rounds before breathing again.
 
     // 5. Touch of Vitality (6th+)
     if (dsLvl >= 6) {
-      const chaScore = typeof pc.cha?.getValue === 'function' ? pc.cha.getValue() : (pc.cha || 10);
+      const chaScore = extractStatValue(pc.cha, 10);
       const chaMod = getAblMod(chaScore);
       const healPool = Math.max(0, 2 * dsLvl * Math.max(0, chaMod));
       features.push({

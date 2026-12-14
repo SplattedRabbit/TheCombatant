@@ -32,7 +32,7 @@ export const PCAttributes: React.FC = () => {
     return seq.join(' / ');
   };
 
-  const handleCommitAbility = (key: string, label: string, val: string) => {
+  const handleCommitAbility = (key: 'str' | 'dex' | 'con' | 'int' | 'wis' | 'cha', label: string, val: string) => {
     if (isAlertActiveRef.current) return;
 
     setLocalScores((prev) => {
@@ -49,8 +49,10 @@ export const PCAttributes: React.FC = () => {
       num = 10;
     }
 
-    const loosePc = pc as any;
-    const currentScore = loosePc[key]?.getValue?.() ?? loosePc[key]?.base ?? loosePc[key] ?? 10;
+    const rawStat = pc[key];
+    const currentScore = typeof rawStat === 'number'
+      ? rawStat
+      : (rawStat?.getValue?.() ?? rawStat?.base ?? 10);
 
     if (num < 3) {
       isAlertActiveRef.current = true;
@@ -144,7 +146,7 @@ export const PCAttributes: React.FC = () => {
           <label style={{ fontSize: '9px', fontWeight: 'bold', color: 'var(--red)' }}>⚔️ Base Attack Bonus (BAB):</label>
           <input
             type="text"
-            value={getBabSequence(typeof (pc as any).bab === 'number' ? (pc as any).bab : (typeof (pc as any).bab?.getValue === 'function' ? (pc as any).bab.getValue() : 0))}
+            value={getBabSequence(typeof pc.bab === 'number' ? pc.bab : 0)}
             onChange={(e) => {
               CombatState.clearPCClasses();
               CombatState.updatePCNumber('bab', e.target.value);

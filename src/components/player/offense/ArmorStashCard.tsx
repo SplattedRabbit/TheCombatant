@@ -9,14 +9,15 @@ import { CombatState } from '@core/state.js';
 import { ARMOR_REGISTRY } from '@core/data/armor-data.js';
 import { isAnimatedShield } from '@core/models/model-core.js';
 import { ArmorEditorModal } from '../../dialogs/modals/ArmorEditorModal.tsx';
+import type { Armor } from '../../../types/combat';
 
 interface ArmorStashCardProps {
-  a: any;
+  a: Armor;
   idx: number;
   isExpanded?: boolean;
   onToggleExpand?: () => void;
   getRarityStyle: (enhancement: number) => { border: string; background: string; boxShadow: string; glowClass: string };
-  handleArmorEquipToggle: (idx: number, a: any) => void;
+  handleArmorEquipToggle: (idx: number, a: Armor) => void;
 }
 
 export const ArmorStashCard: React.FC<ArmorStashCardProps> = ({
@@ -26,10 +27,11 @@ export const ArmorStashCard: React.FC<ArmorStashCardProps> = ({
   handleArmorEquipToggle
 }) => {
   const [isEditorOpen, setIsEditorOpen] = useState(false);
-  const rStyle = getRarityStyle(a.enhancement);
-  const typeDef = ARMOR_REGISTRY[a.type] || {};
-  const typeName = typeDef.name || a.type || 'Armor';
-  const totalAC = (a.armorBonus !== undefined ? a.armorBonus : (typeDef.armorBonus || 0)) + (parseInt(a.enhancement) || 0);
+  const rStyle = getRarityStyle(a.enhancement || 0);
+  const armorType = typeof a.type === 'string' ? a.type : '';
+  const typeDef = (armorType ? ARMOR_REGISTRY[armorType] : undefined) || { name: undefined, armorBonus: 0 };
+  const typeName = typeDef.name || armorType || 'Armor';
+  const totalAC = (a.armorBonus !== undefined ? Number(a.armorBonus) : (typeDef.armorBonus || 0)) + (parseInt(String(a.enhancement || 0), 10) || 0);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1px' }}>
@@ -57,7 +59,7 @@ export const ArmorStashCard: React.FC<ArmorStashCardProps> = ({
             <span style={{ fontWeight: 'bold', fontSize: '11px', fontFamily: 'var(--font-title)', color: 'var(--ink)' }}>
               {a.name || typeName}
             </span>
-            {a.enhancement > 0 && (
+            {(a.enhancement ?? 0) > 0 && (
               <span style={{ fontSize: '9px', fontWeight: 'bold', color: 'var(--red)', background: 'rgba(139, 26, 26, 0.08)', padding: '0 4px', borderRadius: '2px' }}>
                 +{a.enhancement}
               </span>

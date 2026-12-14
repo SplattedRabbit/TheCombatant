@@ -11,9 +11,10 @@
 import React from 'react';
 import { WizardSpecializationDialog, DragonTotemDialog, FavoredEnemyDialog, DialogOverlay } from '../../dialogs/BaseDialogs';
 import { ClassACFSelector } from './ClassACFSelector';
+import type { Combatant } from '../../../types/combat';
 
 interface FeaturesModalsProps {
-  pc: any;
+  pc: Combatant;
   hasWizard: boolean;
   hasDragonShaman: boolean;
   hasRangerClass: boolean;
@@ -90,7 +91,7 @@ export const FeaturesModals: React.FC<FeaturesModalsProps> = ({
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', maxHeight: '65vh', overflowY: 'auto', textAlign: 'left' }}>
-            {Array.isArray(pc.classes) && pc.classes.map((c: any) => (
+            {Array.isArray(pc.classes) && pc.classes.map((c) => (
               <div key={c.classType} style={{ background: 'rgba(0,0,0,0.02)', border: '0.5px solid var(--pb)', borderRadius: '3px', padding: '6px 8px' }}>
                 <div style={{ fontSize: '11px', fontWeight: 'bold', color: 'var(--red)', fontFamily: 'var(--font-title)', textTransform: 'capitalize', marginBottom: '2px' }}>
                   {c.classType} (Level {c.level || 1})

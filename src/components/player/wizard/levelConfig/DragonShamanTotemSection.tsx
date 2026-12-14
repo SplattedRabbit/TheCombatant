@@ -32,11 +32,13 @@ const getAlignmentAbbr = (eth?: string, mor?: string) => {
   return `${eLetter}${mLetter}`;
 };
 
+import type { LevelConfigDraft } from '../../../../services/levelup/levelUpAdapter';
+
 interface DragonShamanTotemSectionProps {
   currentLevelIndex: number;
-  currentConfig: any;
-  allLevelConfigs: any[];
-  updateLevelConfig: (idx: number, key: string, val: any) => void;
+  currentConfig: LevelConfigDraft;
+  allLevelConfigs: LevelConfigDraft[];
+  updateLevelConfig: <K extends keyof LevelConfigDraft>(idx: number, key: K, val: LevelConfigDraft[K]) => void;
   alignmentEthical?: string;
   setAlignmentEthical?: (val: string) => void;
   alignmentMoral?: string;
@@ -56,7 +58,7 @@ export const DragonShamanTotemSection: React.FC<DragonShamanTotemSectionProps> =
   const currentAlignmentAbbr = getAlignmentAbbr(alignmentEthical, alignmentMoral);
   const isCurrentTrueNeutral = currentAlignmentAbbr === 'N';
   const selectedTotem = currentConfig.dragonTotem ? DRAGON_TOTEMS[currentConfig.dragonTotem] : null;
-  const isSelectedTotemAllowed = selectedTotem
+  const isSelectedTotemAllowed = selectedTotem && currentConfig.dragonTotem
     ? (!isCurrentTrueNeutral && isTotemAllowedForAlignment(currentConfig.dragonTotem, currentAlignmentAbbr))
     : true;
 
@@ -100,7 +102,7 @@ export const DragonShamanTotemSection: React.FC<DragonShamanTotemSectionProps> =
           style={{ width: '170px', fontSize: '10px', height: '22px', padding: '0 4px', boxSizing: 'border-box' }}
         >
           <option value="" disabled>-- Select Totem Dragon --</option>
-          {Object.values(DRAGON_TOTEMS).map((totem: any) => {
+          {Object.values(DRAGON_TOTEMS).map((totem) => {
             const isMatch = !isCurrentTrueNeutral && isTotemAllowedForAlignment(totem.id, currentAlignmentAbbr);
             return (
               <option key={totem.id} value={totem.id}>

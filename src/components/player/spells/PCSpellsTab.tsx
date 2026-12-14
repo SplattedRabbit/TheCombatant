@@ -13,9 +13,10 @@ import { usePC } from '../../../context/PCContext';
 import { WizardSpecializationDialog } from '../../dialogs/BaseDialogs';
 import { getDomain, getMaxSpellLevel, getEffectiveCasterLevel, getPCDomains } from '@core/rules.js';
 
+import type { CharClass, Combatant, PreparedSpell } from '../../../types/combat';
+
 export const PCSpellsTab: React.FC = () => {
   const pc = usePC();
-  const loosePc = pc as any;
   const [, setTick] = useState(0);
   const triggerRender = () => setTick((t) => t + 1);
 
@@ -33,15 +34,15 @@ export const PCSpellsTab: React.FC = () => {
   ];
   const hasClasses = Array.isArray(pc.classes) && pc.classes.length > 0;
   const hasCasterClass =
-    hasClasses && pc.classes.some((c: any) => casterClasses.includes(c.classType));
+    hasClasses && pc.classes.some((c: CharClass) => casterClasses.includes(c.classType));
 
   const hasPrepared =
     hasClasses &&
-    pc.classes.some((c: any) =>
+    pc.classes.some((c: CharClass) =>
       ['wizard', 'cleric', 'druid', 'paladin', 'ranger', 'duskblade'].includes(c.classType)
     );
 
-  const isWizard = hasClasses && pc.classes.some((c: any) => c.classType === 'wizard');
+  const isWizard = hasClasses && pc.classes.some((c: CharClass) => c.classType === 'wizard');
 
   // Library panel sub-tab (Learned Spells vs Compendium)
   const [libraryTab, setLibraryTab] = useState<'spellbook' | 'compendium'>('spellbook');
@@ -69,7 +70,7 @@ export const PCSpellsTab: React.FC = () => {
 
   const handleNewDayReset = () => {
     const performNewDayReset = (templateChoice = 'keep') => {
-      CombatState.updatePCBatch((freshPc: any) => {
+      CombatState.updatePCBatch((freshPc: Combatant) => {
         if (templateChoice === 'empty') {
           freshPc.preparedSpells = [];
         } else if (templateChoice !== 'keep') {
@@ -78,14 +79,14 @@ export const PCSpellsTab: React.FC = () => {
               freshPc.spellSlots[lvl].used = 0;
             }
           }
-          const template = loosePc.spellTemplates?.[templateChoice];
+          const template = pc.spellTemplates?.[templateChoice];
           if (template) {
             freshPc.preparedSpells = JSON.parse(JSON.stringify(template));
           }
         } else {
           // Keep spells, restore used state
           if (Array.isArray(freshPc.preparedSpells)) {
-            freshPc.preparedSpells.forEach((p: any) => {
+            freshPc.preparedSpells.forEach((p: PreparedSpell) => {
               p.isUsed = false;
             });
           }
@@ -100,12 +101,12 @@ export const PCSpellsTab: React.FC = () => {
 
         // Re-inject Domain spells
         if (Array.isArray(freshPc.preparedSpells)) {
-          freshPc.preparedSpells = freshPc.preparedSpells.filter((p: any) => !p.isDomain);
+          freshPc.preparedSpells = freshPc.preparedSpells.filter((p: PreparedSpell) => !p.isDomain);
         } else {
           freshPc.preparedSpells = [];
         }
 
-        const isCleric = Array.isArray(freshPc.classes) && freshPc.classes.some((c: any) => c.classType === 'cleric');
+        const isCleric = Array.isArray(freshPc.classes) && freshPc.classes.some((c: CharClass) => c.classType === 'cleric');
         if (isCleric) {
           const domains = getPCDomains(freshPc);
           domains.forEach((domId: string) => {
@@ -115,6 +116,7 @@ export const PCSpellsTab: React.FC = () => {
               for (const [lvlStr, spellKey] of Object.entries(dom.spells)) {
                 const spLvl = Number(lvlStr);
                 if (spLvl <= clericMaxLvl) {
+                  freshPc.preparedSpells = freshPc.preparedSpells || [];
                   freshPc.preparedSpells.push({
                     id: `prep_dom_${domId}_${spLvl}_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`,
                     spellKey,
@@ -136,7 +138,7 @@ export const PCSpellsTab: React.FC = () => {
     };
 
     if (hasPrepared) {
-      showNewDayTemplateDialog(pc, loosePc.spellTemplates || {}, (choice: string) => {
+      showNewDayTemplateDialog(pc, pc.spellTemplates || {}, (choice: string) => {
         performNewDayReset(choice);
       });
     } else {

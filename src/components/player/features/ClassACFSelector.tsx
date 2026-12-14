@@ -10,9 +10,10 @@
 import React from 'react';
 import { getACFsByClass, getConflictingACFs, getACF } from '@core/data/acf-data.js';
 import { CombatState } from '@core/state.js';
+import type { Combatant } from '../../../types/combat';
 
 interface ClassACFSelectorProps {
-  pc: any;
+  pc: Combatant;
   classKey: string;
   level: number;
 }
@@ -41,12 +42,12 @@ export const ClassACFSelector: React.FC<ClassACFSelectorProps> = ({ pc, classKey
           🎭 Alternative Class Features (ACFs)
         </span>
         <span style={{ fontSize: '7px', color: 'var(--inkl)' }}>
-          {activeACFs.filter(id => availableACFs.some((a: any) => a.id === id)).length} active
+          {activeACFs.filter(id => availableACFs.some((a) => a.id === id)).length} active
         </span>
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-        {availableACFs.map((acf: any) => {
+        {availableACFs.map((acf) => {
           const isActive = activeACFs.includes(acf.id);
           const conflicts = getConflictingACFs(acf.id, activeACFs);
           const conflictingName = conflicts.length > 0 ? getACF(conflicts[0])?.name : null;
@@ -83,7 +84,7 @@ export const ClassACFSelector: React.FC<ClassACFSelectorProps> = ({ pc, classKey
                   )}
                 </div>
                 <div style={{ fontSize: '7.5px', color: 'var(--inkm)', lineHeight: 1.2, marginTop: '1px' }}>
-                  {acf.description || acf.desc}
+                  {String(acf.description || acf.desc || '')}
                 </div>
               </div>
 

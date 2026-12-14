@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { ClassACFSelector } from './ClassACFSelector';
+import type { Combatant } from '../../../types/combat';
 
 interface FighterFeaturesCardProps {
-  pc: any;
+  pc: Combatant;
   level: number;
 }
 

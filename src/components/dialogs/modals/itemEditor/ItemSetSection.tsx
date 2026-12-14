@@ -7,10 +7,12 @@
 import React, { useState } from 'react';
 import { getItemSetRegistry } from '@core/rules.js';
 
+import type { Combatant, ItemEffect } from '../../../../types/combat';
+
 export interface CustomSetBonusDraft {
   requiredPieces: number;
   description: string;
-  effects?: any[];
+  effects?: ItemEffect[];
 }
 
 export interface CustomSetDraft {
@@ -22,7 +24,7 @@ export interface CustomSetDraft {
 }
 
 interface ItemSetSectionProps {
-  pc: any;
+  pc: Partial<Combatant> | null | undefined;
   setId: string;
   onSetIdChange: (nextSetId: string) => void;
   customSetDraft: CustomSetDraft | null;
@@ -45,7 +47,7 @@ export const ItemSetSection: React.FC<ItemSetSectionProps> = ({
   onCustomSetDraftChange,
 }) => {
   const registry = getItemSetRegistry(pc);
-  const allSets = Object.values(registry) as Array<any>;
+  const allSets = Object.values(registry);
   const selectedSet = setId ? registry[setId] : null;
   const isCustomSelected = Boolean(selectedSet?.isCustom || (customSetDraft && customSetDraft.id === setId));
   const [editorOpen, setEditorOpen] = useState(false);

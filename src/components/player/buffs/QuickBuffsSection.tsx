@@ -6,13 +6,33 @@
 import React from 'react';
 import { getAvailableEquipmentBuffs } from '@core/rules.js';
 import { isBuffSuppressed, checkBuffConflict } from '@core/rules/BuffRules.js';
+import type { ActiveBuff, Combatant } from '../../../types/combat';
+
+export interface QuickBuffEntry {
+  key: string;
+  name: string;
+  isClass?: boolean;
+}
+
+export interface EquipmentBuffEntry {
+  itemId?: string;
+  itemIdx: number;
+  itemName: string;
+  buffKey: string;
+  availableUses: number;
+  cost?: number;
+  costType?: string;
+  description?: string;
+  charges?: { current: number; max: number };
+  dailyUses?: { current: number; max: number };
+}
 
 interface QuickBuffsSectionProps {
-  pc: any;
-  activeBuffs: any[];
-  quickBuffs: any[];
-  onEquipmentBuffClick: (eb: any) => void;
-  onQuickBuffClick: (qb: any) => void;
+  pc: Combatant;
+  activeBuffs: ActiveBuff[];
+  quickBuffs: QuickBuffEntry[];
+  onEquipmentBuffClick: (eb: EquipmentBuffEntry) => void;
+  onQuickBuffClick: (qb: QuickBuffEntry) => void;
   onRemoveQuickBuff: (key: string) => void;
 }
 
@@ -24,7 +44,7 @@ export const QuickBuffsSection: React.FC<QuickBuffsSectionProps> = ({
   onQuickBuffClick,
   onRemoveQuickBuff,
 }) => {
-  const equipmentBuffs = getAvailableEquipmentBuffs(pc) || [];
+  const equipmentBuffs = (getAvailableEquipmentBuffs(pc) || []) as unknown as EquipmentBuffEntry[];
 
   return (
     <>
@@ -35,8 +55,8 @@ export const QuickBuffsSection: React.FC<QuickBuffsSectionProps> = ({
             ⚡ Equipped Magic Items (Quick Buffs)
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '3px' }}>
-            {equipmentBuffs.map((eb: any) => {
-              const isActive = activeBuffs.some((b: any) => b.spellKey === eb.buffKey);
+            {equipmentBuffs.map((eb: EquipmentBuffEntry) => {
+              const isActive = activeBuffs.some((b: ActiveBuff) => b.spellKey === eb.buffKey);
               const usesLabel = eb.charges ? `${eb.charges.current}/${eb.charges.max}` : (eb.dailyUses ? `${eb.dailyUses.current}/${eb.dailyUses.max}` : '∞');
               const isOutOfUses = eb.availableUses <= 0;
 
@@ -92,10 +112,10 @@ export const QuickBuffsSection: React.FC<QuickBuffsSectionProps> = ({
               No quick access slots defined. Use the search to add buffs.
             </div>
           ) : (
-            quickBuffs.map((qb: any) => {
-              const isActive = activeBuffs.some((b: any) => b.spellKey === qb.key);
-              const activeInstance = isActive ? activeBuffs.find((b: any) => b.spellKey === qb.key) : null;
-              const isSuppressed = isActive
+            quickBuffs.map((qb: QuickBuffEntry) => {
+              const isActive = activeBuffs.some((b: ActiveBuff) => b.spellKey === qb.key);
+              const activeInstance = isActive ? activeBuffs.find((b: ActiveBuff) => b.spellKey === qb.key) : null;
+              const isSuppressed = isActive && activeInstance
                 ? isBuffSuppressed(pc, activeInstance)
                 : (checkBuffConflict(pc, qb.key).status === 'suppressed');
 

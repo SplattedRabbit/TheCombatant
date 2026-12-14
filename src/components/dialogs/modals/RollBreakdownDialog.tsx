@@ -21,7 +21,7 @@ export const RollBreakdownDialog: React.FC<RollBreakdownDialogProps> = ({
 }) => {
   let modsSum = 0;
   const listItems = (breakdownItems || []).map((item, idx) => {
-    const val = parseInt(item.value as any, 10) || 0;
+    const val = parseInt(String(item.value), 10) || 0;
     modsSum += val;
     const sign = val >= 0 ? '+' : '';
     return (

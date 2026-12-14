@@ -7,9 +7,10 @@ import React, { useState } from 'react';
 import { DialogOverlay } from './DialogOverlay';
 import { CombatState } from '@core/state.js';
 import { DRAGON_TOTEMS, isTotemAllowedForAlignment } from '@core/rules/data/dragonTotems.js';
+import type { Combatant } from '../../../types/combat';
 
 export interface DragonTotemDialogProps {
-  pc: any;
+  pc: Combatant;
   isOpen: boolean;
   onClose: () => void;
 }
@@ -63,7 +64,7 @@ export const DragonTotemDialog: React.FC<DragonTotemDialogProps> = ({
   if (!isOpen) return null;
 
   const handleSave = () => {
-    CombatState.updatePCBatch((freshPc: any) => {
+    CombatState.updatePCBatch((freshPc: Combatant) => {
       freshPc.dragonTotem = selectedTotemKey;
       if (syncAlignment && newAlignment) {
         freshPc.alignment = newAlignment;

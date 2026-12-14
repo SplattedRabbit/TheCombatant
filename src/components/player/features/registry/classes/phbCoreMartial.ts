@@ -5,11 +5,12 @@
  */
 
 import type { UnifiedFeature } from '../types.ts';
+import type { Combatant } from '../../../../../types/combat.ts';
 import { getBarbarianFeatures } from './phbCoreMartial.barbarian.ts';
 import { getRogueFeatures } from './phbCoreMartial.rogue.ts';
-import { getAblMod } from '../../../attributeHelper.ts';
+import { getAblMod, extractStatValue } from '../../../attributeHelper.ts';
 
-export function getPHBCoreMartialFeatures(pc: any, classMap: Map<string, number>): UnifiedFeature[] {
+export function getPHBCoreMartialFeatures(pc: Combatant, classMap: Map<string, number>): UnifiedFeature[] {
   const features: UnifiedFeature[] = [];
 
   // ==========================================
@@ -61,7 +62,7 @@ These feats must be drawn from the feats noted as fighter bonus feats. A fighter
     });
 
     // 2. Monk AC Bonus & Fast Movement
-    const wisScore = typeof pc.wis?.getValue === 'function' ? pc.wis.getValue() : (pc.wis || 10);
+    const wisScore = extractStatValue(pc.wis, 10);
     const wisMod = Math.max(0, getAblMod(wisScore));
     const acBonus = Math.floor(mLvl / 5);
     const speedBonus = mLvl >= 18 ? 60 : (mLvl >= 15 ? 50 : (mLvl >= 12 ? 40 : (mLvl >= 9 ? 30 : (mLvl >= 6 ? 20 : (mLvl >= 3 ? 10 : 0)))));
@@ -217,7 +218,7 @@ At 3rd level, a monk gains an enhancement bonus to her land speed (+10 ft every 
 
     // Divine Grace (Lvl 2+)
     if (pLvl >= 2) {
-      const chaScore = typeof pc.cha?.getValue === 'function' ? pc.cha.getValue() : (pc.cha || 10);
+      const chaScore = extractStatValue(pc.cha, 10);
       const chaMod = Math.max(0, getAblMod(chaScore));
       features.push({
         id: 'paladin_divine_grace',
@@ -290,7 +291,7 @@ Once per day, as a full-round action, a paladin may magically call her mount fro
     let enemiesText = 'Not configured';
 
     if (Array.isArray(pc?.favoredEnemies) && pc.favoredEnemies.length > 0) {
-      enemiesText = pc.favoredEnemies.map((e: any) => `${e.type} (+${e.bonus})`).join(', ');
+      enemiesText = pc.favoredEnemies.map((e) => `${e.type} (+${e.bonus})`).join(', ');
     } else if (pc?.favoredEnemy) {
       enemiesText = pc.favoredEnemy;
     }
@@ -310,7 +311,7 @@ At 5th level and every 5 levels thereafter (10th, 15th, 20th), the ranger may se
     });
 
     // 2. Track & Wild Empathy
-    const chaMod = getAblMod(pc?.cha || 10);
+    const chaMod = getAblMod(extractStatValue(pc?.cha, 10));
     const empathyTotal = rLvl + chaMod;
     features.push({
       id: 'ranger_track_empathy',

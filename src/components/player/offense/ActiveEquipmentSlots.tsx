@@ -12,18 +12,20 @@ import { MainHandSlot } from './slots/MainHandSlot';
 import { OffHandSlot } from './slots/OffHandSlot';
 import { StrikeAbilitySlot } from './slots/StrikeAbilitySlot';
 import { NaturalAttacksSection } from './slots/NaturalAttacksSection';
+import type { Armor, Combatant, Weapon } from '../../../types/combat';
+import type { AttackDialogOptions } from '../../dialogs/AttackChoiceDialog';
 
 export interface ActiveEquipmentSlotsProps {
-  pc: any;
-  mainHandWeapon: any;
-  offHandWeapon: any;
-  equippedShield: any;
+  pc: Combatant;
+  mainHandWeapon: Weapon | null;
+  offHandWeapon: Weapon | null;
+  equippedShield: Armor | null;
   isDoubleWielded: boolean;
   getRarityStyle: (enhancement: number) => { border: string; background: string; boxShadow: string; glowClass: string };
   formatMod: (val: number) => string;
   handleHandSelectChange: (idx: number, val: string) => void;
-  handleRollAttack: (w: any, isOffhand: boolean, e: React.MouseEvent, customOptions?: any) => void;
-  handleRollDamage: (w: any, isOffhand: boolean, e: React.MouseEvent, customOptions?: any) => void;
+  handleRollAttack: (w: Weapon | null, isOffhand: boolean, e: React.MouseEvent, customOptions?: AttackDialogOptions) => void;
+  handleRollDamage: (w: Weapon | null, isOffhand: boolean, e: React.MouseEvent, customOptions?: AttackDialogOptions) => void;
   onOpenWeaponStash?: () => void;
   onOpenArmorStash?: () => void;
 }

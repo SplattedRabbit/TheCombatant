@@ -8,22 +8,23 @@ import React, { useState } from 'react';
 import { CombatState } from '@core/state.js';
 import { WeaponRegistry } from '@core/models/Weapon.js';
 import { WeaponEditorModal } from '../../dialogs/modals/WeaponEditorModal.tsx';
+import type { Weapon } from '../../../types/combat';
 
-function isWeaponTwoHanded(w: any): boolean {
+function isWeaponTwoHanded(w: Weapon | null | undefined): boolean {
   if (!w) return false;
-  const def = WeaponRegistry[w.type] || {};
+  const def = (w.type ? WeaponRegistry[w.type] : undefined) || { isBow: false, isComposite: false };
   const isTwoHandedRanged = w.grip === 'rng' && (def.isBow || def.isComposite || w.type === 'light_crossbow' || w.type === 'heavy_crossbow' || w.type === 'other_ranged');
   return w.grip === '2h' || w.grip === '2H' || isTwoHandedRanged;
 }
 
 interface WeaponStashCardProps {
-  w: any;
+  w: Weapon;
   idx: number;
   isExpanded: boolean;
   onToggleExpand: () => void;
   getRarityStyle: (enhancement: number) => { border: string; background: string; boxShadow: string; glowClass: string };
   handleHandSelectChange: (idx: number, val: string) => void;
-  handleWeaponEquipToggle: (idx: number, w: any) => void;
+  handleWeaponEquipToggle: (idx: number, w: Weapon) => void;
 }
 
 export const WeaponStashCard: React.FC<WeaponStashCardProps> = ({
@@ -34,9 +35,9 @@ export const WeaponStashCard: React.FC<WeaponStashCardProps> = ({
   handleWeaponEquipToggle
 }) => {
   const [isEditorOpen, setIsEditorOpen] = useState(false);
-  const rStyle = getRarityStyle(w.enhancement);
-  const typeDef = WeaponRegistry[w.type] || {};
-  const typeName = typeDef.name || w.type || 'Weapon';
+  const rStyle = getRarityStyle(w.enhancement || 0);
+  const typeDef = w.type ? WeaponRegistry[w.type] : undefined;
+  const typeName = typeDef?.name || w.type || 'Weapon';
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1px' }}>
@@ -64,13 +65,13 @@ export const WeaponStashCard: React.FC<WeaponStashCardProps> = ({
             <span style={{ fontWeight: 'bold', fontSize: '11px', fontFamily: 'var(--font-title)', color: 'var(--ink)' }}>
               {w.name || typeName}
             </span>
-            {w.enhancement > 0 && (
+            {(w.enhancement ?? 0) > 0 && (
               <span style={{ fontSize: '9px', fontWeight: 'bold', color: 'var(--red)', background: 'rgba(139, 26, 26, 0.08)', padding: '0 4px', borderRadius: '2px' }}>
                 +{w.enhancement}
               </span>
             )}
             <span style={{ fontSize: '8px', color: 'var(--inkm)', background: 'rgba(200, 169, 110, 0.15)', padding: '1px 5px', borderRadius: '3px' }}>
-              {typeName} ({w.damageDice || typeDef.damageDice || '1w8'}, {w.crit || typeDef.crit || '20/x2'})
+              {typeName} ({String(w.damageDice || typeDef?.damageDice || '1w8')}, {w.crit || typeDef?.crit || '20/x2'})
             </span>
           </div>
 
@@ -93,7 +94,7 @@ export const WeaponStashCard: React.FC<WeaponStashCardProps> = ({
               </span>
             ) : (
               <select
-                value={w.hand || 'main'}
+                value={String(w.hand || 'main')}
                 onChange={(e) => handleHandSelectChange(idx, e.target.value)}
                 className="cinput"
                 style={{ fontSize: '7.5px', padding: '0 2px', height: '18px', cursor: 'pointer' }}

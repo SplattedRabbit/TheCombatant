@@ -5,14 +5,17 @@
  */
 
 import React from 'react';
+import type { SpellDefinition } from '../../../../types/combat';
+
+export type LevelUpSpellItem = Partial<SpellDefinition> & { key?: string };
 
 interface SelectedSpellsBarProps {
-  chosenSpells: any[];
+  chosenSpells: LevelUpSpellItem[];
   chosenSpellKeys: string[];
   quota: { totalSpellsToChoose: number; casterClass: string };
-  previewSpell: any | null;
-  onPreview: (spell: any) => void;
-  onRemove: (key: string, spell: any) => void;
+  previewSpell: LevelUpSpellItem | null;
+  onPreview: (spell: LevelUpSpellItem) => void;
+  onRemove: (key: string, spell: LevelUpSpellItem) => void;
 }
 
 export const SelectedSpellsBar: React.FC<SelectedSpellsBarProps> = ({
@@ -55,7 +58,7 @@ export const SelectedSpellsBar: React.FC<SelectedSpellsBarProps> = ({
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center' }}>
         {chosenSpells.map(sp => {
           const clMatch = Array.isArray(sp.classLevels)
-            ? sp.classLevels.find((cl: any) => cl.class === quota.casterClass)
+            ? sp.classLevels.find((cl: { class: string; level: number }) => cl.class === quota.casterClass)
             : null;
           const spLvl = clMatch ? clMatch.level : sp.level;
           const isInspected = previewSpell && (previewSpell.id === (sp.id || sp.key) || previewSpell.key === (sp.id || sp.key));
@@ -100,7 +103,7 @@ export const SelectedSpellsBar: React.FC<SelectedSpellsBarProps> = ({
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
-                  onRemove(sp.id || sp.key, sp);
+                  onRemove(sp.id || sp.key || '', sp);
                 }}
                 style={{
                   border: 'none',

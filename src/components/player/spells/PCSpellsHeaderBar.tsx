@@ -16,8 +16,10 @@ import {
   getMaxSpellLevel,
 } from '@core/rules.js';
 
+import type { CharClass, Combatant, PreparedSpell } from '../../../types/combat';
+
 interface PCSpellsHeaderBarProps {
-  pc: any;
+  pc: Combatant;
   onOpenSpecializationDialog?: () => void;
   onNewDayReset: () => void;
 }
@@ -28,7 +30,7 @@ export const PCSpellsHeaderBar: React.FC<PCSpellsHeaderBarProps> = ({
   onNewDayReset,
 }) => {
   const hasClasses = Array.isArray(pc.classes) && pc.classes.length > 0;
-  const isWizard = hasClasses && pc.classes.some((c: any) => c.classType === 'wizard');
+  const isWizard = hasClasses && pc.classes.some((c: CharClass) => c.classType === 'wizard');
 
   const asfBreakdown = useMemo(() => {
     return getArcaneSpellFailureBreakdown(pc);
@@ -36,17 +38,17 @@ export const PCSpellsHeaderBar: React.FC<PCSpellsHeaderBarProps> = ({
 
   // Quota and capacity calculations
   const quotaStats = useMemo(() => {
-    const isSorc = hasClasses && pc.classes.some((c: any) => c.classType === 'sorcerer');
-    const isBard = hasClasses && pc.classes.some((c: any) => c.classType === 'bard');
-    const isAssassin = hasClasses && pc.classes.some((c: any) => c.classType === 'assassin');
-    const isWiz = hasClasses && pc.classes.some((c: any) => c.classType === 'wizard');
+    const isSorc = hasClasses && pc.classes.some((c: CharClass) => c.classType === 'sorcerer');
+    const isBard = hasClasses && pc.classes.some((c: CharClass) => c.classType === 'bard');
+    const isAssassin = hasClasses && pc.classes.some((c: CharClass) => c.classType === 'assassin');
+    const isWiz = hasClasses && pc.classes.some((c: CharClass) => c.classType === 'wizard');
 
     const learnedKeys: string[] = Array.isArray(pc.learnedSpells) ? pc.learnedSpells : [];
     const totalLearned = learnedKeys.length;
 
     const sorcCL = isSorc ? getEffectiveCasterLevel(pc, 'sorcerer') : 0;
     const bardCL = isBard ? getEffectiveCasterLevel(pc, 'bard') : 0;
-    const assassinCL = isAssassin ? (getEffectiveCasterLevel(pc, 'assassin') || pc.classes.find((c: any) => c.classType === 'assassin')?.level || 0) : 0;
+    const assassinCL = isAssassin ? (getEffectiveCasterLevel(pc, 'assassin') || pc.classes.find((c: CharClass) => c.classType === 'assassin')?.level || 0) : 0;
 
     const sorcRow = isSorc ? (SORCERER_KNOWN_TABLE[Math.max(1, Math.min(20, sorcCL))] || []) : [];
     const bardRow = isBard ? (BARD_KNOWN_TABLE[Math.max(1, Math.min(20, bardCL))] || []) : [];
@@ -77,14 +79,14 @@ export const PCSpellsHeaderBar: React.FC<PCSpellsHeaderBarProps> = ({
   // Calculate total slot usage across all levels
   const slotStats = useMemo(() => {
     const casters = hasClasses
-      ? pc.classes.filter((c: any) =>
+      ? pc.classes.filter((c: CharClass) =>
           ['cleric', 'wizard', 'sorcerer', 'bard', 'druid', 'paladin', 'ranger', 'duskblade', 'beguiler', 'assassin'].includes(c.classType)
         )
       : [];
-    const hasPrepared = casters.some((c: any) =>
+    const hasPrepared = casters.some((c: CharClass) =>
       ['wizard', 'cleric', 'druid', 'paladin', 'ranger', 'duskblade'].includes(c.classType)
     );
-    const hasSpontaneous = casters.some((c: any) =>
+    const hasSpontaneous = casters.some((c: CharClass) =>
       ['sorcerer', 'bard', 'beguiler', 'assassin'].includes(c.classType)
     );
 
@@ -96,10 +98,10 @@ export const PCSpellsHeaderBar: React.FC<PCSpellsHeaderBarProps> = ({
         maxTotal += slot.max || 0;
         if (hasPrepared && !hasSpontaneous) {
           const preps = Array.isArray(pc.preparedSpells) ? pc.preparedSpells : [];
-          const spentAtLvl = preps.filter((p: any) => {
+          const spentAtLvl = preps.filter((p: PreparedSpell) => {
             if (!p.isUsed || p.isDomain) return false;
             if (p.preparedLevel !== undefined) return p.preparedLevel === lvl;
-            const sp = findSpell(pc, p.spellKey || p.id);
+            const sp = findSpell(pc, p.spellKey || p.id || '');
             return sp ? sp.level === lvl : false;
           }).length;
           usedTotal += Math.min(slot.max || 0, spentAtLvl);
@@ -114,7 +116,7 @@ export const PCSpellsHeaderBar: React.FC<PCSpellsHeaderBarProps> = ({
 
   const prohibitedList = useMemo(() => {
     return [pc.wizardProhibited1, pc.wizardProhibited2]
-      .filter(Boolean)
+      .filter((code): code is string => Boolean(code))
       .map(getSchoolLabel);
   }, [pc.wizardProhibited1, pc.wizardProhibited2]);
 

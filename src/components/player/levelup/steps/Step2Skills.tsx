@@ -7,13 +7,15 @@ import React, { useState } from 'react';
 import { SkillsTabContent } from '../../wizard/SkillsTabContent';
 import { SkillTricksTabContent } from '../../wizard/SkillTricksTabContent';
 import { CombatRules } from '@core/rules.js';
+import type { LevelConfigDraft } from '../../../../services/levelup/levelUpAdapter';
+import type { DraftPCState } from '../../wizard/helpers';
 
 export interface Step2SkillsProps {
-  levelConfigs: any[];
-  currentConfig: any;
+  levelConfigs: LevelConfigDraft[];
+  currentConfig: LevelConfigDraft;
   currentLevelIndex: number;
-  currentDraft: any;
-  updateLevelConfig: (idx: number, key: string, val: any) => void;
+  currentDraft: DraftPCState | null;
+  updateLevelConfig: <K extends keyof LevelConfigDraft>(idx: number, key: K, val: LevelConfigDraft[K]) => void;
   currentLevelRemainingSkillPoints: number;
   currentLevelMaxSkillPoints: number;
   skillSearch: string;

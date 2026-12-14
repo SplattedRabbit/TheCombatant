@@ -7,11 +7,22 @@
 import React, { useState, useRef } from 'react';
 import { DialogOverlay } from './DialogOverlay.tsx';
 import { CombatState } from '@core/state.js';
+import type { Armor, Item, Weapon } from '../../../types/combat';
+
+interface ParsedInventoryPackage {
+  isValid?: boolean;
+  packageName?: string;
+  totalCount?: number;
+  description?: string;
+  weapons: Weapon[];
+  armors: Armor[];
+  items: Item[];
+}
 
 export interface ImportInventoryPackageModalProps {
   target?: 'pc' | 'stash';
   onClose: () => void;
-  onImported?: (result: any) => void;
+  onImported?: (result: { weaponsAdded?: number; armorsAdded?: number; itemsAdded?: number; [key: string]: unknown }) => void;
 }
 
 export const ImportInventoryPackageModal: React.FC<ImportInventoryPackageModalProps> = ({
@@ -21,7 +32,7 @@ export const ImportInventoryPackageModal: React.FC<ImportInventoryPackageModalPr
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [rawJson, setRawJson] = useState<string>('');
-  const [parsed, setParsed] = useState<any | null>(null);
+  const [parsed, setParsed] = useState<ParsedInventoryPackage | null>(null);
   const [mode, setMode] = useState<'merge' | 'replace'>('merge');
   const [autoEquip, setAutoEquip] = useState<boolean>(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -194,13 +205,13 @@ export const ImportInventoryPackageModal: React.FC<ImportInventoryPackageModalPr
             </div>
 
             <div style={{ maxHeight: '90px', overflowY: 'auto', fontSize: '10px', fontFamily: 'var(--font-body)', color: 'var(--inkm)', display: 'flex', flexDirection: 'column', gap: '2px', borderTop: '0.5px dashed var(--pb)', paddingTop: '5px' }}>
-              {parsed.weapons.map((w: any, idx: number) => (
-                <div key={`w-${idx}`}>• <strong>{w.name}</strong> ({w.damage || w.damageDice || '1d8'}, {w.grip?.toUpperCase() || '1H'})</div>
+              {parsed.weapons.map((w: Weapon, idx: number) => (
+                <div key={`w-${idx}`}>• <strong>{w.name}</strong> ({w.damage || String(w.damageDice || '1d8')}, {w.grip?.toUpperCase() || '1H'})</div>
               ))}
-              {parsed.armors.map((a: any, idx: number) => (
-                <div key={`a-${idx}`}>• <strong>{a.name}</strong> (+{a.armorBonus + (a.enhancement || a.magicBonus || 0)} AC{a.isShield ? ', Shield' : ''})</div>
+              {parsed.armors.map((a: Armor, idx: number) => (
+                <div key={`a-${idx}`}>• <strong>{a.name}</strong> (+{Number(a.armorBonus ?? 0) + (Number(a.enhancement ?? a.magicBonus ?? 0) || 0)} AC{a.isShield ? ', Shield' : ''})</div>
               ))}
-              {parsed.items.map((i: any, idx: number) => (
+              {parsed.items.map((i: Item, idx: number) => (
                 <div key={`i-${idx}`}>• <strong>{i.name}</strong> ({i.slot || 'slotless'})</div>
               ))}
             </div>
@@ -247,7 +258,7 @@ export const ImportInventoryPackageModal: React.FC<ImportInventoryPackageModalPr
               fontSize: '11px',
               fontWeight: 'bold',
               padding: '5px 18px',
-              cursor: parsed?.isValid && parsed.totalCount > 0 ? 'pointer' : 'not-allowed',
+              cursor: parsed?.isValid && (parsed.totalCount ?? 0) > 0 ? 'pointer' : 'not-allowed',
               borderRadius: '3px',
               color: 'var(--red)',
               border: '1.5px solid var(--pb)',
@@ -256,7 +267,7 @@ export const ImportInventoryPackageModal: React.FC<ImportInventoryPackageModalPr
               display: 'inline-flex',
               alignItems: 'center',
               gap: '6px',
-              opacity: parsed?.isValid && parsed.totalCount > 0 ? 1 : 0.5
+              opacity: parsed?.isValid && (parsed.totalCount ?? 0) > 0 ? 1 : 0.5
             }}
           >
             Import {parsed?.totalCount ? `(${parsed.totalCount} items)` : 'Package'}

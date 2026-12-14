@@ -10,10 +10,13 @@ import { DialogOverlay } from './DialogOverlay.tsx';
 import { ITEM_SLOTS } from '@core/data/magicItems-data.js';
 import { ARMOR_REGISTRY } from '@core/data/armor-data.js';
 import { calculateItemSetBonuses, getItemSetRegistry, getItemStackingBreakdown } from '@core/rules.js';
+import type { Armor, Combatant, Item, ItemEffect, ItemSetBonus } from '../../../types/combat';
+
+type InspectableItem = Partial<Item> & Partial<Armor>;
 
 export interface ItemInspectorModalProps {
-  pc: any;
-  item: any;
+  pc: Partial<Combatant> | null | undefined;
+  item: InspectableItem | null | undefined;
   isArmor?: boolean;
   onEdit: () => void;
   onClose: () => void;
@@ -28,18 +31,20 @@ export const ItemInspectorModal: React.FC<ItemInspectorModalProps> = ({
 }) => {
   if (!item) return null;
 
-  const armorDef = isArmor ? (ARMOR_REGISTRY[item.type] || {}) : null;
+  const armorDef = isArmor && item.type ? (ARMOR_REGISTRY[item.type] || {}) : null;
+  const slotKey = item.slot || 'slotless';
+  const rawSlot = ITEM_SLOTS[slotKey];
   const slotDef = isArmor
     ? { name: armorDef?.isShield ? 'Shield (Off-Hand)' : 'Body Armor', icon: '🛡️' }
-    : ((ITEM_SLOTS as any)[item.slot] || { name: item.slot || 'Slotless', icon: '🎒' });
+    : { name: rawSlot?.name || rawSlot?.label || item.slot || 'Slotless', icon: rawSlot?.icon || '🎒' };
 
   const armorProfile = isArmor
     ? (() => {
         const baseAc =
           item.armorBonusOverride !== undefined && item.armorBonusOverride !== ''
-            ? parseInt(item.armorBonusOverride, 10) || 0
+            ? parseInt(String(item.armorBonusOverride), 10) || 0
             : (item.armorBonus ?? armorDef?.armorBonus ?? 0);
-        const enh = parseInt(item.enhancement, 10) || 0;
+        const enh = parseInt(String(item.enhancement ?? 0), 10) || 0;
         const maxDex =
           item.maxDexOverride !== undefined && item.maxDexOverride !== ''
             ? item.maxDexOverride
@@ -49,26 +54,26 @@ export const ItemInspectorModal: React.FC<ItemInspectorModalProps> = ({
             ? item.checkPenaltyOverride
             : (item.checkPenalty ?? armorDef?.checkPenalty ?? 0);
         const spellFail =
-          item.spellFailureOverride !== undefined && item.spellFailureOverride !== ''
+          item.spellFailureOverride !== undefined && String(item.spellFailureOverride) !== ''
             ? item.spellFailureOverride
             : (item.spellFailure ?? armorDef?.spellFailure ?? 0);
         return { baseAc, enh, totalAc: baseAc + enh, maxDex, acp, spellFail };
       })()
     : null;
   const effects = Array.isArray(item.effects)
-    ? item.effects.filter((e: any) => (parseInt(e.value, 10) || 0) !== 0)
+    ? item.effects.filter((e: ItemEffect) => (parseInt(String(e.value), 10) || 0) !== 0)
     : [];
 
-  const stackingBreakdown = pc ? getItemStackingBreakdown(pc) : { suppressed: [] };
-  const suppressedList = Array.isArray(stackingBreakdown?.suppressed)
-    ? stackingBreakdown.suppressed.filter((s: any) => s.source === item.name)
+  const stackingBreakdown = pc ? getItemStackingBreakdown(pc) : [];
+  const suppressedList = Array.isArray(stackingBreakdown)
+    ? stackingBreakdown.filter((s) => !s.isActive && s.source === item.name)
     : [];
 
   const setRegistry = getItemSetRegistry(pc);
   const setDef = item.setId ? setRegistry[item.setId] : null;
   const setBonusData = pc ? calculateItemSetBonuses(pc) : { activeSets: [] };
   const activeSetEntry = setDef
-    ? (setBonusData.activeSets || []).find((a: any) => a.set?.id === setDef.id)
+    ? (setBonusData.activeSets || []).find((a) => (a.set as { id?: string } | undefined)?.id === setDef.id)
     : null;
   const equippedPieces = activeSetEntry ? activeSetEntry.equippedCount : 0;
   const totalPieces = setDef ? (Number(setDef.totalPieces) || setDef.items?.length || 4) : 0;
@@ -151,11 +156,11 @@ export const ItemInspectorModal: React.FC<ItemInspectorModalProps> = ({
               ✨ Item Effects
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-              {effects.map((eff: any, idx: number) => {
-                const val = parseInt(eff.value, 10) || 0;
+              {effects.map((eff: ItemEffect, idx: number) => {
+                const val = parseInt(String(eff.value), 10) || 0;
                 const sign = val >= 0 ? '+' : '';
                 const suppressed = suppressedList.find(
-                  (s: any) => s.target === eff.target && s.bonusType === eff.bonusType
+                  (s) => s.target === eff.target && s.bonusType === eff.bonusType
                 );
                 return (
                   <div
@@ -177,7 +182,7 @@ export const ItemInspectorModal: React.FC<ItemInspectorModalProps> = ({
                     </span>
                     {suppressed && (
                       <span style={{ fontSize: '9.5px', color: '#b45309', fontWeight: 'bold' }}>
-                        ⚠️ Overridden by {suppressed.overriddenBy || 'stronger bonus'}
+                        ⚠️ Overridden by {String(suppressed.overriddenBy || 'stronger bonus')}
                       </span>
                     )}
                   </div>
@@ -211,8 +216,8 @@ export const ItemInspectorModal: React.FC<ItemInspectorModalProps> = ({
             </div>
             {Array.isArray(setDef.bonuses) && setDef.bonuses.length > 0 && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
-                {setDef.bonuses.map((b: any, bIdx: number) => {
-                  const unlocked = equippedPieces >= (parseInt(b.requiredPieces, 10) || 2);
+                {setDef.bonuses.map((b: ItemSetBonus & { requiredPieces?: number }, bIdx: number) => {
+                  const unlocked = equippedPieces >= (parseInt(String(b.requiredPieces ?? b.requiredCount ?? 2), 10) || 2);
                   return (
                     <div
                       key={bIdx}

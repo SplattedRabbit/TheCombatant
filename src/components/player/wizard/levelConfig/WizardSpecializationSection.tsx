@@ -20,11 +20,13 @@ const PROHIBITED_SCHOOLS = [
   { value: 'tra', label: 'Transmutation' },
 ];
 
+import type { LevelConfigDraft } from '../../../../services/levelup/levelUpAdapter';
+
 interface WizardSpecializationSectionProps {
   currentLevelIndex: number;
-  currentConfig: any;
-  allLevelConfigs: any[];
-  updateLevelConfig: (idx: number, key: string, val: any) => void;
+  currentConfig: LevelConfigDraft;
+  allLevelConfigs: LevelConfigDraft[];
+  updateLevelConfig: <K extends keyof LevelConfigDraft>(idx: number, key: K, val: LevelConfigDraft[K]) => void;
 }
 
 export const WizardSpecializationSection: React.FC<WizardSpecializationSectionProps> = ({
@@ -33,7 +35,7 @@ export const WizardSpecializationSection: React.FC<WizardSpecializationSectionPr
   allLevelConfigs,
   updateLevelConfig,
 }) => {
-  const syncWizardField = (field: string, val: string) => {
+  const syncWizardField = (field: 'wizardSpecialization' | 'wizardProhibited1' | 'wizardProhibited2', val: string) => {
     updateLevelConfig(currentLevelIndex, field, val);
     allLevelConfigs.forEach((cfg, idx) => {
       if (cfg.classType === 'wizard') {

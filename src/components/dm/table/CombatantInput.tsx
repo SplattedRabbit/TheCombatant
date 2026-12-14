@@ -6,7 +6,7 @@
 import React, { useState, useEffect } from 'react';
 
 export interface CombatantInputProps {
-  value: any;
+  value: string | number | undefined;
   onChange: (val: string) => void;
   className?: string;
   type?: string;
@@ -36,7 +36,7 @@ export const CombatantInput: React.FC<CombatantInputProps> = ({
   const handleBlur = () => {
     setIsFocused(false);
     if (localValue !== value) {
-      onChange(localValue);
+      onChange(String(localValue ?? ''));
     }
   };
 

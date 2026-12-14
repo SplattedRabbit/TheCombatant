@@ -7,9 +7,10 @@
 import React from 'react';
 import { CombatState } from '@core/state.js';
 import { getAblMod } from '../../attributeHelper';
+import type { Combatant } from '../../../../types/combat';
 
 interface SpecialPowersSectionProps {
-  pc: any;
+  pc: Combatant;
   assassinLvl: number;
   battleTricksterLvl: number;
   dragonDiscipleLvl: number;
@@ -28,7 +29,7 @@ export const SpecialPowersSection: React.FC<SpecialPowersSectionProps> = ({
     return null;
   }
 
-  const intValue = pc.int ? (typeof pc.int.getValue === 'function' ? pc.int.getValue() : pc.int) : 10;
+  const intValue = typeof pc.int === 'number' ? pc.int : (typeof pc.int?.getValue === 'function' ? pc.int.getValue() : (pc.int?.base ?? 10));
   const intMod = getAblMod(intValue);
   const deathAttackDC = 10 + assassinLvl + Math.max(0, intMod);
 

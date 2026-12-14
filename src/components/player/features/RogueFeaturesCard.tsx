@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { CombatState } from '@core/state.js';
 import { ClassACFSelector } from './ClassACFSelector';
+import type { Combatant } from '../../../types/combat';
 
 interface RogueFeaturesCardProps {
-  pc: any;
+  pc: Combatant;
   level: number;
 }
 

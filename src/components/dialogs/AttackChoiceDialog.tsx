@@ -2,11 +2,23 @@ import React, { useState } from 'react';
 import { AttackEngine } from '@core/rules/AttackEngine.js';
 import { matchesFeatOption, getCritThreatDisplay } from '@core/models/Weapon.js';
 import { CombatState } from '@core/state.js';
+import type { CharClass, Combatant, DailyAbility, Feat, Weapon } from '../../types/combat';
+
+export interface AttackDialogOptions {
+  smite?: boolean;
+  favoredEnemy?: boolean;
+  targetCreatureType?: string;
+  sneakAttack?: boolean;
+  isOffhandAttack?: boolean;
+  [key: string]: unknown;
+}
 
 interface AttackChoiceDialogProps {
-  pc: any;
-  weapon: any;
-  options?: any;
+  pc: Combatant & {
+    getFavoredEnemyBonus?: (target?: string) => number;
+  };
+  weapon: Weapon;
+  options?: AttackDialogOptions;
   onClose: () => void;
 }
 
@@ -24,10 +36,10 @@ export const AttackChoiceDialog: React.FC<AttackChoiceDialogProps> = ({
   );
   const sneakActive = options.sneakAttack !== undefined ? !!options.sneakAttack : !!pc.isSneakAttacking;
 
-  const hasPaladin = Array.isArray(pc.classes) && pc.classes.some((c: any) => c.classType === 'paladin');
-  const paladinClass = hasPaladin ? pc.classes.find((c: any) => c.classType === 'paladin') : null;
-  const hasInquisitor = Array.isArray(pc.classes) && pc.classes.some((c: any) => c.classType === 'shadowbane_inquisitor' && c.level >= 2);
-  const inquisitorClass = hasInquisitor ? pc.classes.find((c: any) => c.classType === 'shadowbane_inquisitor') : null;
+  const hasPaladin = Array.isArray(pc.classes) && pc.classes.some((c: CharClass) => c.classType === 'paladin');
+  const paladinClass = hasPaladin ? pc.classes.find((c: CharClass) => c.classType === 'paladin') : null;
+  const hasInquisitor = Array.isArray(pc.classes) && pc.classes.some((c: CharClass) => c.classType === 'shadowbane_inquisitor' && c.level >= 2);
+  const inquisitorClass = hasInquisitor ? pc.classes.find((c: CharClass) => c.classType === 'shadowbane_inquisitor') : null;
   const favoredEnemyBonus = typeof pc.getFavoredEnemyBonus === 'function' ? pc.getFavoredEnemyBonus(selectedTarget) : 0;
 
   const isRanged = weapon.grip === 'rng';
@@ -54,8 +66,8 @@ export const AttackChoiceDialog: React.FC<AttackChoiceDialogProps> = ({
 
   const smiteRemaining = Array.isArray(pc.dailyAbilities)
     ? pc.dailyAbilities
-        .filter((a: any) => a.name === "Böses niederstrecken" || a.name === "Smite Evil" || a.name === "Smite (Inquisitor)" || a.name === "Smite Corrupt")
-        .reduce((sum: number, a: any) => sum + Math.max(0, a.max - a.used), 0)
+        .filter((a: DailyAbility) => a.name === "Böses niederstrecken" || a.name === "Smite Evil" || a.name === "Smite (Inquisitor)" || a.name === "Smite Corrupt")
+        .reduce((sum: number, a: DailyAbility) => sum + Math.max(0, (a.max || 0) - (a.used || 0)), 0)
     : 0;
 
   const handleSmiteChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -68,7 +80,8 @@ export const AttackChoiceDialog: React.FC<AttackChoiceDialogProps> = ({
   };
 
   const stdAtk = stdSeq[0] || { atkTotal: 0, atkBreakdown: [] };
-  const doubleThreat = weapon.isKeen || (pc.feats && pc.feats.some((f: any) => 
+  const doubleThreat = weapon.isKeen || (pc.feats && pc.feats.some((f: string | Feat) => 
+    typeof f !== 'string' &&
     (f.id === 'improved_critical' || f.id === 'verbesserter_kritischer_treffer') && 
     matchesFeatOption(weapon, f.option)
   ));
@@ -191,7 +204,7 @@ export const AttackChoiceDialog: React.FC<AttackChoiceDialogProps> = ({
                     value={selectedTarget}
                     onChange={(e) => {
                       setSelectedTarget(e.target.value);
-                      CombatState.updatePCBatch((freshPC: any) => {
+                      CombatState.updatePCBatch((freshPC: Combatant) => {
                         freshPC.activeFavoredEnemyTarget = e.target.value;
                         freshPC.isFavoredEnemyActive = true;
                       });
@@ -199,7 +212,7 @@ export const AttackChoiceDialog: React.FC<AttackChoiceDialogProps> = ({
                     className="cinput"
                     style={{ fontSize: '8.5px', padding: '1px 4px', height: '18px', cursor: 'pointer' }}
                   >
-                    {pc.favoredEnemies.map((fe: any, idx: number) => (
+                    {(pc.favoredEnemies || []).map((fe, idx: number) => (
                       <option key={idx} value={fe.type}>
                         {fe.type} (+{fe.bonus || 2})
                       </option>
@@ -283,9 +296,9 @@ export const AttackChoiceDialog: React.FC<AttackChoiceDialogProps> = ({
                   Perform all available attacks.
                 </div>
                 <div style={{ marginTop: '6px', borderTop: '0.5px dotted rgba(200,169,110,0.4)', paddingTop: '6px', fontSize: '10.5px', color: 'var(--inkm)', fontFamily: 'var(--font-title)' }}>
-                  {fullSeq.map((atk: any, idx: number) => (
+                  {fullSeq.map((atk, idx: number) => (
                     <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '3px' }}>
-                      <span>{atk.name}:</span>
+                      <span>{String(atk.name || '')}:</span>
                       <span style={{ fontWeight: 'bold', color: 'var(--red)' }}>
                         1d20 {formatMod(atk.atkTotal)}
                         {doubledCritDisplay && (
@@ -307,7 +320,7 @@ export const AttackChoiceDialog: React.FC<AttackChoiceDialogProps> = ({
                 Attack Modifiers
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px', color: 'var(--inkm)' }}>
-                {Array.isArray(stdAtk.atkBreakdown) && stdAtk.atkBreakdown.map((item: any, idx: number) => (
+                {Array.isArray(stdAtk.atkBreakdown) && stdAtk.atkBreakdown.map((item, idx: number) => (
                   <div key={idx} style={{ display: 'flex', justifyContent: 'space-between' }}>
                     <span>{item.label}:</span>
                     <span style={{ fontWeight: 'bold', color: 'var(--ink)' }}>{formatMod(item.value)}</span>
@@ -333,14 +346,14 @@ export const AttackChoiceDialog: React.FC<AttackChoiceDialogProps> = ({
                 Attack Modifiers (Full Attack)
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                {fullSeq.map((atk: any, idx: number) => (
+                {fullSeq.map((atk, idx: number) => (
                   <div key={idx} style={{ marginTop: '5px', borderBottom: '0.5px dotted rgba(200, 169, 110, 0.2)', paddingBottom: '4px', fontFamily: 'var(--font-body)' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 'bold', color: 'var(--red)', fontSize: '11.5px', fontFamily: 'var(--font-title)' }}>
-                      <span>{atk.name}:</span>
+                      <span>{String(atk.name || '')}:</span>
                       <span>1d20 {formatMod(atk.atkTotal)}</span>
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '1px', fontSize: '9.5px', color: 'var(--inkm)', paddingLeft: '8px', marginTop: '2px' }}>
-                      {Array.isArray(atk.atkBreakdown) && atk.atkBreakdown.map((item: any, bIdx: number) => (
+                      {Array.isArray(atk.atkBreakdown) && (atk.atkBreakdown as Array<{ label: string; value: number }>).map((item, bIdx: number) => (
                         <div key={bIdx} style={{ display: 'flex', justifyContent: 'space-between' }}>
                           <span>{item.label}:</span>
                           <span>{formatMod(item.value)}</span>

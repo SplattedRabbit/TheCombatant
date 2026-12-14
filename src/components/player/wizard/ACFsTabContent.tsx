@@ -7,13 +7,16 @@
 
 import React, { useState } from 'react';
 import { ACF_REGISTRY, getConflictingACFs, getACF } from '@core/data/acf-data.js';
+import type { LevelConfigDraft } from '../../../services/levelup/levelUpAdapter';
+import type { DraftPCState } from './helpers';
+import type { CharClass } from '../../../types/combat';
 
 interface ACFsTabContentProps {
-  currentConfig: any;
-  levelConfigs: any[];
+  currentConfig: LevelConfigDraft;
+  levelConfigs: LevelConfigDraft[];
   currentLevelIndex: number;
-  currentDraft: any;
-  updateLevelConfig: (idx: number, key: string, val: any) => void;
+  currentDraft: DraftPCState | null;
+  updateLevelConfig: <K extends keyof LevelConfigDraft>(idx: number, key: K, val: LevelConfigDraft[K]) => void;
 }
 
 export const ACFsTabContent: React.FC<ACFsTabContentProps> = ({
@@ -27,7 +30,7 @@ export const ACFsTabContent: React.FC<ACFsTabContentProps> = ({
   const [classFilter, setClassFilter] = useState('all');
 
   // Collect all active classes in the draft up to current level
-  const activeClassTypes = currentDraft?.classes?.map((c: any) => c.classType) || [];
+  const activeClassTypes = currentDraft?.classesList?.map((c: CharClass) => c.classType) || [];
   if (currentConfig.classType && !activeClassTypes.includes(currentConfig.classType)) {
     activeClassTypes.push(currentConfig.classType);
   }
@@ -59,7 +62,7 @@ export const ACFsTabContent: React.FC<ACFsTabContentProps> = ({
     updateLevelConfig(currentLevelIndex, 'acfs', next);
   };
 
-  const allACFEntries = Object.values(ACF_REGISTRY) as any[];
+  const allACFEntries = Object.values(ACF_REGISTRY);
 
   // Filter ACFs by character classes and level requirement
   const filteredACFs = allACFEntries.filter(acf => {
@@ -71,7 +74,7 @@ export const ACFsTabContent: React.FC<ACFsTabContentProps> = ({
     }
 
     // Level requirement relative to current total character level
-    const currentClassLevel = currentDraft?.classes?.find((c: any) => c.classType === acf.classKey)?.level || (currentConfig.classType === acf.classKey ? 1 : 0);
+    const currentClassLevel = currentDraft?.classesList?.find((c: CharClass) => c.classType === acf.classKey)?.level || (currentConfig.classType === acf.classKey ? 1 : 0);
     if (currentClassLevel < acf.minLevel) return false;
 
     if (search.trim()) {
@@ -80,7 +83,7 @@ export const ACFsTabContent: React.FC<ACFsTabContentProps> = ({
                         (acf.name && acf.name.toLowerCase().includes(q)) ||
                         (acf.name && acf.name.toLowerCase().includes(q));
       const matchDesc = (acf.description && acf.description.toLowerCase().includes(q)) ||
-                        (acf.desc && acf.desc.toLowerCase().includes(q));
+                        (typeof acf.desc === 'string' && acf.desc.toLowerCase().includes(q));
       const matchReplaces = acf.replaces && acf.replaces.toLowerCase().includes(q);
       return matchName || matchDesc || matchReplaces;
     }
@@ -239,7 +242,7 @@ export const ACFsTabContent: React.FC<ACFsTabContentProps> = ({
                     </div>
 
                     <div style={{ fontSize: '9.5px', color: 'var(--inkm)', lineHeight: 1.3, fontFamily: 'var(--font-body)' }}>
-                      {acf.description || acf.desc}
+                      {acf.description || (typeof acf.desc === 'string' ? acf.desc : '')}
                     </div>
                   </div>
                 );

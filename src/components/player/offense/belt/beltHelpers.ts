@@ -3,7 +3,9 @@
  * @summary   Formula parsing and detection helpers for tactical belt items.
  */
 
-export function getHealingFormulaDetails(item: any) {
+import type { Item } from '../../../../types/combat';
+
+export function getHealingFormulaDetails(item: Item | null | undefined) {
   if (!item) return null;
   const name = (item.name || '').toLowerCase();
   const formula =
@@ -28,7 +30,7 @@ export function getHealingFormulaDetails(item: any) {
   return { formula, dice: formula, bonus: 0 };
 }
 
-export function getDamageFormulaDetails(item: any) {
+export function getDamageFormulaDetails(item: Item | null | undefined) {
   if (!item) return null;
   const name = (item.name || '').toLowerCase();
   if (item.healingFormula || name.includes('cure') || name.includes('heil')) return null;
@@ -61,7 +63,7 @@ export function getDamageFormulaDetails(item: any) {
   };
 }
 
-export function getItemIcon(item: any): string {
+export function getItemIcon(item: Item | null | undefined): string {
   if (!item) return '📦';
   const isPotion = item.type === 'potion' || item.slot === 'potion' || item.name?.toLowerCase().includes('potion') || item.name?.toLowerCase().includes('trank');
   if (isPotion) return '🍷';
