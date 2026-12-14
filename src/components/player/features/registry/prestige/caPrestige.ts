@@ -68,7 +68,7 @@ Within this illuminated area, she gains a +5 competence bonus on Search and Spot
         category: 'passive',
         typeLabel: 'Combat Feat',
         summary: 'Strike an opponent\'s weapon or shield without provoking an attack of opportunity, and gain +4 on the opposed attack roll.',
-        rawRules: `At 3rd level, a Shadowbane Inquisitor gains Improved Sunder as a bonus feat. When striking at an opponent\'s weapon or shield, you do not provoke an attack of opportunity and gain a +4 bonus on the opposed attack roll.`,
+        rawRules: `At 3rd level, a Shadowbane Inquisitor gains Improved Sunder as a bonus feat. When striking at an opponent's weapon or shield, you do not provoke an attack of opportunity and gain a +4 bonus on the opposed attack roll.`,
         actionType: 'Passive',
       });
     }

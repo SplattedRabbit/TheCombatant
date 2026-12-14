@@ -36,8 +36,8 @@ export const BuffDetailsDialog: React.FC<BuffDetailsDialogProps> = ({
   let durationStr = '—';
   let description = '';
   let school = '';
-  let classBuff = null;
-  let spell = null;
+  let classBuff: any;
+  let spell: any;
 
   if (isClass) {
     classBuff = CLASS_BUFFS.find((b: any) => b.key === spellKey);

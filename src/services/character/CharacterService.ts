@@ -11,7 +11,6 @@ import { generateUUID } from '../../utils/uuid.ts';
 import { applyLoadedState, migrateLoadedState, getState, StateEvents, getActivePC, setLocalPCId } from '../../../js/state.js';
 import { createInitialState, createCombatant } from '../../../js/models/model-core.js';
 import { broadcastActivePC } from '../network/RealtimeSyncBridge.ts';
-// @ts-ignore - legacy JS imports without declaration files
 import {
   aranisSample,
   wizardLvl10Sample,
@@ -499,7 +498,7 @@ export class CharacterService {
       await storageService.flushPendingSaves();
 
       // 2. Load target character data
-      let targetData = await this.getCharacter(characterId);
+      const targetData = await this.getCharacter(characterId);
       if (!targetData) {
         console.warn(`[CharacterService] Could not find data for character ${characterId}`);
         return false;

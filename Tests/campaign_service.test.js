@@ -15,15 +15,17 @@ describe('CampaignService Test Suite', () => {
     service = CampaignService.getInstance();
   });
 
-  test('5.6.1.1 generateInviteCode: Erzeugt saubere Codes im Format NAME-XX', () => {
+  test('5.6.1.1 generateInviteCode: Erzeugt kryptographische Codes im Format NAME-XXXXXX', () => {
     const code1 = generateInviteCode('Ravenloft');
-    assert.match(code1, /^RAVEN-\d{2}$/);
+    assert.match(code1, /^RAVEN-[A-HJ-NP-Z2-9]{6}$/);
 
     const code2 = generateInviteCode('Eberron');
-    assert.match(code2, /^EBERR-\d{2}$/);
+    assert.match(code2, /^EBERR-[A-HJ-NP-Z2-9]{6}$/);
 
     const code3 = generateInviteCode('');
-    assert.match(code3, /^QUEST-\d{2}$/);
+    assert.match(code3, /^QUEST-[A-HJ-NP-Z2-9]{6}$/);
+
+    assert.notEqual(generateInviteCode('Ravenloft'), generateInviteCode('Ravenloft'));
   });
 
   test('5.6.1.2 CRUD-Lifecycle: Anlegen, Auflisten, Laden und Löschen von Kampagnen', async () => {

@@ -51,7 +51,7 @@ export interface FeatLike {
 export function isSkillFeat(feat: FeatLike): boolean {
   if (!feat || !feat.id) return false;
   if (feat.id === 'skill_focus') return true;
-  if (Boolean(SKILL_BOOSTER_FEATS[feat.id])) return true;
+  if (SKILL_BOOSTER_FEATS[feat.id]) return true;
   if (feat.category === 'skill') return true;
   if (feat.hasOption && feat.optionType === 'skill') return true;
   return false;

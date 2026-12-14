@@ -52,7 +52,7 @@ export function showCustomConfirm(title, messageHtml, onConfirm, onCancel, confi
   if (typeof document !== 'undefined') {
     const overlay = document.createElement('div');
     overlay.id = 'customConfirmOverlay';
-    overlay.innerHTML = `<button class="pc-confirm-yes-btn">Ja</button><button class="pc-confirm-no-btn">Nein</button>`;
+    overlay.innerHTML = `<button class="pc-confirm-yes-btn">Yes</button><button class="pc-confirm-no-btn">No</button>`;
     document.body.appendChild(overlay);
     const yesBtn = overlay.querySelector('.pc-confirm-yes-btn');
     const noBtn = overlay.querySelector('.pc-confirm-no-btn');
@@ -90,7 +90,7 @@ export function showCustomPrompt(title, message, value, buttonText, onConfirm) {
   if (typeof document !== 'undefined') {
     const overlay = document.createElement('div');
     overlay.id = 'customPromptOverlay';
-    overlay.innerHTML = `<input class="pc-prompt-input" value="${escapeHtml(value || '')}"/><button class="pc-prompt-ok-btn">Speichern</button>`;
+    overlay.innerHTML = `<input class="pc-prompt-input" value="${escapeHtml(value || '')}"/><button class="pc-prompt-ok-btn">Save</button>`;
     document.body.appendChild(overlay);
     const okBtn = overlay.querySelector('.pc-prompt-ok-btn');
     const input = overlay.querySelector('.pc-prompt-input');

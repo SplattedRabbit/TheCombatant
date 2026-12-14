@@ -8,6 +8,13 @@ import { CombatSpells, findSpell } from '../../spells.js';
 import { CombatState } from '../../state.js';
 import { showCastSuccessDialog } from '../components/player/PCBuffsDialog.js';
 
+const escapeHtml = (str) => String(str ?? '')
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;')
+  .replace(/'/g, '&#39;');
+
 const getBridge = () => {
   if (typeof window !== 'undefined' && window.__REACT_DIALOG_BRIDGE__) {
     return window.__REACT_DIALOG_BRIDGE__;
@@ -40,10 +47,10 @@ export function showCastSpontaneousSpellDialog(pc, spellKey, onSaveCallback) {
     // Mock metamagic and buttons
     overlay.innerHTML = `
       <input type="checkbox" class="cast-meta-chk" data-id="extend_spell" data-cost="1">
-      <span id="finalCastLevelText">Grad ${spell.level}</span>
+      <span id="finalCastLevelText">Level ${escapeHtml(spell.level)}</span>
       <div id="spontaneousTimeWarning" style="display:none;">Warning</div>
-      <button class="cast-confirm-btn">Wirken</button>
-      <button class="cast-cancel-btn">Abbrechen</button>
+      <button class="cast-confirm-btn">Cast</button>
+      <button class="cast-cancel-btn">Cancel</button>
     `;
     document.body.appendChild(overlay);
 

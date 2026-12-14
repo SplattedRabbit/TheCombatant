@@ -10,7 +10,7 @@
 
 import type { CampaignSummary } from '../../types/campaign.ts';
 import type { CloudRepoContext, CloudSaveResult } from './CharacterCloudRepo.ts';
-import { generateUUID } from '../../utils/uuid.ts';
+import { generateUUID, generateInviteCode } from '../../utils/uuid.ts';
 import { logger } from '../../utils/logger.ts';
 
 export async function saveActiveCampaign(
@@ -77,7 +77,7 @@ export async function saveCampaign(
   const cleanInviteCode =
     metadata?.inviteCode ||
     encounterState?.inviteCode ||
-    `CAMP-${Math.floor(100 + Math.random() * 900)}`;
+    generateInviteCode(encounterName);
   const description = metadata?.description ?? (encounterState?.meta?.description || '');
 
   logger.log(
@@ -130,42 +130,49 @@ export async function loadCampaign(ctx: CloudRepoContext, campaignId: string): P
   return data?.active_encounter_state ?? null;
 }
 
-export async function listCampaigns(ctx: CloudRepoContext): Promise<CampaignSummary[]> {
+interface CampaignListRow {
+  id: string;
+  dm_user_id: string;
+  name: string | null;
+  description: string | null;
+  invite_code: string;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+const DEFAULT_CAMPAIGN_LIST_LIMIT = 50;
+
+export async function listCampaigns(
+  ctx: CloudRepoContext,
+  limit = DEFAULT_CAMPAIGN_LIST_LIMIT
+): Promise<CampaignSummary[]> {
   const activeCampaignId = ctx.getActiveCampaignId();
   logger.log(`%c[SupabaseStorage] Listing campaigns for DM: ${ctx.userId}`, 'color: #0284c7;');
   const { data, error } = await ctx.client
     .from('campaigns')
-    .select('id, dm_user_id, name, description, invite_code, is_active, created_at, updated_at, active_encounter_state')
+    .select('id, dm_user_id, name, description, invite_code, is_active, created_at, updated_at')
     .eq('dm_user_id', ctx.userId)
     .eq('is_active', true)
-    .order('updated_at', { ascending: false });
+    .order('updated_at', { ascending: false })
+    .limit(limit);
 
   if (error) throw error;
-  logger.log(`%c[SupabaseStorage] Loaded ${data?.length || 0} campaigns from cloud`, 'color: #059669;');
+  const rows = (data || []) as CampaignListRow[];
+  logger.log(`%c[SupabaseStorage] Loaded ${rows.length} campaigns from cloud`, 'color: #059669;');
 
-  return (data || []).map((row: any) => {
-    const rawEncounter = row.active_encounter_state || {};
-    const combatants = Array.isArray(rawEncounter.combatants) ? rawEncounter.combatants : [];
-    const meta = rawEncounter.meta || {};
-
-    return {
-      id: row.id,
-      dmUserId: row.dm_user_id,
-      name: row.name || meta.begegnung || 'Campaign',
-      description: row.description || '',
-      inviteCode: row.invite_code,
-      combatantCount: combatants.length,
-      round: typeof rawEncounter.round === 'number' ? rawEncounter.round : 1,
-      turn: typeof rawEncounter.activeIdx === 'number' ? rawEncounter.activeIdx : 0,
-      encounterName: meta.begegnung || row.name,
-      location: meta.ort || 'Dungeon',
-      memberCount: 1,
-      isActive: row.is_active,
-      createdAt: row.created_at,
-      updatedAt: row.updated_at,
-      isCurrentActive: row.id === activeCampaignId,
-    };
-  });
+  return rows.map((row) => ({
+    id: row.id,
+    dmUserId: row.dm_user_id,
+    name: row.name || 'Campaign',
+    description: row.description || '',
+    inviteCode: row.invite_code,
+    memberCount: 1,
+    isActive: row.is_active,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+    isCurrentActive: row.id === activeCampaignId,
+  }));
 }
 
 export async function deleteCampaign(ctx: CloudRepoContext, campaignId: string): Promise<void> {

@@ -33,6 +33,9 @@ jobs:
       - name: TypeScript Typecheck
         run: npm run typecheck
 
+      - name: Run ESLint
+        run: npm run lint
+
       - name: Run Test Suite (Dot Reporter)
         run: node --import ./Tests/setup.js --test --test-reporter=dot Tests/*.test.js
 

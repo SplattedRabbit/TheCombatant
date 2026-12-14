@@ -9,20 +9,18 @@
  * @depends   TableAudioContext, AudioVuMeter, DMAudioControls, PlayerAudioControls
  */
 
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useOptionalTableAudio } from '../../context/TableAudioContext.tsx';
+import { useAnchoredPopover } from '../../hooks/useAnchoredPopover.ts';
 import { AudioVuMeter } from './AudioVuMeter.tsx';
 import { DMAudioControls } from './DMAudioControls.tsx';
 import { PlayerAudioControls } from './PlayerAudioControls.tsx';
 
 const HOST_POPOVER_WIDTH = 286;
 const PLAYER_POPOVER_WIDTH = 305;
-const VIEWPORT_MARGIN = 8;
 
 export const HeaderAudioButton: React.FC = () => {
   const audio = useOptionalTableAudio();
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [align, setAlign] = useState<'left' | 'right'>('right');
   const [vuLevel, setVuLevel] = useState(0);
   const prevInviteRef = useRef(false);
 
@@ -31,74 +29,40 @@ export const HeaderAudioButton: React.FC = () => {
   const isHostLive = Boolean(isHost && audio?.host.isLive);
   const isOpen = Boolean(audio?.isDockOpen && (isHost || isPlayer));
   const popoverWidth = isHost ? HOST_POPOVER_WIDTH : PLAYER_POPOVER_WIDTH;
+  const setDockOpen = audio?.setDockOpen;
+  const getHostAudioLevel = audio?.getHostAudioLevel;
+  const audioRole = audio?.role;
+  const isTableConnected = audio?.client.isTableConnected ?? false;
+  const invitePending = audio?.client.invitePending ?? false;
+
+  const { containerRef, align } = useAnchoredPopover(popoverWidth, isOpen, () => {
+    setDockOpen?.(false);
+  });
 
   // Poll host VU meter only while live
   useEffect(() => {
-    if (!isHostLive || !audio) {
+    if (!isHostLive || !getHostAudioLevel) {
       setVuLevel(0);
       return;
     }
     const timer = window.setInterval(() => {
-      setVuLevel(audio.getHostAudioLevel());
+      setVuLevel(getHostAudioLevel());
     }, 90);
     return () => window.clearInterval(timer);
-  }, [isHostLive, audio]);
+  }, [isHostLive, getHostAudioLevel]);
 
   // Auto-open player popover once when a new DM stream invite arrives
   useEffect(() => {
-    if (!audio || audio.role !== 'player') {
+    if (audioRole !== 'player') {
       prevInviteRef.current = false;
       return;
     }
-    const inviteNow = audio.client.isTableConnected && audio.client.invitePending;
+    const inviteNow = isTableConnected && invitePending;
     if (inviteNow && !prevInviteRef.current) {
-      audio.setDockOpen(true);
+      setDockOpen?.(true);
     }
     prevInviteRef.current = inviteNow;
-  }, [audio, audio?.role, audio?.client.isTableConnected, audio?.client.invitePending]);
-
-  // Close popover on outside click
-  useEffect(() => {
-    if (!isOpen || !audio) return;
-    const handleOutsideClick = (e: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-        audio.setDockOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleOutsideClick);
-    return () => document.removeEventListener('mousedown', handleOutsideClick);
-  }, [isOpen, audio]);
-
-  // Keep popover within viewport bounds (mirrors TablePresenceBar alignment)
-  useLayoutEffect(() => {
-    if (!isOpen || !containerRef.current) return;
-
-    const updateAlignment = () => {
-      if (!containerRef.current) return;
-      const rect = containerRef.current.getBoundingClientRect();
-      const rawScale = parseFloat(
-        getComputedStyle(document.documentElement).getPropertyValue('--app-scale')
-      );
-      const scale = Number.isFinite(rawScale) && rawScale > 0 ? rawScale : 1;
-      const scaledWidth = popoverWidth * scale;
-
-      const fitsRightAligned = rect.right - scaledWidth >= VIEWPORT_MARGIN;
-      const fitsLeftAligned = rect.left + scaledWidth <= window.innerWidth - VIEWPORT_MARGIN;
-
-      if (!fitsRightAligned && fitsLeftAligned) {
-        setAlign('left');
-      } else if (fitsRightAligned) {
-        setAlign('right');
-      } else {
-        const spaceIfLeftAligned = window.innerWidth - rect.left;
-        setAlign(spaceIfLeftAligned > rect.right ? 'left' : 'right');
-      }
-    };
-
-    updateAlignment();
-    window.addEventListener('resize', updateAlignment);
-    return () => window.removeEventListener('resize', updateAlignment);
-  }, [isOpen, popoverWidth]);
+  }, [audioRole, isTableConnected, invitePending, setDockOpen]);
 
   if (!audio) return null;
 

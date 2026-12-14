@@ -332,7 +332,7 @@ A ranger can improve the attitude of an animal. This ability functions just like
       if (rLvl >= 11) styleTitle = 'Combat Style Mastery';
       else if (rLvl >= 6) styleTitle = 'Improved Combat Style';
 
-      let styleSummary = '';
+      let styleSummary: string;
       if (style === 'archery') {
         const feats = ['Rapid Shot'];
         if (rLvl >= 6) feats.push('Manyshot');

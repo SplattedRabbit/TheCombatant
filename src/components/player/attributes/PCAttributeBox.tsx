@@ -42,7 +42,7 @@ export const PCAttributeBox: React.FC<PCAttributeBoxProps> = ({
 
   const handleRoll = (e: React.MouseEvent) => {
     const baseVal = stat?.base ?? 0;
-    let detailParts: string[] = [];
+    const detailParts: string[] = [];
     if (baseVal > 0) {
       detailParts.push(`${baseVal} Base`);
     }

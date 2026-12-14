@@ -20,7 +20,7 @@ const getBridge = () => {
   return null;
 };
 
-export function showParchmentMessage(text, sender = 'Spielleiter') {
+export function showParchmentMessage(text, sender = 'Dungeon Master') {
   const bridge = getBridge();
   if (bridge && bridge.showParchmentMessage) {
     return bridge.showParchmentMessage(text, sender);
@@ -36,7 +36,7 @@ export function showParchmentMessage(text, sender = 'Spielleiter') {
     overlay.innerHTML = `
       <div class="parchment-box">
         <span class="message-text">${escapeHtml(text)}</span>
-        <button class="parchment-close-btn">Schließen</button>
+        <button class="parchment-close-btn">Close</button>
       </div>
     `;
     document.body.appendChild(overlay);
@@ -73,8 +73,8 @@ export function showLootRevealDialog(item, category = 'items', onAcknowledge) {
     overlay.id = 'lootRevealOverlay';
     overlay.innerHTML = `
       <div class="loot-reveal-box">
-        <span class="item-name">${escapeHtml(item?.name || 'Gegenstand')}</span>
-        <button class="loot-claim-btn">In Empfang nehmen</button>
+        <span class="item-name">${escapeHtml(item?.name || 'Item')}</span>
+        <button class="loot-claim-btn">Claim Item</button>
       </div>
     `;
     document.body.appendChild(overlay);

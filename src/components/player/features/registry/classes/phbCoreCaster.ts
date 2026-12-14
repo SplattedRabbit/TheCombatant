@@ -212,7 +212,7 @@ At 3rd level, a druid leaves no trail in natural surroundings and cannot be trac
         category: 'spell-like',
         typeLabel: 'At Will SLA',
         summary: 'Change your physical appearance at will as the disguise self spell.',
-        rawRules: `At 13th level, a druid gains the ability to change her appearance at will, as if using the disguise self spell, but only while in her normal form. This affects the druid\'s body but not her gear.`,
+        rawRules: `At 13th level, a druid gains the ability to change her appearance at will, as if using the disguise self spell, but only while in her normal form. This affects the druid's body but not her gear.`,
         actionType: 'Standard Action',
       });
     }

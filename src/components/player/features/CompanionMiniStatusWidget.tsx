@@ -21,12 +21,12 @@ export const CompanionMiniStatusWidget: React.FC<CompanionMiniStatusWidgetProps>
 }) => {
   const isFamiliar = type === 'familiar';
 
-  let name = '';
-  let species = '';
-  let curHP = 0;
-  let maxHP = 0;
-  let ac = 10;
-  let attacks: any[] = [];
+  let name: string;
+  let species: string;
+  let curHP: number;
+  let maxHP: number;
+  let ac: number;
+  let attacks: any[];
 
   if (isFamiliar) {
     species = pc.familiarType || 'Raven';

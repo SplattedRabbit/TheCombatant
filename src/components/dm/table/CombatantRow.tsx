@@ -9,7 +9,7 @@ import { CombatRules } from '@core/rules.js';
 import { isBuffTargetingCombatant } from '@core/models/helpers/modifiers/SpellModifierApplier.js';
 import { CompanionRules } from '@core/rules/CompanionRules.js';
 import { FamiliarRules } from '@core/rules/FamiliarRules.js';
-// @ts-ignore
+// @ts-expect-error legacy JS rules module without full TS declarations
 import { resolveModifierStacking } from '../../../../js/rules/RulesStacking.js';
 import type { Combatant } from '../../../types/combat';
 import { CombatantInput } from './CombatantInput.tsx';

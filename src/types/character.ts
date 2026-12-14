@@ -10,7 +10,7 @@ export interface CharacterSummary {
   race?: string;
   classSummary: string;
   level: number;
-  hp: {
+  hp?: {
     current: number;
     max: number;
   };

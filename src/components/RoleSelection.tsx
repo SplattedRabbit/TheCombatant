@@ -45,7 +45,7 @@ export const RoleSelection: React.FC = () => {
       if (!switched) {
         const characters = await characterService.listCharacters();
         if (characters.length > 0) {
-          switched = await characterService.switchActiveCharacter(characters[0].id);
+          await characterService.switchActiveCharacter(characters[0].id);
         }
       }
       CombatState.updateSession(false, 'player', '');

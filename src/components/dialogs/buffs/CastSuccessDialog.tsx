@@ -38,17 +38,20 @@ export const CastSuccessDialog: React.FC<CastSuccessDialogProps> = ({
   metamagic = [],
   onClose
 }) => {
-  const spell = findSpell(pc, spellKey);
-  if (!spell) return null;
-
   let defaultCL = 1;
-  if (Array.isArray(pc.classes)) {
+  if (Array.isArray(pc?.classes)) {
     pc.classes.forEach((c: any) => {
       if (['wizard', 'cleric', 'druid', 'paladin', 'ranger', 'sorcerer', 'bard'].includes(c.classType)) {
         if (c.level > defaultCL) defaultCL = c.level;
       }
     });
   }
+  const [casterLevel, setCasterLevel] = useState<number>(defaultCL);
+  const [selectedTargets, setSelectedTargets] = useState<string[]>(pc?.id ? [pc.id] : []);
+  const [shareWithAllies, setShareWithAllies] = useState<boolean>(false);
+
+  const spell = findSpell(pc, spellKey);
+  if (!spell) return null;
 
   const METAMAGIC_COSTS = { extend_spell: 1, empower_spell: 2, maximize_spell: 3, quicken_spell: 4 };
   const metamagicNames = { extend_spell: 'Extended', empower_spell: 'Empowered', maximize_spell: 'Maximized', quicken_spell: 'Quickened' };
@@ -60,10 +63,6 @@ export const CastSuccessDialog: React.FC<CastSuccessDialogProps> = ({
 
   const allPcs = CombatState.getState().combatants || [];
   const allies = allPcs.filter((c: any) => c.type === 'p' && c.id !== pc.id);
-
-  const [casterLevel, setCasterLevel] = useState<number>(defaultCL);
-  const [selectedTargets, setSelectedTargets] = useState<string[]>([pc.id]);
-  const [shareWithAllies, setShareWithAllies] = useState<boolean>(false);
 
   const handleTargetToggle = (tId: string) => {
     setSelectedTargets(prev =>
