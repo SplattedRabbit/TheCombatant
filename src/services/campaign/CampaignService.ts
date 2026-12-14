@@ -17,6 +17,8 @@ import { realtimeManager } from '../network/RealtimeManager.ts';
 
 export { generateInviteCode };
 
+import type { StoredState } from '../storage/IStorageAdapter.ts';
+
 export class CampaignService {
   private static instance: CampaignService | null = null;
 
@@ -70,7 +72,7 @@ export class CampaignService {
   /**
    * Fetches full campaign encounter state by ID.
    */
-  public async getCampaign(campaignId: string): Promise<any | null> {
+  public async getCampaign(campaignId: string): Promise<StoredState | null> {
     const adapter = storageService.getAdapter();
     if (typeof adapter.loadCampaign === 'function') {
       const res = adapter.loadCampaign(campaignId);
@@ -153,7 +155,7 @@ export class CampaignService {
     let existingInviteCode = '';
     if (typeof adapter.listCampaigns === 'function') {
       const all = await adapter.listCampaigns();
-      const match = all.find((c: any) => c.id === campaignId);
+      const match = all.find((c) => c.id === campaignId);
       if (match?.inviteCode) existingInviteCode = match.inviteCode;
     }
 
@@ -190,7 +192,7 @@ export class CampaignService {
         await this.switchActiveCampaign(remaining[0].id);
       } else {
         if (typeof adapter.setActiveCampaignId === 'function') {
-          adapter.setActiveCampaignId(null as any);
+          adapter.setActiveCampaignId(null);
         }
         const fresh = createInitialState();
         fresh.session = { role: 'host' };
@@ -294,7 +296,7 @@ export class CampaignService {
       let lookupError: unknown = null;
 
       try {
-        const { data: rpcRows, error: rpcError } = await (client as any).rpc('lookup_campaign_by_invite', {
+        const { data: rpcRows, error: rpcError } = await client.rpc('lookup_campaign_by_invite', {
           p_invite_code: cleanCode,
         });
 
@@ -343,7 +345,8 @@ export class CampaignService {
 
       // 2. If user is authenticated, persist campaign membership in cloud DB
       if (currentUserId) {
-        const { data: member, error: memberError } = await (client.from('campaign_members') as any)
+        const { data: member, error: memberError } = await client
+          .from('campaign_members')
           .upsert(
             {
               campaign_id: cloudCampaign.id,

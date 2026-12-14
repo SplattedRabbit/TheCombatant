@@ -27,7 +27,7 @@ export type RealtimeEventType =
   | 'rtc_audio_answer'
   | 'rtc_audio_ice';
 
-export interface RealtimeEnvelope<T = any> {
+export interface RealtimeEnvelope<T = unknown> {
   eventId: string;
   eventType: RealtimeEventType;
   senderId: string;
@@ -39,7 +39,7 @@ export interface RealtimeEnvelope<T = any> {
 }
 
 export interface RealtimeDiffPayload {
-  diff: Record<string, any>;
+  diff: Record<string, unknown>;
   seq: number;
   version?: number;
 }
@@ -76,5 +76,5 @@ export interface TablePresenceUser {
 }
 
 export type RealtimePresenceListener = (users: TablePresenceUser[]) => void;
-export type RealtimeEventListener<T = any> = (envelope: RealtimeEnvelope<T>) => void;
+export type RealtimeEventListener<T = unknown> = (envelope: RealtimeEnvelope<T>) => void;
 export type RealtimeStatusListener = (status: RealtimeConnectionStatus, error?: Error | null) => void;

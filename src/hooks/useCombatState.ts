@@ -13,7 +13,7 @@
 
 import { useContext, useSyncExternalStore, useCallback } from 'react';
 import { CombatEngineContext } from '../context/CombatEngineContext';
-import type { CombatStateSnapshot, Combatant, UseCombatStateReturn } from '../types/combat';
+import type { CombatStateSnapshot, Combatant, UseCombatStateReturn, StatValue, EncounterMeta, SessionInfo, Concentration, CombatLogEntry, Weapon as WeaponType, Armor as ArmorType, Item as ItemType, Feat } from '../types/combat';
 import { Stat, Weapon, Armor, Item, Combatant as CombatantClass } from '@core/models/model-core.js';
 
 // ---------------------------------------------------------------------------
@@ -29,42 +29,43 @@ const STAT_FIELDS = [
   'baseFort', 'baseWill', 'fort', 'will'
 ] as const;
 
-function hydrateStat(rawStat: any): any {
+function hydrateStat(rawStat: StatValue | null | undefined): StatValue | null | undefined {
   if (rawStat === null || rawStat === undefined) return rawStat;
   if (typeof rawStat === 'number') return rawStat;
-  const s = Object.create(Stat.prototype);
+  const s = Object.create(Stat.prototype) as StatValue;
   return Object.assign(s, rawStat);
 }
 
-function hydrateCombatant(raw: any): Combatant {
-  if (!raw) return raw;
+function hydrateCombatant(raw: Partial<Combatant>): Combatant {
+  if (!raw) return raw as Combatant;
 
   const maxHpVal = raw.maxHP !== undefined ? raw.maxHP : raw.maxHp;
-  const c: any = Object.create(CombatantClass.prototype);
+  const c = Object.create(CombatantClass.prototype) as Combatant & Record<string, unknown>;
   Object.assign(c, raw, {
     maxHp: maxHpVal,
     maxHP: maxHpVal,
   });
 
   // Hydrate Stat objects with prototype methods at allocation time
+  const cRecord = c as unknown as Record<string, unknown>;
   for (const field of STAT_FIELDS) {
-    if (c[field]) {
-      c[field] = hydrateStat(c[field]);
+    if (cRecord[field]) {
+      cRecord[field] = hydrateStat(cRecord[field] as StatValue);
     }
   }
 
   // Hydrate nested arrays
   if (Array.isArray(c.weapons)) {
-    c.weapons = c.weapons.map((w: any) => Object.assign(Object.create(Weapon.prototype), w));
+    c.weapons = c.weapons.map((w: Partial<WeaponType>) => Object.assign(Object.create(Weapon.prototype), w));
   }
   if (Array.isArray(c.armors)) {
-    c.armors = c.armors.map((a: any) => Object.assign(Object.create(Armor.prototype), a));
+    c.armors = c.armors.map((a: Partial<ArmorType>) => Object.assign(Object.create(Armor.prototype), a));
   }
   if (Array.isArray(c.items)) {
-    c.items = c.items.map((i: any) => Object.assign(Object.create(Item.prototype), i));
+    c.items = c.items.map((i: Partial<ItemType>) => Object.assign(Object.create(Item.prototype), i));
   }
   if (Array.isArray(c.feats)) {
-    c.feats = c.feats.map((f: any) => (typeof f === 'string' ? { id: f, option: '' } : { ...f }));
+    c.feats = c.feats.map((f: string | Feat) => (typeof f === 'string' ? { id: f, option: '' } : { ...f }));
   }
 
   return c;
@@ -79,14 +80,14 @@ function normalizeRole(rawRole: string | undefined): 'host' | 'player' | 'choice
 }
 
 type RawState = {
-  combatants?: any[];
+  combatants?: Array<Partial<Combatant>>;
   round?: number;
   turn?: number;
-  meta?: any;
-  session?: any;
+  meta?: Partial<EncounterMeta>;
+  session?: Partial<SessionInfo>;
   mode?: string;
-  concentrations?: any[];
-  combatLog?: any[];
+  concentrations?: Concentration[];
+  combatLog?: CombatLogEntry[];
 };
 
 function createSnapshot(raw: unknown): CombatStateSnapshot {
@@ -98,7 +99,7 @@ function createSnapshot(raw: unknown): CombatStateSnapshot {
   const role = normalizeRole(rawRole);
 
   const combatants = Array.isArray(r.combatants)
-    ? r.combatants.map((c: any) => hydrateCombatant(c))
+    ? r.combatants.map((c) => hydrateCombatant(c))
     : [];
 
   return {
@@ -152,8 +153,8 @@ const EMPTY_SNAPSHOT: CombatStateSnapshot = {
 
 interface CachedBridgeStore {
   version: number;
-  lastStateRef: any;
-  lastPCRef: any;
+  lastStateRef: number | null;
+  lastPCRef: number | null;
   snapshot: CombatStateSnapshot;
   activePC: Combatant | null;
 }
@@ -168,7 +169,12 @@ const bridgeStore: CachedBridgeStore = {
 
 const subscribedBuses = new WeakSet<object>();
 
-function ensureBusVersionTracking(StateEvents: any) {
+interface EventBusLike {
+  on(event: string, cb: () => void): void;
+  off(event: string, cb: () => void): void;
+}
+
+function ensureBusVersionTracking(StateEvents: EventBusLike | null) {
   if (!StateEvents || subscribedBuses.has(StateEvents)) return;
   subscribedBuses.add(StateEvents);
   const bump = () => {

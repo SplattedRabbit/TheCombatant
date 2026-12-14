@@ -4,7 +4,10 @@
  *            table presence, broadcast event delivery, and low-latency state diffs (<30ms).
  */
 
+import type { RealtimeChannel, SupabaseClient } from '@supabase/supabase-js';
+import type { Database } from '../supabase/database.types.ts';
 import { supabase as defaultClient } from '../supabase/supabaseClient.ts';
+import { getErrorMessage } from '../../utils/errorUtils.ts';
 import { generateUUID } from '../../utils/uuid.ts';
 import type {
   RealtimeConnectionStatus,
@@ -21,16 +24,30 @@ import type {
 
 import { clearCachedEncounterState, clearCachedPCState } from '../../../js/network/SyncProtocol.js';
 
+export interface RealtimeChannelLike {
+  on: (type: string, filter: Record<string, unknown>, cb: (msg: { payload: RealtimeEnvelope }) => void) => RealtimeChannelLike;
+  subscribe: (cb: (status: string, err?: Error) => void) => unknown;
+  send?: (args: { type: string; event: string; payload: unknown }) => Promise<unknown>;
+  track?: (payload: TablePresenceUser) => Promise<unknown>;
+  untrack?: () => Promise<unknown>;
+  unsubscribe?: () => Promise<unknown>;
+  presenceState?: () => Record<string, unknown[]>;
+}
+
+export type RealtimeChannelClient =
+  | Pick<SupabaseClient<Database>, 'channel'>
+  | { channel: (name: string, opts?: Record<string, unknown>) => RealtimeChannelLike };
+
 export interface RealtimeManagerOptions {
-  client?: any;
+  client?: RealtimeChannelClient;
 }
 
 export class RealtimeManager {
   private static instance: RealtimeManager | null = null;
 
-  private client: any;
+  private client: RealtimeChannelClient;
   private tabId: string = 'tab_' + Math.random().toString(36).substring(2, 9) + '_' + Date.now();
-  private activeChannel: any | null = null;
+  private activeChannel: RealtimeChannel | RealtimeChannelLike | null = null;
   private localBroadcastChannel: BroadcastChannel | null = null;
   private currentCampaignId: string | null = null;
   private currentUserId: string | null = null;
@@ -40,7 +57,7 @@ export class RealtimeManager {
   private status: RealtimeConnectionStatus = 'disconnected';
   private lastError: Error | null = null;
   private isManualLeave = false;
-  private reconnectTimer: any = null;
+  private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
   private reconnectAttempt = 0;
 
   private seqNumber = 0;
@@ -92,7 +109,7 @@ export class RealtimeManager {
   /**
    * Alias to broadcast a generic event.
    */
-  public async broadcastEvent<T = any>(eventType: RealtimeEventType, payload: T): Promise<boolean> {
+  public async broadcastEvent<T = unknown>(eventType: RealtimeEventType, payload: T): Promise<boolean> {
     return this.broadcast(eventType, payload);
   }
 
@@ -181,8 +198,9 @@ export class RealtimeManager {
           this.localBroadcastChannel.close();
         }
         this.localBroadcastChannel = new BroadcastChannel(`dnd_combat_room_${roomTopic}`);
-        if (typeof (this.localBroadcastChannel as any).unref === 'function') {
-          (this.localBroadcastChannel as any).unref();
+        const bcWithUnref = this.localBroadcastChannel as BroadcastChannel & { unref?: () => void };
+        if (typeof bcWithUnref.unref === 'function') {
+          bcWithUnref.unref();
         }
         this.localBroadcastChannel.onmessage = (event) => {
           if (event?.data?.type === 'combat_event' && event.data.payload) {
@@ -212,14 +230,14 @@ export class RealtimeManager {
             key: userProfile.userId,
           },
         },
-      });
+      }) as RealtimeChannelLike;
       this.activeChannel = channel;
 
       // 1. Broadcast Listener
       channel.on(
         'broadcast',
         { event: 'combat_event' },
-        ({ payload }: { payload: RealtimeEnvelope }) => {
+        ({ payload }) => {
           this.handleIncomingEnvelope(payload);
         }
       );
@@ -239,7 +257,7 @@ export class RealtimeManager {
 
       // 3. Subscribe & Track
       await new Promise<void>((resolve, reject) => {
-        channel.subscribe(async (status: string, err?: any) => {
+        channel.subscribe(async (status: string, err?: Error) => {
           if (this.activeChannel !== channel) {
             return;
           }
@@ -287,9 +305,9 @@ export class RealtimeManager {
       });
 
       return true;
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('[RealtimeManager] Failed to join campaign channel:', err);
-      this.updateStatus('error', err instanceof Error ? err : new Error(String(err)));
+      this.updateStatus('error', err instanceof Error ? err : new Error(getErrorMessage(err)));
       return false;
     }
   }
@@ -341,7 +359,7 @@ export class RealtimeManager {
   /**
    * Broadcasts an incremental state diff to all peers at the table.
    */
-  public async broadcastDiff(diff: Record<string, any>): Promise<boolean> {
+  public async broadcastDiff(diff: Record<string, unknown>): Promise<boolean> {
     const payload: RealtimeDiffPayload = {
       diff,
       seq: ++this.seqNumber,
@@ -397,7 +415,7 @@ export class RealtimeManager {
           type: 'combat_event',
           payload: envelope,
         });
-      } catch (bcErr) {
+      } catch (_bcErr) {
         // ignore
       }
     }
@@ -435,7 +453,7 @@ export class RealtimeManager {
   /**
    * Subscribes to specific broadcast events (or '*' for all).
    */
-  public onEvent<T = any>(
+  public onEvent<T = unknown>(
     eventType: RealtimeEventType | '*',
     listener: RealtimeEventListener<T>
   ): () => void {
@@ -500,11 +518,11 @@ export class RealtimeManager {
     }
   }
 
-  private handlePresenceSync(channel: any): void {
+  private handlePresenceSync(channel: RealtimeChannel | RealtimeChannelLike): void {
     if (!channel || typeof channel.presenceState !== 'function') return;
 
     try {
-      const state = channel.presenceState();
+      const state = channel.presenceState() as Record<string, TablePresenceUser[]>;
       const users: TablePresenceUser[] = [];
       this.presenceRoles.clear();
 

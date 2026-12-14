@@ -9,10 +9,14 @@ import type { User } from '@supabase/supabase-js';
 import type {
   IStorageAdapter,
   SaveStateOptions,
+  StoredCharacterData,
+  StoredState,
   SyncStatus,
   SyncStatusEvent,
   SyncStatusListener,
 } from './IStorageAdapter.ts';
+import type { CharacterSummary } from '../../types/character.ts';
+import type { CampaignSummary } from '../../types/campaign.ts';
 import { LocalStorageAdapter } from './LocalStorageAdapter.ts';
 import { SupabaseStorageAdapter } from './SupabaseStorageAdapter.ts';
 
@@ -121,11 +125,11 @@ export class StorageService {
     return this.activeAdapter?.name || 'storage-service';
   }
 
-  public saveState(state: any, options?: SaveStateOptions): Promise<void> | void {
+  public saveState(state: StoredState, options?: SaveStateOptions): Promise<void> | void {
     return this.activeAdapter.saveState(state, options);
   }
 
-  public loadState(): Promise<any | null> | any | null {
+  public loadState(): Promise<StoredState | null> | StoredState | null {
     return this.activeAdapter.loadState();
   }
 
@@ -133,20 +137,20 @@ export class StorageService {
     return this.activeAdapter.clearState();
   }
 
-  public saveCharacter(characterId: string, characterData: any): Promise<void> | void {
+  public saveCharacter(characterId: string, characterData: StoredCharacterData): Promise<void> | void {
     if (typeof this.activeAdapter.saveCharacter === 'function') {
       return this.activeAdapter.saveCharacter(characterId, characterData);
     }
   }
 
-  public loadCharacter(characterId: string): Promise<any | null> | any | null {
+  public loadCharacter(characterId: string): Promise<StoredCharacterData | null> | StoredCharacterData | null {
     if (typeof this.activeAdapter.loadCharacter === 'function') {
       return this.activeAdapter.loadCharacter(characterId);
     }
     return null;
   }
 
-  public listCharacters(): Promise<any[]> | any[] {
+  public listCharacters(): Promise<CharacterSummary[]> | CharacterSummary[] {
     if (typeof this.activeAdapter.listCharacters === 'function') {
       return this.activeAdapter.listCharacters();
     }
@@ -174,7 +178,7 @@ export class StorageService {
 
   public saveCampaign(
     campaignId: string,
-    encounterState: any,
+    encounterState: StoredState,
     metadata?: { name?: string; description?: string; inviteCode?: string }
   ): Promise<void> | void {
     if (typeof this.activeAdapter.saveCampaign === 'function') {
@@ -182,14 +186,14 @@ export class StorageService {
     }
   }
 
-  public loadCampaign(campaignId: string): Promise<any | null> | any | null {
+  public loadCampaign(campaignId: string): Promise<StoredState | null> | StoredState | null {
     if (typeof this.activeAdapter.loadCampaign === 'function') {
       return this.activeAdapter.loadCampaign(campaignId);
     }
     return null;
   }
 
-  public listCampaigns(): Promise<any[]> | any[] {
+  public listCampaigns(): Promise<CampaignSummary[]> | CampaignSummary[] {
     if (typeof this.activeAdapter.listCampaigns === 'function') {
       return this.activeAdapter.listCampaigns();
     }
@@ -225,7 +229,7 @@ export class StorageService {
     return this.activeAdapter.getLastStatus?.() ?? 'idle';
   }
 
-  public async forceFlushPendingSaves(stateOverride?: any): Promise<void> {
+  public async forceFlushPendingSaves(stateOverride?: StoredState): Promise<void> {
     if (typeof this.activeAdapter.forceFlushPendingSaves === 'function') {
       await this.activeAdapter.forceFlushPendingSaves(stateOverride);
       return;

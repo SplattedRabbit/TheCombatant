@@ -13,10 +13,14 @@ import { supabase as defaultSupabaseClient } from '../supabase/supabaseClient.ts
 import type {
   IStorageAdapter,
   SaveStateOptions,
+  StoredCharacterData,
+  StoredState,
   SyncStatus,
   SyncStatusEvent,
   SyncStatusListener,
 } from './IStorageAdapter.ts';
+import type { Database } from '../supabase/database.types.ts';
+import { getErrorMessage } from '../../utils/errorUtils.ts';
 import type { CharacterSummary } from '../../types/character.ts';
 import type { CampaignSummary } from '../../types/campaign.ts';
 import { logger } from '../../utils/logger.ts';
@@ -50,19 +54,19 @@ export class SupabaseStorageAdapter implements IStorageAdapter {
   private userId: string;
   private activeCharacterId: string | null = null;
   private activeCampaignId: string | null = null;
-  private client: SupabaseClient<any, 'public', any>;
+  private client: SupabaseClient<Database>;
   private saveQueue: DebouncedSaveQueue;
 
   private listeners: Set<SyncStatusListener> = new Set();
   private lastStatus: SyncStatus = 'idle';
   private lastSyncedAt: Date | null = null;
-  private idleResetTimer: any = null;
+  private idleResetTimer: ReturnType<typeof setTimeout> | null = null;
   private knownUpdatedAt = new Map<string, string>();
 
   constructor(
     userId: string,
     options?: {
-      client?: SupabaseClient<any, 'public', any>;
+      client?: SupabaseClient<Database>;
       activeCharacterId?: string | null;
       activeCampaignId?: string | null;
       debounceMs?: number;
@@ -145,13 +149,13 @@ export class SupabaseStorageAdapter implements IStorageAdapter {
 
   private getLocalStorage(): Storage | null {
     if (typeof window !== 'undefined' && window.localStorage) return window.localStorage;
-    if (typeof globalThis !== 'undefined' && (globalThis as any).localStorage) {
-      return (globalThis as any).localStorage;
+    if (typeof globalThis !== 'undefined' && 'localStorage' in globalThis && globalThis.localStorage) {
+      return globalThis.localStorage;
     }
     return null;
   }
 
-  private saveToLocalCache(data: any): void {
+  private saveToLocalCache(data: StoredState | StoredCharacterData): void {
     try {
       this.getLocalStorage()?.setItem(this.getCacheKey(), JSON.stringify(data));
     } catch (err) {
@@ -159,10 +163,10 @@ export class SupabaseStorageAdapter implements IStorageAdapter {
     }
   }
 
-  private loadFromLocalCache(): any | null {
+  private loadFromLocalCache(): StoredState | null {
     try {
       const raw = this.getLocalStorage()?.getItem(this.getCacheKey());
-      return raw ? JSON.parse(raw) : null;
+      return raw ? (JSON.parse(raw) as StoredState) : null;
     } catch {
       return null;
     }
@@ -198,7 +202,7 @@ export class SupabaseStorageAdapter implements IStorageAdapter {
     }
   }
 
-  saveState(state: any, options?: SaveStateOptions): void {
+  saveState(state: StoredState, options?: SaveStateOptions): void {
     const isDmSession = isHostSession(state);
     if (!isDmSession && Array.isArray(state?.combatants) && state.combatants.length > 1) {
       const { pc } = resolveLocalPC(state.combatants, this.activeCharacterId, {
@@ -232,7 +236,7 @@ export class SupabaseStorageAdapter implements IStorageAdapter {
     return this.lastStatus;
   }
 
-  public async forceFlushPendingSaves(stateOverride?: any): Promise<void> {
+  public async forceFlushPendingSaves(stateOverride?: StoredState): Promise<void> {
     await this.saveQueue.forceFlush(
       () => {
         if (this.activeCharacterId) this.knownUpdatedAt.delete(`char:${this.activeCharacterId}`);
@@ -250,7 +254,7 @@ export class SupabaseStorageAdapter implements IStorageAdapter {
     await this.saveQueue.flush((state) => this.performCloudSave(state));
   }
 
-  private async performCloudSave(state: any): Promise<void> {
+  private async performCloudSave(state: StoredState): Promise<void> {
     try {
       this.notify('saving');
       const isDmSession = isHostSession(state);
@@ -270,24 +274,25 @@ export class SupabaseStorageAdapter implements IStorageAdapter {
       }
 
       this.notify('saved');
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const pgErr = err as { code?: string; message?: string; details?: string; hint?: string };
       this.saveQueue.setPendingState(state);
       console.error(
         '[SupabaseStorage] Cloud save failed | Code:',
-        err?.code,
+        pgErr?.code,
         '| Message:',
-        err?.message,
+        pgErr?.message,
         '| Details:',
-        err?.details,
+        pgErr?.details,
         '| Hint:',
-        err?.hint,
+        pgErr?.hint,
         err
       );
-      this.notify('error', err instanceof Error ? err : new Error(String(err?.message || err)));
+      this.notify('error', err instanceof Error ? err : new Error(getErrorMessage(err)));
     }
   }
 
-  async loadState(): Promise<any | null> {
+  async loadState(): Promise<StoredState | null> {
     const cached = this.loadFromLocalCache();
     try {
       if (this.activeCampaignId && isHostSession(cached)) {
@@ -302,16 +307,17 @@ export class SupabaseStorageAdapter implements IStorageAdapter {
 
       const cloudData = await loadActiveCharacterState(this.repoContext);
       if (cloudData) {
+        const snapshot = cloudData as StoredState;
         // Loading a character row must never flip a player/choice session back into DM/host mode
         const cachedRole = cached?.session?.role || cached?.mode;
-        if (cachedRole === 'choice' || cachedRole === 'player' || isHostSession(cloudData)) {
+        if (cachedRole === 'choice' || cachedRole === 'player' || isHostSession(snapshot)) {
           const targetMode = cachedRole === 'choice' ? 'choice' : 'player';
-          cloudData.mode = targetMode;
-          cloudData.session = { ...(cloudData.session || {}), role: targetMode };
+          snapshot.mode = targetMode;
+          snapshot.session = { ...(snapshot.session || {}), role: targetMode };
         }
-        this.saveToLocalCache(cloudData);
+        this.saveToLocalCache(snapshot);
         this.notify('saved');
-        return cloudData;
+        return snapshot;
       }
     } catch (err) {
       console.warn('[SupabaseStorageAdapter] Cloud load failed, attempting local cache fallback:', err);
@@ -330,20 +336,20 @@ export class SupabaseStorageAdapter implements IStorageAdapter {
     }
   }
 
-  async saveCharacter(characterId: string, characterData: any): Promise<void> {
+  async saveCharacter(characterId: string, characterData: StoredCharacterData): Promise<void> {
     try {
       this.notify('saving');
       const result = await repoSaveCharacter(this.repoContext, characterId, characterData);
       if (result.skipped) return;
       this.notify('saved');
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(`[SupabaseStorageAdapter] Failed to save character ${characterId}:`, err);
-      this.notify('error', err instanceof Error ? err : new Error(String(err?.message || err)));
+      this.notify('error', err instanceof Error ? err : new Error(getErrorMessage(err)));
       throw err;
     }
   }
 
-  async loadCharacter(characterId: string): Promise<any | null> {
+  async loadCharacter(characterId: string): Promise<StoredCharacterData | null> {
     try {
       return await repoLoadCharacter(this.repoContext, characterId);
     } catch (err) {
@@ -366,33 +372,33 @@ export class SupabaseStorageAdapter implements IStorageAdapter {
       this.notify('saving');
       await repoDeleteCharacter(this.repoContext, characterId);
       this.notify('saved');
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(`[SupabaseStorageAdapter] Failed to delete character ${characterId}:`, err);
-      this.notify('error', err instanceof Error ? err : new Error(String(err?.message || err)));
+      this.notify('error', err instanceof Error ? err : new Error(getErrorMessage(err)));
     }
   }
 
   async saveCampaign(
     campaignId: string,
-    encounterState: any,
+    encounterState: StoredState,
     metadata?: { name?: string; description?: string; inviteCode?: string }
   ): Promise<void> {
     try {
       this.notify('saving');
       await repoSaveCampaign(this.repoContext, campaignId, encounterState, metadata);
       this.notify('saved');
-    } catch (err: any) {
-      console.error('[SupabaseStorage] Failed to save campaign:', campaignId, '| Error:', err?.message || err, err);
-      this.notify('error', err instanceof Error ? err : new Error(String(err?.message || err)));
+    } catch (err: unknown) {
+      console.error('[SupabaseStorage] Failed to save campaign:', campaignId, '| Error:', getErrorMessage(err), err);
+      this.notify('error', err instanceof Error ? err : new Error(getErrorMessage(err)));
       throw err;
     }
   }
 
-  async loadCampaign(campaignId: string): Promise<any | null> {
+  async loadCampaign(campaignId: string): Promise<StoredState | null> {
     try {
       return await repoLoadCampaign(this.repoContext, campaignId);
-    } catch (err: any) {
-      console.error('[SupabaseStorage] Failed to load campaign:', campaignId, '| Error:', err?.message || err, err);
+    } catch (err: unknown) {
+      console.error('[SupabaseStorage] Failed to load campaign:', campaignId, '| Error:', getErrorMessage(err), err);
       return null;
     }
   }
@@ -400,8 +406,8 @@ export class SupabaseStorageAdapter implements IStorageAdapter {
   async listCampaigns(): Promise<CampaignSummary[]> {
     try {
       return await repoListCampaigns(this.repoContext);
-    } catch (err: any) {
-      console.error('[SupabaseStorage] Failed to list campaigns from cloud | Error:', err?.message || err, err);
+    } catch (err: unknown) {
+      console.error('[SupabaseStorage] Failed to list campaigns from cloud | Error:', getErrorMessage(err), err);
       return [];
     }
   }
@@ -411,9 +417,9 @@ export class SupabaseStorageAdapter implements IStorageAdapter {
       this.notify('saving');
       await repoDeleteCampaign(this.repoContext, campaignId);
       this.notify('saved');
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(`[SupabaseStorageAdapter] Failed to delete campaign ${campaignId}:`, err);
-      this.notify('error', err instanceof Error ? err : new Error(String(err?.message || err)));
+      this.notify('error', err instanceof Error ? err : new Error(getErrorMessage(err)));
     }
   }
 

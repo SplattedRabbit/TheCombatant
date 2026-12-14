@@ -20,6 +20,9 @@ import {
   spellwarpSniperLvl10Sample,
   battleTricksterLvl13Sample
 } from '../../../js/data/encounter-samples.js';
+import type { StoredCharacterData, StoredState } from '../storage/IStorageAdapter.ts';
+import type { Combatant } from '../../types/combat.ts';
+
 export class CharacterService {
   private static instance: CharacterService | null = null;
   private cachedSummaries: CharacterSummary[] | null = null;
@@ -116,7 +119,7 @@ export class CharacterService {
   /**
    * Fetches full character data by ID.
    */
-  public async getCharacter(characterId: string): Promise<any | null> {
+  public async getCharacter(characterId: string): Promise<StoredCharacterData | null> {
     const adapter = storageService.getAdapter();
     if (typeof adapter.loadCharacter === 'function') {
       const res = adapter.loadCharacter(characterId);
@@ -160,13 +163,13 @@ export class CharacterService {
         }
       } catch {}
       const combatants = Array.isArray(stateData.combatants) ? stateData.combatants : [];
-      const allPCs = combatants.filter((c: any) => c.type === 'p');
-      const pc = allPCs.find((c: any) => (localId && c.id === localId)) || (allPCs.length === 1 ? allPCs[0] : null);
+      const allPCs = combatants.filter((c) => c.type === 'p');
+      const pc = allPCs.find((c) => (localId && c.id === localId)) || (allPCs.length === 1 ? allPCs[0] : null);
       if (pc) {
         if (input.name) pc.name = input.name;
         stateData = {
           ...stateData,
-          combatants: [pc],
+          combatants: [pc as Combatant],
           mode: 'player',
           session: { active: false, role: 'player', roomCode: '' },
         };
@@ -176,7 +179,7 @@ export class CharacterService {
       }
     }
 
-    const topPC = (stateData?.combatants || []).find((c: any) => c.type === 'p');
+    const topPC = (stateData?.combatants || []).find((c) => c.type === 'p');
     if (topPC) {
       topPC.characterId = charId;
     }
@@ -220,27 +223,28 @@ export class CharacterService {
   /**
    * Parses raw imported JSON string or object, extracting the PC combatant and complete state shell.
    */
-  public parseImportData(rawInput: string | object): { pc: any; stateData: any; originalName: string } {
-    let parsed: any = typeof rawInput === 'string' ? JSON.parse(rawInput) : rawInput;
-    if (parsed && parsed.character_data) {
-      parsed = parsed.character_data;
+  public parseImportData(rawInput: string | object): { pc: Partial<Combatant>; stateData: StoredState; originalName: string } {
+    let parsedRaw = (typeof rawInput === 'string' ? JSON.parse(rawInput) : rawInput) as Record<string, unknown>;
+    if (parsedRaw && parsedRaw.character_data && typeof parsedRaw.character_data === 'object') {
+      parsedRaw = parsedRaw.character_data as Record<string, unknown>;
     }
+    const parsed = parsedRaw as StoredState & Partial<Combatant>;
 
-    let pc: any = null;
-    let stateData: any = null;
+    let pc: Partial<Combatant> | null = null;
+    let stateData: StoredState | null = null;
 
     if (parsed && Array.isArray(parsed.combatants)) {
-      pc = parsed.combatants.find((c: any) => c.type === 'p') || parsed.combatants[0];
-      stateData = JSON.parse(JSON.stringify(parsed));
+      pc = parsed.combatants.find((c) => c.type === 'p') || parsed.combatants[0] || null;
+      stateData = JSON.parse(JSON.stringify(parsed)) as StoredState;
     } else if (parsed && (parsed.type === 'p' || parsed.name || parsed.classes)) {
-      pc = JSON.parse(JSON.stringify(parsed));
+      pc = JSON.parse(JSON.stringify(parsed)) as Partial<Combatant>;
       pc.type = 'p';
       stateData = createInitialState();
       stateData.mode = 'player';
-      stateData.combatants = [pc];
+      stateData.combatants = [pc as Combatant];
     }
 
-    if (!pc) {
+    if (!pc || !stateData) {
       throw new Error('No valid character data found in the imported file.');
     }
 
@@ -260,9 +264,9 @@ export class CharacterService {
     const newCharId = generateUUID();
     const newPcId = 'pc-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
 
-    const cleanState = JSON.parse(JSON.stringify(stateData));
+    const cleanState = JSON.parse(JSON.stringify(stateData)) as StoredState;
     migrateLoadedState(cleanState);
-    const targetPC = (cleanState.combatants || []).find((c: any) => c.type === 'p') || cleanState.combatants?.[0];
+    const targetPC = (cleanState.combatants || []).find((c) => c.type === 'p') || cleanState.combatants?.[0];
     if (targetPC) {
       targetPC.id = newPcId;
       targetPC.name = finalName;
@@ -287,7 +291,7 @@ export class CharacterService {
       userId: storageService.getCurrentUserId() || 'local-guest',
       name: finalName,
       race: targetPC?.race || 'human',
-      classSummary: targetPC?.classSummary || targetPC?.class_summary || (Array.isArray(targetPC?.classes) ? targetPC.classes.map((c: any) => `${c.name || c.classType} ${c.level}`).join(' / ') : ''),
+      classSummary: targetPC?.classSummary || targetPC?.class_summary || (Array.isArray(targetPC?.classes) ? targetPC.classes.map((c) => `${(c as { name?: string; classType: string }).name || c.classType} ${c.level}`).join(' / ') : ''),
       level: typeof targetPC?.level === 'number' ? targetPC.level : 1,
       hp: { current: hpCurrent, max: hpMax },
       isActive: true,
@@ -309,8 +313,8 @@ export class CharacterService {
       throw new Error(`Character ${characterId} not found.`);
     }
 
-    const cloned = JSON.parse(JSON.stringify(existing));
-    const oldPC = (cloned.combatants || []).find((c: any) => c.type === 'p') || cloned;
+    const cloned = JSON.parse(JSON.stringify(existing)) as StoredState;
+    const oldPC = (cloned.combatants || []).find((c) => c.type === 'p') || (cloned as Partial<Combatant>);
     const targetName = newName || `${oldPC?.name || 'Hero'} (Copy)`;
 
     if (oldPC) {
@@ -323,7 +327,7 @@ export class CharacterService {
       race: oldPC?.race,
       classSummary: oldPC?.classSummary || oldPC?.class_summary,
       level: oldPC?.level || 1,
-      initialData: cloned,
+      initialData: cloned as Partial<import('../../types/combat').CombatStateSnapshot>,
     });
   }
 
@@ -366,15 +370,15 @@ export class CharacterService {
       let rawData: string | null = null;
       if (typeof window !== 'undefined' && window.localStorage) {
         rawData = window.localStorage.getItem('dd_combatsheet_state');
-      } else if (typeof globalThis !== 'undefined' && (globalThis as any).localStorage) {
-        rawData = (globalThis as any).localStorage.getItem('dd_combatsheet_state');
+      } else if (typeof globalThis !== 'undefined' && 'localStorage' in globalThis && globalThis.localStorage) {
+        rawData = globalThis.localStorage.getItem('dd_combatsheet_state');
       }
 
       if (!rawData) return null;
-      const parsed = JSON.parse(rawData);
+      const parsed = JSON.parse(rawData) as StoredState;
       if (!parsed || !Array.isArray(parsed.combatants)) return null;
 
-      const pc = parsed.combatants.find((c: any) => c.type === 'p') || {};
+      const pc = parsed.combatants.find((c) => c.type === 'p') || ({} as Partial<Combatant>);
       const charName = pc.name || 'Imported Hero';
 
       // 2. Create as new character in active cloud adapter
@@ -385,7 +389,7 @@ export class CharacterService {
         level: typeof pc.level === 'number' ? pc.level : 1,
         initialData: {
           ...parsed,
-          combatants: [pc],
+          combatants: [pc as Combatant],
           mode: 'player',
           session: { active: false, role: 'player', roomCode: '' },
         },
@@ -416,7 +420,7 @@ export class CharacterService {
         if (typeof adapter.saveCharacter === 'function') {
           const res = adapter.saveCharacter(activeId, {
             ...state,
-            combatants: [pc],
+            combatants: [pc as Combatant],
             mode: 'player',
             session: { active: false, role: 'player', roomCode: '' },
           });
@@ -434,7 +438,7 @@ export class CharacterService {
         level: typeof pc.level === 'number' ? pc.level : 1,
         initialData: {
           ...state,
-          combatants: [pc],
+          combatants: [pc as Combatant],
           mode: 'player',
           session: { active: false, role: 'player', roomCode: '' },
         },
@@ -454,7 +458,7 @@ export class CharacterService {
    */
   public async loadSampleCharacter(choice: string): Promise<CharacterSummary | null> {
     try {
-      let template: any = aranisSample; // fallback
+      let template: Partial<Combatant> = aranisSample; // fallback
       if (choice === 'wizard_lvl10') template = wizardLvl10Sample;
       else if (choice === 'ranger_lvl10') template = rangerLvl10Sample;
       else if (choice === 'paladin_lvl10') template = paladinLvl10Sample;
@@ -510,7 +514,7 @@ export class CharacterService {
       }
 
       // 4. Set local PC ID and hydrate in-memory state
-      const targetPC = (targetData?.combatants || []).find((c: any) => c.type === 'p');
+      const targetPC = (targetData as StoredState)?.combatants?.find((c) => c.type === 'p');
       if (targetPC) {
         targetPC.characterId = characterId;
         if (targetPC.id) {

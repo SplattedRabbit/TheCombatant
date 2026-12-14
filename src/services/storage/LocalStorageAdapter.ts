@@ -5,10 +5,11 @@
  *            Supports multi-character and multi-campaign index tracking and summary extraction.
  */
 
-import type { IStorageAdapter, SyncStatus, SyncStatusEvent, SyncStatusListener } from './IStorageAdapter.ts';
+import type { IStorageAdapter, StoredCharacterData, StoredState, SyncStatus, SyncStatusEvent, SyncStatusListener } from './IStorageAdapter.ts';
 import { isHostSession } from '../../../js/state.js';
 import type { CharacterSummary } from '../../types/character.ts';
 import type { CampaignSummary } from '../../types/campaign.ts';
+import type { Combatant } from '../../types/combat.ts';
 
 export const LOCAL_STORAGE_KEY = 'dd_combatsheet_state';
 export const CHARACTER_PREFIX = 'dd_character_';
@@ -42,8 +43,8 @@ export class LocalStorageAdapter implements IStorageAdapter {
       if (typeof window !== 'undefined' && window.localStorage) {
         return window.localStorage;
       }
-      if (typeof globalThis !== 'undefined' && (globalThis as any).localStorage) {
-        return (globalThis as any).localStorage;
+      if (typeof globalThis !== 'undefined' && 'localStorage' in globalThis && globalThis.localStorage) {
+        return globalThis.localStorage;
       }
     } catch {
       // Fallback to memory if localStorage is restricted
@@ -175,12 +176,12 @@ export class LocalStorageAdapter implements IStorageAdapter {
     });
   }
 
-  saveState(state: any): void {
+  saveState(state: StoredState): void {
     try {
       const storage = this.getStorage();
       storage.setItem(this.storageKey, JSON.stringify(state));
 
-    const isDmSession = isHostSession(state);
+      const isDmSession = isHostSession(state);
       if (isDmSession && this.activeCampaignId) {
         this.saveCampaign(this.activeCampaignId, state, undefined, true);
       } else if (this.activeCharacterId) {
@@ -192,8 +193,8 @@ export class LocalStorageAdapter implements IStorageAdapter {
             localId = storage.getItem('dd_local_pc_id');
           } catch {}
 
-          const allPCs = state.combatants.filter((c: any) => c.type === 'p');
-          const pc = allPCs.find((c: any) => 
+          const allPCs = state.combatants.filter((c) => c.type === 'p');
+          const pc = allPCs.find((c) => 
             (this.activeCharacterId && (c.id === this.activeCharacterId || c.characterId === this.activeCharacterId)) || 
             (localId && c.id === localId)
           ) || (allPCs.length === 1 && !this.activeCharacterId ? allPCs[0] : null);
@@ -220,7 +221,7 @@ export class LocalStorageAdapter implements IStorageAdapter {
     }
   }
 
-  loadState(): any | null {
+  loadState(): StoredState | null {
     try {
       const storage = this.getStorage();
       const rawData = storage.getItem(this.storageKey);
@@ -234,7 +235,7 @@ export class LocalStorageAdapter implements IStorageAdapter {
 
       if (this.activeCharacterId && !isHostSession(defaultState)) {
         const charData = this.loadCharacter(this.activeCharacterId);
-        if (charData) {
+        if (charData && 'combatants' in charData) {
           if (defaultState?.mode === 'choice' || defaultState?.session?.role === 'choice') {
             return {
               ...charData,
@@ -272,21 +273,22 @@ export class LocalStorageAdapter implements IStorageAdapter {
     }
   }
 
-  saveCharacter(characterId: string, characterData: any, silent: boolean = false): void {
+  saveCharacter(characterId: string, characterData: StoredCharacterData, silent: boolean = false): void {
     try {
       const storage = this.getStorage();
 
       // Clean & isolate if combatant encounter state is passed
       let isolatedState = characterData;
-      if (Array.isArray(characterData?.combatants)) {
+      const asSnapshot = characterData as StoredState;
+      if (Array.isArray(asSnapshot?.combatants)) {
         let localId: string | null = null;
         try {
           localId = storage.getItem('dd_local_pc_id');
         } catch {}
 
-        const allPCs = characterData.combatants.filter((c: any) => c.type === 'p');
+        const allPCs = asSnapshot.combatants.filter((c) => c.type === 'p');
         if (allPCs.length > 0) {
-          const pc = allPCs.find((c: any) => 
+          const pc = allPCs.find((c) => 
             (characterId && (c.id === characterId || c.characterId === characterId)) || 
             (localId && c.id === localId)
           ) || (allPCs.length === 1 && (!allPCs[0].characterId || allPCs[0].characterId === characterId) ? allPCs[0] : null);
@@ -297,7 +299,7 @@ export class LocalStorageAdapter implements IStorageAdapter {
           }
 
           isolatedState = {
-            ...characterData,
+            ...asSnapshot,
             combatants: [pc],
             session: { active: false, role: 'player', roomCode: '' },
             mode: 'player',
@@ -323,11 +325,11 @@ export class LocalStorageAdapter implements IStorageAdapter {
     }
   }
 
-  loadCharacter(characterId: string): any | null {
+  loadCharacter(characterId: string): StoredCharacterData | null {
     try {
       const storage = this.getStorage();
       const raw = storage.getItem(`${CHARACTER_PREFIX}${characterId}`);
-      return raw ? JSON.parse(raw) : null;
+      return raw ? (JSON.parse(raw) as StoredCharacterData) : null;
     } catch (err) {
       console.error(`[LocalStorageAdapter] Failed to load character ${characterId}:`, err);
       return null;
@@ -342,13 +344,15 @@ export class LocalStorageAdapter implements IStorageAdapter {
       const raw = this.loadCharacter(id);
       if (!raw) continue;
 
-      const allPCs = Array.isArray(raw?.combatants)
-        ? raw.combatants.filter((c: any) => c.type === 'p')
+      const rawSnapshot = raw as StoredState & { createdAt?: string; updatedAt?: string };
+      const rawPC = raw as Partial<Combatant> & { createdAt?: string; updatedAt?: string };
+      const allPCs = Array.isArray(rawSnapshot?.combatants)
+        ? rawSnapshot.combatants.filter((c) => c.type === 'p')
         : [];
-      const pc = allPCs.find((c: any) => c.id === id) || allPCs[0] || raw;
-      const name = pc?.name || raw?.name || 'Hero';
+      const pc = allPCs.find((c) => c.id === id) || allPCs[0] || rawPC;
+      const name = pc?.name || rawPC?.name || 'Hero';
       const race = pc?.race || 'Human';
-      const classSummary = pc?.classSummary || pc?.class_summary || (Array.isArray(pc?.classes) ? pc.classes.map((c: any) => `${c.name || c.classType} ${c.level}`).join(' / ') : '');
+      const classSummary = pc?.classSummary || pc?.class_summary || (Array.isArray(pc?.classes) ? pc.classes.map((c) => `${(c as { name?: string; classType: string }).name || c.classType} ${c.level}`).join(' / ') : '');
       const level = typeof pc?.level === 'number' ? pc.level : 1;
       const hpCurrent = typeof pc?.hp === 'number' ? pc.hp : 10;
       const hpMax = typeof pc?.maxHP === 'number' ? pc.maxHP : (typeof pc?.maxHp === 'number' ? pc.maxHp : 10);
@@ -362,8 +366,8 @@ export class LocalStorageAdapter implements IStorageAdapter {
         level,
         hp: { current: hpCurrent, max: hpMax },
         isActive: true,
-        createdAt: raw?.createdAt || new Date().toISOString(),
-        updatedAt: raw?.updatedAt || new Date().toISOString(),
+        createdAt: rawSnapshot?.createdAt || new Date().toISOString(),
+        updatedAt: rawSnapshot?.updatedAt || new Date().toISOString(),
         isCurrentActive: id === this.activeCharacterId,
       });
     }
@@ -372,7 +376,7 @@ export class LocalStorageAdapter implements IStorageAdapter {
     if (summaries.length === 0) {
       const defaultState = this.loadState();
       if (defaultState) {
-        const pc = (defaultState?.combatants || []).find((c: any) => c.type === 'p') || defaultState;
+        const pc = (defaultState?.combatants || []).find((c) => c.type === 'p') || (defaultState as Partial<Combatant>);
         if (pc && (pc.name || Array.isArray(pc.classes) || pc.level)) {
           const name = pc?.name || 'Hero';
           const race = pc?.race || 'Human';
@@ -427,8 +431,8 @@ export class LocalStorageAdapter implements IStorageAdapter {
         try {
           const raw = storage.getItem(this.storageKey);
           if (raw) {
-            const parsed = JSON.parse(raw);
-            const pc = (parsed?.combatants || []).find((c: any) => c.type === 'p') || parsed;
+            const parsed = JSON.parse(raw) as StoredState;
+            const pc = (parsed?.combatants || []).find((c) => c.type === 'p') || (parsed as Partial<Combatant>);
             if (pc?.id === characterId) {
               if (index.length > 0) {
                 const nextData = this.loadCharacter(index[0]);
@@ -456,7 +460,7 @@ export class LocalStorageAdapter implements IStorageAdapter {
 
   saveCampaign(
     campaignId: string,
-    encounterState: any,
+    encounterState: StoredState & { inviteCode?: string },
     metadata?: { name?: string; description?: string; inviteCode?: string },
     silent: boolean = false
   ): void {
@@ -490,11 +494,11 @@ export class LocalStorageAdapter implements IStorageAdapter {
     }
   }
 
-  loadCampaign(campaignId: string): any | null {
+  loadCampaign(campaignId: string): StoredState | null {
     try {
       const storage = this.getStorage();
       const raw = storage.getItem(`${CAMPAIGN_PREFIX}${campaignId}`);
-      return raw ? JSON.parse(raw) : null;
+      return raw ? (JSON.parse(raw) as StoredState) : null;
     } catch (err) {
       console.error(`[LocalStorageAdapter] Failed to load campaign ${campaignId}:`, err);
       return null;

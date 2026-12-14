@@ -29,34 +29,60 @@ import { SpellCreatorDialog } from '../components/dialogs/SpellCreatorDialog';
 import { uiRegistry } from '@core/ui/ui-shared.js';
 import { CombatState } from '@core/state.js';
 
+import type { Combatant, Weapon, FeatDefinition, SpellDefinition, PreparedSpell, Item, Armor } from '../types/combat';
+
+type DialogPC = Partial<Combatant> | Record<string, unknown> | object | null | undefined;
+type LootEntry = Partial<Item> | Partial<Weapon> | Partial<Armor>;
+
 export interface DialogContextType {
   showAlert: (title: string, message: string, buttonText?: string, icon?: string, onClose?: () => void) => void;
   showConfirm: (title: string, messageHtml: string, onConfirm: () => void, onCancel?: () => void, confirmText?: string, cancelText?: string) => void;
   showPrompt: (title: string, message: string, defaultValue: string, buttonText: string, onConfirm: (val: string) => void) => void;
   showHealingRoll: (opts: { itemName: string; dice: string; bonus: number; formula: string; onConfirm: (val: string) => void; onCancel?: () => void }) => void;
   showItemDamage: (opts: { itemName: string; dice: string; bonus: number; formula: string; damageType?: string; effectDesc?: string; saveText?: string | null; onConfirm: () => void; onCancel?: () => void }) => void;
-  showNewDayTemplate: (templates: Record<string, any>, onConfirm: (choice: string) => void) => void;
-  showRollBreakdown: (title: string, diceFormula: string, breakdownItems: any[], event?: any) => void;
+  showNewDayTemplate: (templates: Record<string, PreparedSpell[]>, onConfirm: (choice: string) => void) => void;
+  showRollBreakdown: (title: string, diceFormula: string, breakdownItems: Array<{ label: string; value: number }>, event?: Event | HTMLElement | null) => void;
   showSampleChoice: (isPlayer: boolean, onConfirm: (choice: string) => void) => void;
-  showAttackChoice: (pc: any, weapon: any, event?: any, options?: any) => void;
-  showDamageChoice: (pc: any, weapon: any, event?: any, options?: any) => void;
-  showPrepareSpell: (pc: any, spellKey: string, onComplete?: () => void) => void;
-  showCastSpontaneousSpell: (pc: any, spellKey: string, onComplete?: () => void) => void;
-  showSpellScroll: (spell: any, isLearned: boolean, onToggleLearn?: () => void) => void;
-  showFeatScroll: (feat: any, pc: any, isLearned: boolean, option?: string, event?: any) => void;
-  showBuffDetails: (pc: any, key: string, isClass: boolean, isAlreadyActiveIndex?: number | null) => void;
-  showCastSuccess: (pc: any, spell: any, spellKey: string, metamagic?: string[], onAppliedCallback?: () => void) => void;
-  showSpellDetails: (spell: any, spellKey: string, pc: any, onLearnSpell?: (spellKey: string, shouldLearn: boolean) => void) => void;
-  showSpellCreator: (pc: any) => void;
+  showAttackChoice: (pc: DialogPC, weapon: Partial<Weapon>, event?: Event | null, options?: Record<string, unknown>) => void;
+  showDamageChoice: (pc: DialogPC, weapon: Partial<Weapon>, event?: Event | null, options?: Record<string, unknown>) => void;
+  showPrepareSpell: (pc: DialogPC, spellKey: string, onComplete?: () => void) => void;
+  showCastSpontaneousSpell: (pc: DialogPC, spellKey: string, onComplete?: () => void) => void;
+  showSpellScroll: (spell: Partial<SpellDefinition> | string, isLearned: boolean, onToggleLearn?: () => void) => void;
+  showFeatScroll: (feat: Partial<FeatDefinition> | string, pc: DialogPC, isLearned: boolean, option?: string, event?: Event | null) => void;
+  showBuffDetails: (pc: DialogPC, key: string, isClass: boolean, isAlreadyActiveIndex?: number | null) => void;
+  showCastSuccess: (pc: DialogPC, spell: Partial<SpellDefinition> | null, spellKey: string, metamagic?: string[], onAppliedCallback?: () => void) => void;
+  showSpellDetails: (spell: Partial<SpellDefinition> | string, spellKey: string, pc: DialogPC, onLearnSpell?: (spellKey: string, shouldLearn: boolean) => void) => void;
+  showSpellCreator: (pc: DialogPC) => void;
   showParchmentMessage: (text: string, sender?: string) => { dismiss: () => void };
-  showLootReveal: (item: any, category?: string, onAcknowledge?: () => void) => void;
+  showLootReveal: (item: LootEntry, category?: string, onAcknowledge?: () => void) => void;
   closeAllDialogs: () => void;
 }
 
 const DialogContext = createContext<DialogContextType | undefined>(undefined);
 
+type ActiveModal =
+  | { id: string; type: 'alert'; props: React.ComponentProps<typeof CustomAlertModal> }
+  | { id: string; type: 'confirm'; props: React.ComponentProps<typeof CustomConfirmModal> }
+  | { id: string; type: 'prompt'; props: React.ComponentProps<typeof CustomPromptModal> }
+  | { id: string; type: 'healing'; props: React.ComponentProps<typeof HealingRollModal> }
+  | { id: string; type: 'itemDamage'; props: React.ComponentProps<typeof ItemDamageModal> }
+  | { id: string; type: 'newDay'; props: React.ComponentProps<typeof NewDayTemplateDialog> }
+  | { id: string; type: 'rollBreakdown'; props: React.ComponentProps<typeof RollBreakdownDialog> }
+  | { id: string; type: 'sampleChoice'; props: React.ComponentProps<typeof SampleChoiceDialog> }
+  | { id: string; type: 'attackChoice'; props: React.ComponentProps<typeof AttackChoiceDialog> }
+  | { id: string; type: 'damageChoice'; props: React.ComponentProps<typeof DamageChoiceDialog> }
+  | { id: string; type: 'prepareSpell'; props: React.ComponentProps<typeof PrepareSpellDialog> }
+  | { id: string; type: 'castSpontaneous'; props: React.ComponentProps<typeof CastSpontaneousSpellDialog> }
+  | { id: string; type: 'spellScroll'; props: React.ComponentProps<typeof SpellScrollDialog> }
+  | { id: string; type: 'featScroll'; props: React.ComponentProps<typeof FeatScrollDialog> }
+  | { id: string; type: 'buffDetails'; props: React.ComponentProps<typeof BuffDetailsDialog> }
+  | { id: string; type: 'castSuccess'; props: React.ComponentProps<typeof CastSuccessDialog> }
+  | { id: string; type: 'spellDetails'; props: React.ComponentProps<typeof SpellDetailsDialog> }
+  | { id: string; type: 'spellCreator'; props: React.ComponentProps<typeof SpellCreatorDialog> }
+  | { id: string; type: 'lootReveal'; props: React.ComponentProps<typeof LootRevealModal> };
+
 export const DialogProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [activeModals, setActiveModals] = useState<Array<{ id: string; type: string; props: any }>>([]);
+  const [activeModals, setActiveModals] = useState<ActiveModal[]>([]);
   const [parchmentMessages, setParchmentMessages] = useState<Array<{ id: string; text: string; sender: string }>>([]);
 
   const closeDialog = useCallback((idToClose?: string) => {
@@ -72,9 +98,13 @@ export const DialogProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setParchmentMessages([]);
   }, []);
 
-  const pushModal = useCallback((type: string, propsFactory: (id: string) => any) => {
+  const pushModal = useCallback(<T extends ActiveModal['type']>(
+    type: T,
+    propsFactory: (id: string) => Extract<ActiveModal, { type: T }>['props']
+  ) => {
     const id = type + '_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5);
-    setActiveModals(prev => [...prev, { id, type, props: propsFactory(id) }]);
+    const modal = { id, type, props: propsFactory(id) } as ActiveModal;
+    setActiveModals(prev => [...prev, modal]);
   }, []);
 
   const showAlert = useCallback((title: string, message: string, buttonText?: string, icon?: string, onClose?: () => void) => {
@@ -149,7 +179,7 @@ export const DialogProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }));
   }, [closeDialog, pushModal]);
 
-  const showNewDayTemplate = useCallback((templates: Record<string, any>, onConfirm: (choice: string) => void) => {
+  const showNewDayTemplate = useCallback((templates: Record<string, PreparedSpell[]>, onConfirm: (choice: string) => void) => {
     pushModal('newDay', (id) => ({
       templates,
       onConfirm: (choice: string) => {
@@ -160,7 +190,7 @@ export const DialogProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }));
   }, [closeDialog, pushModal]);
 
-  const showRollBreakdown = useCallback((title: string, diceFormula: string, breakdownItems: any[], _event?: any) => {
+  const showRollBreakdown = useCallback((title: string, diceFormula: string, breakdownItems: Array<{ label: string; value: number }>, _event?: Event | HTMLElement | null) => {
     pushModal('rollBreakdown', (id) => ({
       title,
       diceFormula,
@@ -180,7 +210,7 @@ export const DialogProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }));
   }, [closeDialog, pushModal]);
 
-  const showAttackChoice = useCallback((pc: any, weapon: any, _event?: any, options?: any) => {
+  const showAttackChoice = useCallback((pc: DialogPC, weapon: Partial<Weapon>, _event?: Event | null, options?: Record<string, unknown>) => {
     pushModal('attackChoice', (id) => ({
       pc,
       weapon,
@@ -189,7 +219,7 @@ export const DialogProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }));
   }, [closeDialog, pushModal]);
 
-  const showDamageChoice = useCallback((pc: any, weapon: any, _event?: any, options?: any) => {
+  const showDamageChoice = useCallback((pc: DialogPC, weapon: Partial<Weapon>, _event?: Event | null, options?: Record<string, unknown>) => {
     pushModal('damageChoice', (id) => ({
       pc,
       weapon,
@@ -198,7 +228,7 @@ export const DialogProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }));
   }, [closeDialog, pushModal]);
 
-  const showPrepareSpell = useCallback((pc: any, spellKey?: string, onComplete?: () => void, defaultLevel?: number) => {
+  const showPrepareSpell = useCallback((pc: DialogPC, spellKey?: string, onComplete?: () => void, defaultLevel?: number) => {
     pushModal('prepareSpell', (id) => ({
       pc,
       spellKey,
@@ -211,7 +241,7 @@ export const DialogProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }));
   }, [closeDialog, pushModal]);
 
-  const showCastSpontaneousSpell = useCallback((pc: any, spellKey: string, onComplete?: () => void) => {
+  const showCastSpontaneousSpell = useCallback((pc: DialogPC, spellKey: string, onComplete?: () => void) => {
     pushModal('castSpontaneous', (id) => ({
       pc,
       spellKey,
@@ -223,7 +253,7 @@ export const DialogProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }));
   }, [closeDialog, pushModal]);
 
-  const showSpellScroll = useCallback((spell: any, isLearned: boolean, onToggleLearn?: () => void) => {
+  const showSpellScroll = useCallback((spell: Partial<SpellDefinition> | string, isLearned: boolean, onToggleLearn?: () => void) => {
     pushModal('spellScroll', (id) => ({
       spell,
       isLearned,
@@ -232,12 +262,14 @@ export const DialogProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }));
   }, [closeDialog, pushModal]);
 
-  const showFeatScroll = useCallback((feat: any, pc: any, isLearned: boolean, option?: string, _event?: any) => {
+  const showFeatScroll = useCallback((feat: Partial<FeatDefinition> | string, pc: DialogPC, isLearned: boolean, option?: string, _event?: Event | null) => {
     const livePC = (CombatState && typeof CombatState.getActivePC === 'function' ? CombatState.getActivePC() : null) || pc;
+    const featId = typeof feat === 'string' ? feat : feat.id;
+    const pcObj = livePC as Partial<Combatant> | null | undefined;
     pushModal('featScroll', (id) => ({
       feat,
       pc: livePC,
-      isLearned: (livePC?.feats || []).some((f: any) => f.id === feat.id) || (typeof livePC?.hasFeat === 'function' && livePC.hasFeat(feat.id)),
+      isLearned: (pcObj?.feats || []).some((f) => f.id === featId) || (typeof pcObj?.hasFeat === 'function' && featId ? pcObj.hasFeat(featId) : false),
       option,
       onClose: () => closeDialog(id),
       onRefresh: () => {
@@ -247,7 +279,7 @@ export const DialogProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }));
   }, [closeDialog, pushModal]);
 
-  const showBuffDetails = useCallback((pc: any, key: string, isClass: boolean, isAlreadyActiveIndex?: number | null) => {
+  const showBuffDetails = useCallback((pc: DialogPC, key: string, isClass: boolean, isAlreadyActiveIndex?: number | null) => {
     pushModal('buffDetails', (id) => ({
       pc,
       spellKey: key,
@@ -257,7 +289,7 @@ export const DialogProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }));
   }, [closeDialog, pushModal]);
 
-  const showCastSuccess = useCallback((pc: any, _spell: any, spellKey: string, metamagic?: string[], onAppliedCallback?: () => void) => {
+  const showCastSuccess = useCallback((pc: DialogPC, _spell: Partial<SpellDefinition> | null, spellKey: string, metamagic?: string[], onAppliedCallback?: () => void) => {
     pushModal('castSuccess', (id) => ({
       pc,
       spellKey,
@@ -269,7 +301,7 @@ export const DialogProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }));
   }, [closeDialog, pushModal]);
 
-  const showSpellDetails = useCallback((spell: any, spellKey: string, pc: any, onLearnSpell?: (spellKey: string, shouldLearn: boolean) => void) => {
+  const showSpellDetails = useCallback((spell: Partial<SpellDefinition> | string, spellKey: string, pc: DialogPC, onLearnSpell?: (spellKey: string, shouldLearn: boolean) => void) => {
     pushModal('spellDetails', (id) => ({
       spell,
       spellKey,
@@ -279,7 +311,7 @@ export const DialogProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }));
   }, [closeDialog, pushModal]);
 
-  const showSpellCreator = useCallback((pc: any) => {
+  const showSpellCreator = useCallback((pc: DialogPC) => {
     pushModal('spellCreator', (id) => ({
       pc,
       onClose: () => closeDialog(id),
@@ -296,7 +328,7 @@ export const DialogProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     };
   }, []);
 
-  const showLootReveal = useCallback((item: any, category: string = 'items', onAcknowledge?: () => void) => {
+  const showLootReveal = useCallback((item: LootEntry, category: string = 'items', onAcknowledge?: () => void) => {
     pushModal('lootReveal', (id) => ({
       item,
       category,

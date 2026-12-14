@@ -28,7 +28,7 @@ declare module '@core/state.js' {
   export const StorageService: Record<string, unknown>;
   export const getState: () => StateSnapshot;
   export const getActivePC: () => Combatant | null;
-  export const isHostSession: (state?: Partial<StateSnapshot> | null) => boolean;
+  export const isHostSession: (state?: { session?: { role?: string }; mode?: string } | null) => boolean;
   export const setLocalPCId: (id: string | null) => void;
   export const applyLoadedState: (loadedState: Partial<StateSnapshot> | Record<string, unknown>, preserveRole?: boolean) => boolean;
   export const migrateLoadedState: <T = Record<string, unknown>>(rawState: T) => T;
@@ -61,7 +61,7 @@ declare module '*js/state.js' {
   export const StorageService: Record<string, unknown>;
   export const getState: () => StateSnapshot;
   export const getActivePC: () => Combatant | null;
-  export const isHostSession: (state?: Partial<StateSnapshot> | null) => boolean;
+  export const isHostSession: (state?: { session?: { role?: string }; mode?: string } | null) => boolean;
   export const setLocalPCId: (id: string | null) => void;
   export const applyLoadedState: (loadedState: Partial<StateSnapshot> | Record<string, unknown>, preserveRole?: boolean) => boolean;
   export const migrateLoadedState: <T = Record<string, unknown>>(rawState: T) => T;
@@ -89,7 +89,7 @@ declare module '@core/state/state-core.js' {
   };
   export const getState: () => StateSnapshot;
   export const getActivePC: () => Combatant | null;
-  export const isHostSession: (state?: Partial<StateSnapshot> | null) => boolean;
+  export const isHostSession: (state?: { session?: { role?: string }; mode?: string } | null) => boolean;
   export const setLocalPCId: (id: string | null) => void;
   export const applyLoadedState: (loadedState: Partial<StateSnapshot> | Record<string, unknown>, preserveRole?: boolean) => boolean;
   export const migrateLoadedState: <T = Record<string, unknown>>(rawState: T) => T;
@@ -105,7 +105,7 @@ declare module '*js/state/state-core.js' {
 
   export const getState: () => StateSnapshot;
   export const getActivePC: () => Combatant | null;
-  export const isHostSession: (state?: Partial<StateSnapshot> | null) => boolean;
+  export const isHostSession: (state?: { session?: { role?: string }; mode?: string } | null) => boolean;
   export const setLocalPCId: (id: string | null) => void;
   export const applyLoadedState: (loadedState: Partial<StateSnapshot> | Record<string, unknown>, preserveRole?: boolean) => boolean;
   export const migrateLoadedState: <T = Record<string, unknown>>(rawState: T) => T;

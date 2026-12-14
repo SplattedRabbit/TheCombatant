@@ -76,7 +76,7 @@ export const StepSpells: React.FC<StepSpellsProps> = ({
     const q = searchQuery.toLowerCase().trim();
     return eligibleSpells.filter(spell => {
       if (levelFilter === 'selected') {
-        const isChosen = chosenSpellKeys.includes(spell.id) || chosenSpellKeys.includes(spell.key);
+        const isChosen = Boolean((spell.id && chosenSpellKeys.includes(spell.id)) || (spell.key && chosenSpellKeys.includes(spell.key)));
         if (!isChosen) return false;
       } else if (levelFilter !== 'all') {
         const clMatch = Array.isArray(spell.classLevels)
@@ -100,8 +100,8 @@ export const StepSpells: React.FC<StepSpellsProps> = ({
       }
       return true;
     }).sort((a, b) => {
-      const clA = (a.classLevels || []).find((c: any) => c.class === quota.casterClass)?.level ?? a.level;
-      const clB = (b.classLevels || []).find((c: any) => c.class === quota.casterClass)?.level ?? b.level;
+      const clA = (a.classLevels || []).find((c: { class: string; level: number }) => c.class === quota.casterClass)?.level ?? a.level ?? 0;
+      const clB = (b.classLevels || []).find((c: { class: string; level: number }) => c.class === quota.casterClass)?.level ?? b.level ?? 0;
       if (clA !== clB) return clA - clB;
       const nameA = a.name || '';
       const nameB = b.name || '';
@@ -289,7 +289,7 @@ export const StepSpells: React.FC<StepSpellsProps> = ({
               </div>
             ) : (
               filteredSpells.map(spell => {
-                const sKey = spell.id || spell.key;
+                const sKey = spell.id || spell.key || '';
                 const isSelected = chosenSpellKeys.includes(sKey);
                 const isAlreadyLearned = alreadyLearnedKeys.has(sKey);
                 const isPreview = previewSpell && (previewSpell.id === sKey || previewSpell.key === sKey);

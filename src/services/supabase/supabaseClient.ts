@@ -6,8 +6,9 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from './database.types';
 
-const supabaseUrl = (import.meta as any).env?.VITE_SUPABASE_URL || '';
-const supabaseAnonKey = (import.meta as any).env?.VITE_SUPABASE_ANON_KEY || '';
+const metaEnv = (import.meta as ImportMeta & { env?: Record<string, string | undefined> }).env;
+const supabaseUrl = metaEnv?.VITE_SUPABASE_URL || '';
+const supabaseAnonKey = metaEnv?.VITE_SUPABASE_ANON_KEY || '';
 
 export const isSupabaseConfigured = (): boolean => {
   return Boolean(

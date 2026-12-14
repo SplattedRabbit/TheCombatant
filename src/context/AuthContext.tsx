@@ -19,8 +19,8 @@ export interface AuthContextType {
   isLoading: boolean;
   isAuthenticated: boolean;
   isConfigured: boolean;
-  signInWithGoogle: () => Promise<{ error: any }>;
-  signOut: () => Promise<{ error: any }>;
+  signInWithGoogle: () => Promise<{ error: Error | null }>;
+  signOut: () => Promise<{ error: Error | null }>;
   refreshProfile: () => Promise<void>;
 }
 
@@ -54,17 +54,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setProfile(data as ProfileRow);
       } else {
         // 2. If profile does not exist yet, create it
-        const newProfile: Partial<ProfileRow> = {
+        const newProfile = {
           id: authUser.id,
           email: authUser.email || '',
-          name: authUser.user_metadata?.full_name || authUser.user_metadata?.name || authUser.email?.split('@')[0] || 'Adventurer',
-          avatar_url: authUser.user_metadata?.avatar_url || authUser.user_metadata?.picture || null,
+          name: String(authUser.user_metadata?.full_name || authUser.user_metadata?.name || authUser.email?.split('@')[0] || 'Adventurer'),
+          avatar_url: (authUser.user_metadata?.avatar_url || authUser.user_metadata?.picture || null) as string | null,
         };
 
         logger.log('%c[AuthContext] Creating new profile in public.profiles:', 'color: #d97706;', newProfile);
         const { data: created, error: insertError } = await supabase
           .from('profiles')
-          .upsert(newProfile as any, { onConflict: 'id' })
+          .upsert(newProfile, { onConflict: 'id' })
           .select()
           .single();
 

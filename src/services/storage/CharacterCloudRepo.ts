@@ -9,12 +9,15 @@
  */
 
 import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Database, Json } from '../supabase/database.types.ts';
 import type { CharacterSummary } from '../../types/character.ts';
+import type { Combatant } from '../../types/combat.ts';
+import type { StoredCharacterData, StoredState } from './IStorageAdapter.ts';
 import { generateUUID } from '../../utils/uuid.ts';
 import { logger } from '../../utils/logger.ts';
 
 export interface CloudRepoContext {
-  client: SupabaseClient<any, 'public', any>;
+  client: SupabaseClient<Database>;
   userId: string;
   knownUpdatedAt: Map<string, string>;
   getActiveCharacterId: () => string | null;
@@ -39,17 +42,17 @@ function readStoredLocalPcId(): string | null {
 }
 
 export function resolveLocalPC(
-  combatants: any[],
+  combatants: Array<Partial<Combatant>>,
   targetId: string | null,
   options?: { allowSingleFallback?: boolean }
-): { pc: any | null; allPCs: any[] } {
+): { pc: Partial<Combatant> | null; allPCs: Array<Partial<Combatant>> } {
   const localId = readStoredLocalPcId();
-  const allPCs = combatants.filter((c: any) => c.type === 'p');
+  const allPCs = combatants.filter((c) => c.type === 'p');
   const allowSingle = options?.allowSingleFallback ?? true;
 
   const pc =
     allPCs.find(
-      (c: any) =>
+      (c) =>
         (targetId && (c.id === targetId || c.characterId === targetId)) ||
         (localId && c.id === localId)
     ) ||
@@ -58,11 +61,11 @@ export function resolveLocalPC(
   return { pc, allPCs };
 }
 
-export function isolateCharacterState(state: any, pc: any): any {
+export function isolateCharacterState(state: StoredState, pc: Partial<Combatant> | null): StoredState {
   const combatants = Array.isArray(state?.combatants) ? state.combatants : [];
   return {
     ...state,
-    combatants: pc ? [pc] : combatants.slice(0, 1),
+    combatants: pc ? [pc as Combatant] : combatants.slice(0, 1),
     session: { active: false, role: 'player', roomCode: '' },
     mode: 'player',
   };
@@ -70,7 +73,7 @@ export function isolateCharacterState(state: any, pc: any): any {
 
 export async function saveActiveCharacter(
   ctx: CloudRepoContext,
-  state: any
+  state: StoredState
 ): Promise<CloudSaveResult> {
   const activeCharacterId = ctx.getActiveCharacterId();
   const combatants = Array.isArray(state?.combatants) ? state.combatants : [];
@@ -104,7 +107,7 @@ export async function saveActiveCharacter(
     pc?.classSummary ||
     pc?.class_summary ||
     (Array.isArray(pc?.classes)
-      ? pc.classes.map((c: any) => `${c.name || c.classType} ${c.level}`).join(' / ')
+      ? pc.classes.map((c) => `${(c as { name?: string; classType: string }).name || c.classType} ${c.level}`).join(' / ')
       : '');
 
   const isolatedCharacterState = isolateCharacterState(state, pc);
@@ -114,13 +117,13 @@ export async function saveActiveCharacter(
     const expectedUpdatedAt = ctx.knownUpdatedAt.get(charVersionKey);
     const nextUpdatedAt = new Date().toISOString();
 
-    const query: any = ctx.client
+    const query = ctx.client
       .from('characters')
       .update({
         name: charName,
         level: charLevel,
         class_summary: classSummary,
-        character_data: isolatedCharacterState,
+        character_data: isolatedCharacterState as unknown as Json,
         updated_at: nextUpdatedAt,
       })
       .eq('id', activeCharacterId)
@@ -162,7 +165,7 @@ export async function saveActiveCharacter(
         name: charName,
         level: charLevel,
         class_summary: classSummary,
-        character_data: isolatedCharacterState,
+        character_data: isolatedCharacterState as unknown as Json,
         is_active: true,
         updated_at: nextUpdatedAt,
       },
@@ -180,7 +183,7 @@ export async function saveActiveCharacter(
   return {};
 }
 
-export async function loadActiveCharacterState(ctx: CloudRepoContext): Promise<any | null> {
+export async function loadActiveCharacterState(ctx: CloudRepoContext): Promise<StoredCharacterData | null> {
   const activeCharacterId = ctx.getActiveCharacterId();
   if (activeCharacterId) {
     const { data, error } = await ctx.client
@@ -194,7 +197,7 @@ export async function loadActiveCharacterState(ctx: CloudRepoContext): Promise<a
       if (data.updated_at) {
         ctx.knownUpdatedAt.set(`char:${activeCharacterId}`, data.updated_at);
       }
-      return data.character_data;
+      return data.character_data as unknown as StoredCharacterData;
     }
   }
 
@@ -212,7 +215,7 @@ export async function loadActiveCharacterState(ctx: CloudRepoContext): Promise<a
     if (data.updated_at) {
       ctx.knownUpdatedAt.set(`char:${data.id}`, data.updated_at);
     }
-    return data.character_data;
+    return data.character_data as unknown as StoredCharacterData;
   }
 
   return null;
@@ -221,20 +224,21 @@ export async function loadActiveCharacterState(ctx: CloudRepoContext): Promise<a
 export async function saveCharacter(
   ctx: CloudRepoContext,
   characterId: string,
-  characterData: any
+  characterData: StoredCharacterData
 ): Promise<{ skipped?: boolean }> {
   const activeCharacterId = ctx.getActiveCharacterId();
   const validId = characterId || activeCharacterId || generateUUID();
   const localId = readStoredLocalPcId();
 
-  const combatants = Array.isArray(characterData?.combatants) ? characterData.combatants : [];
-  const allPCs = combatants.filter((c: any) => c.type === 'p');
+  const asSnapshot = characterData as StoredState;
+  const combatants = Array.isArray(asSnapshot?.combatants) ? asSnapshot.combatants : [];
+  const allPCs = combatants.filter((c) => c.type === 'p');
 
-  let pc: any;
+  let pc: Partial<Combatant> | null;
   if (allPCs.length > 0) {
     pc =
       allPCs.find(
-        (c: any) =>
+        (c) =>
           (validId && (c.id === validId || c.characterId === validId)) ||
           (localId && c.id === localId)
       ) ||
@@ -249,14 +253,15 @@ export async function saveCharacter(
       return { skipped: true };
     }
   } else {
-    pc = characterData;
+    pc = characterData as Partial<Combatant>;
   }
 
-  const charName = pc?.name || characterData?.name || 'Held';
-  const charLevel = typeof pc?.level === 'number' ? pc.level : characterData?.level || 1;
-  const classSummary = pc?.classSummary || pc?.class_summary || characterData?.class_summary || '';
-  const isolatedState = Array.isArray(characterData?.combatants)
-    ? isolateCharacterState(characterData, pc)
+  const charFallback = characterData as Partial<Combatant>;
+  const charName = pc?.name || charFallback?.name || 'Held';
+  const charLevel = typeof pc?.level === 'number' ? pc.level : charFallback?.level || 1;
+  const classSummary = pc?.classSummary || pc?.class_summary || charFallback?.class_summary || '';
+  const isolatedState = Array.isArray(asSnapshot?.combatants)
+    ? isolateCharacterState(asSnapshot, pc)
     : characterData;
 
   const nextUpdatedAt = new Date().toISOString();
@@ -269,7 +274,7 @@ export async function saveCharacter(
         name: charName,
         level: charLevel,
         class_summary: classSummary,
-        character_data: isolatedState,
+        character_data: isolatedState as unknown as Json,
         is_active: true,
         updated_at: nextUpdatedAt,
       },
@@ -284,7 +289,7 @@ export async function saveCharacter(
   return {};
 }
 
-export async function loadCharacter(ctx: CloudRepoContext, characterId: string): Promise<any | null> {
+export async function loadCharacter(ctx: CloudRepoContext, characterId: string): Promise<StoredCharacterData | null> {
   const { data, error } = await ctx.client
     .from('characters')
     .select('character_data, updated_at')
@@ -296,7 +301,7 @@ export async function loadCharacter(ctx: CloudRepoContext, characterId: string):
   if (data?.updated_at) {
     ctx.knownUpdatedAt.set(`char:${characterId}`, data.updated_at);
   }
-  return data?.character_data ?? null;
+  return (data?.character_data as unknown as StoredCharacterData) ?? null;
 }
 
 interface CharacterListRow {

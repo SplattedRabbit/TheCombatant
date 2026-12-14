@@ -1,7 +1,22 @@
 import { CombatRules } from '@core/rules.js';
+import type { Combatant, StatBlock } from '../../types/combat.ts';
 import { 
   getDraftPCState 
 } from '../../components/player/wizard/helpers.ts';
+
+export interface LevelConfigDraft {
+  level: number;
+  classType: string;
+  hpRoll: number;
+  abilityIncrease: string | null;
+  isHistoricalRanks?: boolean;
+  skills: Record<string, number>;
+  skillTricks: string[];
+  feats: string[];
+  acfs: string[];
+  spells?: string[];
+  prestigeSpellLinks?: Record<string, string>;
+}
 
 export interface LevelUpDraftState {
   totalCurrentLevel: number;
@@ -9,26 +24,35 @@ export interface LevelUpDraftState {
   newLevelIndex: number;
   baseStats: { str: number; dex: number; con: number; int: number; wis: number; cha: number };
   selectedRace: string;
-  levelConfigs: any[];
-  prevDraft: any;
+  levelConfigs: LevelConfigDraft[];
+  prevDraft: ReturnType<typeof getDraftPCState>;
 }
 
-export function createLevelUpDraft(activePC: any): LevelUpDraftState {
+type LevelUpSourcePC = Partial<Combatant> & {
+  levelIncreases?: Record<string, number>;
+};
+
+function getStatBase(stat: number | StatBlock | undefined): number {
+  if (typeof stat === 'number') return stat;
+  return stat?.base ?? 10;
+}
+
+export function createLevelUpDraft(activePC: LevelUpSourcePC): LevelUpDraftState {
   const selectedRace = activePC.race || 'human';
   
   // Extract pure base stats (without racial modifiers and without levelIncreases)
   const baseStats = {
-    str: activePC.str?.base ?? 10,
-    dex: activePC.dex?.base ?? 10,
-    con: activePC.con?.base ?? 10,
-    int: activePC.int?.base ?? 10,
-    wis: activePC.wis?.base ?? 10,
-    cha: activePC.cha?.base ?? 10,
+    str: getStatBase(activePC.str),
+    dex: getStatBase(activePC.dex),
+    con: getStatBase(activePC.con),
+    int: getStatBase(activePC.int),
+    wis: getStatBase(activePC.wis),
+    cha: getStatBase(activePC.cha),
   };
 
   // Flatten classes into array of classType strings per level
   const classProgression: string[] = [];
-  (activePC.classes || []).forEach((c: any) => {
+  (activePC.classes || []).forEach((c) => {
     const count = c.level || 0;
     for (let i = 0; i < count; i++) {
       classProgression.push(c.classType);
@@ -42,7 +66,7 @@ export function createLevelUpDraft(activePC: any): LevelUpDraftState {
   // Existing skills snapshot
   const currentSkills: Record<string, number> = {};
   if (activePC.skills && typeof activePC.skills === 'object') {
-    Object.entries(activePC.skills).forEach(([sKey, sVal]: [string, any]) => {
+    Object.entries(activePC.skills).forEach(([sKey, sVal]) => {
       const ranks = typeof sVal === 'object' ? (sVal.ranks || 0) : (Number(sVal) || 0);
       if (ranks > 0) {
         currentSkills[sKey] = ranks;
@@ -51,19 +75,19 @@ export function createLevelUpDraft(activePC: any): LevelUpDraftState {
   }
 
   // Existing skill tricks snapshot
-  const currentTricks = (activePC.skillTricks || []).map((t: any) => typeof t === 'object' ? t.id : t).filter(Boolean);
+  const currentTricks = (activePC.skillTricks || []).map((t) => typeof t === 'object' ? t.id : t).filter(Boolean);
 
   // Existing feats snapshot
-  const currentFeatIds = (activePC.feats || []).map((f: any) => typeof f === 'object' ? f.id : f).filter(Boolean);
+  const currentFeatIds = (activePC.feats || []).map((f) => typeof f === 'object' ? f.id : f).filter(Boolean);
 
   // Existing ACFs snapshot
   const currentACFs = Array.isArray(activePC.acfs) ? [...activePC.acfs] : [];
 
   // Build past levelConfigs (0 to totalCurrentLevel - 1)
-  const levelConfigs: any[] = [];
+  const levelConfigs: LevelConfigDraft[] = [];
   for (let i = 0; i < totalCurrentLevel; i++) {
     const clsType = classProgression[i] || 'fighter';
-    const clsDef = CombatRules.CLASSES.find((c: any) => c.key === clsType);
+    const clsDef = CombatRules.CLASSES.find((c) => c.key === clsType);
     const hitDie = clsDef?.hitDie || 8;
     const defaultHp = i === 0 ? hitDie : Math.max(1, Math.floor(hitDie / 2) + 1);
 
@@ -77,16 +101,19 @@ export function createLevelUpDraft(activePC: any): LevelUpDraftState {
       skillTricks: i === 0 ? [...currentTricks] : [],
       feats: i === 0 ? [...currentFeatIds] : [],
       acfs: i === 0 ? [...currentACFs] : [],
-      prestigeSpellLinks: activePC.prestigeSpellLinks ? { ...activePC.prestigeSpellLinks } : undefined,
+      prestigeSpellLinks: activePC.prestigeSpellLinks
+        ? (activePC.prestigeSpellLinks as Record<string, string>)
+        : undefined,
     });
   }
 
   // Populate level increases from activePC.levelIncreases
-  if (activePC.levelIncreases && typeof activePC.levelIncreases === 'object') {
+  const levelIncreases = activePC.levelIncreases;
+  if (levelIncreases && typeof levelIncreases === 'object') {
     const statKeys = ['str', 'dex', 'con', 'int', 'wis', 'cha'] as const;
     let milestoneIndex = 0;
     statKeys.forEach(k => {
-      const count = activePC.levelIncreases[k] || 0;
+      const count = levelIncreases[k] || 0;
       for (let c = 0; c < count; c++) {
         // Find milestone levels (4, 8, 12, 16, 20)
         const targetLvl = (milestoneIndex + 1) * 4;
@@ -100,7 +127,7 @@ export function createLevelUpDraft(activePC: any): LevelUpDraftState {
 
   // Default class for the new level = last class
   const defaultNewClass = classProgression[classProgression.length - 1] || 'fighter';
-  const newClsDef = CombatRules.CLASSES.find((c: any) => c.key === defaultNewClass);
+  const newClsDef = CombatRules.CLASSES.find((c) => c.key === defaultNewClass);
   const newHitDie = newClsDef?.hitDie || 8;
 
   // New level configuration (index newLevelIndex)
@@ -113,7 +140,9 @@ export function createLevelUpDraft(activePC: any): LevelUpDraftState {
     skillTricks: [],
     feats: [],
     acfs: [],
-    prestigeSpellLinks: activePC.prestigeSpellLinks ? { ...activePC.prestigeSpellLinks } : undefined,
+    prestigeSpellLinks: activePC.prestigeSpellLinks
+      ? (activePC.prestigeSpellLinks as Record<string, string>)
+      : undefined,
   });
 
   const prevDraft = getDraftPCState(newLevelIndex - 1, baseStats, selectedRace, levelConfigs, activePC?.alignment);

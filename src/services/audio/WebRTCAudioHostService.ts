@@ -61,7 +61,7 @@ export interface HostRealtimeTransport {
   getCurrentUserId: () => string | null;
   getTabId: () => string;
   broadcast: <T>(eventType: RealtimeEventType, payload: T) => Promise<boolean>;
-  onEvent: <T = any>(eventType: RealtimeEventType, listener: (env: RealtimeEnvelope<T>) => void) => () => void;
+  onEvent: <T = unknown>(eventType: RealtimeEventType, listener: (env: RealtimeEnvelope<T>) => void) => () => void;
   onStatusChange?: (listener: (status: string) => void) => () => void;
 }
 
@@ -214,14 +214,14 @@ export class WebRTCAudioHostService {
     let captured: MediaStream;
     try {
       captured = await this.captureDisplayStream();
-    } catch (err: any) {
-      const name = err?.name || '';
+    } catch (err: unknown) {
+      const name = (err as { name?: string })?.name || '';
       if (name === 'NotAllowedError' || name === 'AbortError') {
         // User cancelled the browser picker; do not treat as a hard error
         this.emitSnapshot();
         return false;
       }
-      this.error = err?.message || 'Could not capture tab audio.';
+      this.error = (err as { message?: string })?.message || 'Could not capture tab audio.';
       this.emitSnapshot();
       return false;
     }
@@ -267,12 +267,12 @@ export class WebRTCAudioHostService {
     let captured: MediaStream;
     try {
       captured = await this.captureDisplayStream();
-    } catch (err: any) {
-      const name = err?.name || '';
+    } catch (err: unknown) {
+      const name = (err as { name?: string })?.name || '';
       if (name === 'NotAllowedError' || name === 'AbortError') {
         return false;
       }
-      this.error = err?.message || 'Could not switch tab audio source.';
+      this.error = (err as { message?: string })?.message || 'Could not switch tab audio source.';
       this.emitSnapshot();
       return false;
     }
@@ -371,10 +371,11 @@ export class WebRTCAudioHostService {
       }
     };
 
-    const AudioCtxCtor =
+    const winWithWebkit =
       typeof window !== 'undefined'
-        ? window.AudioContext || (window as any).webkitAudioContext
+        ? (window as unknown as { AudioContext?: typeof AudioContext; webkitAudioContext?: typeof AudioContext })
         : null;
+    const AudioCtxCtor = winWithWebkit ? winWithWebkit.AudioContext || winWithWebkit.webkitAudioContext : null;
 
     if (AudioCtxCtor) {
       try {
@@ -470,7 +471,7 @@ export class WebRTCAudioHostService {
       const el = document.createElement('audio');
       el.muted = true;
       el.autoplay = true;
-      (el as any).playsInline = true;
+      (el as HTMLAudioElement & { playsInline?: boolean }).playsInline = true;
       el.setAttribute('aria-hidden', 'true');
       el.style.position = 'fixed';
       el.style.width = '1px';
@@ -479,7 +480,7 @@ export class WebRTCAudioHostService {
       el.style.pointerEvents = 'none';
       el.style.overflow = 'hidden';
       document.body.appendChild(el);
-      (el as any).srcObject = stream;
+      el.srcObject = stream;
       if (typeof el.play === 'function') {
         void Promise.resolve(el.play()).catch(() => {});
       }
@@ -493,7 +494,7 @@ export class WebRTCAudioHostService {
     if (!this.keepAliveAudioEl) return;
     try {
       this.keepAliveAudioEl.pause?.();
-      (this.keepAliveAudioEl as any).srcObject = null;
+      this.keepAliveAudioEl.srcObject = null;
       this.keepAliveAudioEl.remove?.();
     } catch {
       // ignore

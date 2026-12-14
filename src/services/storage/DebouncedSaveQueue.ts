@@ -8,18 +8,20 @@
  * @notHere   Supabase queries, localStorage caching, or character/campaign payload mapping
  */
 
+import type { StoredState } from './IStorageAdapter.ts';
+
 export class DebouncedSaveQueue {
   private debounceMs: number;
-  private debounceTimer: any = null;
-  private pendingStateToSave: any = null;
-  private conflictStateToSave: any = null;
+  private debounceTimer: ReturnType<typeof setTimeout> | null = null;
+  private pendingStateToSave: StoredState | null = null;
+  private conflictStateToSave: StoredState | null = null;
   private activeSavePromise: Promise<void> | null = null;
 
   constructor(debounceMs: number) {
     this.debounceMs = debounceMs;
   }
 
-  public schedule(state: any, onFlush: () => Promise<void>): void {
+  public schedule(state: StoredState, onFlush: () => Promise<void>): void {
     this.pendingStateToSave = state;
     if (this.debounceTimer) {
       clearTimeout(this.debounceTimer);
@@ -31,11 +33,11 @@ export class DebouncedSaveQueue {
     }, this.debounceMs);
   }
 
-  public setPendingState(state: any): void {
+  public setPendingState(state: StoredState): void {
     this.pendingStateToSave = state;
   }
 
-  public setConflictState(state: any): void {
+  public setConflictState(state: StoredState): void {
     this.conflictStateToSave = state;
   }
 
@@ -51,7 +53,7 @@ export class DebouncedSaveQueue {
     this.pendingStateToSave = null;
   }
 
-  public async flush(performSave: (state: any) => Promise<void>): Promise<void> {
+  public async flush(performSave: (state: StoredState) => Promise<void>): Promise<void> {
     if (this.debounceTimer) {
       clearTimeout(this.debounceTimer);
       this.debounceTimer = null;
@@ -76,8 +78,8 @@ export class DebouncedSaveQueue {
 
   public async forceFlush(
     clearVersionKeys: () => void,
-    performSave: (state: any) => Promise<void>,
-    stateOverride?: any
+    performSave: (state: StoredState) => Promise<void>,
+    stateOverride?: StoredState
   ): Promise<void> {
     clearVersionKeys();
     const targetState = stateOverride || this.conflictStateToSave || this.pendingStateToSave;

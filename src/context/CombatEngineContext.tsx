@@ -16,18 +16,20 @@ import { CombatSpells } from '@core/spells.js';
 import { realtimeManager } from '../services/network/RealtimeManager.ts';
 import { logger } from '../utils/logger';
 
+import type { CombatStateSnapshot, Combatant } from '../types/combat';
+
 // Typendefinitionen für das Engine-Modul
 interface CombatEventBus {
-  listeners?: Record<string, Array<(...args: any[]) => void>>;
-  on(event: string, cb: (...args: any[]) => void): void;
-  off(event: string, cb: (...args: any[]) => void): void;
-  emit(event: string, ...args: any[]): void;
+  listeners?: Record<string, Array<(...args: unknown[]) => void>>;
+  on(event: string, cb: (...args: unknown[]) => void): void;
+  off(event: string, cb: (...args: unknown[]) => void): void;
+  emit(event: string, ...args: unknown[]): void;
 }
 
 interface CombatEngineContextType {
   isReady: boolean;
-  getState: (() => any) | null;
-  getActivePC: (() => any) | null;
+  getState: (() => CombatStateSnapshot) | null;
+  getActivePC: (() => Combatant | null) | null;
   StateEvents: CombatEventBus | null;
 }
 
@@ -62,7 +64,7 @@ export function CombatEngineProvider({ children }: ProviderProps) {
             if (pc) StateEvents.emit('pc_changed', pc);
             StateEvents.emit('state_changed', getState());
           }
-        }).catch((err: any) => {
+        }).catch((err: unknown) => {
           logger.warn('[CombatEngineContext] Background spell database load error:', err);
         });
 
@@ -87,7 +89,7 @@ export function CombatEngineProvider({ children }: ProviderProps) {
             userName: charName,
             characterId: activePC?.characterId || activePC?.id,
             characterName: activePC?.name,
-          }).catch((reconnErr: any) => {
+          }).catch((reconnErr: unknown) => {
             logger.warn('[CombatEngineContext] Auto-reconnect on bootstrap failed:', reconnErr);
           });
         } else {

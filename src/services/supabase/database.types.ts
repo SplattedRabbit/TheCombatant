@@ -39,6 +39,7 @@ export interface Database {
           can_stream_audio?: boolean;
           created_at?: string;
         };
+        Relationships: [];
       };
       characters: {
         Row: {
@@ -74,6 +75,7 @@ export interface Database {
           created_at?: string;
           updated_at?: string;
         };
+        Relationships: [];
       };
       campaigns: {
         Row: {
@@ -109,6 +111,7 @@ export interface Database {
           created_at?: string;
           updated_at?: string;
         };
+        Relationships: [];
       };
       campaign_members: {
         Row: {
@@ -135,13 +138,23 @@ export interface Database {
           role?: 'DM' | 'PLAYER' | 'SPECTATOR';
           joined_at?: string;
         };
+        Relationships: [];
       };
+    };
+    Views: {
+      [_ in never]: never;
     };
     Functions: {
       lookup_campaign_by_invite: {
         Args: { p_invite_code: string };
         Returns: { id: string; name: string }[];
       };
+    };
+    Enums: {
+      [_ in never]: never;
+    };
+    CompositeTypes: {
+      [_ in never]: never;
     };
   };
 }

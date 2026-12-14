@@ -6,6 +6,12 @@
 import { getMaxSpellLevel, getEffectiveCasterLevel, isWizardProhibitedSchool, getSpellClassLevels } from '@core/rules/RulesSpells.js';
 import { CLASSES, SORCERER_KNOWN_TABLE, BARD_KNOWN_TABLE } from '@core/rules/RulesData.js';
 import { getSpellSchoolCode } from '@core/spells.js';
+import type { Combatant, SpellDefinition, CharClass } from '../../types/combat.ts';
+import type { LevelConfigDraft } from './levelUpAdapter.ts';
+
+type DraftSnapshot = {
+  draftPC?: Partial<Combatant> | Record<string, unknown>;
+};
 
 export interface LevelUpSpellQuota {
   requiresSpellSelection: boolean;
@@ -23,9 +29,9 @@ export interface LevelUpSpellQuota {
  * Calculates the spell quota and selection requirements for a leveling character.
  */
 export function calculateLevelUpSpellQuota(
-  activePC: any,
-  currentDraft: any,
-  newLevelConfig: any
+  activePC: Partial<Combatant> | null | undefined,
+  currentDraft: DraftSnapshot | null | undefined,
+  newLevelConfig: Partial<LevelConfigDraft> | null | undefined
 ): LevelUpSpellQuota {
   if (!newLevelConfig || !newLevelConfig.classType) {
     return {
@@ -39,28 +45,30 @@ export function calculateLevelUpSpellQuota(
   }
 
   const rawClassType = newLevelConfig.classType;
-  const clsDef = CLASSES.find((c: any) => c.key === rawClassType);
+  const clsDef = CLASSES.find((c) => c.key === rawClassType);
 
   let targetCasterClass = rawClassType;
 
   // 1. Resolve prestige class links to base caster class
   if (clsDef?.isPrestige && clsDef.spellcastingBonus) {
-    const links = newLevelConfig.prestigeSpellLinks || activePC?.prestigeSpellLinks || {};
+    const links = (newLevelConfig.prestigeSpellLinks || activePC?.prestigeSpellLinks || {}) as Record<string, string | { arcane?: string; divine?: string } | unknown>;
     if (rawClassType === 'mystic_theurge') {
-      targetCasterClass = links.mystic_theurge?.arcane || links.mystic_theurge?.divine || '';
-    } else if (rawClassType === 'arcane_trickster') {
-      targetCasterClass = links.arcane_trickster || '';
-    } else if (rawClassType === 'spellwarp_sniper') {
-      targetCasterClass = links.spellwarp_sniper || '';
+      const mt = links.mystic_theurge as { arcane?: string; divine?: string } | undefined;
+      targetCasterClass = mt?.arcane || mt?.divine || '';
+    } else if (rawClassType === 'arcane_trickster' && typeof links.arcane_trickster === 'string') {
+      targetCasterClass = links.arcane_trickster;
+    } else if (rawClassType === 'spellwarp_sniper' && typeof links.spellwarp_sniper === 'string') {
+      targetCasterClass = links.spellwarp_sniper;
     } else if (typeof links[rawClassType] === 'string') {
-      targetCasterClass = links[rawClassType];
+      targetCasterClass = links[rawClassType] as string;
     } else {
       targetCasterClass = '';
     }
 
     if (!targetCasterClass) {
-      const draftClasses = currentDraft?.draftPC?.classes || activePC?.classes || [];
-      const casters = draftClasses.filter((c: any) =>
+      const draftPC = currentDraft?.draftPC as Partial<Combatant> | undefined;
+      const draftClasses = draftPC?.classes || activePC?.classes || [];
+      const casters = draftClasses.filter((c: CharClass) =>
         ['wizard', 'sorcerer', 'cleric', 'druid', 'bard', 'duskblade', 'beguiler'].includes(c.classType)
       );
       if (casters.length > 0) {
@@ -198,10 +206,10 @@ export function calculateLevelUpSpellQuota(
  * Filters the compendium spells for a given quota and character.
  */
 export function getEligibleSpellsForLevelUp(
-  pc: any,
+  pc: Partial<Combatant> | null | undefined,
   quota: LevelUpSpellQuota,
-  allSpells: any[]
-): any[] {
+  allSpells: Array<Partial<SpellDefinition>>
+): Array<Partial<SpellDefinition>> {
   if (!quota.casterClass || quota.maxSpellLevel < 0) return [];
 
   const learnedSet = new Set<string>(
@@ -235,7 +243,7 @@ export function getEligibleSpellsForLevelUp(
     }
 
     const classLevels = getSpellClassLevels(spell);
-    const match = classLevels.find((cl: any) => cl.class === quota.casterClass);
+    const match = classLevels.find((cl: { class: string; level: number }) => cl.class === quota.casterClass);
     if (!match) return false;
 
     // Check maximum spell level
@@ -252,7 +260,7 @@ export function getEligibleSpellsForLevelUp(
 export function validateLevelUpSpellSelection(
   selectedKeys: string[],
   quota: LevelUpSpellQuota,
-  allSpellsMap: Record<string, any>
+  allSpellsMap: Record<string, Partial<SpellDefinition>>
 ): { valid: boolean; reason?: string } {
   if (!quota.requiresSpellSelection) {
     return { valid: true };
@@ -281,9 +289,11 @@ export function validateLevelUpSpellSelection(
     selectedKeys.forEach(key => {
       const sp = allSpellsMap[key];
       if (sp) {
-        const clMatch = getSpellClassLevels(sp).find((cl: any) => cl.class === quota.casterClass);
+        const clMatch = getSpellClassLevels(sp).find((cl: { class: string; level: number }) => cl.class === quota.casterClass);
         const lvl = clMatch ? clMatch.level : sp.level;
-        chosenCounts[lvl] = (chosenCounts[lvl] || 0) + 1;
+        if (typeof lvl === 'number') {
+          chosenCounts[lvl] = (chosenCounts[lvl] || 0) + 1;
+        }
       }
     });
 

@@ -9,13 +9,15 @@
  */
 
 import type { CampaignSummary } from '../../types/campaign.ts';
+import type { Json } from '../supabase/database.types.ts';
+import type { StoredState } from './IStorageAdapter.ts';
 import type { CloudRepoContext, CloudSaveResult } from './CharacterCloudRepo.ts';
 import { generateUUID, generateInviteCode } from '../../utils/uuid.ts';
 import { logger } from '../../utils/logger.ts';
 
 export async function saveActiveCampaign(
   ctx: CloudRepoContext,
-  state: any
+  state: StoredState
 ): Promise<CloudSaveResult> {
   const activeCampaignId = ctx.getActiveCampaignId();
   if (!activeCampaignId) {
@@ -30,11 +32,11 @@ export async function saveActiveCampaign(
   const expectedUpdatedAt = ctx.knownUpdatedAt.get(campVersionKey);
   const nextUpdatedAt = new Date().toISOString();
 
-  const query: any = ctx.client
+  const query = ctx.client
     .from('campaigns')
     .update({
       name: encounterName,
-      active_encounter_state: state,
+      active_encounter_state: state as unknown as Json,
       updated_at: nextUpdatedAt,
     })
     .eq('id', activeCampaignId)
@@ -69,23 +71,23 @@ export async function saveActiveCampaign(
 export async function saveCampaign(
   ctx: CloudRepoContext,
   campaignId: string,
-  encounterState: any,
+  encounterState: StoredState,
   metadata?: { name?: string; description?: string; inviteCode?: string }
 ): Promise<void> {
   const validId = campaignId || ctx.getActiveCampaignId() || generateUUID();
   const encounterName = metadata?.name || encounterState?.meta?.begegnung || 'Campaign';
   const cleanInviteCode =
     metadata?.inviteCode ||
-    encounterState?.inviteCode ||
+    (encounterState as StoredState & { inviteCode?: string })?.inviteCode ||
     generateInviteCode(encounterName);
-  const description = metadata?.description ?? (encounterState?.meta?.description || '');
+  const description = metadata?.description ?? ((encounterState?.meta as { description?: string } | undefined)?.description || '');
 
   logger.log(
     `%c[SupabaseStorage] Saving campaign ${validId} ("${encounterName}" | ${cleanInviteCode}) for DM: ${ctx.userId}`,
     'color: #0284c7;'
   );
   const nextUpdatedAt = new Date().toISOString();
-  const upsertQuery: any = ctx.client
+  const upsertQuery = ctx.client
     .from('campaigns')
     .upsert(
       {
@@ -94,7 +96,7 @@ export async function saveCampaign(
         name: encounterName,
         description,
         invite_code: cleanInviteCode,
-        active_encounter_state: encounterState,
+        active_encounter_state: encounterState as unknown as Json,
         is_active: true,
         updated_at: nextUpdatedAt,
       },
@@ -113,7 +115,7 @@ export async function saveCampaign(
   logger.log('%c[SupabaseStorage] Campaign saved successfully:', 'color: #059669;', validId);
 }
 
-export async function loadCampaign(ctx: CloudRepoContext, campaignId: string): Promise<any | null> {
+export async function loadCampaign(ctx: CloudRepoContext, campaignId: string): Promise<StoredState | null> {
   logger.log(`%c[SupabaseStorage] Loading campaign ${campaignId} for DM: ${ctx.userId}`, 'color: #0284c7;');
   const { data, error } = await ctx.client
     .from('campaigns')
@@ -127,7 +129,7 @@ export async function loadCampaign(ctx: CloudRepoContext, campaignId: string): P
     ctx.knownUpdatedAt.set(`camp:${campaignId}`, data.updated_at);
   }
   logger.log('%c[SupabaseStorage] Campaign loaded successfully:', 'color: #059669;', campaignId);
-  return data?.active_encounter_state ?? null;
+  return (data?.active_encounter_state as unknown as StoredState) ?? null;
 }
 
 interface CampaignListRow {

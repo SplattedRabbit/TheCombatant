@@ -11,6 +11,9 @@ import * as EncounterManager from '../../../js/state/EncounterManager.js';
 import { applyIncomingDelta, getEncounterStateDiff, getPCStateDiff, isProcessingNetworkIncoming, clearCachedEncounterState, clearCachedPCState, isAuthorizedPCSender } from '../../../js/network/SyncProtocol.js';
 import { logger } from '../../utils/logger.ts';
 
+import type { CombatStateSnapshot, Combatant } from '../../types/combat.ts';
+import type { RealtimeDiffPayload, RealtimeTurnPayload } from '../../types/realtime.ts';
+
 export function clearSyncCaches(): void {
   clearCachedEncounterState();
   clearCachedPCState();
@@ -20,7 +23,7 @@ let isBridgeInitialized = false;
 let previousHostPresent = false;
 const recentlyRequestedSync = new Map<string, number>();
 
-function buildEncounterSnapshot(state: any) {
+function buildEncounterSnapshot(state: CombatStateSnapshot) {
   return {
     meta: state?.meta || {},
     combatants: Array.isArray(state?.combatants) ? state.combatants : [],
@@ -40,7 +43,7 @@ export function initRealtimeSyncBridge(): void {
   });
 
   // 1. Listen for incoming Realtime diffs from remote peers
-  realtimeManager.onEvent('diff', (envelope) => {
+  realtimeManager.onEvent<RealtimeDiffPayload>('diff', (envelope) => {
     if (!envelope || !envelope.payload || !envelope.payload.diff) return;
 
     try {
@@ -64,7 +67,7 @@ export function initRealtimeSyncBridge(): void {
   });
 
   // 2. Listen for incoming turn / round advancements
-  realtimeManager.onEvent('turn_change', (envelope) => {
+  realtimeManager.onEvent<RealtimeTurnPayload>('turn_change', (envelope) => {
     if (!envelope || !envelope.payload) return;
     if (realtimeManager.hasPresenceHost() && realtimeManager.getSenderRole(envelope.senderId) !== 'host') {
       logger.warn('[RealtimeSyncBridge] Rejected turn_change from non-host sender:', envelope.senderId);
@@ -86,7 +89,7 @@ export function initRealtimeSyncBridge(): void {
   });
 
   // 3. Listen for direct PC sync payloads (DM side receives full PC sheet)
-  realtimeManager.onEvent('pc_sync', (envelope) => {
+  realtimeManager.onEvent<{ pc?: Partial<Combatant> }>('pc_sync', (envelope) => {
     if (!envelope || !envelope.payload || !envelope.payload.pc) return;
 
     try {
@@ -111,7 +114,7 @@ export function initRealtimeSyncBridge(): void {
   });
 
   // 4. Listen for sync requests from host
-  realtimeManager.onEvent('request_pc_sync', (envelope) => {
+  realtimeManager.onEvent<{ targetUserId?: string }>('request_pc_sync', (envelope) => {
     const state = getState();
     if (!isHostSession(state)) {
       const targetUserId = envelope?.payload?.targetUserId;
@@ -124,7 +127,7 @@ export function initRealtimeSyncBridge(): void {
   });
 
   // 4b. Host responds to full_sync_request with a full encounter snapshot for the requesting player only
-  realtimeManager.onEvent('full_sync_request', (envelope) => {
+  realtimeManager.onEvent<{ targetUserId?: string }>('full_sync_request', (envelope) => {
     const state = getState();
     if (isHostSession(state)) {
       realtimeManager.broadcastEvent('full_sync_response', {
@@ -135,7 +138,7 @@ export function initRealtimeSyncBridge(): void {
   });
 
   // 4c. Client applies full_sync_response only if it was addressed to this client
-  realtimeManager.onEvent('full_sync_response', (envelope) => {
+  realtimeManager.onEvent<{ state?: Partial<CombatStateSnapshot>; targetUserId?: string | null }>('full_sync_response', (envelope) => {
     const state = getState();
     if (isHostSession(state) || !envelope?.payload?.state) return;
 
@@ -166,7 +169,7 @@ export function initRealtimeSyncBridge(): void {
       const missingPlayers = users.filter((u) => {
         if (u.role !== 'player') return false;
         const alreadyPresent = state.combatants.some(
-          (c: any) =>
+          (c) =>
             c.id === u.characterId ||
             c.characterId === u.characterId ||
             c.id === u.userId ||

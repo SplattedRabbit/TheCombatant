@@ -61,7 +61,7 @@ export interface ClientRealtimeTransport {
   getSenderRole: (senderId: string) => 'host' | 'player' | null;
   hasPresenceHost: () => boolean;
   broadcast: <T>(eventType: RealtimeEventType, payload: T) => Promise<boolean>;
-  onEvent: <T = any>(eventType: RealtimeEventType, listener: (env: RealtimeEnvelope<T>) => void) => () => void;
+  onEvent: <T = unknown>(eventType: RealtimeEventType, listener: (env: RealtimeEnvelope<T>) => void) => () => void;
   onStatusChange: (listener: (status: RealtimeConnectionStatus) => void) => () => void;
   onPresenceChange?: (listener: (users: Array<{ role?: string }>) => void) => () => void;
 }
@@ -78,8 +78,8 @@ function loadSavedPrefs(): ClientAudioPrefs {
     const storage =
       typeof window !== 'undefined' && window.localStorage
         ? window.localStorage
-        : typeof globalThis !== 'undefined' && (globalThis as any).localStorage
-          ? (globalThis as any).localStorage
+        : typeof globalThis !== 'undefined' && 'localStorage' in globalThis && globalThis.localStorage
+          ? globalThis.localStorage
           : null;
     if (!storage) return { volume: 70, muted: false };
     const raw = storage.getItem(PREFS_STORAGE_KEY);
@@ -101,8 +101,8 @@ function savePrefs(prefs: ClientAudioPrefs): void {
     const storage =
       typeof window !== 'undefined' && window.localStorage
         ? window.localStorage
-        : typeof globalThis !== 'undefined' && (globalThis as any).localStorage
-          ? (globalThis as any).localStorage
+        : typeof globalThis !== 'undefined' && 'localStorage' in globalThis && globalThis.localStorage
+          ? globalThis.localStorage
           : null;
     if (storage) {
       storage.setItem(PREFS_STORAGE_KEY, JSON.stringify(prefs));
@@ -154,7 +154,7 @@ export class WebRTCAudioClientService {
         const el = document.createElement('audio');
         el.id = 'combatant-table-audio-el';
         el.autoplay = true;
-        (el as any).playsInline = true;
+        (el as HTMLAudioElement & { playsInline?: boolean }).playsInline = true;
         el.setAttribute?.('playsinline', '');
         el.setAttribute?.('webkit-playsinline', '');
         el.setAttribute?.('preload', 'auto');
@@ -294,7 +294,7 @@ export class WebRTCAudioClientService {
     const el = this.ensureAudioElement();
     if (this.remoteStream) {
       el.removeAttribute?.('src');
-      (el as any).srcObject = this.remoteStream;
+      el.srcObject = this.remoteStream;
     }
     this.applyVolumeToElement();
     if (typeof el.play === 'function') {
@@ -384,7 +384,7 @@ export class WebRTCAudioClientService {
   }
 
   public async getDiagnostics(): Promise<ClientAudioDiagnostics> {
-    const nav = typeof navigator !== 'undefined' ? (navigator as any) : null;
+    const nav = typeof navigator !== 'undefined' ? (navigator as Navigator & { audioSession?: { type?: string } }) : null;
     const audioSessionType =
       nav?.audioSession && typeof nav.audioSession.type === 'string'
         ? nav.audioSession.type
@@ -394,10 +394,10 @@ export class WebRTCAudioClientService {
     let packetsReceived = 0;
     let audioLevel: number | null = null;
 
-    if (this.pc && typeof (this.pc as any).getStats === 'function') {
+    if (this.pc && typeof this.pc.getStats === 'function') {
       try {
-        const stats = await (this.pc as any).getStats();
-        stats?.forEach?.((report: any) => {
+        const stats = await this.pc.getStats();
+        stats?.forEach?.((report: { type?: string; kind?: string; mediaType?: string; bytesReceived?: number; packetsReceived?: number; audioLevel?: number }) => {
           if (
             report?.type === 'inbound-rtp' &&
             (report.kind === 'audio' || report.mediaType === 'audio')
@@ -543,7 +543,7 @@ export class WebRTCAudioClientService {
       this.remoteStream = mediaStream;
       if (mediaStream) {
         el.removeAttribute?.('src');
-        (el as any).srcObject = mediaStream;
+        el.srcObject = mediaStream;
       }
       this.applyVolumeToElement();
       this.attemptAudioPlay();
@@ -662,7 +662,7 @@ export class WebRTCAudioClientService {
 
   private configureMobileAudioSession(): void {
     try {
-      const nav = typeof navigator !== 'undefined' ? (navigator as any) : null;
+      const nav = typeof navigator !== 'undefined' ? (navigator as Navigator & { audioSession?: { type?: string } }) : null;
       if (nav?.audioSession && nav.audioSession.type !== 'playback') {
         nav.audioSession.type = 'playback';
       }
@@ -673,15 +673,17 @@ export class WebRTCAudioClientService {
 
   private wakeupAudioContext(): void {
     try {
-      const AudioCtxCtor =
+      const winWithWebkit =
         typeof window !== 'undefined'
-          ? window.AudioContext || (window as any).webkitAudioContext
+          ? (window as unknown as { AudioContext?: typeof AudioContext; webkitAudioContext?: typeof AudioContext })
           : null;
+      const AudioCtxCtor = winWithWebkit ? winWithWebkit.AudioContext || winWithWebkit.webkitAudioContext : null;
       if (!AudioCtxCtor) return;
       if (!this.wakeupAudioCtx) {
         this.wakeupAudioCtx = new AudioCtxCtor();
       }
       const ctx = this.wakeupAudioCtx;
+      if (!ctx) return;
       if (ctx.state === 'suspended') {
         void ctx.resume().catch(() => {});
       }
@@ -701,7 +703,7 @@ export class WebRTCAudioClientService {
     this.wakeupAudioContext();
     const el = this.ensureAudioElement();
     this.applyVolumeToElement();
-    if (!(el as any).srcObject && typeof el.play === 'function') {
+    if (!el.srcObject && typeof el.play === 'function') {
       try {
         el.src = SILENT_WAV_DATA_URI;
         void Promise.resolve(el.play()).catch(() => {
@@ -715,9 +717,9 @@ export class WebRTCAudioClientService {
 
   private attemptAudioPlay(): void {
     const el = this.ensureAudioElement();
-    if (this.remoteStream && (el as any).srcObject !== this.remoteStream) {
+    if (this.remoteStream && el.srcObject !== this.remoteStream) {
       el.removeAttribute?.('src');
-      (el as any).srcObject = this.remoteStream;
+      el.srcObject = this.remoteStream;
     }
     this.applyVolumeToElement();
     if (typeof el.play === 'function') {
@@ -789,7 +791,7 @@ export class WebRTCAudioClientService {
     if (this.audioEl && !preserveAudioUnlock) {
       try {
         this.audioEl.pause?.();
-        (this.audioEl as any).srcObject = null;
+        this.audioEl.srcObject = null;
       } catch {
         // ignore
       }

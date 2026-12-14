@@ -360,6 +360,7 @@ export interface Combatant {
   wizardSpecialization?: string;
   wizardProhibited1?: string;
   wizardProhibited2?: string;
+  prohibitedSchools?: string[];
   prestigeSpellLinks?: Record<string, unknown>;
   prestigeSpecialTextConfirmed?: Record<string, boolean>;
 

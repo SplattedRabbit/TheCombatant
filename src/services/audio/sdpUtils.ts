@@ -174,7 +174,7 @@ export function isIOSDevice(
 ): boolean {
   if (!nav) return false;
   const ua = nav.userAgent || '';
-  const platform = (nav as any).platform || '';
+  const platform = nav.platform || '';
   const maxTouchPoints = typeof nav.maxTouchPoints === 'number' ? nav.maxTouchPoints : 0;
   return /iPad|iPhone|iPod/.test(ua) || (platform === 'MacIntel' && maxTouchPoints > 1);
 }
