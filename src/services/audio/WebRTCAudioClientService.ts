@@ -293,7 +293,10 @@ export class WebRTCAudioClientService {
     this.wakeupAudioContext();
     const el = this.ensureAudioElement();
     if (this.remoteStream) {
-      el.removeAttribute?.('src');
+      if (el.hasAttribute?.('src')) {
+        el.removeAttribute('src');
+        el.load?.();
+      }
       el.srcObject = this.remoteStream;
     }
     this.applyVolumeToElement();
@@ -542,7 +545,10 @@ export class WebRTCAudioClientService {
       }
       this.remoteStream = mediaStream;
       if (mediaStream) {
-        el.removeAttribute?.('src');
+        if (el.hasAttribute?.('src')) {
+          el.removeAttribute('src');
+          el.load?.();
+        }
         el.srcObject = mediaStream;
       }
       this.applyVolumeToElement();
@@ -701,14 +707,20 @@ export class WebRTCAudioClientService {
 
   private unlockAudioInGesture(): void {
     this.wakeupAudioContext();
-    const el = this.ensureAudioElement();
+    this.ensureAudioElement();
     this.applyVolumeToElement();
-    if (!el.srcObject && typeof el.play === 'function') {
+    // Unlock browser HTMLMediaElement autoplay on a disposable element so this.audioEl
+    // is never bound to a data: URI pipeline (fixes Android/Samsung Internet silent srcObject).
+    if (typeof document !== 'undefined' && typeof document.createElement === 'function') {
       try {
-        el.src = SILENT_WAV_DATA_URI;
-        void Promise.resolve(el.play()).catch(() => {
-          // Will surface explicit Enable Sound button when track arrives if still blocked
-        });
+        const unlockEl = document.createElement('audio');
+        unlockEl.muted = false;
+        unlockEl.src = SILENT_WAV_DATA_URI;
+        if (typeof unlockEl.play === 'function') {
+          void Promise.resolve(unlockEl.play()).catch(() => {
+            // Will surface explicit Enable Sound button when track arrives if still blocked
+          });
+        }
       } catch {
         // ignore in mock/non-DOM environments
       }
@@ -718,7 +730,10 @@ export class WebRTCAudioClientService {
   private attemptAudioPlay(): void {
     const el = this.ensureAudioElement();
     if (this.remoteStream && el.srcObject !== this.remoteStream) {
-      el.removeAttribute?.('src');
+      if (el.hasAttribute?.('src')) {
+        el.removeAttribute('src');
+        el.load?.();
+      }
       el.srcObject = this.remoteStream;
     }
     this.applyVolumeToElement();
