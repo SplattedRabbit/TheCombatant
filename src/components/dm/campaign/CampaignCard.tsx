@@ -131,23 +131,25 @@ export const CampaignCard: React.FC<CampaignCardProps> = ({
           </button>
         </div>
 
-        {/* Encounter Stats */}
-        <div
-          style={{
-            marginTop: '6px',
-            fontSize: '10.5px',
-            fontFamily: 'var(--font-body)',
-            color: 'var(--ink, #2c2214)',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            flexWrap: 'wrap',
-          }}
-        >
-          <span>⚔️ Round {camp.round}</span>
-          <span>👾 {camp.combatantCount} Combatants</span>
-          {camp.location && <span>📍 {camp.location}</span>}
-        </div>
+        {/* Encounter Stats (shown when available locally) */}
+        {(camp.round !== undefined || camp.combatantCount !== undefined || camp.location) && (
+          <div
+            style={{
+              marginTop: '6px',
+              fontSize: '10.5px',
+              fontFamily: 'var(--font-body)',
+              color: 'var(--ink, #2c2214)',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              flexWrap: 'wrap',
+            }}
+          >
+            {camp.round !== undefined && <span>⚔️ Round {camp.round}</span>}
+            {camp.combatantCount !== undefined && <span>👾 {camp.combatantCount} Combatants</span>}
+            {camp.location && <span>📍 {camp.location}</span>}
+          </div>
+        )}
       </div>
 
       {/* Actions */}

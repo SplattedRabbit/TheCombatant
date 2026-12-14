@@ -124,24 +124,26 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
           </div>
         )}
 
-        {/* HP Stats */}
-        <div
-          style={{
-            marginTop: '6px',
-            fontSize: '10.5px',
-            color: '#854d0e',
-            fontWeight: 'bold',
-            fontFamily: 'var(--font-body)',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '4px',
-          }}
-        >
-          <span>❤️</span>
-          <span>
-            {char.hp.current} / {char.hp.max} HP
-          </span>
-        </div>
+        {/* HP Stats (shown when available locally) */}
+        {char.hp && (
+          <div
+            style={{
+              marginTop: '6px',
+              fontSize: '10.5px',
+              color: '#854d0e',
+              fontWeight: 'bold',
+              fontFamily: 'var(--font-body)',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '4px',
+            }}
+          >
+            <span>❤️</span>
+            <span>
+              {char.hp.current} / {char.hp.max} HP
+            </span>
+          </div>
+        )}
       </div>
 
       {/* Actions */}

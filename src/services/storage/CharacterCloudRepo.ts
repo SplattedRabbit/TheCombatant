@@ -299,46 +299,46 @@ export async function loadCharacter(ctx: CloudRepoContext, characterId: string):
   return data?.character_data ?? null;
 }
 
-export async function listCharacters(ctx: CloudRepoContext): Promise<CharacterSummary[]> {
+interface CharacterListRow {
+  id: string;
+  user_id: string;
+  name: string | null;
+  class_summary: string | null;
+  level: number | null;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+const DEFAULT_CHARACTER_LIST_LIMIT = 100;
+
+export async function listCharacters(
+  ctx: CloudRepoContext,
+  limit = DEFAULT_CHARACTER_LIST_LIMIT
+): Promise<CharacterSummary[]> {
   const activeCharacterId = ctx.getActiveCharacterId();
   const { data, error } = await ctx.client
     .from('characters')
-    .select('id, user_id, name, class_summary, level, is_active, created_at, updated_at, character_data')
+    .select('id, user_id, name, class_summary, level, is_active, created_at, updated_at')
     .eq('user_id', ctx.userId)
     .eq('is_active', true)
-    .order('updated_at', { ascending: false });
+    .order('updated_at', { ascending: false })
+    .limit(limit);
 
   if (error) throw error;
+  const rows = (data || []) as CharacterListRow[];
 
-  return (data || []).map((row: any) => {
-    const rawData = row.character_data;
-    const allPCs = Array.isArray(rawData?.combatants)
-      ? rawData.combatants.filter((c: any) => c.type === 'p')
-      : [];
-    const pc =
-      allPCs.find((c: any) => c.id === row.id || c.characterId === row.id || c.name === row.name) ||
-      allPCs[0] ||
-      rawData ||
-      {};
-    const race = pc?.race || 'Mensch';
-    const hpCurrent = typeof pc?.hp === 'number' ? pc.hp : 10;
-    const hpMax =
-      typeof pc?.maxHP === 'number' ? pc.maxHP : typeof pc?.maxHp === 'number' ? pc.maxHp : 10;
-
-    return {
-      id: row.id,
-      userId: row.user_id,
-      name: row.name || pc?.name || 'Held',
-      race,
-      classSummary: row.class_summary || pc?.classSummary || '',
-      level: typeof row.level === 'number' ? row.level : 1,
-      hp: { current: hpCurrent, max: hpMax },
-      isActive: row.is_active,
-      createdAt: row.created_at,
-      updatedAt: row.updated_at,
-      isCurrentActive: row.id === activeCharacterId,
-    };
-  });
+  return rows.map((row) => ({
+    id: row.id,
+    userId: row.user_id,
+    name: row.name || 'Hero',
+    classSummary: row.class_summary || '',
+    level: typeof row.level === 'number' ? row.level : 1,
+    isActive: row.is_active,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+    isCurrentActive: row.id === activeCharacterId,
+  }));
 }
 
 export async function deleteCharacter(ctx: CloudRepoContext, characterId: string): Promise<void> {

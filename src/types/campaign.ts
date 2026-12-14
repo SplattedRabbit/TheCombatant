@@ -10,8 +10,8 @@ export interface CampaignSummary {
   name: string;
   description?: string;
   inviteCode: string;
-  combatantCount: number;
-  round: number;
+  combatantCount?: number;
+  round?: number;
   turn?: number;
   encounterName?: string;
   location?: string;

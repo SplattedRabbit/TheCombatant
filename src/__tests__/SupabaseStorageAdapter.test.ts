@@ -255,4 +255,101 @@ describe('SupabaseStorageAdapter Security & Optimistic Locking', () => {
     await adapter.forceFlushPendingSaves();
     expect(statuses[statuses.length - 1]).toBe('saved');
   });
+
+  it('listCampaigns selects only metadata columns (no active_encounter_state) with limit(50)', async () => {
+    let capturedSelect = '';
+    let capturedLimit = 0;
+
+    const mockClient: any = {
+      from: () => ({
+        select: (cols: string) => {
+          capturedSelect = cols;
+          const chain: any = {
+            eq: () => chain,
+            order: () => chain,
+            limit: async (n: number) => {
+              capturedLimit = n;
+              return {
+                data: [
+                  {
+                    id: 'camp-1',
+                    dm_user_id: 'dm-user-1',
+                    name: 'Curse of Strahd',
+                    description: 'Barovia',
+                    invite_code: 'CURSE-7K9P2M',
+                    is_active: true,
+                    created_at: '2026-12-01T10:00:00Z',
+                    updated_at: '2026-12-10T10:00:00Z',
+                  },
+                ],
+                error: null,
+              };
+            },
+          };
+          return chain;
+        },
+      }),
+    };
+
+    const adapter = new SupabaseStorageAdapter('dm-user-1', {
+      client: mockClient,
+      activeCampaignId: 'camp-1',
+    });
+
+    const list = await adapter.listCampaigns();
+    expect(capturedSelect).not.toContain('active_encounter_state');
+    expect(capturedLimit).toBe(50);
+    expect(list).toHaveLength(1);
+    expect(list[0].name).toBe('Curse of Strahd');
+    expect(list[0].isCurrentActive).toBe(true);
+  });
+
+  it('listCharacters selects only metadata columns (no character_data) with limit(100)', async () => {
+    let capturedSelect = '';
+    let capturedLimit = 0;
+
+    const mockClient: any = {
+      from: () => ({
+        select: (cols: string) => {
+          capturedSelect = cols;
+          const chain: any = {
+            eq: () => chain,
+            order: () => chain,
+            limit: async (n: number) => {
+              capturedLimit = n;
+              return {
+                data: [
+                  {
+                    id: 'char-1',
+                    user_id: 'player-1',
+                    name: 'Kaelen',
+                    class_summary: 'Fighter 6 / Rogue 4',
+                    level: 10,
+                    is_active: true,
+                    created_at: '2026-12-01T10:00:00Z',
+                    updated_at: '2026-12-10T10:00:00Z',
+                  },
+                ],
+                error: null,
+              };
+            },
+          };
+          return chain;
+        },
+      }),
+    };
+
+    const adapter = new SupabaseStorageAdapter('player-1', {
+      client: mockClient,
+      activeCharacterId: 'char-1',
+    });
+
+    const list = await adapter.listCharacters();
+    expect(capturedSelect).not.toContain('character_data');
+    expect(capturedLimit).toBe(100);
+    expect(list).toHaveLength(1);
+    expect(list[0].name).toBe('Kaelen');
+    expect(list[0].level).toBe(10);
+    expect(list[0].isCurrentActive).toBe(true);
+  });
 });

@@ -58,7 +58,7 @@ export class CampaignService {
           return a.name.localeCompare(b.name) * dir;
         }
         if (filter.sortBy === 'round') {
-          return (a.round - b.round) * dir;
+          return ((a.round ?? 0) - (b.round ?? 0)) * dir;
         }
         return (new Date(a.updatedAt).getTime() - new Date(b.updatedAt).getTime()) * dir;
       });
