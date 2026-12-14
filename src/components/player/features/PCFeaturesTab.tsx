@@ -19,7 +19,7 @@ import { FeaturesHeaderBar } from './FeaturesHeaderBar';
 import { FeaturesModals } from './FeaturesModals';
 import { ClericFeaturesCard } from './ClericFeaturesCard';
 import { showCustomAlert } from '@core/ui/components/dialogs.js';
-import { getAblMod } from '../attributeHelper.ts';
+import { getStatMod } from '../attributeHelper.ts';
 
 export const PCFeaturesTab: React.FC = () => {
   const pc = usePC();
@@ -138,7 +138,7 @@ export const PCFeaturesTab: React.FC = () => {
   const handleShowWildEmpathy = () => {
     if (!rangerClass) return;
     const rLvl = rangerClass.level || 1;
-    const chaMod = getAblMod(pc.cha || 10);
+    const chaMod = getStatMod(pc.cha);
     const totalMod = rLvl + chaMod;
     const sign = totalMod >= 0 ? `+${totalMod}` : `${totalMod}`;
     const chaSign = chaMod >= 0 ? `+${chaMod}` : `${chaMod}`;

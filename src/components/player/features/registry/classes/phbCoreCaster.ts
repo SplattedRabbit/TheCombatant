@@ -85,8 +85,8 @@ An evil cleric (or a neutral cleric of an evil deity) can spontaneously convert 
             source: `Cleric Lv.${cLvl}`,
             category: 'passive',
             typeLabel: 'Domain Granted Power',
-            summary: dom.grantedPower.desc,
-            rawRules: dom.grantedPower.desc,
+            summary: dom.grantedPower?.desc || '',
+            rawRules: dom.grantedPower?.desc || '',
             actionType: 'Passive',
           });
         }

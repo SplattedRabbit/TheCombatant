@@ -218,7 +218,7 @@ export const PCSkillsTab: React.FC = () => {
                   const maxRanks = CombatRules.getPCMaxRanks(key, pc);
                   const totalMod = getSkillMod(pc, key);
                   const attrMod = getStatMod((pc as any)[skill.abl]);
-                  const isTrainedOnlyDisabled = skill.trainedOnly && ranks === 0;
+                  const isTrainedOnlyDisabled = Boolean(skill.trainedOnly) && ranks === 0;
                   const hasSkillExtras = totalMod !== ranks + attrMod + misc;
                   const tooltipText = getSkillTooltip(key, totalMod);
 

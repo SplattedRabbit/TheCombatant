@@ -171,7 +171,7 @@ export class CharacterService {
           session: { active: false, role: 'player', roomCode: '' },
         };
       } else if (input.name) {
-        const topPC = (stateData?.combatants || []).find((c: any) => c.type === 'p') || stateData;
+        const topPC = (stateData?.combatants || []).find((c) => c.type === 'p');
         if (topPC) topPC.name = input.name;
       }
     }
@@ -186,7 +186,7 @@ export class CharacterService {
       if (res instanceof Promise) await res;
     }
 
-    const pc = (stateData?.combatants || []).find((c: any) => c.type === 'p') || stateData;
+    const pc = (stateData?.combatants || []).find((c) => c.type === 'p') || (stateData as Partial<import('../../types/combat').Combatant>);
     const hpCurrent = typeof pc?.hp === 'number' ? pc.hp : 10;
     const hpMax = typeof pc?.maxHP === 'number' ? pc.maxHP : (typeof pc?.maxHp === 'number' ? pc.maxHp : 10);
 

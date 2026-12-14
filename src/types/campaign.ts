@@ -36,7 +36,7 @@ export interface CampaignCreateInput {
   name: string;
   description?: string;
   inviteCode?: string;
-  initialState?: any;
+  initialState?: Partial<import('./combat').CombatStateSnapshot>;
 }
 
 export interface CampaignFilterOptions {

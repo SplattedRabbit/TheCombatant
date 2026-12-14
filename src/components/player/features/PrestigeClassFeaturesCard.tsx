@@ -69,12 +69,14 @@ export const PrestigeClassFeaturesCard: React.FC<PrestigeClassFeaturesCardProps>
   const clsInfo = CLASSES.find((c: any) => c.key === classKey);
   const displayName = clsInfo?.name || formatClassName(classKey);
 
-  const hasSneakAttackPool = Object.values(classDef.features || {}).some(
-    (f: any) => f.type === 'diceStack' && f.pool === 'sneakAttack'
+  const featuresMap = classDef.features || {};
+  const hasSneakAttackPool = Object.values(featuresMap).some(
+    (f) => f.type === 'diceStack' && f.pool === 'sneakAttack'
   );
-  const saDiceCount = hasSneakAttackPool ? features[Object.keys(classDef.features).find(
-    (k) => classDef.features[k].type === 'diceStack' && classDef.features[k].pool === 'sneakAttack'
-  ) as string] : 0;
+  const saPoolKey = Object.keys(featuresMap).find(
+    (k) => featuresMap[k]?.type === 'diceStack' && featuresMap[k]?.pool === 'sneakAttack'
+  );
+  const saDiceCount = hasSneakAttackPool && saPoolKey ? Number(features[saPoolKey]) || 0 : 0;
 
   const handleToggleSneakAttack = (e: React.ChangeEvent<HTMLInputElement>) => {
     CombatState.togglePCSneakAttack(e.target.checked);
@@ -125,7 +127,7 @@ export const PrestigeClassFeaturesCard: React.FC<PrestigeClassFeaturesCardProps>
               </button>
             </div>
             <span style={{ color: 'var(--red)', fontWeight: 'bold', fontFamily: 'var(--font-title)' }}>
-              {formatHeadline(ui.headline.format, features[ui.headline.featureKey])}
+              {ui.headline ? formatHeadline(ui.headline.format, features[ui.headline.featureKey]) : null}
             </span>
           </div>
 

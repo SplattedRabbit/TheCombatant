@@ -254,7 +254,7 @@ export const WizardFeatRow: React.FC<WizardFeatRowProps> = ({
           {feat.prereqs && feat.prereqs.length > 0 && (
             <div style={{ fontSize: '8.5px', marginTop: '2px', borderTop: '0.5px dashed rgba(200, 169, 110, 0.25)', paddingTop: '2px' }}>
               <span style={{ color: prereqsResult.met ? '#2e7d32' : 'var(--red)', fontWeight: 'bold' }}>Prerequisites:</span>{' '}
-              {prereqsResult.unmetDescs.length > 0 ? (
+              {prereqsResult.unmetDescs && prereqsResult.unmetDescs.length > 0 ? (
                 <span style={{ color: 'var(--red)', fontStyle: 'italic' }}>
                   Not met: {prereqsResult.unmetDescs.map(translatePrereq).join(', ')}
                 </span>

@@ -56,9 +56,9 @@ export const CombatantRow: React.FC<CombatantRowProps> = ({ c, combatantsList })
 
   const hpColor = c.hp < 0 ? { color: 'var(--red)' } : {};
   const tempHPObj = Array.isArray(c.conditions) 
-    ? c.conditions.find((x: any) => typeof x === 'object' && x.n === 'Temp-HP')
+    ? c.conditions.find((x): x is import('../../../types/combat').CombatantCondition => typeof x === 'object' && x !== null && x.n === 'Temp-HP')
     : null;
-  const tempHP = tempHPObj ? (parseInt(tempHPObj.tmpVal) || 0) : 0;
+  const tempHP = tempHPObj ? (parseInt(String(tempHPObj.tmpVal ?? 0), 10) || 0) : 0;
 
   // Class Description for player character
   let classBadge = null;
@@ -153,18 +153,18 @@ export const CombatantRow: React.FC<CombatantRowProps> = ({ c, combatantsList })
               companionLevel = druidClass.level;
             }
 
-            const companionStats = CompanionRules.getCompanionBaseStats(companionType, companionLevel) || {};
-            const finalAC = companionStats.ac || 15;
+            const companionStats = CompanionRules.getCompanionBaseStats(companionType || '', companionLevel);
+            const finalAC = companionStats?.ac || 15;
 
             CombatState.addCombatant({
               id: companionId,
-              name: c.companionName || companionStats.name || 'Animal Companion',
+              name: c.companionName || companionStats?.name || 'Animal Companion',
               type: 'n',
-              hp: c.companionHP || companionStats.maxHP || 10,
-              maxHP: c.companionMaxHP || companionStats.maxHP || 10,
+              hp: c.companionHP || companionStats?.maxHP || 10,
+              maxHP: c.companionMaxHP || companionStats?.maxHP || 10,
               init: c.init || 0,
               ac: finalAC,
-              bw: companionStats.bw || 30,
+              bw: companionStats?.bw || 30,
               za: getVal(c.za),
               ref: getVal(c.ref),
               wil: getVal(c.wil)
@@ -181,21 +181,21 @@ export const CombatantRow: React.FC<CombatantRowProps> = ({ c, combatantsList })
           style={{ fontSize: '7px', padding: '1px 3px', marginLeft: '3px', cursor: 'pointer' }} 
           title="Summon familiar"
           onClick={() => {
-            const familiarType = c.familiarType;
-            const familiarStats = FamiliarRules.getFamiliarBaseStats(familiarType) || {};
-            const finalAC = familiarStats.ac || 15;
+            const familiarType = c.familiarType || '';
+            const familiarStats = FamiliarRules.getFamiliarBaseStats(familiarType);
+            const finalAC = familiarStats?.ac || 15;
             const maxHP = Math.floor(c.maxHp / 2);
             const curHP = c.familiarHP !== undefined ? Math.min(maxHP, c.familiarHP) : maxHP;
 
             CombatState.addCombatant({
               id: familiarId,
-              name: c.familiarName || familiarStats.name || 'Familiar',
+              name: c.familiarName || familiarStats?.name || 'Familiar',
               type: 'n',
               hp: curHP,
               maxHP: maxHP,
               init: c.init || 0,
               ac: finalAC,
-              bw: familiarStats.bw || 30,
+              bw: familiarStats?.bw || 30,
               za: getVal(c.za),
               ref: getVal(c.ref),
               wil: getVal(c.wil)

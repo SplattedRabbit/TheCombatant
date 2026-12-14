@@ -71,7 +71,7 @@ export const ItemInspectorModal: React.FC<ItemInspectorModalProps> = ({
     ? (setBonusData.activeSets || []).find((a: any) => a.set?.id === setDef.id)
     : null;
   const equippedPieces = activeSetEntry ? activeSetEntry.equippedCount : 0;
-  const totalPieces = setDef ? (parseInt(setDef.totalPieces, 10) || setDef.items?.length || 4) : 0;
+  const totalPieces = setDef ? (Number(setDef.totalPieces) || setDef.items?.length || 4) : 0;
 
   return (
     <DialogOverlay onClose={onClose} width={520} textAlign="left" padding="16px 20px">

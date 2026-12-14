@@ -6,145 +6,187 @@
  */
 
 declare module '@core/state.js' {
-  export const CombatState: any;
-  export const StateEvents: any;
-  export const CombatEngine: any;
-  export const PCClasses: any;
-  export const PCManager: any;
-  export const DMState: any;
-  export const SyncProtocol: any;
-  export const StorageService: any;
-  export const getState: () => any;
-  export const getActivePC: () => any;
-  export const isHostSession: (state?: any) => boolean;
-  export const setLocalPCId: (id: any) => void;
-  export const applyLoadedState: (loadedState: any, preserveRole?: boolean) => boolean;
-  export const migrateLoadedState: (rawState: any) => any;
+  type StateSnapshot = import('./combat').CombatStateSnapshot;
+  type Combatant = import('./combat').Combatant;
+  type ItemSetBonus = import('./combat').ItemSetBonus;
+
+  export const CombatState: {
+    updatePCBatch: <T = Combatant>(cb: (pc: T) => void) => void;
+    [key: string]: (...args: any[]) => any;
+  };
+  export const StateEvents: {
+    on: (event: string, cb: (...args: unknown[]) => void) => void;
+    off: (event: string, cb: (...args: unknown[]) => void) => void;
+    emit: (event: string, data?: unknown) => void;
+    [key: string]: unknown;
+  };
+  export const CombatEngine: Record<string, unknown>;
+  export const PCClasses: Record<string, unknown>;
+  export const PCManager: Record<string, unknown>;
+  export const DMState: Record<string, unknown>;
+  export const SyncProtocol: Record<string, unknown>;
+  export const StorageService: Record<string, unknown>;
+  export const getState: () => StateSnapshot;
+  export const getActivePC: () => Combatant | null;
+  export const isHostSession: (state?: Partial<StateSnapshot> | null) => boolean;
+  export const setLocalPCId: (id: string | null) => void;
+  export const applyLoadedState: (loadedState: Partial<StateSnapshot> | Record<string, unknown>, preserveRole?: boolean) => boolean;
+  export const migrateLoadedState: <T = Record<string, unknown>>(rawState: T) => T;
   export const saveToStorage: () => void;
-  export const onStateSave: (listener: (state: any) => void) => () => void;
-  export const migrateLoadedState: (rawState: any) => any;
-  export const hydrateMissingCantrips: (targetState?: any) => boolean;
-  export const upsertPCCustomItemSet: (setDef: any) => void;
+  export const onStateSave: (listener: (state: StateSnapshot) => void) => () => void;
+  export const hydrateMissingCantrips: (targetState?: Partial<StateSnapshot>) => boolean;
+  export const upsertPCCustomItemSet: (setDef: { id?: string; name: string; bonuses: ItemSetBonus[] }) => void;
 }
 
 declare module '*js/state.js' {
-  export const CombatState: any;
-  export const StateEvents: any;
-  export const CombatEngine: any;
-  export const PCClasses: any;
-  export const PCManager: any;
-  export const DMState: any;
-  export const SyncProtocol: any;
-  export const StorageService: any;
-  export const getState: () => any;
-  export const getActivePC: () => any;
-  export const isHostSession: (state?: any) => boolean;
-  export const setLocalPCId: (id: any) => void;
-  export const applyLoadedState: (loadedState: any, preserveRole?: boolean) => boolean;
-  export const migrateLoadedState: (rawState: any) => any;
+  type StateSnapshot = import('./combat').CombatStateSnapshot;
+  type Combatant = import('./combat').Combatant;
+  type ItemSetBonus = import('./combat').ItemSetBonus;
+
+  export const CombatState: {
+    updatePCBatch: <T = Combatant>(cb: (pc: T) => void) => void;
+    [key: string]: (...args: any[]) => any;
+  };
+  export const StateEvents: {
+    on: (event: string, cb: (...args: unknown[]) => void) => void;
+    off: (event: string, cb: (...args: unknown[]) => void) => void;
+    emit: (event: string, data?: unknown) => void;
+    [key: string]: unknown;
+  };
+  export const CombatEngine: Record<string, unknown>;
+  export const PCClasses: Record<string, unknown>;
+  export const PCManager: Record<string, unknown>;
+  export const DMState: Record<string, unknown>;
+  export const SyncProtocol: Record<string, unknown>;
+  export const StorageService: Record<string, unknown>;
+  export const getState: () => StateSnapshot;
+  export const getActivePC: () => Combatant | null;
+  export const isHostSession: (state?: Partial<StateSnapshot> | null) => boolean;
+  export const setLocalPCId: (id: string | null) => void;
+  export const applyLoadedState: (loadedState: Partial<StateSnapshot> | Record<string, unknown>, preserveRole?: boolean) => boolean;
+  export const migrateLoadedState: <T = Record<string, unknown>>(rawState: T) => T;
   export const saveToStorage: () => void;
-  export const onStateSave: (listener: (state: any) => void) => () => void;
-  export const migrateLoadedState: (rawState: any) => any;
-  export const hydrateMissingCantrips: (targetState?: any) => boolean;
-  export const upsertPCCustomItemSet: (setDef: any) => void;
+  export const onStateSave: (listener: (state: StateSnapshot) => void) => () => void;
+  export const hydrateMissingCantrips: (targetState?: Partial<StateSnapshot>) => boolean;
+  export const upsertPCCustomItemSet: (setDef: { id?: string; name: string; bonuses: ItemSetBonus[] }) => void;
 }
 
 declare module '@core/state/state-core.js' {
+  type StateSnapshot = import('./combat').CombatStateSnapshot;
+  type Combatant = import('./combat').Combatant;
+  type ItemSetBonus = import('./combat').ItemSetBonus;
+
   export const StateEvents: {
-    listeners?: Record<string, any[]>;
-    on: (event: string, cb: (...args: any[]) => void) => void;
-    off: (event: string, cb: (...args: any[]) => void) => void;
-    emit: (event: string, data?: any) => void;
-    [key: string]: any;
+    listeners?: Record<string, Array<(...args: unknown[]) => void>>;
+    on: (event: string, cb: (...args: unknown[]) => void) => void;
+    off: (event: string, cb: (...args: unknown[]) => void) => void;
+    emit: (event: string, data?: unknown) => void;
+    [key: string]: unknown;
   };
-  export const CombatState: any;
-  export const getState: () => any;
-  export const getActivePC: () => any;
-  export const isHostSession: (state?: any) => boolean;
-  export const setLocalPCId: (id: any) => void;
-  export const applyLoadedState: (loadedState: any, preserveRole?: boolean) => boolean;
-  export const migrateLoadedState: (rawState: any) => any;
+  export const CombatState: {
+    updatePCBatch: <T = Combatant>(cb: (pc: T) => void) => void;
+    [key: string]: (...args: any[]) => any;
+  };
+  export const getState: () => StateSnapshot;
+  export const getActivePC: () => Combatant | null;
+  export const isHostSession: (state?: Partial<StateSnapshot> | null) => boolean;
+  export const setLocalPCId: (id: string | null) => void;
+  export const applyLoadedState: (loadedState: Partial<StateSnapshot> | Record<string, unknown>, preserveRole?: boolean) => boolean;
+  export const migrateLoadedState: <T = Record<string, unknown>>(rawState: T) => T;
   export const saveToStorage: () => void;
-  export const onStateSave: (listener: (state: any) => void) => () => void;
-  export const migrateLoadedState: (rawState: any) => any;
-  export const hydrateMissingCantrips: (targetState?: any) => boolean;
-  export const upsertPCCustomItemSet: (setDef: any) => void;
+  export const onStateSave: (listener: (state: StateSnapshot) => void) => () => void;
+  export const hydrateMissingCantrips: (targetState?: Partial<StateSnapshot>) => boolean;
+  export const upsertPCCustomItemSet: (setDef: { id?: string; name: string; bonuses: ItemSetBonus[] }) => void;
 }
 
 declare module '*js/state/state-core.js' {
-  export const getState: () => any;
-  export const getActivePC: () => any;
-  export const isHostSession: (state?: any) => boolean;
-  export const setLocalPCId: (id: string | null | any) => void;
-  export const applyLoadedState: (loadedState: any, preserveRole?: boolean) => boolean;
-  export const migrateLoadedState: (rawState: any) => any;
+  type StateSnapshot = import('./combat').CombatStateSnapshot;
+  type Combatant = import('./combat').Combatant;
+
+  export const getState: () => StateSnapshot;
+  export const getActivePC: () => Combatant | null;
+  export const isHostSession: (state?: Partial<StateSnapshot> | null) => boolean;
+  export const setLocalPCId: (id: string | null) => void;
+  export const applyLoadedState: (loadedState: Partial<StateSnapshot> | Record<string, unknown>, preserveRole?: boolean) => boolean;
+  export const migrateLoadedState: <T = Record<string, unknown>>(rawState: T) => T;
   export const saveToStorage: () => void;
-  export const onStateSave: (listener: (state: any) => void) => () => void;
-  export const migrateLoadedState: (rawState: any) => any;
-  export const hydrateMissingCantrips: (targetState?: any) => boolean;
+  export const onStateSave: (listener: (state: StateSnapshot) => void) => () => void;
+  export const hydrateMissingCantrips: (targetState?: Partial<StateSnapshot>) => boolean;
   export const updateSession: (active: boolean, role: string, roomCode?: string) => void;
-  export const StateEvents: any;
-  export const CombatState: any;
+  export const StateEvents: {
+    on: (event: string, cb: (...args: unknown[]) => void) => void;
+    off: (event: string, cb: (...args: unknown[]) => void) => void;
+    emit: (event: string, data?: unknown) => void;
+    [key: string]: unknown;
+  };
+  export const CombatState: {
+    updatePCBatch: <T = Combatant>(cb: (pc: T) => void) => void;
+    [key: string]: (...args: any[]) => any;
+  };
 }
 
 declare module '@core/state/StorageManager.js' {
-  export const StorageManager: any;
-  export const applyLoadedState: (loadedState: any, preserveRole?: boolean) => boolean;
-  export const migrateLoadedState: (rawState: any) => any;
-  export const hydrateMissingCantrips: (targetState?: any) => boolean;
-  export const saveToStorage: (...args: any[]) => any;
-  export const loadFromStorage: (customState?: any) => boolean | Promise<boolean>;
+  type StateSnapshot = import('./combat').CombatStateSnapshot;
+  export const StorageManager: Record<string, unknown>;
+  export const applyLoadedState: (loadedState: Partial<StateSnapshot> | Record<string, unknown>, preserveRole?: boolean) => boolean;
+  export const migrateLoadedState: <T = Record<string, unknown>>(rawState: T) => T;
+  export const hydrateMissingCantrips: (targetState?: Partial<StateSnapshot>) => boolean;
+  export const saveToStorage: (options?: { localOnly?: boolean }) => void;
+  export const loadFromStorage: (customState?: Partial<StateSnapshot> | Record<string, unknown> | null) => boolean | Promise<boolean>;
   export const clearState: () => void;
-  export const onStateSave: (cb: () => void) => void;
+  export const onStateSave: (cb: (state: StateSnapshot) => void) => () => void;
 }
 
 declare module '*js/state/StorageManager.js' {
-  export const StorageManager: any;
-  export const applyLoadedState: (...args: any[]) => any;
-  export const migrateLoadedState: (rawState: any) => any;
-  export const onStateSave: (cb: () => void) => void;
-  export const saveToStorage: (...args: any[]) => any;
-  export const getStorageAdapter: () => any;
-  export const setStorageAdapter: (adapter: any) => void;
+  type StateSnapshot = import('./combat').CombatStateSnapshot;
+  export const StorageManager: Record<string, unknown>;
+  export const applyLoadedState: (loadedState: Partial<StateSnapshot> | Record<string, unknown>, preserveRole?: boolean) => boolean;
+  export const migrateLoadedState: <T = Record<string, unknown>>(rawState: T) => T;
+  export const onStateSave: (cb: (state: StateSnapshot) => void) => () => void;
+  export const saveToStorage: (options?: { localOnly?: boolean }) => void;
+  export const getStorageAdapter: () => Record<string, unknown> | null;
+  export const setStorageAdapter: (adapter: Record<string, unknown>) => void;
 }
 
 declare module '@core/state/pc/PCClasses.js' {
-  export const PCClasses: any;
+  export const PCClasses: Record<string, unknown>;
 }
 
 declare module '@core/state/PCManager.js' {
-  export const PCManager: any;
+  export const PCManager: Record<string, unknown>;
 }
 
 declare module '@core/state/EncounterManager.js' {
-  export const EncounterManager: any;
-  export const setEncounterField: (...args: any[]) => any;
-  export const mergeIncomingPC: (...args: any[]) => any;
+  type Combatant = import('./combat').Combatant;
+  export const EncounterManager: Record<string, unknown>;
+  export const setEncounterField: (field: string, val: unknown) => void;
+  export const mergeIncomingPC: (pcData: Partial<Combatant>) => void;
 }
 
 declare module '*js/state/EncounterManager.js' {
-  export const EncounterManager: any;
-  export const mergeIncomingPC: (...args: any[]) => any;
-  export const setEncounterField: (...args: any[]) => any;
+  type Combatant = import('./combat').Combatant;
+  export const EncounterManager: Record<string, unknown>;
+  export const mergeIncomingPC: (pcData: Partial<Combatant>) => void;
+  export const setEncounterField: (field: string, val: unknown) => void;
 }
 
 declare module '@core/network/SyncProtocol.js' {
-  export const SyncProtocol: any;
+  export const SyncProtocol: Record<string, unknown>;
   export const MESSAGE_TYPES: Record<string, string>;
-  export const applyIncomingDelta: (...args: any[]) => any;
-  export const getEncounterStateDiff: (...args: any[]) => any;
-  export const getPCStateDiff: (...args: any[]) => any;
+  export const applyIncomingDelta: (packet: Record<string, unknown>, role: string, senderMeta?: Record<string, unknown> | null) => boolean;
+  export const getEncounterStateDiff: () => Record<string, unknown> | null;
+  export const getPCStateDiff: () => Record<string, unknown> | null;
   export let isProcessingNetworkIncoming: boolean;
 }
 
 declare module '*js/network/SyncProtocol.js' {
-  export const SyncProtocol: any;
+  export const SyncProtocol: Record<string, unknown>;
   export const MESSAGE_TYPES: Record<string, string>;
-  export const applyIncomingDelta: (...args: any[]) => any;
-  export const getEncounterStateDiff: (...args: any[]) => any;
-  export const getPCStateDiff: (...args: any[]) => any;
+  export const applyIncomingDelta: (packet: Record<string, unknown>, role: string, senderMeta?: Record<string, unknown> | null) => boolean;
+  export const getEncounterStateDiff: () => Record<string, unknown> | null;
+  export const getPCStateDiff: () => Record<string, unknown> | null;
   export const clearCachedEncounterState: () => void;
   export const clearCachedPCState: () => void;
-  export const isAuthorizedPCSender: (pcId: any, senderId: any) => boolean;
+  export const isAuthorizedPCSender: (pcId: string | null | undefined, senderId: string | null | undefined) => boolean;
   export let isProcessingNetworkIncoming: boolean;
 }

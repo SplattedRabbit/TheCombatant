@@ -124,7 +124,7 @@ export const ClericFeaturesCard: React.FC<ClericFeaturesCardProps> = ({ pc, leve
               </div>
               {currentDeity.id !== 'none' && (
                 <div style={{ fontSize: '7px', color: 'var(--inkm)', fontStyle: 'italic', paddingLeft: '2px' }}>
-                  {currentDeity.title} · Favored Weapon: {currentDeity.favoredWeapon.replace('_', ' ')}
+                  {currentDeity.title} · Favored Weapon: {(currentDeity.favoredWeapon || '').replace('_', ' ')}
                 </div>
               )}
             </div>

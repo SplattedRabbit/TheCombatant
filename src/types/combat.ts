@@ -26,7 +26,7 @@ export interface StatBlock {
   getValue?: () => number;
 }
 
-export type StatValue = any;
+export type StatValue = number | StatBlock;
 
 export interface SavingThrow {
   base: number;
@@ -47,6 +47,7 @@ export interface SavingThrows {
 export interface SkillEntry {
   ranks: number;
   misc: number;
+  spent?: number;
 }
 
 export interface SkillDefinition {
@@ -62,7 +63,7 @@ export interface SkillTrickDefinition {
   name: string;
   category: string;
   type?: string;
-  prerequisites?: any;
+  prerequisites?: Record<string, unknown>;
   benefit: string;
   description?: string;
   source?: string;
@@ -95,10 +96,12 @@ export interface Weapon {
   isSecondary?: boolean;
   isKeen?: boolean;
   isDoubleWielded?: boolean;
+  isBow?: boolean;
+  isComposite?: boolean;
   extraDamage?: string;
   extraDamageDice?: number;
   extraDamageType?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface Armor {
@@ -112,7 +115,7 @@ export interface Armor {
   isEquipped?: boolean;
   typeKey?: string;
   isShield?: boolean;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface ItemEffect {
@@ -120,7 +123,15 @@ export interface ItemEffect {
   target?: string;
   value: number | string;
   type?: string;
+  bonusType?: string;
   source?: string;
+}
+
+export interface ItemSetBonus {
+  requiredCount: number;
+  name?: string;
+  description: string;
+  effects?: ItemEffect[];
 }
 
 export interface Item {
@@ -132,18 +143,25 @@ export interface Item {
   isEquipped?: boolean;
   description?: string;
   aura?: string;
+  quantity?: number;
   healingFormula?: string;
   damageFormula?: string;
   charges?: { current: number; max: number };
   dailyUses?: { current: number; max: number };
+  setId?: string;
+  setName?: string;
+  setBonuses?: ItemSetBonus[];
   activation?: {
     isUsable?: boolean;
+    action?: string;
     actionType?: string;
+    costType?: string;
+    cost?: number;
     effectDescription?: string;
     appliedBuffKey?: string;
   };
   effects?: ItemEffect[];
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 // ---------------------------------------------------------------------------
@@ -155,7 +173,7 @@ export interface FeatDefinition {
   name: string;
   category: string;
   source: string;
-  prereqs?: any[];
+  prereqs?: Array<Record<string, unknown> | string>;
   benefit: string;
   special?: string;
   specialRaw?: string;
@@ -164,8 +182,8 @@ export interface FeatDefinition {
   hasOption?: boolean;
   optionType?: string;
   appEffect?: string;
-  effects?: any[];
-  [key: string]: any;
+  effects?: Array<Record<string, unknown>>;
+  [key: string]: unknown;
 }
 
 export interface Feat {
@@ -193,8 +211,8 @@ export interface SpellDefinition {
   desc?: string;
   shortDesc?: string;
   source?: string;
-  buff?: any;
-  [key: string]: any;
+  buff?: Record<string, unknown>;
+  [key: string]: unknown;
 }
 
 export interface CharClass {
@@ -240,10 +258,14 @@ export interface PreparedSpell {
 // ---------------------------------------------------------------------------
 
 export interface Concentration {
-  spellId: string;
-  spellName: string;
-  duration: number;
-  roundsLeft: number;
+  id: string;
+  who: string;
+  spell: string;
+  dur: number;
+  spellId?: string;
+  spellName?: string;
+  duration?: number;
+  roundsLeft?: number;
 }
 
 export interface ActiveBuff {
@@ -262,26 +284,35 @@ export interface ActiveBuff {
 
 export type CombatantType = 'p' | 'e' | 'a'; // player / enemy / ally
 
+export interface CombatantCondition {
+  n: string;
+  dur?: number;
+  tmpVal?: number | string;
+  [key: string]: unknown;
+}
+
 export interface Combatant {
   id: string;
+  characterId?: string;
   name: string;
   playerName?: string;
   type: CombatantType;
   hp: number;
   maxHp: number;
   maxHP: number;
+  tempHP?: number;
   ac: number;
   initiative: number;
   initiativeRoll?: number;
-  conditions: any[];
+  conditions: Array<string | CombatantCondition>;
 
   // Attribute
-  str: any;
-  dex: any;
-  con: any;
-  int: any;
-  wis: any;
-  cha: any;
+  str: StatValue;
+  dex: StatValue;
+  con: StatValue;
+  int: StatValue;
+  wis: StatValue;
+  cha: StatValue;
 
   // Kampf-Werte
   bab: number;
@@ -289,8 +320,13 @@ export interface Combatant {
 
   // Klasse & Stufe
   classes: CharClass[];
+  classSummary?: string;
+  class_summary?: string;
+  level?: number;
   totalLevel: number;
   race: string;
+  isHuman?: boolean;
+  dragonTotem?: string;
   activeShape: string;
   alignment?: string;
   favoredEnemy?: string;
@@ -312,9 +348,9 @@ export interface Combatant {
   // Zauber & Glaube
   spellSlots?: SpellSlots;
   preparedSpells?: PreparedSpell[];
-  knownSpells?: any[];
+  knownSpells?: Array<string | SpellDefinition>;
   learnedSpells?: string[];
-  customSpells?: any[];
+  customSpells?: SpellDefinition[];
   dailyAbilities?: DailyAbility[];
   deity?: string;
   clericDomains?: string[];
@@ -324,7 +360,7 @@ export interface Combatant {
   wizardSpecialization?: string;
   wizardProhibited1?: string;
   wizardProhibited2?: string;
-  prestigeSpellLinks?: Record<string, any>;
+  prestigeSpellLinks?: Record<string, unknown>;
   prestigeSpecialTextConfirmed?: Record<string, boolean>;
 
   // Combat Toggles
@@ -346,32 +382,39 @@ export interface Combatant {
   // Verteidigung, Rettungswürfe & Boni
   activeBuffs?: ActiveBuff[];
   autoAC?: boolean;
-  acTouch?: any;
-  acFlat?: any;
-  acNatural?: any;
-  acDeflection?: any;
+  acTouch?: StatValue;
+  acFlat?: StatValue;
+  acNatural?: StatValue;
+  acDeflection?: StatValue;
   acMisc?: number;
-  sr?: any;
+  sr?: StatValue;
   dr?: string;
   reach?: string;
   immunities?: string;
   resistances?: string;
-  bw?: any;
-  iniMisc?: any;
-  rawInit?: any;
-  init?: any;
-  za?: any;
-  ref?: any;
-  wil?: any;
-  baseZa?: any;
-  baseRef?: any;
-  baseWil?: any;
-  zaMisc?: any;
-  refMisc?: any;
-  wilMisc?: any;
+  bw?: number;
+  iniMisc?: number;
+  rawInit?: string | number | null;
+  init: number;
+  za?: number;
+  ref?: number;
+  wil?: number;
+  baseZa?: number;
+  baseRef?: number;
+  baseWil?: number;
+  zaMisc?: number;
+  refMisc?: number;
+  wilMisc?: number;
   levelAdjustment?: number;
 
   // Methoden & zusätzliche Flags
+  getAttributeMod?: (attrName: string) => number;
+  getSkillRanks?: (skillKey: string) => number;
+  getSkillMisc?: (skillKey: string) => number;
+  getSkillModifier?: (skillKey: string) => number;
+  getSkillModifierBreakdown?: (skillKey: string) => Array<{ label: string; value: number }>;
+  hasFeat?: (featId: string) => boolean;
+  getArmorCheckPenalty?: () => number;
 }
 
 // ---------------------------------------------------------------------------
@@ -379,24 +422,24 @@ export interface Combatant {
 // ---------------------------------------------------------------------------
 
 export interface EncounterMeta {
-  round: number;
-  currentTurn: number;
+  round?: number;
+  currentTurn?: number;
   begegnung: string;
   ort: string;
   xpBudget: string;
   xpVerteilt: string;
   sitzung: string;
   dmStash?: {
-    weapons: any[];
-    armors: any[];
-    items: any[];
+    weapons: Weapon[];
+    armors: Armor[];
+    items: Item[];
   };
 }
 
 export interface SessionInfo {
-  active: boolean;
+  active?: boolean;
   role: 'host' | 'dm' | 'player' | 'client' | 'choice' | 'wizard';
-  roomCode: string;
+  roomCode?: string;
 }
 
 // ---------------------------------------------------------------------------
@@ -415,9 +458,12 @@ export interface CombatStateSnapshot {
   combatants: Combatant[];
   meta: EncounterMeta;
   session: SessionInfo;
-  concentrations?: any[];
+  concentrations?: Concentration[];
   combatLog?: CombatLogEntry[];
   mode?: string;
+  round?: number;
+  turn?: number;
+  activeIdx?: number;
 }
 
 // ---------------------------------------------------------------------------

@@ -146,7 +146,7 @@ export const PCSpellPreparation: React.FC<PCSpellPreparationProps> = ({ pc }) =>
       return;
     }
 
-    showCustomPrompt("Save Template 💾", "Please enter a name for your spell template:", "e.g. Standard Combat", (name: string) => {
+    showCustomPrompt("Save Template 💾", "Please enter a name for your spell template:", "e.g. Standard Combat", "Save", (name: string) => {
       if (!name) return;
       const exists = pc.spellTemplates?.[name];
       const saveAction = () => {

@@ -6,53 +6,77 @@
  */
 
 declare module '@core/models/model-core.js' {
-  export const Combatant: any;
-  export const PlayerCharacter: any;
-  export const Monster: any;
-  export const Stat: any;
-  export const Weapon: any;
-  export const Armor: any;
-  export const isShieldItem: (item: any) => boolean;
-  export const isAnimatedShield: (item: any) => boolean;
-  export const Item: any;
-  export const createInitialState: (...args: any[]) => any;
-  export const createCombatant: (...args: any[]) => any;
+  type CombatantType = import('./combat').Combatant;
+  type CombatStateSnapshot = import('./combat').CombatStateSnapshot;
+  type ItemType = import('./combat').Item;
+  type ArmorType = import('./combat').Armor;
+  type StatBlockType = import('./combat').StatBlock;
+
+  export const Combatant: new (data?: Partial<CombatantType>) => CombatantType;
+  export const PlayerCharacter: new (data?: Partial<CombatantType>) => CombatantType;
+  export const Monster: new (data?: Partial<CombatantType>) => CombatantType;
+  export const Stat: new (base?: number | Partial<StatBlockType>, modifiers?: import('./combat').StatModifier[]) => StatBlockType;
+  export const Weapon: new (data?: Partial<import('./combat').Weapon>) => import('./combat').Weapon;
+  export const Armor: new (data?: Partial<ArmorType>) => ArmorType;
+  export const isShieldItem: (item: Partial<ArmorType> | null | undefined) => boolean;
+  export const isAnimatedShield: (item: Partial<ArmorType> | null | undefined) => boolean;
+  export const Item: new (data?: Partial<ItemType>) => ItemType;
+  export const createInitialState: () => CombatStateSnapshot;
+  export const createCombatant: (data?: Partial<CombatantType>) => CombatantType;
 }
 
 declare module '*js/models/model-core.js' {
-  export const Combatant: any;
-  export const PlayerCharacter: any;
-  export const Monster: any;
-  export const isShieldItem: (item: any) => boolean;
-  export const isAnimatedShield: (item: any) => boolean;
-  export const createInitialState: (...args: any[]) => any;
-  export const createCombatant: (...args: any[]) => any;
+  type CombatantType = import('./combat').Combatant;
+  type CombatStateSnapshot = import('./combat').CombatStateSnapshot;
+  type ArmorType = import('./combat').Armor;
+
+  export const Combatant: new (data?: Partial<CombatantType>) => CombatantType;
+  export const PlayerCharacter: new (data?: Partial<CombatantType>) => CombatantType;
+  export const Monster: new (data?: Partial<CombatantType>) => CombatantType;
+  export const isShieldItem: (item: Partial<ArmorType> | null | undefined) => boolean;
+  export const isAnimatedShield: (item: Partial<ArmorType> | null | undefined) => boolean;
+  export const createInitialState: () => CombatStateSnapshot;
+  export const createCombatant: (data?: Partial<CombatantType>) => CombatantType;
 }
 
 declare module '@core/models/Armor.js' {
+  type ArmorType = import('./combat').Armor;
   export class Armor {
-    [key: string]: any;
+    [key: string]: unknown;
   }
-  export const isShieldItem: (item: any) => boolean;
-  export const isAnimatedShield: (item: any) => boolean;
-  export const matchesShieldFeatOption: (shield: any, option?: string) => boolean;
+  export const isShieldItem: (item: Partial<ArmorType> | null | undefined) => boolean;
+  export const isAnimatedShield: (item: Partial<ArmorType> | null | undefined) => boolean;
+  export const matchesShieldFeatOption: (shield: Partial<ArmorType> | null | undefined, option?: string) => boolean;
 }
 
 declare module '@core/models/Weapon.js' {
-  export const WeaponRegistry: Record<string, any>;
-  export const matchesFeatOption: (weapon: any, option?: string) => boolean;
+  type WeaponType = import('./combat').Weapon;
+  export const WeaponRegistry: Record<string, WeaponType>;
+  export const matchesFeatOption: (weapon: Partial<WeaponType> | null | undefined, option?: string) => boolean;
   export const getCritThreatDisplay: (crit?: string, isDoubleThreat?: boolean) => string;
 }
 
 declare module '@core/models/helpers/skills/CombatantSkills.js' {
-  export const calculateSkillModifier: (pc: any, skillKey: string) => number;
-  export const getSkillModifierBreakdown: (pc: any, skillKey: string) => Array<{ label: string; value: number }>;
+  type PC = Partial<import('./combat').Combatant>;
+  export const calculateSkillModifier: (pc: PC, skillKey: string) => number;
+  export const getSkillModifierBreakdown: (pc: PC, skillKey: string) => Array<{ label: string; value: number }>;
 }
 
 declare module '@core/models/helpers/skills/SkillFeatApplier.js' {
-  export const applyFeatSkillBonuses: (pc: any, skillKey: string, skillDef?: any) => number;
+  type PC = Partial<import('./combat').Combatant>;
+  type SkillDef = import('./combat').SkillDefinition;
+  export const applyFeatSkillBonuses: (pc: PC, skillKey: string, skillDef?: SkillDef) => number;
 }
 
 declare module '@core/models/helpers/classes/DruidHelper.js' {
-  export const SHAPE_ATTACKS: Record<string, any[]>;
+  export interface ShapeAttackDef {
+    name: string;
+    damageDice?: string;
+    crit?: string;
+    type?: string;
+    isNatural?: boolean;
+    isSecondary?: boolean;
+    [key: string]: unknown;
+  }
+  export const SHAPE_ATTACKS: Record<string, ShapeAttackDef[]>;
 }

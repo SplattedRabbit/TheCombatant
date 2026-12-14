@@ -198,7 +198,7 @@ export function openPrepareSlotDialog(pc: any, defaultLevel?: number, onOpenComp
     }
   }
 
-  showPrepareSpellDialog(pc, candidateKey, () => {}, defaultLevel);
+  showPrepareSpellDialog(pc, candidateKey, () => {});
 }
 
 /**
@@ -215,6 +215,7 @@ export function saveCurrentTemplate(pc: any) {
     'Save Template 💾',
     'Please enter a name for your spell template:',
     'e.g. Combat Setup',
+    'Save',
     (name: string) => {
       if (!name) return;
       CombatState.updatePCBatch((freshPc: any) => {

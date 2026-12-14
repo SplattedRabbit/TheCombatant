@@ -239,8 +239,8 @@ export const DMScreen: React.FC<DMScreenProps> = ({ state }) => {
       {/* Timeline Bar */}
       <InitBar 
         combatants={state.combatants} 
-        turn={state.meta.currentTurn} 
-        round={state.meta.round} 
+        turn={state.meta.currentTurn ?? 0} 
+        round={state.meta.round ?? 1} 
       />
 
       {/* DM Interface Tabs */}

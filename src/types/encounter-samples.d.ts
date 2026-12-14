@@ -1,11 +1,12 @@
 declare module '*/encounter-samples.js' {
-  const aranisSample: any;
-  const wizardLvl10Sample: any;
-  const rangerLvl10Sample: any;
-  const paladinLvl10Sample: any;
-  const arcaneTricksterLvl11Sample: any;
-  const spellwarpSniperLvl10Sample: any;
-  const battleTricksterLvl13Sample: any;
+  type SamplePC = Partial<import('./combat').Combatant> & { name: string };
+  const aranisSample: SamplePC;
+  const wizardLvl10Sample: SamplePC;
+  const rangerLvl10Sample: SamplePC;
+  const paladinLvl10Sample: SamplePC;
+  const arcaneTricksterLvl11Sample: SamplePC;
+  const spellwarpSniperLvl10Sample: SamplePC;
+  const battleTricksterLvl13Sample: SamplePC;
   
   export {
     aranisSample,

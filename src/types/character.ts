@@ -25,7 +25,7 @@ export interface CharacterCreateInput {
   race?: string;
   classSummary?: string;
   level?: number;
-  initialData?: any;
+  initialData?: Partial<import('./combat').CombatStateSnapshot>;
 }
 
 export interface CharacterFilterOptions {
