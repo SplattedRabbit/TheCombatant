@@ -6,11 +6,12 @@
 
 import React, { useState } from 'react';
 import { DialogOverlay } from './DialogOverlay.tsx';
-import { CombatState } from '@core/state.js';
+import { CombatState, upsertPCCustomItemSet } from '@core/state.js';
 import { ITEM_SLOTS } from '@core/data/magicItems-data.js';
 import { getDefaultBonusType } from '@core/models/Item.js';
 import { ItemEffectsEditor } from '../../player/armory/ItemEffectsEditor.tsx';
 import { ItemActivationSection } from '../../player/armory/ItemActivationSection.tsx';
+import { ItemSetSection, type CustomSetDraft } from './itemEditor/ItemSetSection.tsx';
 
 export interface ItemEditorModalProps {
   item?: any;
@@ -32,7 +33,10 @@ export const ItemEditorModal: React.FC<ItemEditorModalProps> = ({
   const [name, setName] = useState(item?.name || '');
   const [slot, setSlot] = useState(item?.slot || defaultSlot);
   const [description, setDescription] = useState(item?.description || '');
+  const [setId, setSetId] = useState(item?.setId || '');
+  const [customSetDraft, setCustomSetDraft] = useState<CustomSetDraft | null>(null);
   const weightLbs = item?.weightLbs || 0;
+  const activePC = CombatState.getActivePC();
 
   // Effects
   const [effects, setEffects] = useState<any[]>(
@@ -82,10 +86,29 @@ export const ItemEditorModal: React.FC<ItemEditorModalProps> = ({
   const handleSave = () => {
     if (!name.trim()) return;
 
+    let resolvedCustomSetDef = item?.customSetDef || null;
+    if (customSetDraft && customSetDraft.name.trim() && setId === customSetDraft.id) {
+      resolvedCustomSetDef = {
+        ...customSetDraft,
+        name: customSetDraft.name.trim(),
+        bonuses: customSetDraft.bonuses.filter((b) => b.description.trim() || (b.effects && b.effects.length > 0)),
+      };
+      upsertPCCustomItemSet(resolvedCustomSetDef);
+    } else if (setId && Array.isArray(activePC?.customItemSets)) {
+      const existingCustom = activePC.customItemSets.find((s: any) => s && s.id === setId);
+      if (existingCustom) {
+        resolvedCustomSetDef = existingCustom;
+      }
+    } else if (!setId) {
+      resolvedCustomSetDef = null;
+    }
+
     const itemData: any = {
       ...(item || {}),
       name: name.trim(),
       slot,
+      setId: setId.trim(),
+      customSetDef: resolvedCustomSetDef,
       description: description.trim(),
       weightLbs: parseFloat(weightLbs as any) || 0,
       effects: effects.map(e => ({
@@ -247,6 +270,15 @@ export const ItemEditorModal: React.FC<ItemEditorModalProps> = ({
             setAppliedBuffKey={setAppliedBuffKey}
             activationDesc={activationDesc}
             setActivationDesc={setActivationDesc}
+          />
+
+          {/* Section: Item Set Membership */}
+          <ItemSetSection
+            pc={activePC}
+            setId={setId}
+            onSetIdChange={setSetId}
+            customSetDraft={customSetDraft}
+            onCustomSetDraftChange={setCustomSetDraft}
           />
 
           {/* Description */}

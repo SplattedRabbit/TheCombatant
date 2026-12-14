@@ -24,6 +24,7 @@ declare module '@core/state.js' {
   export const onStateSave: (listener: (state: any) => void) => () => void;
   export const migrateLoadedState: (rawState: any) => any;
   export const hydrateMissingCantrips: (targetState?: any) => boolean;
+  export const upsertPCCustomItemSet: (setDef: any) => void;
 }
 
 declare module '*js/state.js' {
@@ -45,6 +46,7 @@ declare module '*js/state.js' {
   export const onStateSave: (listener: (state: any) => void) => () => void;
   export const migrateLoadedState: (rawState: any) => any;
   export const hydrateMissingCantrips: (targetState?: any) => boolean;
+  export const upsertPCCustomItemSet: (setDef: any) => void;
 }
 
 declare module '@core/state/state-core.js' {
@@ -66,6 +68,7 @@ declare module '@core/state/state-core.js' {
   export const onStateSave: (listener: (state: any) => void) => () => void;
   export const migrateLoadedState: (rawState: any) => any;
   export const hydrateMissingCantrips: (targetState?: any) => boolean;
+  export const upsertPCCustomItemSet: (setDef: any) => void;
 }
 
 declare module '*js/state/state-core.js' {

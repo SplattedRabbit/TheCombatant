@@ -177,6 +177,17 @@ export class Combatant {
     this.learnedSpells = Array.isArray(p.learnedSpells) ? [...p.learnedSpells] : [];
     this.preparedSpells = Array.isArray(p.preparedSpells) ? p.preparedSpells.map(s => ({ ...s })) : [];
     this.customSpells = Array.isArray(p.customSpells) ? [...p.customSpells] : [];
+    this.customItemSets = Array.isArray(p.customItemSets)
+      ? p.customItemSets.map(s => ({
+          ...s,
+          bonuses: Array.isArray(s.bonuses)
+            ? s.bonuses.map(b => ({
+                ...b,
+                effects: Array.isArray(b.effects) ? b.effects.map(e => ({ ...e })) : []
+              }))
+            : []
+        }))
+      : [];
     this.spellTemplates = p.spellTemplates || {};
     this.feats = Array.isArray(p.feats) ? [...p.feats] : [];
     this.skillTricks = Array.isArray(p.skillTricks) ? [...p.skillTricks] : [];
@@ -472,6 +483,7 @@ export class Combatant {
       learnedSpells: this.learnedSpells,
       preparedSpells: this.preparedSpells,
       customSpells: this.customSpells,
+      customItemSets: this.customItemSets,
       spellTemplates: this.spellTemplates,
       activeBuffs: this.activeBuffs,
       quickBuffs: this.quickBuffs,

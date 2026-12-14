@@ -32,6 +32,7 @@ declare module '@core/rules.js' {
   export const calculateEquippedItemEffects: (pc: any) => any;
   export const getItemStackingBreakdown: (pc: any) => any;
   export const getAvailableEquipmentBuffs: (pc: any) => any;
+  export const getItemSetRegistry: (pc: any) => Record<string, any>;
   export const calculateItemSetBonuses: (pc: any) => any;
   export const PRESTIGE_CLASSES_REGISTRY: Record<string, any>;
   export const AssassinRules: any;

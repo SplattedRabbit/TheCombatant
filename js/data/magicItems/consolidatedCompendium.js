@@ -566,5 +566,142 @@ export const CONSOLIDATED_COMPENDIUM = [
     slot: 'slotless',
     description: 'Grants a +1 luck bonus on saving throws and skill checks.',
     variants: [{ label: '+1 Luck', key: 'stone_of_good_luck' }]
+  },
+
+  // === CAMPAIGN RELIC SETS ===
+  // Vestments of the Silent Crane
+  {
+    id: 'wraps_of_the_silent_crane',
+    baseName: 'Wraps of the Silent Crane',
+    slot: 'wrists',
+    description: 'Part of Vestments of the Silent Crane. +2 Armor AC, +2 Balance & Move Silently.',
+    variants: [{ label: 'Set Piece', key: 'wraps_of_the_silent_crane' }]
+  },
+  {
+    id: 'steps_of_the_silent_crane',
+    baseName: 'Steps of the Silent Crane',
+    slot: 'feet',
+    description: 'Part of Vestments of the Silent Crane. +10 ft. speed and +5 Tumble.',
+    variants: [{ label: 'Set Piece', key: 'steps_of_the_silent_crane' }]
+  },
+  {
+    id: 'belt_of_unbroken_breath',
+    baseName: 'Belt of Unbroken Breath',
+    slot: 'waist',
+    description: 'Part of Vestments of the Silent Crane. +2 Enhancement to Wisdom.',
+    variants: [{ label: 'Set Piece', key: 'belt_of_unbroken_breath' }]
+  },
+  {
+    id: 'circlet_of_inner_stillness',
+    baseName: 'Circlet of Inner Calm',
+    slot: 'head',
+    description: 'Part of Vestments of the Silent Crane. +2 Resistance on Will saves & fear immunity.',
+    variants: [{ label: 'Set Piece', key: 'circlet_of_inner_stillness' }]
+  },
+
+  // Armor of the Nightveil
+  {
+    id: 'blade_bandolier_of_the_nightveil',
+    baseName: 'Blade Bandolier of the Nightveil',
+    slot: 'torso',
+    description: 'Part of Armor of the Nightveil. Free-action draw, +1 ranged attack within 30 ft., magic daggers.',
+    variants: [{ label: 'Set Piece', key: 'blade_bandolier_of_the_nightveil' }]
+  },
+  {
+    id: 'hood_of_the_nightveil',
+    baseName: 'Hood of the Nightveil',
+    slot: 'head',
+    description: 'Part of Armor of the Nightveil. +5 Hide and Hide in light cover / shadowy illumination.',
+    variants: [{ label: 'Set Piece', key: 'hood_of_the_nightveil' }]
+  },
+  {
+    id: 'gloves_of_shadowfingers',
+    baseName: 'Gloves of Shadowfingers',
+    slot: 'hands',
+    description: 'Part of Armor of the Nightveil. +2 Enhancement to Dexterity and +2 Sleight of Hand.',
+    variants: [{ label: 'Set Piece', key: 'gloves_of_shadowfingers' }]
+  },
+  {
+    id: 'boots_of_the_silent_blade',
+    baseName: 'Boots of the Silent Blade',
+    slot: 'feet',
+    description: 'Part of Armor of the Nightveil. +5 Move Silently and 10-ft. step option.',
+    variants: [{ label: 'Set Piece', key: 'boots_of_the_silent_blade' }]
+  },
+
+  // Garb of the Ash Stalker
+  {
+    id: 'scout_visor_of_the_ash_stalker',
+    baseName: "Scout's Visor of the Ashstalker",
+    slot: 'face',
+    description: 'Part of Garb of the Ashstalker. +4 Spot & Survival, reduces range penalties by 2.',
+    variants: [{ label: 'Set Piece', key: 'scout_visor_of_the_ash_stalker' }]
+  },
+  {
+    id: 'bracers_of_the_ash_stalker',
+    baseName: 'Bracers of the Ashstalker',
+    slot: 'wrists',
+    description: 'Part of Garb of the Ashstalker. +1 Competence on attack & damage rolls with bows.',
+    variants: [{ label: 'Set Piece', key: 'bracers_of_the_ash_stalker' }]
+  },
+  {
+    id: 'jerkin_of_the_ash_stalker',
+    baseName: 'Jerkin of the Ashstalker',
+    slot: 'body',
+    description: 'Part of Garb of the Ashstalker. +5 Armor AC, 0 ACP, Cold/Fire Resistance 5.',
+    variants: [{ label: 'Set Piece', key: 'jerkin_of_the_ash_stalker' }]
+  },
+  {
+    id: 'cloak_of_the_windrunner',
+    baseName: 'Cloak of the Windrunner',
+    slot: 'shoulders',
+    description: 'Part of Garb of the Ashstalker. +2 Resistance on Ref & Fort, +5 Hide in natural/ruined terrain.',
+    variants: [{ label: 'Set Piece', key: 'cloak_of_the_windrunner' }]
+  },
+
+  // Armor of the Awakened Core
+  {
+    id: 'heart_reliquary_of_the_awakened_core',
+    baseName: 'Heart Reliquary of the Awakened Core',
+    slot: 'relic1',
+    description: 'Part of Plating of the Awakened Core. +2 Enhancement to Wisdom and +2 Concentration.',
+    variants: [{ label: 'Set Piece', key: 'heart_reliquary_of_the_awakened_core' }]
+  },
+  {
+    id: 'gauntlets_of_the_awakened_core',
+    baseName: 'Gauntlets of the Awakened Core',
+    slot: 'hands',
+    description: 'Part of Plating of the Awakened Core. Healing spells heal +2 additional HP per spell level.',
+    variants: [{ label: 'Set Piece', key: 'gauntlets_of_the_awakened_core' }]
+  },
+  {
+    id: 'pauldrons_of_the_bastion',
+    baseName: 'Pauldrons of the Bastion',
+    slot: 'shoulders',
+    description: 'Part of Plating of the Awakened Core. +2 Resistance on all saves & 25% Light Fortification.',
+    variants: [{ label: 'Set Piece', key: 'pauldrons_of_the_bastion' }]
+  },
+  {
+    id: 'greaves_of_the_unyielding',
+    baseName: 'Greaves of the Unyielding',
+    slot: 'feet',
+    description: 'Part of Plating of the Awakened Core. +10 ft. speed & +4 Stability vs. Bull Rush / Trip.',
+    variants: [{ label: 'Set Piece', key: 'greaves_of_the_unyielding' }]
+  },
+
+  // === STANDALONE CAMPAIGN RELICS ===
+  {
+    id: 'bracers_of_the_broken_chain',
+    baseName: 'Bracers of the Broken Chain',
+    slot: 'wrists',
+    description: '+2 Armor AC, +3 Resistance on Will vs. fear/charm, 2/day Unyielding Strike (daze 1 round).',
+    variants: [{ label: 'Relic', key: 'bracers_of_the_broken_chain' }]
+  },
+  {
+    id: 'cloak_of_the_ash_warden',
+    baseName: 'Cloak of the Ash Warden',
+    slot: 'shoulders',
+    description: '+2 Resistance on all saves, +5 Move Silently/Hide in ruins/smoke, 1/day Shadow Step (30 ft.).',
+    variants: [{ label: 'Relic', key: 'cloak_of_the_ash_warden' }]
   }
 ];

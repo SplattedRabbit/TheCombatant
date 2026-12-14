@@ -36,8 +36,9 @@ export const SlotEquipModal: React.FC<SlotEquipModalProps> = ({
     if (!item.isEquipped) {
       const isDirectMatch = item.slot === slotKey && !isConsumableItem(item);
       const isRingMatch = (slotKey === 'ring1' || slotKey === 'ring2') && (item.slot === 'ring' || item.slot === 'ring1' || item.slot === 'ring2');
+      const isRelicMatch = (slotKey === 'relic1' || slotKey === 'relic2' || slotKey === 'relic3') && (item.slot === 'relic' || item.slot === 'relic1' || item.slot === 'relic2' || item.slot === 'relic3');
       const isSlotlessMatch = item.slot === 'slotless' && slotKey === 'slotless' && !isConsumableItem(item);
-      if (isDirectMatch || isRingMatch || isSlotlessMatch) {
+      if (isDirectMatch || isRingMatch || isRelicMatch || isSlotlessMatch) {
         backpackCandidates.push({ item, idx });
       }
     }
@@ -60,6 +61,9 @@ export const SlotEquipModal: React.FC<SlotEquipModalProps> = ({
   const slotConsolidated = CONSOLIDATED_COMPENDIUM.filter((entry: any) => {
     if (slotKey === 'ring1' || slotKey === 'ring2') {
       return entry.slot === 'ring1' || entry.slot === 'ring2' || entry.slot === 'ring';
+    }
+    if (slotKey === 'relic1' || slotKey === 'relic2' || slotKey === 'relic3') {
+      return entry.slot === 'relic1' || entry.slot === 'relic2' || entry.slot === 'relic3' || entry.slot === 'relic';
     }
     return entry.slot === slotKey;
   });
@@ -169,7 +173,7 @@ export const SlotEquipModal: React.FC<SlotEquipModalProps> = ({
                         alignItems: 'center',
                         background: 'rgba(255, 255, 255, 0.5)',
                         border: '0.5px solid rgba(200, 169, 110, 0.4)',
-                        borderLeft: '3px solid #c8a96e',
+                        borderLeft: candidate.item.setId ? '3px solid #15803d' : '3px solid #c8a96e',
                         borderRadius: '3px',
                         padding: '5px 7px'
                       }}
@@ -255,7 +259,7 @@ export const SlotEquipModal: React.FC<SlotEquipModalProps> = ({
                         alignItems: 'center',
                         background: 'rgba(255, 255, 255, 0.5)',
                         border: '0.5px solid rgba(200, 169, 110, 0.4)',
-                        borderLeft: '3px solid #c8a96e',
+                        borderLeft: activePreset.setId ? '3px solid #15803d' : '3px solid #c8a96e',
                         borderRadius: '3px',
                         padding: '5px 7px'
                       }}
@@ -265,6 +269,11 @@ export const SlotEquipModal: React.FC<SlotEquipModalProps> = ({
                           <span style={{ fontFamily: 'var(--font-title)', fontSize: '11.5px', fontWeight: 'bold', color: 'var(--ink)' }}>
                             {activePreset.name || entry.baseName}
                           </span>
+                          {activePreset.setId && (
+                            <span style={{ fontSize: '7.5px', background: 'rgba(21, 128, 61, 0.12)', color: '#15803d', border: '0.5px solid rgba(21, 128, 61, 0.35)', padding: '0 4px', borderRadius: '2px', fontWeight: 'bold' }}>
+                              Set
+                            </span>
+                          )}
                         </div>
                         <div style={{ fontSize: '8.5px', color: 'var(--inkm)', fontFamily: 'var(--font-body)', lineHeight: 1.2 }}>
                           {activePreset.description || entry.description}

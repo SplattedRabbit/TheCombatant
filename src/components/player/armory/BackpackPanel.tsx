@@ -119,7 +119,7 @@ export const BackpackPanel: React.FC<BackpackPanelProps> = ({
             style={{
               background: 'rgba(255, 255, 255, 0.5)',
               border: isOver ? '1.5px solid #8b6914' : '0.5px solid rgba(200, 169, 110, 0.4)',
-              borderLeft: isOver ? '3px solid #8b6914' : '3px solid #c8a96e',
+              borderLeft: isOver ? '3px solid #8b6914' : (item.setId ? '3px solid #15803d' : '3px solid #c8a96e'),
               borderRadius: '3px',
               padding: '5px 7px',
               display: 'flex',
@@ -143,6 +143,11 @@ export const BackpackPanel: React.FC<BackpackPanelProps> = ({
                 <span style={{ fontSize: '7.5px', color: 'var(--inkm)', background: 'rgba(0,0,0,0.04)', padding: '0 3px', borderRadius: '2px' }}>
                   {slotDef.name}
                 </span>
+                {item.setId && (
+                  <span style={{ fontSize: '7.5px', background: 'rgba(21, 128, 61, 0.12)', color: '#15803d', border: '0.5px solid rgba(21, 128, 61, 0.35)', padding: '0 4px', borderRadius: '2px', fontWeight: 'bold' }}>
+                    Set
+                  </span>
+                )}
                 {item.charges && (
                   <span style={{ fontSize: '7.5px', background: 'rgba(0,0,0,0.06)', padding: '0 3px', borderRadius: '2px' }}>
                     {item.charges.current}/{item.charges.max}
@@ -197,9 +202,9 @@ export const BackpackPanel: React.FC<BackpackPanelProps> = ({
                   onClick={() => onEditItem({ item, itemIdx: idx, isArmor, armorIdx })}
                   className="btn"
                   style={{ fontSize: '8px', padding: '1px 4px' }}
-                  title="Edit"
+                  title="Inspect / Edit"
                 >
-                  ✏️
+                  🔍
                 </button>
                 <button
                   type="button"

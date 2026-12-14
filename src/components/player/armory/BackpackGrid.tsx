@@ -146,7 +146,7 @@ export const BackpackGrid: React.FC<BackpackGridProps> = ({
                 style={{
                   background: '#ffffff',
                   border: '1px solid var(--pb)',
-                  borderLeft: '3.5px solid var(--pb)',
+                  borderLeft: item.setId ? '3.5px solid #15803d' : '3.5px solid var(--pb)',
                   borderRadius: '3px',
                   padding: '5px 7px',
                   display: 'flex',
@@ -164,6 +164,11 @@ export const BackpackGrid: React.FC<BackpackGridProps> = ({
                     <span style={{ fontSize: '7.5px', background: 'rgba(0,0,0,0.05)', color: 'var(--inkm)', padding: '0 3px', borderRadius: '2px' }}>
                       {slotDef.name}
                     </span>
+                    {item.setId && (
+                      <span style={{ fontSize: '7.5px', background: 'rgba(21, 128, 61, 0.12)', color: '#15803d', border: '0.5px solid rgba(21, 128, 61, 0.35)', padding: '0 3px', borderRadius: '2px', fontWeight: 'bold' }}>
+                        Set
+                      </span>
+                    )}
                   </div>
 
                   {/* Actions */}

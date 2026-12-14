@@ -302,6 +302,13 @@ export class SupabaseStorageAdapter implements IStorageAdapter {
 
       const cloudData = await loadActiveCharacterState(this.repoContext);
       if (cloudData) {
+        // Loading a character row must never flip a player/choice session back into DM/host mode
+        const cachedRole = cached?.session?.role || cached?.mode;
+        if (cachedRole === 'choice' || cachedRole === 'player' || isHostSession(cloudData)) {
+          const targetMode = cachedRole === 'choice' ? 'choice' : 'player';
+          cloudData.mode = targetMode;
+          cloudData.session = { ...(cloudData.session || {}), role: targetMode };
+        }
         this.saveToLocalCache(cloudData);
         this.notify('saved');
         return cloudData;

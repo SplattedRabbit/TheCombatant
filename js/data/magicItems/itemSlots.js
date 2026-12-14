@@ -17,5 +17,8 @@ export const ITEM_SLOTS = {
   feet: { key: 'feet', name: 'Feet', icon: '🥾', allowedTypes: ['boots', 'shoes', 'slippers'] },
   ring1: { key: 'ring1', name: 'Ring 1', icon: '💍', allowedTypes: ['ring'] },
   ring2: { key: 'ring2', name: 'Ring 2', icon: '💍', allowedTypes: ['ring'] },
+  relic1: { key: 'relic1', name: 'Relic 1', icon: '💠', allowedTypes: ['relic'] },
+  relic2: { key: 'relic2', name: 'Relic 2', icon: '💠', allowedTypes: ['relic'] },
+  relic3: { key: 'relic3', name: 'Relic 3', icon: '💠', allowedTypes: ['relic'] },
   slotless: { key: 'slotless', name: 'Slotless / Wondrous', icon: '🎒', allowedTypes: ['wondrous', 'consumable', 'wand', 'scroll', 'potion'] }
 };

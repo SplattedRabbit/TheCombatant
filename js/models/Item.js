@@ -88,8 +88,9 @@ export class Item {
       this.activation = null;
     }
 
-    // Item Set membership (MIC Sets)
+    // Item Set membership (MIC Sets & Custom Sets)
     this.setId = data.setId || '';
+    this.customSetDef = data.customSetDef && typeof data.customSetDef === 'object' ? data.customSetDef : null;
 
     // Metadata & Fluff
     this.priceGp = parseInt(data.priceGp) || 0;
@@ -147,6 +148,7 @@ export class Item {
     if (this.dailyUses) json.dailyUses = this.dailyUses;
     if (this.activation) json.activation = this.activation;
     if (this.setId) json.setId = this.setId;
+    if (this.customSetDef) json.customSetDef = this.customSetDef;
     if (this.priceGp) json.priceGp = this.priceGp;
     if (this.weightLbs) json.weightLbs = this.weightLbs;
     if (this.description) json.description = this.description;

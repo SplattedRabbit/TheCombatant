@@ -118,6 +118,8 @@ export const BodySlotCard: React.FC<BodySlotCardProps> = ({
     }
   };
 
+  const isSetPiece = Boolean(item?.setId);
+
   return (
     <div className={`item-slot-card-container ${isAnimating ? 'item-card-animating' : ''}`} style={{ minHeight: '60px' }}>
       {!isFlipped ? (
@@ -127,7 +129,7 @@ export const BodySlotCard: React.FC<BodySlotCardProps> = ({
           style={{
             background: 'var(--pd, #fdf6e2)',
             border: '1.5px solid var(--pb, #c8a96e)',
-            borderLeft: suppressedEntry ? '3.5px solid #d97706' : '3.5px solid var(--red, #8b1a1a)',
+            borderLeft: suppressedEntry ? '3.5px solid #d97706' : (isSetPiece ? '3.5px solid #15803d' : '3.5px solid var(--red, #8b1a1a)'),
             borderRadius: '3px',
             padding: '5px 7px',
             cursor: 'pointer',
@@ -148,6 +150,23 @@ export const BodySlotCard: React.FC<BodySlotCardProps> = ({
               <span style={{ fontSize: '9.5px', fontWeight: 'bold', color: 'var(--inkm)', fontFamily: 'var(--font-title)' }}>
                 {slotDef.name}
               </span>
+              {isSetPiece && (
+                <span
+                  style={{
+                    fontSize: '7.5px',
+                    fontWeight: 'bold',
+                    color: '#15803d',
+                    background: 'rgba(21, 128, 61, 0.12)',
+                    border: '0.5px solid rgba(21, 128, 61, 0.35)',
+                    borderRadius: '2px',
+                    padding: '0 3px',
+                    lineHeight: '12px',
+                  }}
+                  title="Item Set Piece"
+                >
+                  Set
+                </span>
+              )}
             </div>
 
             {activeEffects.length > 0 ? (
@@ -314,7 +333,7 @@ export const BodySlotCard: React.FC<BodySlotCardProps> = ({
               className="btn"
               style={{ fontSize: '8px', padding: '0 6px', fontFamily: 'var(--font-title)' }}
             >
-              ✏️ Item Details
+              🔍 Item Details
             </button>
           </div>
         </div>

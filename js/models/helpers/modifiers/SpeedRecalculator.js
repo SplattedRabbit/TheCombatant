@@ -8,6 +8,8 @@
  * @notHere   Attribute-RK-Boni -> BaseSavingThrowModifierApplier.js
  */
 
+import { calculateItemSetBonuses } from '../../../rules/RulesItems.js';
+
 export function recalculateSpeed(pc) {
   let speedBonus = 0;
   const armor = pc.getEquippedArmor();
@@ -46,10 +48,19 @@ export function recalculateSpeed(pc) {
       if (item.isEquipped) {
         const effects = Array.isArray(item.effects) ? item.effects : [];
         effects.forEach(eff => {
-          if (eff.type === 'speed') {
+          if (eff.type === 'speed' && !(eff.condition && String(eff.condition).trim())) {
             speedBonus += parseInt(eff.value) || 0;
           }
         });
+      }
+    });
+  }
+
+  const setBonusData = calculateItemSetBonuses(pc);
+  if (Array.isArray(setBonusData.setEffects)) {
+    setBonusData.setEffects.forEach(eff => {
+      if (eff.type === 'speed' && !(eff.condition && String(eff.condition).trim())) {
+        speedBonus += parseInt(eff.value) || 0;
       }
     });
   }

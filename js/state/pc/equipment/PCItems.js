@@ -161,6 +161,18 @@ export function equipPCItem(itemIdx, targetSlot) {
     }
   }
 
+  // Smart Relic distribution: up to 3 relics (relic1, relic2, relic3)
+  if (slot === 'relic' || slot === 'relic1' || slot === 'relic2' || slot === 'relic3') {
+    if (targetSlot) {
+      slot = targetSlot;
+    } else {
+      const freeRelic = ['relic1', 'relic2', 'relic3'].find(
+        (rSlot) => !pc.items.some((it, idx) => idx !== itemIdx && it.isEquipped && it.slot === rSlot)
+      );
+      slot = freeRelic || 'relic1';
+    }
+  }
+
   target.slot = slot;
 
   // Unequip existing occupant in the same slot (unless slotless)
@@ -422,4 +434,42 @@ export function addPCItemFromCompendium(presetKey, shouldEquip = false) {
     saveToStorage();
     syncPCToHost();
   }
+}
+
+/**
+ * Creates or updates a character-scoped custom item set definition (`pc.customItemSets`).
+ * @param {Object} setDef
+ */
+export function upsertPCCustomItemSet(setDef) {
+  const pc = getActivePC();
+  if (!pc || !setDef || !setDef.id) return;
+
+  if (!Array.isArray(pc.customItemSets)) {
+    pc.customItemSets = [];
+  }
+
+  const normalized = {
+    id: String(setDef.id).trim(),
+    name: String(setDef.name || 'Custom Item Set').trim(),
+    totalPieces: Math.max(2, Math.min(12, parseInt(setDef.totalPieces, 10) || 4)),
+    description: String(setDef.description || '').trim(),
+    bonuses: Array.isArray(setDef.bonuses)
+      ? setDef.bonuses.map(b => ({
+          requiredPieces: Math.max(2, parseInt(b.requiredPieces, 10) || 2),
+          description: String(b.description || '').trim(),
+          effects: Array.isArray(b.effects) ? b.effects.map(e => ({ ...e })) : []
+        }))
+      : []
+  };
+
+  const existingIdx = pc.customItemSets.findIndex(s => s && s.id === normalized.id);
+  if (existingIdx !== -1) {
+    pc.customItemSets[existingIdx] = normalized;
+  } else {
+    pc.customItemSets.push(normalized);
+  }
+
+  recalculatePCStats(pc);
+  saveToStorage();
+  syncPCToHost();
 }

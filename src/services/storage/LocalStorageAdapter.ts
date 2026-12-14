@@ -223,20 +223,30 @@ export class LocalStorageAdapter implements IStorageAdapter {
   loadState(): any | null {
     try {
       const storage = this.getStorage();
+      const rawData = storage.getItem(this.storageKey);
+      const defaultState = rawData ? JSON.parse(rawData) : null;
 
-      if (this.activeCampaignId) {
+      // Only load active DM campaign if the latest local session was actually a host/DM session
+      if (this.activeCampaignId && isHostSession(defaultState)) {
         const campData = this.loadCampaign(this.activeCampaignId);
         if (campData) return campData;
       }
 
-      if (this.activeCharacterId) {
+      if (this.activeCharacterId && !isHostSession(defaultState)) {
         const charData = this.loadCharacter(this.activeCharacterId);
-        if (charData) return charData;
+        if (charData) {
+          if (defaultState?.mode === 'choice' || defaultState?.session?.role === 'choice') {
+            return {
+              ...charData,
+              mode: 'choice',
+              session: { ...(charData.session || {}), active: false, role: 'choice', roomCode: '' },
+            };
+          }
+          return charData;
+        }
       }
 
-      const rawData = storage.getItem(this.storageKey);
-      if (!rawData) return null;
-      return JSON.parse(rawData);
+      return defaultState;
     } catch (err) {
       console.error('[LocalStorageAdapter] Failed to load state:', err);
       return null;

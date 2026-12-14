@@ -16,7 +16,7 @@ import {
   registerStateChangedCallback,
   registerPCChangedCallback,
   registerSessionChangedCallback,
-  setRole,
+  setRole as setCoreRole,
   getRole,
   isHostSession,
   getActivePC,
@@ -35,6 +35,11 @@ import {
   migrateLoadedState,
   hydrateMissingCantrips
 } from './state/StorageManager.js';
+
+function setRole(role) {
+  setCoreRole(role);
+  saveToStorage({ localOnly: true });
+}
 
 import {
   recalculatePCStats,
@@ -96,6 +101,7 @@ import {
   usePCItemCharge,
   usePCItemAction,
   addPCItemFromCompendium,
+  upsertPCCustomItemSet,
   parseInventoryPackage,
   importPCInventoryPackage,
   exportPCInventoryPackage,
@@ -150,7 +156,7 @@ export {
   registerStateChangedCallback,
   registerPCChangedCallback,
   registerSessionChangedCallback,
-  setRole,
+  setRole as setCoreRole,
   getRole,
   isHostSession,
   getActivePC,
@@ -226,6 +232,7 @@ export {
   usePCItemCharge,
   usePCItemAction,
   addPCItemFromCompendium,
+  upsertPCCustomItemSet,
   parseInventoryPackage,
   importPCInventoryPackage,
   exportPCInventoryPackage,
@@ -334,6 +341,7 @@ export const CombatState = {
   usePCItemCharge,
   usePCItemAction,
   addPCItemFromCompendium,
+  upsertPCCustomItemSet,
   parseInventoryPackage,
   importPCInventoryPackage,
   exportPCInventoryPackage,

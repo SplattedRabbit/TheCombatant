@@ -578,4 +578,219 @@ export const REGISTRY_WORN = {
     effects: [{ type: 'save', target: 'wil', value: 1, bonusType: 'resistance' }],
     description: "Part of Wraith's Woe. Grants +1 resistance bonus on Will saves."
   },
+
+  // === CAMPAIGN RELIC SETS ===
+  // 1. Vestments of the Silent Crane
+  wraps_of_the_silent_crane: {
+    key: 'wraps_of_the_silent_crane',
+    name: 'Wraps of the Silent Crane',
+    slot: 'wrists',
+    setId: 'vestments_of_the_silent_crane',
+    aura: 'Faint Abjuration',
+    effects: [
+      { type: 'ac', target: 'armor', value: 2, bonusType: 'armor' },
+      { type: 'skill', target: 'balance', value: 2, bonusType: 'competence' },
+      { type: 'skill', target: 'move_silently', value: 2, bonusType: 'competence' }
+    ],
+    description: 'Part of Vestments of the Silent Crane. Grants +2 Armor bonus to AC (stacks for unarmored Monks) and +2 Competence on Balance and Move Silently.'
+  },
+  steps_of_the_silent_crane: {
+    key: 'steps_of_the_silent_crane',
+    name: 'Steps of the Silent Crane',
+    slot: 'feet',
+    setId: 'vestments_of_the_silent_crane',
+    aura: 'Faint Transmutation',
+    effects: [
+      { type: 'speed', target: 'speed', value: 10, bonusType: 'enhancement' },
+      { type: 'skill', target: 'tumble', value: 5, bonusType: 'competence' }
+    ],
+    description: 'Part of Vestments of the Silent Crane. Increases speed by +10 ft. and grants +5 Competence bonus on Tumble.'
+  },
+  belt_of_unbroken_breath: {
+    key: 'belt_of_unbroken_breath',
+    name: 'Belt of Unbroken Breath',
+    slot: 'waist',
+    setId: 'vestments_of_the_silent_crane',
+    aura: 'Faint Transmutation',
+    effects: [{ type: 'attribute', target: 'wis', value: 2, bonusType: 'enhancement' }],
+    description: 'Part of Vestments of the Silent Crane. Grants +2 Enhancement bonus to Wisdom.'
+  },
+  circlet_of_inner_stillness: {
+    key: 'circlet_of_inner_stillness',
+    name: 'Circlet of Inner Calm',
+    slot: 'head',
+    setId: 'vestments_of_the_silent_crane',
+    aura: 'Faint Abjuration',
+    effects: [{ type: 'save', target: 'wil', value: 2, bonusType: 'resistance' }],
+    description: 'Part of Vestments of the Silent Crane. Grants +2 Resistance bonus on Will saves and immunity to magical fear.'
+  },
+
+  // 2. Armor of the Nightveil
+  blade_bandolier_of_the_nightveil: {
+    key: 'blade_bandolier_of_the_nightveil',
+    name: 'Blade Bandolier of the Nightveil',
+    slot: 'torso',
+    setId: 'armor_of_the_nightveil',
+    aura: 'Faint Transmutation',
+    effects: [{ type: 'damage', target: 'ranged_atk', value: 1, bonusType: 'competence', condition: 'within 30 ft.' }],
+    description: 'Part of Armor of the Nightveil. Masterwork throwing-dagger bandolier (Free Action draw). +1 Competence on ranged attacks within 30 ft.; drawn daggers count as magic.'
+  },
+  hood_of_the_nightveil: {
+    key: 'hood_of_the_nightveil',
+    name: 'Hood of the Nightveil',
+    slot: 'head',
+    setId: 'armor_of_the_nightveil',
+    aura: 'Faint Illusion',
+    effects: [{ type: 'skill', target: 'hide', value: 5, bonusType: 'competence' }],
+    description: 'Part of Armor of the Nightveil. Grants +5 Competence on Hide and allows Hide in light cover or shadowy illumination.'
+  },
+  gloves_of_shadowfingers: {
+    key: 'gloves_of_shadowfingers',
+    name: 'Gloves of Shadowfingers',
+    slot: 'hands',
+    setId: 'armor_of_the_nightveil',
+    aura: 'Faint Transmutation',
+    effects: [
+      { type: 'attribute', target: 'dex', value: 2, bonusType: 'enhancement' },
+      { type: 'skill', target: 'sleight_of_hand', value: 2, bonusType: 'untyped' }
+    ],
+    description: 'Part of Armor of the Nightveil. Grants +2 Enhancement bonus to Dexterity and +2 on Sleight of Hand.'
+  },
+  boots_of_the_silent_blade: {
+    key: 'boots_of_the_silent_blade',
+    name: 'Boots of the Silent Blade',
+    slot: 'feet',
+    setId: 'armor_of_the_nightveil',
+    aura: 'Faint Transmutation',
+    effects: [{ type: 'skill', target: 'move_silently', value: 5, bonusType: 'competence' }],
+    description: 'Part of Armor of the Nightveil. Grants +5 Competence on Move Silently and allows a 10-ft. step if not moving normally.'
+  },
+
+  // 3. Garb of the Ash Stalker
+  scout_visor_of_the_ash_stalker: {
+    key: 'scout_visor_of_the_ash_stalker',
+    name: "Scout's Visor of the Ashstalker",
+    slot: 'face',
+    setId: 'garb_of_the_ash_stalker',
+    aura: 'Faint Divination',
+    effects: [
+      { type: 'skill', target: 'spot', value: 4, bonusType: 'competence' },
+      { type: 'skill', target: 'survival', value: 4, bonusType: 'competence' }
+    ],
+    description: 'Part of Garb of the Ashstalker. Grants +4 Competence on Spot and Survival and reduces range penalties by 2 (+15 ft. effective range).'
+  },
+  bracers_of_the_ash_stalker: {
+    key: 'bracers_of_the_ash_stalker',
+    name: 'Bracers of the Ashstalker',
+    slot: 'wrists',
+    setId: 'garb_of_the_ash_stalker',
+    aura: 'Faint Evocation',
+    effects: [
+      { type: 'damage', target: 'ranged_atk', value: 1, bonusType: 'competence', condition: 'with bows' },
+      { type: 'damage', target: 'ranged_dmg', value: 1, bonusType: 'competence', condition: 'with bows' }
+    ],
+    description: 'Part of Garb of the Ashstalker. Grants +1 Competence on attack and damage rolls with bows (scales with Manyshot/Rapid Shot).'
+  },
+  jerkin_of_the_ash_stalker: {
+    key: 'jerkin_of_the_ash_stalker',
+    name: 'Jerkin of the Ashstalker',
+    slot: 'body',
+    setId: 'garb_of_the_ash_stalker',
+    aura: 'Faint Abjuration',
+    effects: [{ type: 'ac', target: 'armor', value: 5, bonusType: 'armor' }],
+    description: 'Part of Garb of the Ashstalker. +2 Studded Leather: +5 Armor bonus to AC (Max Dex +5, 0 ACP) and Cold/Fire Resistance 5.'
+  },
+  cloak_of_the_windrunner: {
+    key: 'cloak_of_the_windrunner',
+    name: 'Cloak of the Windrunner',
+    slot: 'shoulders',
+    setId: 'garb_of_the_ash_stalker',
+    aura: 'Faint Abjuration',
+    effects: [
+      { type: 'save', target: 'ref', value: 2, bonusType: 'resistance' },
+      { type: 'save', target: 'fort', value: 2, bonusType: 'resistance' },
+      { type: 'skill', target: 'hide', value: 5, bonusType: 'circumstance', condition: 'in natural or ruined terrain' }
+    ],
+    description: 'Part of Garb of the Ashstalker. Grants +2 Resistance on Reflex and Fortitude saves and +5 on Hide in natural or ruined terrain.'
+  },
+
+  // 4. Armor of the Awakened Core
+  heart_reliquary_of_the_awakened_core: {
+    key: 'heart_reliquary_of_the_awakened_core',
+    name: 'Heart Reliquary of the Awakened Core',
+    slot: 'relic1',
+    setId: 'armor_of_the_awakened_core',
+    aura: 'Faint Transmutation',
+    effects: [
+      { type: 'attribute', target: 'wis', value: 2, bonusType: 'enhancement' },
+      { type: 'skill', target: 'concentration', value: 2, bonusType: 'untyped' }
+    ],
+    description: 'Part of Plating of the Awakened Core. Grants +2 Enhancement bonus to Wisdom and +2 on Concentration checks.'
+  },
+  gauntlets_of_the_awakened_core: {
+    key: 'gauntlets_of_the_awakened_core',
+    name: 'Gauntlets of the Awakened Core',
+    slot: 'hands',
+    setId: 'armor_of_the_awakened_core',
+    aura: 'Faint Conjuration',
+    effects: [],
+    description: 'Part of Plating of the Awakened Core. All cast healing spells heal an additional +2 HP per spell level (e.g. +6 HP on Cure Serious Wounds).'
+  },
+  pauldrons_of_the_bastion: {
+    key: 'pauldrons_of_the_bastion',
+    name: 'Pauldrons of the Bastion',
+    slot: 'shoulders',
+    setId: 'armor_of_the_awakened_core',
+    aura: 'Moderate Abjuration',
+    effects: [{ type: 'save', target: 'all', value: 2, bonusType: 'resistance' }],
+    description: 'Part of Plating of the Awakened Core. Grants +2 Resistance on all saving throws and 25% chance to negate critical hits and sneak attacks (Light Fortification).'
+  },
+  greaves_of_the_unyielding: {
+    key: 'greaves_of_the_unyielding',
+    name: 'Greaves of the Unyielding',
+    slot: 'feet',
+    setId: 'armor_of_the_awakened_core',
+    aura: 'Faint Transmutation',
+    effects: [{ type: 'speed', target: 'speed', value: 10, bonusType: 'untyped' }],
+    description: 'Part of Plating of the Awakened Core. Offsets heavy armor speed penalty by +10 ft. and grants +4 Stability bonus vs. Bull Rush and Trip.'
+  },
+
+  // === STANDALONE CAMPAIGN RELICS ===
+  bracers_of_the_broken_chain: {
+    key: 'bracers_of_the_broken_chain',
+    name: 'Bracers of the Broken Chain',
+    slot: 'wrists',
+    aura: 'Moderate Abjuration',
+    effects: [
+      { type: 'ac', target: 'armor', value: 2, bonusType: 'armor' },
+      { type: 'save', target: 'wil', value: 3, bonusType: 'resistance', condition: 'vs. fear and charm' }
+    ],
+    dailyUses: { current: 2, max: 2 },
+    activation: {
+      actionType: 'free',
+      costType: 'daily',
+      cost: 1,
+      effectDescription: 'Unyielding Strike: Target must succeed on a Fortitude save (DC 10 + 1/2 level + WIS mod) or be dazed for 1 round.'
+    },
+    description: 'Grants +2 Armor bonus to AC and +3 Resistance bonus on Will saves vs. fear and charm. 2/day: Unyielding Strike (Fort DC 10 + 1/2 level + WIS mod or dazed 1 round).'
+  },
+  cloak_of_the_ash_warden: {
+    key: 'cloak_of_the_ash_warden',
+    name: 'Cloak of the Ash Warden',
+    slot: 'shoulders',
+    aura: 'Moderate Conjuration',
+    effects: [
+      { type: 'save', target: 'all', value: 2, bonusType: 'resistance' },
+      { type: 'skill', target: 'move_silently', value: 5, bonusType: 'circumstance', condition: 'in ruins or smoke' },
+      { type: 'skill', target: 'hide', value: 5, bonusType: 'circumstance', condition: 'in ruins or smoke' }
+    ],
+    dailyUses: { current: 1, max: 1 },
+    activation: {
+      actionType: 'move',
+      costType: 'daily',
+      cost: 1,
+      effectDescription: 'Shadow Step: Teleport up to 30 ft. as a Move Action without provoking attacks of opportunity.'
+    },
+    description: 'Grants +2 Resistance bonus on all saving throws and +5 on Move Silently and Hide in ruins or smoke. 1/day: Shadow Step (30 ft. teleport as Move Action without AoO).'
+  }
 };

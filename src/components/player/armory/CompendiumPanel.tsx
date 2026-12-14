@@ -55,7 +55,7 @@ export const CompendiumPanel: React.FC<CompendiumPanelProps> = ({
             style={{
               background: 'rgba(255, 255, 255, 0.5)',
               border: '0.5px solid rgba(200, 169, 110, 0.4)',
-              borderLeft: '3px solid #c8a96e',
+              borderLeft: activePreset.setId ? '3px solid #15803d' : '3px solid #c8a96e',
               borderRadius: '3px',
               padding: '5px 7px',
               display: 'flex',
@@ -73,6 +73,11 @@ export const CompendiumPanel: React.FC<CompendiumPanelProps> = ({
                 <span style={{ fontSize: '7.5px', color: 'var(--inkm)', background: 'rgba(200, 169, 110, 0.15)', padding: '0 3px', borderRadius: '2px', fontFamily: 'var(--font-title)' }}>
                   {isConsumableItem(activePreset) ? 'Consumable' : slotInfo.name}
                 </span>
+                {activePreset.setId && (
+                  <span style={{ fontSize: '7.5px', background: 'rgba(21, 128, 61, 0.12)', color: '#15803d', border: '0.5px solid rgba(21, 128, 61, 0.35)', padding: '0 4px', borderRadius: '2px', fontWeight: 'bold' }}>
+                    Set
+                  </span>
+                )}
               </div>
 
               {/* Tier selection & Actions */}

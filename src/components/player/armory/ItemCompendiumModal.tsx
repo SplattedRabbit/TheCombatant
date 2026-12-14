@@ -22,6 +22,8 @@ export const ItemCompendiumModal: React.FC<ItemCompendiumModalProps> = ({
     if (selectedSlot !== 'all') {
       if (selectedSlot === 'rings') {
         if (entry.slot !== 'ring1' && entry.slot !== 'ring2' && entry.slot !== 'ring') return false;
+      } else if (selectedSlot === 'relics') {
+        if (entry.slot !== 'relic1' && entry.slot !== 'relic2' && entry.slot !== 'relic3' && entry.slot !== 'relic') return false;
       } else if (entry.slot !== selectedSlot) {
         return false;
       }
@@ -156,7 +158,7 @@ export const ItemCompendiumModal: React.FC<ItemCompendiumModalProps> = ({
                   style={{
                     background: 'rgba(255, 255, 255, 0.5)',
                     border: '0.5px solid rgba(200, 169, 110, 0.4)',
-                    borderLeft: '3px solid #c8a96e',
+                    borderLeft: activePreset.setId ? '3px solid #15803d' : '3px solid #c8a96e',
                     borderRadius: '3px',
                     padding: '6px 8px',
                     display: 'flex',
@@ -173,6 +175,11 @@ export const ItemCompendiumModal: React.FC<ItemCompendiumModalProps> = ({
                       <span style={{ fontSize: '7.5px', background: 'rgba(200, 169, 110, 0.15)', color: 'var(--inkm)', padding: '0 4px', borderRadius: '2px', fontFamily: 'var(--font-title)' }}>
                         {isConsumableItem(activePreset) ? 'Consumable' : slotInfo.name}
                       </span>
+                      {activePreset.setId && (
+                        <span style={{ fontSize: '7.5px', background: 'rgba(21, 128, 61, 0.12)', color: '#15803d', border: '0.5px solid rgba(21, 128, 61, 0.35)', padding: '0 4px', borderRadius: '2px', fontWeight: 'bold' }}>
+                          Set
+                        </span>
+                      )}
                     </div>
 
                     {/* Tier selector & Actions */}

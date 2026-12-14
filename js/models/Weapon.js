@@ -25,6 +25,7 @@ export const WeaponRegistry = {
   shortspear: { key: 'shortspear', name: 'Shortspear', grip: '1h', damageDice: '1w6', crit: 'x2' },
   morningstar: { key: 'morningstar', name: 'Morningstar', grip: '1h', damageDice: '1w8', crit: 'x2' },
   scimitar: { key: 'scimitar', name: 'Scimitar', grip: '1h', damageDice: '1w6', crit: '18-20 / x2' },
+  bastard_sword: { key: 'bastard_sword', name: 'Bastard Sword', grip: '1h', damageDice: '1w10', crit: '19-20 / x2' },
   whip: { key: 'whip', name: 'Whip', grip: '1h', damageDice: '1w3', crit: 'x2', isFinessable: true },
 
   // Melee - Two-Handed

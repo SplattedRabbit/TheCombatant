@@ -339,7 +339,13 @@ export const DMStashTab: React.FC<DMStashTabProps> = ({ state }) => {
                     : '';
 
                   return (
-                    <div key={item.id || originalIdx} style={cardItemStyle}>
+                    <div
+                      key={item.id || originalIdx}
+                      style={{
+                        ...cardItemStyle,
+                        ...(item.setId ? { borderLeft: '3px solid #15803d' } : {}),
+                      }}
+                    >
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                           <span style={{ fontWeight: 'bold', fontSize: '11px', fontFamily: 'var(--font-title)', color: 'var(--ink)' }}>
@@ -348,6 +354,11 @@ export const DMStashTab: React.FC<DMStashTabProps> = ({ state }) => {
                           <span style={{ fontSize: '7.5px', color: 'var(--inkm)', background: 'rgba(200, 169, 110, 0.15)', padding: '0 4px', borderRadius: '2px' }}>
                             {item.slot || 'slotless'}
                           </span>
+                          {item.setId && (
+                            <span style={{ fontSize: '7.5px', background: 'rgba(21, 128, 61, 0.12)', color: '#15803d', border: '0.5px solid rgba(21, 128, 61, 0.35)', padding: '0 4px', borderRadius: '2px', fontWeight: 'bold' }}>
+                              Set
+                            </span>
+                          )}
                         </div>
                         <button
                           type="button"

@@ -7,7 +7,8 @@ export const BODY_SLOTS_ORDER = [
   'head', 'face', 'neck',
   'shoulders', 'torso', 'body',
   'wrists', 'hands', 'waist',
-  'feet', 'ring1', 'ring2'
+  'feet', 'ring1', 'ring2',
+  'relic1', 'relic2', 'relic3'
 ];
 
 export const FILTER_CHIPS = [
@@ -23,6 +24,7 @@ export const FILTER_CHIPS = [
   { key: 'waist', label: '🎗️ Waist' },
   { key: 'feet', label: '🥾 Feet' },
   { key: 'rings', label: '💍 Rings' },
+  { key: 'relics', label: '💠 Relics' },
   { key: 'slotless', label: '🎒 Slotless' }
 ];
 

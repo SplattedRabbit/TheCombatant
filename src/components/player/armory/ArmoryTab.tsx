@@ -14,6 +14,7 @@ import { PaperdollPanel } from './PaperdollPanel';
 import { ArmoryStashCard } from './ArmoryStashCard';
 import { SlotEquipModal } from './SlotEquipModal';
 import { ItemEditorModal } from './ItemEditorModal';
+import { ItemInspectorModal } from '../../dialogs/modals/ItemInspectorModal';
 import { ArmorEditorModal } from '../../dialogs/modals/ArmorEditorModal.tsx';
 import { ImportInventoryPackageModal } from '../../dialogs/modals/ImportInventoryPackageModal';
 import { isConsumableItem, getItemTypeIcon } from './armoryHelpers';
@@ -33,6 +34,7 @@ export const ArmoryTab: React.FC<ArmoryTabProps> = ({ pc }) => {
   const [selectedTiers, setSelectedTiers] = useState<Record<string, string>>({});
   const [activeEquipSlot, setActiveEquipSlot] = useState<string | null>(null);
   const [editingItemData, setEditingItemData] = useState<{ item?: any; itemIdx?: number; isArmor?: boolean; armorIdx?: number; defaultSlot?: string } | null>(null);
+  const [inspectingItemData, setInspectingItemData] = useState<{ item?: any; itemIdx?: number; isArmor?: boolean; armorIdx?: number; defaultSlot?: string } | null>(null);
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
   const [actionFeedback, setActionFeedback] = useState<string | null>(null);
   const [draggedBackpackIdx, setDraggedBackpackIdx] = useState<number | null>(null);
@@ -156,6 +158,8 @@ export const ArmoryTab: React.FC<ArmoryTabProps> = ({ pc }) => {
     if (slotFilter !== 'all') {
       if (slotFilter === 'rings') {
         if (item.slot !== 'ring' && item.slot !== 'ring1' && item.slot !== 'ring2') return false;
+      } else if (slotFilter === 'relics') {
+        if (item.slot !== 'relic' && item.slot !== 'relic1' && item.slot !== 'relic2' && item.slot !== 'relic3') return false;
       } else if (item.slot !== slotFilter) {
         return false;
       }
@@ -174,6 +178,8 @@ export const ArmoryTab: React.FC<ArmoryTabProps> = ({ pc }) => {
     if (slotFilter !== 'all') {
       if (slotFilter === 'rings') {
         if (entry.slot !== 'ring1' && entry.slot !== 'ring2' && entry.slot !== 'ring') return false;
+      } else if (slotFilter === 'relics') {
+        if (entry.slot !== 'relic1' && entry.slot !== 'relic2' && entry.slot !== 'relic3' && entry.slot !== 'relic') return false;
       } else if (entry.slot !== slotFilter) {
         return false;
       }
@@ -220,7 +226,11 @@ export const ArmoryTab: React.FC<ArmoryTabProps> = ({ pc }) => {
   };
 
   const handleEmptySlotClick = (slotKey: string) => {
-    setSlotFilter(slotKey === 'ring1' || slotKey === 'ring2' ? 'rings' : slotKey);
+    const mappedFilter =
+      slotKey === 'ring1' || slotKey === 'ring2'
+        ? 'rings'
+        : (slotKey === 'relic1' || slotKey === 'relic2' || slotKey === 'relic3' ? 'relics' : slotKey);
+    setSlotFilter(mappedFilter);
     setRightPanelMode('backpack');
   };
 
@@ -263,7 +273,13 @@ export const ArmoryTab: React.FC<ArmoryTabProps> = ({ pc }) => {
           setBonusData={setBonusData}
           stackingBreakdown={stackingBreakdown}
           onUnequipSlot={handleUnequipSlot}
-          onEditItem={setEditingItemData}
+          onEditItem={(data) => {
+            if (data.item) {
+              setInspectingItemData(data);
+            } else {
+              setEditingItemData(data);
+            }
+          }}
           onEmptySlotClick={handleEmptySlotClick}
           onUseItem={handleUseItem}
         />
@@ -303,7 +319,13 @@ export const ArmoryTab: React.FC<ArmoryTabProps> = ({ pc }) => {
               showToast(`⚡ ${item.name} equipped to ${slotDef.name}.`);
             }
           }}
-          onEditItem={setEditingItemData}
+          onEditItem={(data) => {
+            if (data.item) {
+              setInspectingItemData(data);
+            } else {
+              setEditingItemData(data);
+            }
+          }}
           onDeleteItem={(idx, isArmor, armorIdx) => {
             if (isArmor) {
               const aIdx = armorIdx !== undefined ? armorIdx : idx;
@@ -333,6 +355,20 @@ export const ArmoryTab: React.FC<ArmoryTabProps> = ({ pc }) => {
             }}
             onOpenCustomEditor={(slot) => setEditingItemData({ defaultSlot: slot || 'slotless' })}
             onFeedback={showToast}
+          />
+        )}
+
+        {inspectingItemData && inspectingItemData.item && (
+          <ItemInspectorModal
+            pc={pc}
+            item={inspectingItemData.item}
+            isArmor={Boolean(inspectingItemData.isArmor)}
+            onEdit={() => {
+              const nextEdit = inspectingItemData;
+              setInspectingItemData(null);
+              setEditingItemData(nextEdit);
+            }}
+            onClose={() => setInspectingItemData(null)}
           />
         )}
 

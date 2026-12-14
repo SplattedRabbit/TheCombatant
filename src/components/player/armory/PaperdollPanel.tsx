@@ -33,7 +33,7 @@ export const PaperdollPanel: React.FC<PaperdollPanelProps> = ({
 }) => {
   return (
     <BaseCard
-      title={`🧍 Equipped Magic Items (${Object.keys(equippedMap).length} / 12)`}
+      title={`🧍 Equipped Magic Items (${Object.keys(equippedMap).length} / 15)`}
     >
       <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', paddingBottom: '4px' }}>
         
@@ -72,7 +72,7 @@ export const PaperdollPanel: React.FC<PaperdollPanelProps> = ({
         {/* Active Item Sets */}
         {setBonusData.activeSets.length > 0 && (
           <div style={{ marginTop: '4px', borderTop: '0.5px solid var(--pb)', paddingTop: '6px' }}>
-            <div style={{ fontFamily: 'var(--font-title)', fontSize: '10.5px', fontWeight: 'bold', color: 'var(--red)', marginBottom: '4px' }}>
+            <div style={{ fontFamily: 'var(--font-title)', fontSize: '10.5px', fontWeight: 'bold', color: '#15803d', marginBottom: '4px' }}>
               ✨ Active Item Sets ({setBonusData.activeSets.length})
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
@@ -80,9 +80,9 @@ export const PaperdollPanel: React.FC<PaperdollPanelProps> = ({
                 <div
                   key={activeSet.set.id}
                   style={{
-                    background: 'rgba(200, 169, 110, 0.12)',
-                    border: '1px solid var(--pb)',
-                    borderLeft: '3px solid var(--red)',
+                    background: 'rgba(21, 128, 61, 0.08)',
+                    border: '1px solid rgba(21, 128, 61, 0.3)',
+                    borderLeft: '3px solid #15803d',
                     borderRadius: '3px',
                     padding: '4px 8px',
                     display: 'flex',
@@ -91,10 +91,10 @@ export const PaperdollPanel: React.FC<PaperdollPanelProps> = ({
                   }}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ fontFamily: 'var(--font-title)', fontSize: '11px', fontWeight: 'bold', color: 'var(--red)' }}>
+                    <span style={{ fontFamily: 'var(--font-title)', fontSize: '11px', fontWeight: 'bold', color: '#15803d' }}>
                       {activeSet.set.name}
                     </span>
-                    <span style={{ fontSize: '8px', background: 'rgba(139, 26, 26, 0.15)', color: 'var(--red)', padding: '0 4px', borderRadius: '2px', fontWeight: 'bold' }}>
+                    <span style={{ fontSize: '8px', background: 'rgba(21, 128, 61, 0.15)', color: '#15803d', padding: '0 4px', borderRadius: '2px', fontWeight: 'bold' }}>
                       {activeSet.equippedCount} / {activeSet.totalPieces} Pieces
                     </span>
                   </div>
@@ -138,7 +138,7 @@ export const PaperdollPanel: React.FC<PaperdollPanelProps> = ({
                     style={{
                       background: 'rgba(253, 246, 226, 0.65)',
                       border: '1px solid var(--pb)',
-                      borderLeft: '3px solid var(--red)',
+                      borderLeft: item.setId ? '3px solid #15803d' : '3px solid var(--red)',
                       borderRadius: '3px',
                       padding: '4px 8px',
                       display: 'flex',
@@ -189,6 +189,15 @@ export const PaperdollPanel: React.FC<PaperdollPanelProps> = ({
                           {isPotion ? '🍷 Drink' : (isWand ? '🪄 Cast' : (isScroll ? '📜 Read' : '⚡ Use'))}
                         </button>
                       )}
+                      <button
+                        type="button"
+                        onClick={() => onEditItem({ item, itemIdx: idx })}
+                        className="btn"
+                        style={{ fontSize: '8px', padding: '1px 5px' }}
+                        title="Inspect / Edit"
+                      >
+                        🔍
+                      </button>
                       <button
                         type="button"
                         onClick={() => onUnequipSlot(idx)}

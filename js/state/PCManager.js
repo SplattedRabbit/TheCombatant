@@ -56,6 +56,7 @@ export {
   usePCItemCharge,
   usePCItemAction,
   addPCItemFromCompendium,
+  upsertPCCustomItemSet,
   parseInventoryPackage,
   importPCInventoryPackage,
   exportPCInventoryPackage

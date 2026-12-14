@@ -332,6 +332,27 @@ export function parseInventoryPackage(rawInput) {
       return model;
     }).filter(Boolean);
 
+    const customItemSets = Array.isArray(source.customItemSets)
+      ? source.customItemSets
+          .filter(s => s && typeof s === 'object' && s.id)
+          .slice(0, MAX_ENTRIES_PER_CATEGORY)
+          .map(s => ({
+            id: String(s.id).trim(),
+            name: String(s.name || 'Custom Item Set').trim(),
+            totalPieces: clampFiniteInt(s.totalPieces, 2, 12, 4),
+            description: String(s.description || '').trim(),
+            bonuses: Array.isArray(s.bonuses)
+              ? s.bonuses
+                  .filter(b => b && typeof b === 'object')
+                  .map(b => ({
+                    requiredPieces: clampFiniteInt(b.requiredPieces, 2, 12, 2),
+                    description: String(b.description || '').trim(),
+                    effects: Array.isArray(b.effects) ? b.effects.map(e => ({ ...e })) : []
+                  }))
+              : []
+          }))
+      : [];
+
     const totalCount = weapons.length + armors.length + items.length;
     packageName = packageName || String(data.packageName || data.name || 'Equipment Package').trim();
     const description = String(data.description || '').trim();
@@ -347,6 +368,7 @@ export function parseInventoryPackage(rawInput) {
       weapons,
       armors,
       items,
+      customItemSets,
       totalCount,
       error: null
     };
@@ -459,6 +481,25 @@ function equipItemRAW(pc, targetItem) {
     return true;
   }
 
+  if (slot === 'relic' || slot === 'relic1' || slot === 'relic2' || slot === 'relic3') {
+    const freeRelic = ['relic1', 'relic2', 'relic3'].find(
+      rSlot => !pc.items.some(i => i.id !== targetItem.id && i.isEquipped && i.slot === rSlot)
+    );
+    if (slot === 'relic2' || slot === 'relic3') {
+      const wantedOccupied = pc.items.some(i => i.id !== targetItem.id && i.isEquipped && i.slot === slot);
+      targetItem.slot = wantedOccupied ? (freeRelic || slot) : slot;
+    } else {
+      targetItem.slot = freeRelic || 'relic1';
+    }
+    pc.items.forEach(i => {
+      if (i.id !== targetItem.id && i.isEquipped && i.slot === targetItem.slot) {
+        i.isEquipped = false;
+      }
+    });
+    targetItem.isEquipped = true;
+    return true;
+  }
+
   pc.items.forEach(i => {
     if (i.id !== targetItem.id && i.isEquipped && i.slot === slot) {
       i.isEquipped = false;
@@ -491,10 +532,24 @@ export function importPCInventoryPackage(rawPackage, options = {}) {
     pc.weapons = [];
     pc.armors = [];
     pc.items = [];
+    pc.customItemSets = [];
   } else {
     if (!Array.isArray(pc.weapons)) pc.weapons = [];
     if (!Array.isArray(pc.armors)) pc.armors = [];
     if (!Array.isArray(pc.items)) pc.items = [];
+    if (!Array.isArray(pc.customItemSets)) pc.customItemSets = [];
+  }
+
+  // 0. Merge or replace customItemSets before equipping so set recalculation sees them
+  if (Array.isArray(parsed.customItemSets) && parsed.customItemSets.length > 0) {
+    parsed.customItemSets.forEach(customSet => {
+      const idx = pc.customItemSets.findIndex(s => s && s.id === customSet.id);
+      if (idx !== -1) {
+        pc.customItemSets[idx] = customSet;
+      } else {
+        pc.customItemSets.push(customSet);
+      }
+    });
   }
 
   let equippedCount = 0;
@@ -524,6 +579,12 @@ export function importPCInventoryPackage(rawPackage, options = {}) {
 
   // 3. Add and optionally equip Wondrous Items & Consumables
   parsed.items.forEach(item => {
+    if (item.customSetDef && item.customSetDef.id) {
+      const sIdx = pc.customItemSets.findIndex(s => s && s.id === item.customSetDef.id);
+      if (sIdx === -1) {
+        pc.customItemSets.push(item.customSetDef);
+      }
+    }
     const wantEquip = shouldAutoEquip && item._explicitEquip !== false;
     delete item._explicitEquip;
     item.isEquipped = false;
@@ -575,6 +636,9 @@ export function exportPCInventoryPackage(meta = {}) {
     autoEquip: meta.autoEquip !== undefined ? Boolean(meta.autoEquip) : true,
     weapons: (pc.weapons || []).map(cleanClone),
     armors: (pc.armors || []).map(cleanClone),
-    items: (pc.items || []).map(cleanClone)
+    items: (pc.items || []).map(cleanClone),
+    ...(Array.isArray(pc.customItemSets) && pc.customItemSets.length > 0
+      ? { customItemSets: pc.customItemSets.map(cleanClone) }
+      : {})
   };
 }

@@ -95,6 +95,7 @@ import {
   calculateEquippedItemEffects,
   getItemStackingBreakdown,
   getAvailableEquipmentBuffs,
+  getItemSetRegistry,
   calculateItemSetBonuses
 } from './rules/RulesItems.js';
 
@@ -151,6 +152,7 @@ export const CombatRules = {
   calculateEquippedItemEffects,
   getItemStackingBreakdown,
   getAvailableEquipmentBuffs,
+  getItemSetRegistry,
   calculateItemSetBonuses,
   PRESTIGE_CLASSES_REGISTRY
 };
@@ -166,6 +168,7 @@ export {
   calculateEquippedItemEffects,
   getItemStackingBreakdown,
   getAvailableEquipmentBuffs,
+  getItemSetRegistry,
   calculateItemSetBonuses
 } from './rules/RulesItems.js';
 

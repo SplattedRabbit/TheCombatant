@@ -34,7 +34,8 @@ export {
   swapPCItem,
   usePCItemCharge,
   usePCItemAction,
-  addPCItemFromCompendium
+  addPCItemFromCompendium,
+  upsertPCCustomItemSet
 } from './equipment/PCItems.js';
 
 export {

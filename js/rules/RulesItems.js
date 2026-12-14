@@ -68,6 +68,46 @@ export function getDamageFormulaDetails(item) {
 }
 
 /**
+ * Builds the combined item set registry (standard MIC sets + character custom item sets).
+ * @param {Object} pc
+ * @returns {Record<string, Object>}
+ */
+export function getItemSetRegistry(pc) {
+  const registry = { ...MAGIC_ITEM_SETS };
+  if (pc && Array.isArray(pc.customItemSets)) {
+    pc.customItemSets.forEach(customSet => {
+      if (!customSet || !customSet.id) return;
+      registry[customSet.id] = {
+        ...customSet,
+        isCustom: true,
+        source: customSet.source || 'Homebrew / Custom',
+        bonuses: Array.isArray(customSet.bonuses) ? customSet.bonuses : []
+      };
+    });
+  }
+  // Auto-discover inline customSetDef attached to items (e.g. gifted single set items)
+  if (pc) {
+    const entries = [
+      ...(Array.isArray(pc.items) ? pc.items : []),
+      ...(Array.isArray(pc.weapons) ? pc.weapons : []),
+      ...(Array.isArray(pc.armors) ? pc.armors : [])
+    ];
+    entries.forEach(entry => {
+      const def = entry?.customSetDef;
+      if (def && def.id && !registry[def.id]) {
+        registry[def.id] = {
+          ...def,
+          isCustom: true,
+          source: def.source || 'Homebrew / Custom',
+          bonuses: Array.isArray(def.bonuses) ? def.bonuses : []
+        };
+      }
+    });
+  }
+  return registry;
+}
+
+/**
  * Calculates active Magic Item Sets and their cumulative set bonus effects for a character.
  * @param {Object} pc 
  * @returns {{ activeSets: Array<Object>, setEffects: Array<Object> }}
@@ -78,28 +118,32 @@ export function calculateItemSetBonuses(pc) {
     setEffects: []
   };
 
-  if (!pc || !Array.isArray(pc.items)) return result;
+  if (!pc) return result;
 
-  // Count equipped pieces per setId
+  const setRegistry = getItemSetRegistry(pc);
   const setPieceCounts = {};
-  const equippedItems = pc.items.filter(item => item && item.isEquipped);
+  const equippedEntries = [
+    ...(Array.isArray(pc.items) ? pc.items : []),
+    ...(Array.isArray(pc.weapons) ? pc.weapons : []),
+    ...(Array.isArray(pc.armors) ? pc.armors : [])
+  ].filter(item => item && item.isEquipped);
 
-  equippedItems.forEach(item => {
-    if (item.setId && MAGIC_ITEM_SETS[item.setId]) {
+  equippedEntries.forEach(item => {
+    if (item.setId && setRegistry[item.setId]) {
       setPieceCounts[item.setId] = (setPieceCounts[item.setId] || 0) + 1;
     }
   });
 
-  // Evaluate set bonuses for each set with >= 2 equipped pieces
+  // Evaluate set bonuses for each set with >= 1 equipped piece (progress at 1, bonuses at >= requiredPieces)
   Object.entries(setPieceCounts).forEach(([setId, count]) => {
-    const setDef = MAGIC_ITEM_SETS[setId];
+    const setDef = setRegistry[setId];
     if (!setDef || !Array.isArray(setDef.bonuses)) return;
 
-    const totalPieces = setDef.items?.length || 4;
+    const totalPieces = parseInt(setDef.totalPieces, 10) || setDef.items?.length || 4;
     const activeBonuses = [];
 
     setDef.bonuses.forEach(b => {
-      if (count >= b.requiredPieces) {
+      if (count >= (parseInt(b.requiredPieces, 10) || 2)) {
         activeBonuses.push(b);
         if (Array.isArray(b.effects)) {
           b.effects.forEach(eff => {
@@ -112,7 +156,7 @@ export function calculateItemSetBonuses(pc) {
       }
     });
 
-    if (activeBonuses.length > 0 || count >= 2) {
+    if (activeBonuses.length > 0 || count >= 1) {
       result.activeSets.push({
         set: setDef,
         equippedCount: count,
@@ -165,6 +209,7 @@ export function calculateEquippedItemEffects(pc) {
       const bType = eff.bonusType || 'untyped';
 
       if (val === 0) return;
+      if (eff.condition && String(eff.condition).trim()) return;
 
       if (type === 'attribute') {
         if (result.attributes[target] !== undefined) {
@@ -197,6 +242,7 @@ export function calculateEquippedItemEffects(pc) {
     const bType = eff.bonusType || 'untyped';
 
     if (val === 0) return;
+    if (eff.condition && String(eff.condition).trim()) return;
 
     if (type === 'attribute') {
       if (result.attributes[target] !== undefined) {
