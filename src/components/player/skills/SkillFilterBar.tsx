@@ -22,9 +22,15 @@ export const SkillFilterBar: React.FC<SkillFilterBarProps> = ({
   spentSP,
   totalSP,
 }) => {
+  const hasOpenSP = spentSP < totalSP;
   const isOverspent = spentSP > totalSP;
-  const badgeBg = isOverspent ? 'rgba(139, 26, 26, 0.15)' : 'rgba(139, 26, 26, 0.08)';
-  const badgeBorderColor = isOverspent ? 'var(--red)' : 'var(--pb)';
+  const badgeBg = hasOpenSP
+    ? 'rgba(26, 92, 26, 0.12)'
+    : isOverspent
+      ? 'rgba(139, 26, 26, 0.18)'
+      : 'rgba(139, 26, 26, 0.10)';
+  const badgeColor = hasOpenSP ? '#1a5c1a' : 'var(--red)';
+  const badgeBorderColor = hasOpenSP ? 'rgba(26, 92, 26, 0.45)' : 'var(--red)';
 
   return (
     <div
@@ -64,7 +70,7 @@ export const SkillFilterBar: React.FC<SkillFilterBarProps> = ({
           fontSize: '8px',
           fontWeight: 'bold',
           background: badgeBg,
-          color: 'var(--red)',
+          color: badgeColor,
           border: `0.5px solid ${badgeBorderColor}`,
           padding: '2px 5px',
           borderRadius: '1.5px',

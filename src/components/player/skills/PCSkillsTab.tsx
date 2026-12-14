@@ -117,12 +117,12 @@ export const PCSkillsTab: React.FC = () => {
   };
 
   const handleRanksChange = (key: string, val: string) => {
-    let num = parseFloat(val);
-    if (isNaN(num) || num < 0) num = 0;
-    num = Math.floor(num);
-
     const ranks = getSkillRanks(pc, key);
     const isClass = CombatRules.isClassSkill(key, pc);
+
+    let num = parseFloat(val);
+    if (isNaN(num) || num < 0) num = 0;
+    num = isClass ? Math.floor(num) : Math.round(num * 2) / 2;
 
     if (num > ranks) {
       const freeSP = totalSP - spentSP;
@@ -149,7 +149,7 @@ export const PCSkillsTab: React.FC = () => {
     }
 
     const maxRanks = CombatRules.getPCMaxRanks(key, pc);
-    const maxAllowed = Math.floor(maxRanks);
+    const maxAllowed = isClass ? Math.floor(maxRanks) : Math.floor(maxRanks * 2) / 2;
     if (num > maxAllowed) num = maxAllowed;
 
     CombatState.updatePCBatch((freshPC: any) => {
@@ -159,8 +159,12 @@ export const PCSkillsTab: React.FC = () => {
       const rankDiff = num - oldRanks;
       freshPC.skills[key].ranks = num;
       if (freshPC.skills[key].spent !== undefined) {
-        const costDiff = rankDiff * (isClass ? 1 : 2);
-        freshPC.skills[key].spent = Math.max(0, (parseFloat(freshPC.skills[key].spent) || 0) + costDiff);
+        if (num <= 0) {
+          freshPC.skills[key].spent = 0;
+        } else {
+          const costDiff = rankDiff * (isClass ? 1 : 2);
+          freshPC.skills[key].spent = Math.max(0, (parseFloat(freshPC.skills[key].spent) || 0) + costDiff);
+        }
       }
     });
   };

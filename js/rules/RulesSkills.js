@@ -10,6 +10,7 @@
 
 import { CLASS_SKILLS, CLASS_BASE_SKILLS, CLASSES, DRAGON_TOTEMS } from './RulesData.js';
 import { SKILL_TRICKS_REGISTRY } from '../data/skillTricks-data.js';
+import { getPCDomains, getDomain } from '../data/domains-data.js';
 import { getAblMod } from './RulesMath.js';
 import { calculateEquippedItemEffects } from './RulesItems.js';
 
@@ -35,7 +36,22 @@ export function isClassSkill(skillKey, pc) {
   if (!pc || !Array.isArray(pc.classes) || pc.classes.length === 0) {
     return false;
   }
-  return pc.classes.some(c => isClassSkillForClass(skillKey, c.classType, pc.dragonTotem));
+  if (pc.classes.some(c => isClassSkillForClass(skillKey, c.classType, pc.dragonTotem))) {
+    return true;
+  }
+  const domains = getPCDomains(pc);
+  for (const domId of domains) {
+    const dom = getDomain(domId);
+    const gp = dom?.grantedPower;
+    if (!gp) continue;
+    if (gp.type === 'bonus_class_skills_all_knowledge' && skillKey.startsWith('knowledge_')) {
+      return true;
+    }
+    if (gp.type === 'bonus_class_skills' && Array.isArray(gp.classSkills) && gp.classSkills.includes(skillKey)) {
+      return true;
+    }
+  }
+  return false;
 }
 
 export function getPCMaxRanks(skillKey, pc) {
@@ -50,15 +66,22 @@ export function calculateTotalSkillPoints(pc) {
     return 0;
   }
   
+  // Use permanent base INT for skill points (item/buff INT bonuses do not grant skill points in D&D 3.5e)
   let intMod = 0;
-  if (typeof pc.getAttributeMod === 'function') {
+  if (pc.int && typeof pc.int === 'object' && pc.int.base !== undefined) {
+    intMod = getAblMod(pc.int.base);
+  } else if (typeof pc.int === 'number' || typeof pc.int === 'string') {
+    intMod = getAblMod(pc.int);
+  } else if (typeof pc.getAttributeMod === 'function') {
     intMod = pc.getAttributeMod('int');
+  } else if (pc.int && typeof pc.int.getValue === 'function') {
+    intMod = getAblMod(pc.int.getValue());
   } else {
     intMod = getAblMod(pc.int);
   }
 
   const raceStr = (pc.race || '').toLowerCase();
-  const isHuman = pc.isHuman !== undefined ? !!pc.isHuman : (raceStr === 'human' || raceStr === 'mensch' || raceStr === '');
+  const isHuman = pc.isHuman !== undefined ? !!pc.isHuman : (raceStr === 'human' || raceStr === 'mensch');
 
   let total = 0;
   pc.classes.forEach((c, idx) => {

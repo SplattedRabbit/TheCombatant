@@ -59,6 +59,7 @@ export const SkillRow: React.FC<SkillRowProps> = ({
   onRanksChange,
 }) => {
   const ranksExceeded = ranks > maxRanks;
+  const rankStep = isClass ? 1 : 0.5;
 
   return (
     <div
@@ -155,7 +156,7 @@ export const SkillRow: React.FC<SkillRowProps> = ({
         {/* Ranks Control */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '1px' }}>
           <button
-            onClick={() => onRanksChange(skillKey, String(Math.max(0, ranks - 1)))}
+            onClick={() => onRanksChange(skillKey, String(Math.max(0, ranks - rankStep)))}
             disabled={ranks <= 0}
             style={{
               width: '12px',
@@ -177,6 +178,7 @@ export const SkillRow: React.FC<SkillRowProps> = ({
           </button>
           <input
             type="number"
+            step={rankStep}
             value={focusedRanksKey === skillKey ? focusedRanksVal : ranks}
             onFocus={() => onFocusRanks(skillKey, ranks)}
             onChange={(e) => onChangeRanksVal(e.target.value)}
@@ -195,7 +197,7 @@ export const SkillRow: React.FC<SkillRowProps> = ({
             title={`Ranks (Max allowed: ${maxRanks})`}
           />
           <button
-            onClick={() => onRanksChange(skillKey, String(ranks + 1))}
+            onClick={() => onRanksChange(skillKey, String(Math.min(maxRanks, ranks + rankStep)))}
             disabled={ranks >= maxRanks}
             style={{
               width: '12px',

@@ -8,6 +8,8 @@ import {
   getMaxSkillTricksLimit,
   checkSkillTrickPrerequisites
 } from '../js/rules/RulesSkills.js';
+import { Stat } from '../js/models/Stat.js';
+import { paladinLvl10Sample } from '../js/data/encounter-samples.js';
 
 describe('RulesSkills Module', () => {
   it('isClassSkill: maps core class skills correctly', () => {
@@ -112,6 +114,36 @@ describe('RulesSkills Module', () => {
     // healing_hands requires Heal 5 (pc only has Heal 3)
     const res2 = checkSkillTrickPrerequisites('healing_hands', pc);
     assert.equal(res2.met, false);
+  });
+
+  it('paladin class skills include sense_motive and paladinLvl10Sample spentSP <= totalSP', () => {
+    const pcPaladin = { classes: [{ classType: 'paladin', level: 10 }] };
+    assert.equal(isClassSkill('sense_motive', pcPaladin), true);
+    assert.equal(calculateSpentSkillPoints(paladinLvl10Sample), 44);
+    assert.equal(calculateTotalSkillPoints(paladinLvl10Sample), 52);
+  });
+
+  it('calculateTotalSkillPoints uses base INT (ignores item/buff modifiers) and does not treat empty race as human', () => {
+    const intStat = new Stat(10);
+    intStat.addModifier(4, 'enhancement', 'Headband of Intellect +4');
+    const pc = {
+      race: '',
+      int: intStat,
+      classes: [{ classType: 'fighter', level: 2 }]
+    };
+    // Base INT 10 (+0), non-human Fighter 2: 2 * 4 + 2 = 10
+    assert.equal(calculateTotalSkillPoints(pc), 10);
+  });
+
+  it('isClassSkill includes Cleric domain bonus class skills', () => {
+    const pcTrickery = {
+      classes: [{ classType: 'cleric', level: 1 }],
+      clericDomains: ['trickery', 'knowledge']
+    };
+    assert.equal(isClassSkill('bluff', pcTrickery), true);
+    assert.equal(isClassSkill('hide', pcTrickery), true);
+    assert.equal(isClassSkill('knowledge_local', pcTrickery), true);
+    assert.equal(isClassSkill('tumble', pcTrickery), false);
   });
 });
 
