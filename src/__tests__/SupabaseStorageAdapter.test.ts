@@ -1,21 +1,35 @@
 import { describe, it, expect, vi } from 'vitest';
 import { SupabaseStorageAdapter } from '../services/storage/SupabaseStorageAdapter';
 
+type MockSupabaseClientArg = NonNullable<ConstructorParameters<typeof SupabaseStorageAdapter>[1]>['client'];
+
+interface MockQueryChain {
+  _filters: Array<[string, unknown]>;
+  select: () => MockQueryChain;
+  eq: (col: string, val: unknown) => MockQueryChain;
+  order: () => MockQueryChain;
+  limit: () => MockQueryChain;
+  single: () => Promise<{ data: Record<string, unknown>; error: null }>;
+  maybeSingle: () => Promise<{ data: { updated_at: string } | null; error: null }>;
+  update: (payload: Record<string, unknown>) => MockQueryChain;
+  upsert: () => MockQueryChain;
+}
+
 function createMockSupabaseClient(options: {
   loadedUpdatedAt?: string;
   updateReturnsNull?: boolean;
 }) {
   const fromCalls: string[] = [];
-  const updatePayloads: any[] = [];
+  const updatePayloads: Record<string, unknown>[] = [];
   let updateReturnsNull = Boolean(options.updateReturnsNull);
 
-  const mockClient: any = {
+  const mockClientObj = {
     from: vi.fn((table: string) => {
       fromCalls.push(table);
-      const chain: any = {
-        _filters: [] as Array<[string, any]>,
+      const chain: MockQueryChain = {
+        _filters: [],
         select: vi.fn(() => chain),
-        eq: vi.fn((col: string, val: any) => {
+        eq: vi.fn((col: string, val: unknown) => {
           chain._filters.push([col, val]);
           return chain;
         }),
@@ -38,7 +52,7 @@ function createMockSupabaseClient(options: {
             error: null,
           };
         }),
-        update: vi.fn((payload: any) => {
+        update: vi.fn((payload: Record<string, unknown>) => {
           updatePayloads.push(payload);
           return chain;
         }),
@@ -47,6 +61,7 @@ function createMockSupabaseClient(options: {
       return chain;
     }),
   };
+  const mockClient = mockClientObj as unknown as MockSupabaseClientArg;
 
   return {
     mockClient,
@@ -200,8 +215,9 @@ describe('SupabaseStorageAdapter Security & Optimistic Locking', () => {
     await adapter.flushPendingSaves();
     expect(updatePayloads).toHaveLength(1);
     expect(updatePayloads[0].name).toBe('Valeros');
-    expect(updatePayloads[0].character_data.combatants).toHaveLength(1);
-    expect(updatePayloads[0].character_data.combatants[0].id).toBe('char-1');
+    const charData = updatePayloads[0].character_data as { combatants: Array<{ id: string }> };
+    expect(charData.combatants).toHaveLength(1);
+    expect(charData.combatants[0].id).toBe('char-1');
   });
 
   it('loadState loads active campaign from campaigns table (not characters) when DM cache and activeCampaignId exist', async () => {
@@ -260,11 +276,16 @@ describe('SupabaseStorageAdapter Security & Optimistic Locking', () => {
     let capturedSelect = '';
     let capturedLimit = 0;
 
-    const mockClient: any = {
+    interface MetadataSelectChain {
+      eq: () => MetadataSelectChain;
+      order: () => MetadataSelectChain;
+      limit: (n: number) => Promise<{ data: Record<string, unknown>[]; error: null }>;
+    }
+    const mockClientObj = {
       from: () => ({
         select: (cols: string) => {
           capturedSelect = cols;
-          const chain: any = {
+          const chain: MetadataSelectChain = {
             eq: () => chain,
             order: () => chain,
             limit: async (n: number) => {
@@ -290,6 +311,7 @@ describe('SupabaseStorageAdapter Security & Optimistic Locking', () => {
         },
       }),
     };
+    const mockClient = mockClientObj as unknown as MockSupabaseClientArg;
 
     const adapter = new SupabaseStorageAdapter('dm-user-1', {
       client: mockClient,
@@ -308,11 +330,16 @@ describe('SupabaseStorageAdapter Security & Optimistic Locking', () => {
     let capturedSelect = '';
     let capturedLimit = 0;
 
-    const mockClient: any = {
+    interface MetadataCharSelectChain {
+      eq: () => MetadataCharSelectChain;
+      order: () => MetadataCharSelectChain;
+      limit: (n: number) => Promise<{ data: Record<string, unknown>[]; error: null }>;
+    }
+    const mockClientObj = {
       from: () => ({
         select: (cols: string) => {
           capturedSelect = cols;
-          const chain: any = {
+          const chain: MetadataCharSelectChain = {
             eq: () => chain,
             order: () => chain,
             limit: async (n: number) => {
@@ -340,7 +367,7 @@ describe('SupabaseStorageAdapter Security & Optimistic Locking', () => {
     };
 
     const adapter = new SupabaseStorageAdapter('player-1', {
-      client: mockClient,
+      client: mockClientObj as unknown as MockSupabaseClientArg,
       activeCharacterId: 'char-1',
     });
 

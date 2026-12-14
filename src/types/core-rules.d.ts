@@ -15,6 +15,7 @@ declare module '@core/rules.js' {
     name: string;
     hitDie?: number;
     hd?: number;
+    bab?: string;
     skillBase?: number;
     saves?: { fort?: string; ref?: string; wil?: string; will?: string; [key: string]: unknown };
     [key: string]: unknown;
@@ -60,6 +61,7 @@ declare module '@core/rules.js' {
     CLASSES: ClassInfo[];
     CLASSES_LIST: ClassInfo[];
     CLASS_PROFILES: Record<string, ClassProfileDef>;
+    CLASS_SKILLS?: Record<string, string[]>;
     isClassSkill: (skillKey: string, pc: PC) => boolean;
     isClassSkillForClass: (skillKey: string, classType: string, dragonTotem?: string | null) => boolean;
     getPCMaxRanks: (skillKey: string, pc: PC) => number;
@@ -67,7 +69,19 @@ declare module '@core/rules.js' {
     calculateSpentSkillPoints: (pc: PC) => number;
     getMaxSkillTricksLimit: (pc: PC) => number;
     checkSkillTrickPrerequisites: (trickId: string, pc: PC) => { met: boolean; details: Array<{ desc: string; met: boolean }> };
-    [key: string]: any;
+    calculateMaxSpellSlots: (pc: PC) => Record<number, number>;
+    calculateSave: (progressionType: string | undefined, level: number) => number;
+    calculateBab: (progressionType: string | undefined, level: number) => number;
+    getEffectiveCasterLevel: (pc: PC, classType: string, spell?: SpellDef) => number;
+    validatePrestigeClassPrereqs: (pc: PC, prcKey: string) => { success: boolean; metDetails?: Array<Record<string, unknown>>; [key: string]: unknown };
+    isOnlySpecialTextUnmet: (res: { metDetails?: Array<Record<string, unknown>> }) => boolean;
+    checkSpellKnownLimit: (pc: PC, spell: SpellDef, findSpellFn: (k: string) => SpellDef | null) => { success: boolean; message?: string };
+    validateSpellLearnEligibility: (pc: PC, spell: SpellDef, findSpellFn: (k: string) => SpellDef | null) => { allowed: boolean; title?: string; reason?: string };
+    getSpellSaveDC: (pc: PC, spell: SpellDef, level?: number, preferredClass?: string | null) => number;
+    getCasterAbilityModForClass: (pc: PC, classType: string) => number;
+    getMaxSpellLevel: (classType: string, casterLevel: number) => number;
+    setWizardSpecialization: (pc: PC, school: string, prohibited: string[]) => void;
+    [key: string]: unknown;
   };
   export const getAllCompendiumSpells: (pc?: PC) => SpellDef[];
   export const isSpellEligibleForPC: (spell: SpellDef, pc: PC) => boolean;
@@ -148,6 +162,7 @@ declare module '*js/rules.js' {
     name: string;
     hitDie?: number;
     hd?: number;
+    bab?: string;
     skillBase?: number;
     saves?: { fort?: string; ref?: string; wil?: string; will?: string; [key: string]: unknown };
     [key: string]: unknown;
@@ -158,12 +173,21 @@ declare module '*js/rules.js' {
     CLASSES: ClassInfo[];
     CLASSES_LIST: ClassInfo[];
     CLASS_PROFILES: Record<string, ClassProfileDef>;
+    CLASS_SKILLS?: Record<string, string[]>;
     isClassSkill: (skillKey: string, pc: PC) => boolean;
     isClassSkillForClass: (skillKey: string, classType: string, dragonTotem?: string | null) => boolean;
     getPCMaxRanks: (skillKey: string, pc: PC) => number;
     calculateTotalSkillPoints: (pc: PC) => number;
     calculateSpentSkillPoints: (pc: PC) => number;
-    [key: string]: any;
+    calculateMaxSpellSlots: (pc: PC) => Record<number, number>;
+    calculateSave: (progressionType: string | undefined, level: number) => number;
+    calculateBab: (progressionType: string | undefined, level: number) => number;
+    getEffectiveCasterLevel: (pc: PC, classType: string, spell?: SpellDef) => number;
+    validatePrestigeClassPrereqs: (pc: PC, prcKey: string) => { success: boolean; metDetails?: Array<Record<string, unknown>>; [key: string]: unknown };
+    isOnlySpecialTextUnmet: (res: { metDetails?: Array<Record<string, unknown>> }) => boolean;
+    checkSpellKnownLimit: (pc: PC, spell: SpellDef, findSpellFn: (k: string) => SpellDef | null) => { success: boolean; message?: string };
+    validateSpellLearnEligibility: (pc: PC, spell: SpellDef, findSpellFn: (k: string) => SpellDef | null) => { allowed: boolean; title?: string; reason?: string };
+    [key: string]: unknown;
   };
   export const getAllCompendiumSpells: (pc?: PC) => SpellDef[];
   export const getSpellSaveDC: (pc: PC, spell: SpellDef, level?: number, preferredClass?: string | null) => number;
@@ -212,7 +236,7 @@ declare module '@core/rules/AttackEngine.js' {
     calculateAttackSequence: (pc: PC, weapon: WeaponType, isFullAttack?: boolean, options?: Record<string, unknown>, allCombatants?: PC[]) => AttackSequenceItem[];
     rollAttack: (pc: PC, weapon: WeaponType, options?: Record<string, unknown>) => Record<string, unknown>;
     rollDamage: (pc: PC, weapon: WeaponType, options?: Record<string, unknown>) => DamageRollResult;
-    [key: string]: any;
+    [key: string]: unknown;
   };
 }
 
@@ -259,7 +283,7 @@ declare module '@core/rules/SpellSlotCalculator.js' {
     countPreparedDomainSpellsAtLevel: (pc: PC, level: number) => number;
     countPreparedSpellsAtLevel: (pc: PC, level: number) => number;
     getAdjustedSpellLevel: (spell: SpellDef, metamagic: string[], pc?: PC) => number;
-    [key: string]: any;
+    [key: string]: unknown;
   };
 }
 
@@ -429,6 +453,7 @@ declare module '@core/rules/RulesData.js' {
     name: string;
     hitDie?: number;
     hd?: number;
+    bab?: string;
     skillBase?: number;
     saves?: { fort?: string; ref?: string; wil?: string; will?: string; [key: string]: unknown };
     [key: string]: unknown;
@@ -438,6 +463,7 @@ declare module '@core/rules/RulesData.js' {
     name: string;
     hitDie?: number;
     hd?: number;
+    bab?: string;
     skillBase?: number;
     saves?: { fort?: string; ref?: string; wil?: string; will?: string; [key: string]: unknown };
     [key: string]: unknown;
@@ -486,6 +512,7 @@ declare module '*js/rules/RulesData.js' {
     name: string;
     hitDie?: number;
     hd?: number;
+    bab?: string;
     skillBase?: number;
     saves?: { fort?: string; ref?: string; wil?: string; will?: string; [key: string]: unknown };
     [key: string]: unknown;
@@ -495,6 +522,7 @@ declare module '*js/rules/RulesData.js' {
     name: string;
     hitDie?: number;
     hd?: number;
+    bab?: string;
     skillBase?: number;
     saves?: { fort?: string; ref?: string; wil?: string; will?: string; [key: string]: unknown };
     [key: string]: unknown;

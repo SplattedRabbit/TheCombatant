@@ -56,9 +56,9 @@ export const SkillTrickDetailsDialog: React.FC<SkillTrickDetailsDialogProps> = (
   const hasAvailableBonusTrickSlot = spentBonusTricks < allowedBonusTricks;
 
   const handleLearn = (learnAsBonus: boolean) => {
-    const result = CombatState.addPCSkillTrick(trick.key, learnAsBonus);
+    const result = CombatState.addPCSkillTrick(trick.key || '', learnAsBonus);
     if (result && !result.success) {
-      showCustomAlert('Prerequisites Not Met', result.error.replace(/\n/g, '<br>'), 'Understood', '🔒');
+      showCustomAlert('Prerequisites Not Met', (result.error || '').replace(/\n/g, '<br>'), 'Understood', '🔒');
       return;
     }
     showCustomAlert('Learned', `You have successfully learned the skill trick "${trick.name}".`, 'Great', '✓');

@@ -5,7 +5,7 @@
  */
 
 const isDev = Boolean(
-  (typeof import.meta !== 'undefined' && (import.meta as any).env?.DEV) ||
+  (typeof import.meta !== 'undefined' && (import.meta as ImportMeta & { env?: { DEV?: boolean } }).env?.DEV) ||
   (typeof process !== 'undefined' && process.env?.NODE_ENV === 'development')
 );
 

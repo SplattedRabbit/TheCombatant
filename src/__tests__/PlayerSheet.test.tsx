@@ -5,9 +5,10 @@ import { Combatant } from '@core/models/Combatant.js';
 import { aranisSample } from '@core/data/encounter-samples.js';
 import { CombatState } from '@core/state.js';
 import { renderWithProviders } from '../test/test-utils';
+import type { Combatant as CombatantType } from '../types/combat';
 
 describe('PlayerSheet Component (Task 6.1.3)', () => {
-  let samplePC: any;
+  let samplePC: CombatantType;
 
   beforeEach(() => {
     // Fresh combatant instance for each test

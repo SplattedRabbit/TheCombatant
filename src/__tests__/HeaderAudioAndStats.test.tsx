@@ -10,13 +10,13 @@ describe('Header Audio & Inline Healthbar UI Tests', () => {
   });
 
   it('PCHeaderStatsWidget renders inline HP bar with Temp-HP and opens Damage/Heal/Temp-HP popover', () => {
-    const mockPc: any = {
+    const mockPc = {
       id: 'pc-1',
       name: 'Kaelen',
       hp: 24,
       maxHP: 30,
       conditions: [{ n: 'Temp-HP', tmpVal: 5 }],
-    };
+    } as React.ComponentProps<typeof PCHeaderStatsWidget>['pc'];
 
     render(<PCHeaderStatsWidget pc={mockPc} finalIni="+4" />);
 
@@ -58,7 +58,7 @@ describe('Header Audio & Inline Healthbar UI Tests', () => {
         ],
         error: null,
       },
-      client: {} as any,
+      client: {} as NonNullable<ReturnType<typeof TableAudioContextModule.useOptionalTableAudio>>['client'],
       startBroadcast: vi.fn(async () => true),
       switchTabSource: vi.fn(async () => true),
       stopBroadcast: vi.fn(async () => {}),
@@ -97,7 +97,7 @@ describe('Header Audio & Inline Healthbar UI Tests', () => {
       setDockOpen: vi.fn(),
       toggleDockOpen: vi.fn(),
       setDockCollapsed: vi.fn(),
-      host: {} as any,
+      host: {} as NonNullable<ReturnType<typeof TableAudioContextModule.useOptionalTableAudio>>['host'],
       client: {
         isTableConnected: true,
         hostLive: true,

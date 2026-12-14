@@ -39,10 +39,12 @@ describe('Table-Session Sync Hardening', () => {
       'host'
     );
 
-    const updated = CombatState.getState().combatants.find((c: any) => c.id === 'pc-sync-1');
-    expect(updated.level).toBe(4);
-    expect(updated.int.getValue()).toBe(17);
-    expect(updated.bab.getValue()).toBe(2);
+    const updated = CombatState.getState().combatants.find((c) => c.id === 'pc-sync-1');
+    expect(updated?.level).toBe(4);
+    const updatedInt = typeof updated?.int === 'object' && updated.int !== null ? updated.int.getValue?.() : updated?.int;
+    const updatedBab = typeof updated?.bab === 'object' && updated.bab !== null ? updated.bab.getValue?.() : updated?.bab;
+    expect(updatedInt).toBe(17);
+    expect(updatedBab).toBe(2);
   });
 
   it('keeps host-owned initiative, hp and conditions when a structural pc_diff triggers a recalculation', () => {
@@ -61,10 +63,10 @@ describe('Table-Session Sync Hardening', () => {
 
     // applyLoadedState re-hydrates and recalculates (init becomes 0 without rawInit),
     // so set the host-owned values on the object that actually lives in the state
-    const inState = CombatState.getState().combatants.find((c: any) => c.id === 'pc-init-1');
+    const inState = CombatState.getState().combatants.find((c) => c.id === 'pc-init-1')!;
     inState.init = 12;
     inState.hp = 22;
-    inState.conditions = [{ n: 'Shaken', dur: '' }];
+    inState.conditions = [{ n: 'Shaken', dur: 0 }];
 
     applyIncomingDelta(
       {
@@ -75,11 +77,11 @@ describe('Table-Session Sync Hardening', () => {
       'host'
     );
 
-    const updated = CombatState.getState().combatants.find((c: any) => c.id === 'pc-init-1');
-    expect(updated.level).toBe(4);
-    expect(updated.init).toBe(12);
-    expect(updated.hp).toBe(22);
-    expect(updated.conditions.some((c: any) => c.n === 'Shaken')).toBe(true);
+    const updated = CombatState.getState().combatants.find((c) => c.id === 'pc-init-1');
+    expect(updated?.level).toBe(4);
+    expect(updated?.init).toBe(12);
+    expect(updated?.hp).toBe(22);
+    expect(updated?.conditions.some((c) => typeof c === 'object' && c !== null && c.n === 'Shaken')).toBe(true);
   });
 
   it('protects local client activePC fields when receiving path-based state_diff from host', () => {
@@ -106,12 +108,12 @@ describe('Table-Session Sync Hardening', () => {
       'client'
     );
 
-    const active = CombatState.getActivePC();
+    const active = CombatState.getActivePC()!;
     expect(active.hp).toBe(20); // Host combat HP update applied
-    expect(active.skills.concentration.ranks).toBe(7); // Local PC skills preserved
+    expect(active.skills?.concentration.ranks).toBe(7); // Local PC skills preserved
   });
 
-  describe.each(['client', 'player'])('full-sync snapshot on a %s instance', (role) => {
+  describe.each(['client', 'player'] as const)('full-sync snapshot on a %s instance', (role) => {
     it('keeps the local PC sheet instead of replacing it with the stale host copy', () => {
       const localPC = new Combatant({
         id: 'pc-local-sync',
@@ -148,15 +150,15 @@ describe('Table-Session Sync Hardening', () => {
       );
 
       const after = CombatState.getState();
-      const kyra = after.combatants.find((c: any) => c.id === 'pc-local-sync');
+      const kyra = after.combatants.find((c) => c.id === 'pc-local-sync');
 
       expect(kyra).toBe(localInState); // same object, not replaced
-      expect(kyra.classes[0].level).toBe(4); // local level-up survives
-      expect(kyra.maxHP).toBe(36);
-      expect(kyra.hp).toBe(11); // host-owned combat state adopted
-      expect(kyra.init).toBe(15);
-      expect(kyra.conditions.some((c: any) => c.n === 'Temp-HP')).toBe(true);
-      expect(after.combatants.some((c: any) => c.id === 'pc-other')).toBe(true);
+      expect(kyra?.classes?.[0].level).toBe(4); // local level-up survives
+      expect(kyra?.maxHP).toBe(36);
+      expect(kyra?.hp).toBe(11); // host-owned combat state adopted
+      expect(kyra?.init).toBe(15);
+      expect(kyra?.conditions.some((c) => typeof c === 'object' && c !== null && c.n === 'Temp-HP')).toBe(true);
+      expect(after.combatants.some((c) => c.id === 'pc-other')).toBe(true);
       expect(after.round).toBe(2);
     });
   });
@@ -164,11 +166,12 @@ describe('Table-Session Sync Hardening', () => {
   describe('localOnly saves', () => {
     it('forwards SaveStateOptions through StorageService to the active adapter', () => {
       const saveState = vi.fn();
-      const adapter: any = {
+      const adapter: Parameters<StorageService['setAdapter']>[0] = {
         name: 'mock',
         saveState,
         loadState: vi.fn(),
         clearState: vi.fn(),
+        flushPendingSaves: vi.fn(async () => {}),
       };
       const service = new StorageService(adapter);
 
@@ -177,15 +180,21 @@ describe('Table-Session Sync Hardening', () => {
     });
 
     it('SupabaseStorageAdapter writes to the cloud normally but skips the cloud with localOnly', async () => {
-      const updateChain: any = {
+      interface UpdateChainMock {
+        eq: ReturnType<typeof vi.fn>;
+        select: ReturnType<typeof vi.fn>;
+        maybeSingle: ReturnType<typeof vi.fn>;
+        then: (resolve: (val: { error: null }) => void) => void;
+      }
+      const updateChain: UpdateChainMock = {
         eq: vi.fn().mockReturnThis(),
         select: vi.fn().mockReturnThis(),
         maybeSingle: vi.fn().mockResolvedValue({ data: { updated_at: 'x' }, error: null }),
-        then: (resolve: any) => resolve({ error: null }),
+        then: (resolve) => resolve({ error: null }),
       };
       const fromMock = vi.fn(() => ({ update: vi.fn(() => updateChain) }));
       const adapter = new SupabaseStorageAdapter('user-1', {
-        client: { from: fromMock } as any,
+        client: { from: fromMock } as unknown as NonNullable<ConstructorParameters<typeof SupabaseStorageAdapter>[1]>['client'],
         activeCharacterId: 'char-1',
         debounceMs: 10,
       });
@@ -209,9 +218,16 @@ describe('Table-Session Sync Hardening', () => {
       const enemy = new Combatant({ id: 'npc-goblin', name: 'Goblin', type: 'e', autoAC: true });
 
       CombatState.applyLoadedState({ combatants: [caster, ally, enemy] });
-      const baseCasterAC = CombatState.getState().combatants.find((c: any) => c.id === 'pc-caster').ac.getValue();
-      const baseAllyAC = CombatState.getState().combatants.find((c: any) => c.id === 'pc-ally').ac.getValue();
-      const baseEnemyAC = CombatState.getState().combatants.find((c: any) => c.id === 'npc-goblin').ac.getValue();
+      const getAcNum = (cId: string) => {
+        const found = CombatState.getState().combatants.find((c) => c.id === cId);
+        const acVal: unknown = found?.ac;
+        return typeof acVal === 'object' && acVal !== null && 'getValue' in acVal
+          ? ((acVal as { getValue?: () => number }).getValue?.() ?? 0)
+          : Number(acVal ?? 0);
+      };
+      const baseCasterAC = getAcNum('pc-caster');
+      const baseAllyAC = getAcNum('pc-ally');
+      const baseEnemyAC = getAcNum('npc-goblin');
 
       applyIncomingDelta(
         {
@@ -232,9 +248,16 @@ describe('Table-Session Sync Hardening', () => {
       );
 
       const combatants = CombatState.getState().combatants;
-      expect(combatants.find((c: any) => c.id === 'pc-caster').ac.getValue()).toBe(baseCasterAC + 2);
-      expect(combatants.find((c: any) => c.id === 'pc-ally').ac.getValue()).toBe(baseAllyAC + 2);
-      expect(combatants.find((c: any) => c.id === 'npc-goblin').ac.getValue()).toBe(baseEnemyAC);
+      const getAcFromList = (cId: string) => {
+        const found = combatants.find((c) => c.id === cId);
+        const acVal: unknown = found?.ac;
+        return typeof acVal === 'object' && acVal !== null && 'getValue' in acVal
+          ? ((acVal as { getValue?: () => number }).getValue?.() ?? 0)
+          : Number(acVal ?? 0);
+      };
+      expect(getAcFromList('pc-caster')).toBe(baseCasterAC + 2);
+      expect(getAcFromList('pc-ally')).toBe(baseAllyAC + 2);
+      expect(getAcFromList('npc-goblin')).toBe(baseEnemyAC);
     });
   });
 
@@ -247,11 +270,11 @@ describe('Table-Session Sync Hardening', () => {
       CombatState.applyDamage('pc-log-1', 4, false);
       CombatState.nextRound();
 
-      const log = CombatState.getState().combatLog;
+      const log = CombatState.getState().combatLog ?? [];
       expect(log.length).toBeGreaterThanOrEqual(3);
       expect(log[0].text).toContain('Round 2 started');
-      expect(log.some((e: any) => e.text.includes('Seoni: -4 HP (4 Temp absorbed)'))).toBe(true);
-      expect(log.some((e: any) => e.text.includes('Seoni: +6 Temp-HP'))).toBe(true);
+      expect(log.some((e) => e.text.includes('Seoni: -4 HP (4 Temp absorbed)'))).toBe(true);
+      expect(log.some((e) => e.text.includes('Seoni: +6 Temp-HP'))).toBe(true);
 
       CombatState.clearCombatLog();
       expect(CombatState.getState().combatLog).toEqual([]);
@@ -329,7 +352,7 @@ describe('Table-Session Sync Hardening', () => {
         loadCampaign: loadCampaignSpy,
         listCampaigns: listCampaignsSpy,
         setActiveCampaignId: vi.fn(),
-      } as any);
+      } as unknown as Parameters<StorageService['setAdapter']>[0]);
 
       const joinSpy = vi.spyOn(realtimeManager, 'joinCampaign').mockResolvedValue(true);
       const statusSpy = vi.spyOn(realtimeManager, 'getStatus').mockReturnValue('connected');

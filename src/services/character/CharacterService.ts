@@ -27,7 +27,7 @@ export class CharacterService {
   private static instance: CharacterService | null = null;
   private cachedSummaries: CharacterSummary[] | null = null;
   private lastCacheTime: number = 0;
-  private lastAdapter: any = null;
+  private lastAdapter: unknown = null;
   private inFlightListPromise: Promise<CharacterSummary[]> | null = null;
   private readonly CACHE_TTL_MS = 60_000;
 
@@ -551,7 +551,7 @@ export class CharacterService {
    * Checks whether the given PC object is merely the unedited initial template
    * (e.g. "Adventurer" or "Hero", level 1, no classes, no inventory).
    */
-  public isDefaultOrBlankPC(pc: any): boolean {
+  public isDefaultOrBlankPC(pc: Partial<import('../../types/combat').Combatant> | null | undefined): boolean {
     if (!pc) return true;
     const hasCustomName = pc.name && pc.name !== 'Adventurer' && pc.name !== 'Hero';
     const hasClasses = Array.isArray(pc.classes) && pc.classes.length > 0;

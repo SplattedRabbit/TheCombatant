@@ -354,7 +354,8 @@ export const DialogProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       showCustomPrompt: showPrompt,
       showHealingRollDialog: showHealingRoll,
       showItemDamageDialog: showItemDamage,
-      showNewDayTemplateDialog: (_pc: any, templates: any, cb: any) => showNewDayTemplate(templates, cb),
+      showNewDayTemplateDialog: (_pc: unknown, ...args: Parameters<typeof showNewDayTemplate>) =>
+        showNewDayTemplate(...args),
       showRollBreakdown: showRollBreakdown,
       showSampleChoiceDialog: showSampleChoice,
       showAttackChoiceDialog: showAttackChoice,
@@ -371,11 +372,12 @@ export const DialogProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       showLootRevealDialog: showLootReveal,
     };
 
-    (window as any).__REACT_DIALOG_BRIDGE__ = bridge;
+    type WindowWithDialogBridge = Window & { __REACT_DIALOG_BRIDGE__?: typeof bridge };
+    (window as WindowWithDialogBridge).__REACT_DIALOG_BRIDGE__ = bridge;
 
     return () => {
-      if ((window as any).__REACT_DIALOG_BRIDGE__ === bridge) {
-        delete (window as any).__REACT_DIALOG_BRIDGE__;
+      if ((window as WindowWithDialogBridge).__REACT_DIALOG_BRIDGE__ === bridge) {
+        delete (window as WindowWithDialogBridge).__REACT_DIALOG_BRIDGE__;
       }
     };
   }, [

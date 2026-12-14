@@ -98,7 +98,7 @@ export const FeatScrollDialog: React.FC<FeatScrollDialogProps> = ({
     const optToLearn = feat.hasOption ? selectedOption : '';
     const result = CombatState.addPCFeat(feat.id, optToLearn);
     if (result && !result.success) {
-      showCustomAlert('Prerequisites Missing', result.error.replace(/\n/g, '<br>'), 'Understood', '🔒');
+      showCustomAlert('Prerequisites Missing', (result.error || '').replace(/\n/g, '<br>'), 'Understood', '🔒');
       return;
     }
     onClose();

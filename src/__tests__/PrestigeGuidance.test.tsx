@@ -5,6 +5,8 @@ import { Step1RaceName } from '../components/player/wizard/Step1RaceName';
 import { Step2Attributes } from '../components/player/wizard/Step2Attributes';
 import { PrestigePrereqTrackerCard } from '../components/player/wizard/levelConfig/PrestigePrereqTrackerCard';
 import { FeatsTabContent } from '../components/player/wizard/FeatsTabContent';
+import { getDraftPCState } from '../components/player/wizard/helpers';
+import type { LevelConfigDraft } from '../services/levelup/levelUpAdapter';
 import { Combatant } from '@core/models/Combatant.js';
 import { CombatFeats } from '@core/data/feats-data.js';
 
@@ -93,7 +95,15 @@ describe('Prestige Class Guidance UI Integration', () => {
       feats: [{ id: 'power_attack' }]
     });
 
-    const draft = { draftPC: pc };
+    const draft = {
+      ...getDraftPCState(
+        3,
+        { str: 12, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
+        'human',
+        [{ classType: 'paladin' }, { classType: 'paladin' }, { classType: 'paladin' }, { classType: 'paladin' }]
+      ),
+      draftPC: pc,
+    };
 
     render(
       <PrestigePrereqTrackerCard
@@ -117,12 +127,18 @@ describe('Prestige Class Guidance UI Integration', () => {
     const TestFeatsComponent = () => {
       const [filter, setFilter] = useState('prc_target');
       const [search, setSearch] = useState('');
-      const [cfg] = useState({ feats: [] });
+      const [cfg] = useState<LevelConfigDraft>({ classType: 'fighter', feats: [] });
+      const emptyDraft = getDraftPCState(
+        0,
+        { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
+        'human',
+        [{ classType: 'fighter', feats: [] }]
+      );
 
       return (
         <FeatsTabContent
           currentConfig={cfg}
-          currentDraft={{ draftPC: new Combatant({ name: 'Test' }), featsList: [] }}
+          currentDraft={emptyDraft}
           featSelectSlotIndex={0}
           featSearch={search}
           setFeatSearch={setSearch}
@@ -151,12 +167,18 @@ describe('Prestige Class Guidance UI Integration', () => {
     const TestFeatsComponent = () => {
       const [filter, setFilter] = useState('all');
       const [search, setSearch] = useState('');
-      const [cfg, setCfg] = useState<any>({ feats: [{ id: 'weapon_focus', option: 'Longsword' }] });
+      const [cfg, setCfg] = useState<LevelConfigDraft>({ classType: 'fighter', feats: [{ id: 'weapon_focus', option: 'Longsword' }] });
+      const wfDraft = getDraftPCState(
+        0,
+        { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
+        'human',
+        [{ classType: 'fighter', feats: [{ id: 'weapon_focus', option: 'Longsword' }] }]
+      );
 
       return (
         <FeatsTabContent
           currentConfig={cfg}
-          currentDraft={{ draftPC: new Combatant({ name: 'Test' }), featsList: [] }}
+          currentDraft={wfDraft}
           featSelectSlotIndex={0}
           featSearch={search}
           setFeatSearch={setSearch}
@@ -164,7 +186,7 @@ describe('Prestige Class Guidance UI Integration', () => {
           setFeatFilter={setFilter}
           activeFeatSlot={{ label: 'Fighter Bonus Feat', allowedCategories: ['combat'] }}
           filteredFeats={[weaponFocusFeat]}
-          updateLevelConfig={(_idx, key, val) => setCfg((prev: any) => ({ ...prev, [key]: val }))}
+          updateLevelConfig={(_idx, key, val) => setCfg((prev) => ({ ...prev, [key]: val }))}
           currentLevelIndex={0}
         />
       );

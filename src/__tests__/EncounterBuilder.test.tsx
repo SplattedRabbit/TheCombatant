@@ -76,7 +76,7 @@ describe('Encounter Builder & D&D 3.5e DMG Rules', () => {
     const spawnBtn = screen.getByRole('button', { name: /Add 2 Enemies to Combat/i });
     fireEvent.click(spawnBtn);
 
-    const enemies = CombatState.getState().combatants.filter((c: any) => c.type === 'e');
+    const enemies = CombatState.getState().combatants.filter((c) => c.type === 'e');
     expect(enemies).toHaveLength(2);
     expect(enemies[0].name).toBe('Goblin #1');
     expect(enemies[1].name).toBe('Goblin #2');

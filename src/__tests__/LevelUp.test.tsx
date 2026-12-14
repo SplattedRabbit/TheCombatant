@@ -8,7 +8,7 @@ import { applyLevelUpToActivePC } from '../components/player/levelup/levelUpSave
 import { LevelUpDialog } from '../components/player/levelup/LevelUpDialog';
 import { Step1ClassAndStats } from '../components/player/levelup/steps/Step1ClassAndStats';
 import { FeatsTabContent } from '../components/player/wizard/FeatsTabContent';
-import { getFeatSlotsAtLevel, getCompletedDraftPCState } from '../components/player/wizard/helpers';
+import { getFeatSlotsAtLevel, getCompletedDraftPCState, getDraftPCState } from '../components/player/wizard/helpers';
 import { applyWizardCharacterToState } from '../components/player/wizard/wizardSaveHelper';
 import { CLASSES_LIST } from '../components/player/wizard/constants';
 import { renderWithProviders } from '../test/test-utils';
@@ -83,13 +83,13 @@ describe('Level-Up Assistant Suite', () => {
 
       applyLevelUpToActivePC(draft.levelConfigs, newLevelIdx, null);
 
-      const updatedPC = CombatState.getActivePC();
+      const updatedPC = CombatState.getActivePC()!;
       expect(updatedPC.classes[0].level).toBe(4);
       // 36 HP + (8 roll + 2 CON mod) = 46 HP
       expect(updatedPC.maxHp).toBe(46);
       expect(updatedPC.hp).toBe(46);
-      expect(updatedPC.levelIncreases.str).toBe(1);
-      expect(updatedPC.skills.climb.ranks).toBe(8);
+      expect(updatedPC.levelIncreases?.str).toBe(1);
+      expect(updatedPC.skills?.climb.ranks).toBe(8);
       // Verify equipment and gear are fully preserved during Level-Up
       expect(updatedPC.weapons.length).toBeGreaterThan(0);
       expect(['Longsword', 'Langschwert']).toContain(updatedPC.weapons[0].name);
@@ -124,13 +124,13 @@ describe('Level-Up Assistant Suite', () => {
 
       applyLevelUpToActivePC(draft.levelConfigs, newLevelIdx, null);
 
-      const updatedPC = CombatState.getActivePC();
+      const updatedPC = CombatState.getActivePC()!;
       expect(updatedPC.classes.length).toBe(2);
       expect(updatedPC.classes[0].classType).toBe('wizard');
       expect(updatedPC.classes[0].level).toBe(2);
       expect(updatedPC.classes[1].classType).toBe('rogue');
       expect(updatedPC.classes[1].level).toBe(1);
-      expect(updatedPC.feats.some((f: any) => f.id === 'dodge')).toBe(true);
+      expect(updatedPC?.feats.some((f) => (typeof f === 'object' ? f.id === 'dodge' : f === 'dodge'))).toBe(true);
     });
   });
 
@@ -139,32 +139,33 @@ describe('Level-Up Assistant Suite', () => {
       const updateLevelConfig = vi.fn();
       const getClassHitDie = vi.fn((cls: string) => (cls === 'wizard' ? 4 : cls === 'duskblade' ? 8 : 10));
 
-      const mockPC = {
+      const mockPC = new Combatant({
         classes: [{ classType: 'wizard', level: 4 }],
-        con: { base: 14, mod: 2 },
+        con: 14,
         hp: 20,
         maxHp: 20,
-      };
+      });
 
-      const mockDraft = {
-        totalCurrentLevel: 4,
-        draftPC: mockPC,
-        statMods: { con: 2 },
-        classesList: [{ classType: 'wizard', level: 5 }],
-      };
+      const initialDraft = createLevelUpDraft(mockPC);
+      const wizardDraft = getDraftPCState(
+        4,
+        initialDraft.baseStats,
+        initialDraft.selectedRace,
+        [...initialDraft.levelConfigs.slice(0, 4), { classType: 'wizard', hpRoll: 3 }]
+      );
 
       render(
         <Step1ClassAndStats
           activePC={mockPC}
-          initialDraft={mockDraft}
+          initialDraft={initialDraft}
           currentConfig={{ classType: 'wizard', hpRoll: 3 }}
           currentLevelIndex={4}
           targetLevel={5}
           updateLevelConfig={updateLevelConfig}
           getClassHitDie={getClassHitDie}
-          currentDraft={mockDraft}
-          prevDraft={mockDraft}
-          completedDraft={mockDraft}
+          currentDraft={wizardDraft}
+          prevDraft={wizardDraft}
+          completedDraft={wizardDraft}
         />
       );
 
@@ -182,30 +183,32 @@ describe('Level-Up Assistant Suite', () => {
     });
 
     it('renders current class breakdown vs new target build', () => {
-      const mockPC = {
+      const mockPC = new Combatant({
         classes: [{ classType: 'fighter', level: 3 }, { classType: 'rogue', level: 2 }],
         hp: 35,
         maxHp: 35,
-      };
+      });
 
-      const mockDraft = {
-        totalCurrentLevel: 5,
-        draftPC: mockPC,
-        classesList: [{ classType: 'fighter', level: 4 }, { classType: 'rogue', level: 2 }],
-      };
+      const initialDraft = createLevelUpDraft(mockPC);
+      const fighterDraft = getDraftPCState(
+        5,
+        initialDraft.baseStats,
+        initialDraft.selectedRace,
+        [...initialDraft.levelConfigs.slice(0, 5), { classType: 'fighter', hpRoll: 6 }]
+      );
 
       render(
         <Step1ClassAndStats
           activePC={mockPC}
-          initialDraft={mockDraft}
+          initialDraft={initialDraft}
           currentConfig={{ classType: 'fighter', hpRoll: 6 }}
           currentLevelIndex={5}
           targetLevel={6}
           updateLevelConfig={vi.fn()}
           getClassHitDie={() => 10}
-          currentDraft={mockDraft}
-          prevDraft={mockDraft}
-          completedDraft={mockDraft}
+          currentDraft={fighterDraft}
+          prevDraft={fighterDraft}
+          completedDraft={fighterDraft}
         />
       );
 
@@ -221,14 +224,16 @@ describe('Level-Up Assistant Suite', () => {
         {
           id: 'power_attack',
           name: 'Power Attack',
-          type: 'General',
+          category: 'General',
+          source: 'PHB',
           prereq: 'Str 13',
           benefit: 'Trade BAB for damage bonus',
         },
         {
           id: 'cleave',
           name: 'Cleave',
-          type: 'General',
+          category: 'General',
+          source: 'PHB',
           prereq: 'Power Attack',
           benefit: 'Extra melee attack on kill',
         },
@@ -236,16 +241,28 @@ describe('Level-Up Assistant Suite', () => {
 
       const updateLevelConfig = vi.fn();
 
+      const draftForFeats = getDraftPCState(
+        3,
+        { str: 14, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
+        'human',
+        [
+          { classType: 'fighter', feats: [] },
+          { classType: 'fighter', feats: [] },
+          { classType: 'fighter', feats: [] },
+          { classType: 'fighter', feats: [] },
+        ]
+      );
+
       render(
         <FeatsTabContent
-          currentConfig={{ feats: [] }}
-          currentDraft={{ draftPC: { bab: 4, str: { base: 14 } } }}
+          currentConfig={{ classType: 'fighter', feats: [] }}
+          currentDraft={draftForFeats}
           featSelectSlotIndex={0}
           featSearch=""
           setFeatSearch={vi.fn()}
           featFilter="all"
           setFeatFilter={vi.fn()}
-          activeFeatSlot={{ label: 'General Feat', type: 'general' }}
+          activeFeatSlot={{ label: 'General Feat', allowedCategories: ['general', 'combat'] }}
           filteredFeats={flatFeats}
           updateLevelConfig={updateLevelConfig}
           currentLevelIndex={3}
@@ -441,14 +458,14 @@ describe('Level-Up Assistant Suite', () => {
         );
       }).not.toThrow();
 
-      const activePC = CombatState.getActivePC();
+      const activePC = CombatState.getActivePC()!;
       expect(activePC).toBeDefined();
       expect(activePC.name).toBe('Mialee');
       expect(activePC.race).toBe('elf');
       expect(activePC.classes.length).toBe(2);
-      expect(activePC.classes.find((c: any) => c.classType === 'fighter')?.level).toBe(1);
-      expect(activePC.classes.find((c: any) => c.classType === 'wizard')?.level).toBe(3);
-      expect(activePC.feats.some((f: any) => f.id === 'scribe_scroll')).toBe(true);
+      expect(activePC?.classes.find((c) => c.classType === 'fighter')?.level).toBe(1);
+      expect(activePC?.classes.find((c) => c.classType === 'wizard')?.level).toBe(3);
+      expect(activePC?.feats.some((f) => (typeof f === 'object' ? f.id === 'scribe_scroll' : f === 'scribe_scroll'))).toBe(true);
       expect(activePC.weapons).toEqual([]);
       expect(activePC.armors).toEqual([]);
       expect(activePC.items).toEqual([]);
@@ -458,9 +475,9 @@ describe('Level-Up Assistant Suite', () => {
 
     it('correctly maps RAW Hit Dice for all base and prestige classes (Barbarian d12, Fighter d10, etc.)', () => {
       const getHitDie = (key: string) => {
-        const listMatch = CLASSES_LIST.find((c: any) => c.key === key);
+        const listMatch = CLASSES_LIST.find((c) => c.key === key);
         if (listMatch?.hd) return listMatch.hd;
-        const rulesMatch = CombatRules.CLASSES.find((c: any) => c.key === key);
+        const rulesMatch = CombatRules.CLASSES.find((c) => c.key === key);
         return rulesMatch?.hitDie || rulesMatch?.hd || 8;
       };
 
@@ -741,7 +758,7 @@ describe('Level-Up Assistant Suite', () => {
 
       applyLevelUpToActivePC(draft.levelConfigs, newLevelIdx, null);
 
-      const updatedPC = CombatState.getActivePC();
+      const updatedPC = CombatState.getActivePC()!;
       expect(updatedPC.classes[0].level).toBe(3);
       expect(updatedPC.learnedSpells).toContain('mage_armor');
       expect(updatedPC.learnedSpells).toContain('magic_missile');
@@ -771,11 +788,12 @@ describe('Level-Up Assistant Suite', () => {
       draft.levelConfigs[idx].abilityIncrease = 'str';
 
       applyLevelUpToActivePC(draft.levelConfigs, idx, null);
-      const updated = CombatState.getActivePC();
+      const updated = CombatState.getActivePC()!;
 
-      expect(updated.levelIncreases.str).toBe(1);
-      expect(updated.str.base).toBe(14);
-      expect(updated.str.getValue()).toBe(15);
+      expect(updated.levelIncreases?.str).toBe(1);
+      const strBlock = updated.str as { base?: number; getValue?: () => number };
+      expect(strBlock.base).toBe(14);
+      expect(strBlock.getValue?.()).toBe(15);
 
       const serialized = JSON.parse(JSON.stringify(updated));
       expect(serialized.levelIncreases).toEqual({ str: 1, dex: 0, con: 0, int: 0, wis: 0, cha: 0 });
@@ -811,10 +829,10 @@ describe('Level-Up Assistant Suite', () => {
       draft.levelConfigs[idx].skills = { hide: 1 }; // 1 SP -> +1 rank as Rogue class skill
 
       applyLevelUpToActivePC(draft.levelConfigs, idx, null);
-      const updated = CombatState.getActivePC();
+      const updated = CombatState.getActivePC()!;
 
-      expect(updated.skills.hide.ranks).toBe(3);
-      expect(updated.skills.hide.spent).toBe(5); // 4 legacy SP + 1 new SP
+      expect(updated.skills?.hide.ranks).toBe(3);
+      expect(updated.skills?.hide.spent).toBe(5); // 4 legacy SP + 1 new SP
     });
   });
 });

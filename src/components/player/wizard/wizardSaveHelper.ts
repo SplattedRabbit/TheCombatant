@@ -390,7 +390,7 @@ export function applyWizardCharacterToState(
       ...fullState,
       combatants: activePC ? [activePC] : fullState.combatants.filter((c: { id?: string }) => c.id === newCharId),
       mode: 'player',
-      session: { active: false, role: 'player', roomCode: '' },
+      session: { active: false, role: 'player' as const, roomCode: '' },
     };
     storageService.saveCharacter(newCharId, cleanCharacterState);
     storageService.setActiveCharacterId(newCharId);

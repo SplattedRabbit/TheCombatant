@@ -62,7 +62,7 @@ class MockRealtimeBus {
         }
         return true;
       },
-      onEvent: <T = any,>(eventType: RealtimeEventType, cb: (env: RealtimeEnvelope<T>) => void) => {
+      onEvent: <T = unknown,>(eventType: RealtimeEventType, cb: (env: RealtimeEnvelope<T>) => void) => {
         const entry = { tabId, eventType, cb: cb as (env: RealtimeEnvelope) => void };
         this.subscribers.push(entry);
         return () => {
@@ -87,14 +87,15 @@ class MockRTCPeerConnection {
   public iceConnectionState: RTCIceConnectionState = 'new';
   public localDescription: RTCSessionDescriptionInit | null = null;
   public remoteDescription: RTCSessionDescriptionInit | null = null;
-  public onicecandidate: ((ev: any) => void) | null = null;
+  public onicecandidate: ((ev: { candidate: RTCIceCandidate | null }) => void) | null = null;
   public oniceconnectionstatechange: (() => void) | null = null;
-  public ontrack: ((ev: any) => void) | null = null;
+  public ontrack: ((ev: { track: MediaStreamTrack; streams: MediaStream[] }) => void) | null = null;
   public addedIceCandidates: RTCIceCandidateInit[] = [];
   public closed = false;
   public replaceTrackSpy = vi.fn(async (_track: MediaStreamTrack | null) => {});
+  public getStats?: () => Promise<Map<string, Record<string, unknown>>>;
 
-  public addTrack(_track: MediaStreamTrack, _stream: MediaStream): any {
+  public addTrack(_track: MediaStreamTrack, _stream: MediaStream): { replaceTrack: ReturnType<typeof vi.fn> } {
     return { replaceTrack: this.replaceTrackSpy };
   }
 
@@ -135,24 +136,34 @@ class MockRTCPeerConnection {
   }
 }
 
-function makeMockTrack(kind: 'audio' | 'video', label = 'YouTube Music'): any {
+interface MockMediaTrack {
+  kind: 'audio' | 'video';
+  label: string;
+  stopped: boolean;
+  muted?: boolean;
+  onended: null | (() => void);
+  onunmute?: null | (() => void);
+  stop: () => void;
+}
+
+function makeMockTrack(kind: 'audio' | 'video', label = 'YouTube Music'): MockMediaTrack {
   return {
     kind,
     label,
     stopped: false,
-    onended: null as null | (() => void),
+    onended: null,
     stop() {
       this.stopped = true;
     },
   };
 }
 
-function makeMockMediaStream(audioTracks: any[], videoTracks: any[] = []): any {
+function makeMockMediaStream(audioTracks: MockMediaTrack[], videoTracks: MockMediaTrack[] = []): MediaStream {
   return {
     getAudioTracks: () => audioTracks,
     getVideoTracks: () => videoTracks,
     getTracks: () => [...audioTracks, ...videoTracks],
-  };
+  } as unknown as MediaStream;
 }
 
 describe('WebRTC Table Audio — Pure Utils & Account Gating', () => {
@@ -196,20 +207,20 @@ describe('WebRTC Table Audio — Pure Utils & Account Gating', () => {
   it('supportsTabAudioCapture allows Desktop Chrome/Edge and rejects Firefox & mobile', () => {
     const chromeNav = {
       userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36',
-      mediaDevices: { getDisplayMedia: vi.fn() } as any,
+      mediaDevices: { getDisplayMedia: vi.fn() } as unknown as MediaDevices,
     };
     expect(supportsTabAudioCapture(chromeNav).supported).toBe(true);
 
     const firefoxNav = {
       userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0',
-      mediaDevices: { getDisplayMedia: vi.fn() } as any,
+      mediaDevices: { getDisplayMedia: vi.fn() } as unknown as MediaDevices,
     };
     expect(supportsTabAudioCapture(firefoxNav).supported).toBe(false);
     expect(supportsTabAudioCapture(firefoxNav).reason).toContain('Firefox');
 
     const iosNav = {
       userAgent: 'Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Safari/604.1',
-      mediaDevices: { getDisplayMedia: vi.fn() } as any,
+      mediaDevices: { getDisplayMedia: vi.fn() } as unknown as MediaDevices,
     };
     expect(supportsTabAudioCapture(iosNav).supported).toBe(false);
   });
@@ -295,7 +306,7 @@ describe('WebRTC Table Audio — Host & Client Signaling Lifecycle', () => {
       autoplay: true,
       volume: 1,
       muted: false,
-      srcObject: null as any,
+      srcObject: null as MediaProvider | null,
       play: vi.fn(async () => {}),
       pause: vi.fn(),
     } as unknown as HTMLAudioElement;
@@ -338,7 +349,7 @@ describe('WebRTC Table Audio — Host & Client Signaling Lifecycle', () => {
 
     // Simulate ICE candidate from Host -> Client
     hostPCs[0].onicecandidate?.({
-      candidate: { candidate: 'candidate:1 1 UDP 2122252543 192.0.2.1 54321 typ host', sdpMid: '0' },
+      candidate: { candidate: 'candidate:1 1 UDP 2122252543 192.0.2.1 54321 typ host', sdpMid: '0' } as unknown as RTCIceCandidate,
     });
     await new Promise((r) => setTimeout(r, 5));
     expect(clientPCs[0].addedIceCandidates.length).toBe(1);
@@ -346,7 +357,7 @@ describe('WebRTC Table Audio — Host & Client Signaling Lifecycle', () => {
     // Simulate connected state + incoming audio track
     hostPCs[0].simulateConnected();
     clientPCs[0].simulateConnected();
-    clientPCs[0].ontrack?.({ track: audioTrack1, streams: [makeMockMediaStream([audioTrack1])] });
+    clientPCs[0].ontrack?.({ track: audioTrack1 as unknown as MediaStreamTrack, streams: [makeMockMediaStream([audioTrack1])] });
 
     expect(host.getSnapshot().listeners[0].name).toBe('Kjell');
     expect(host.getSnapshot().listeners[0].state).toBe('connected');
@@ -415,24 +426,36 @@ describe('WebRTC Table Audio — Host & Client Signaling Lifecycle', () => {
     });
 
     let blockPlay = true;
-    const mockAudioEl = {
+    interface MockAudioState {
+      autoplay: boolean;
+      volume: number;
+      muted: boolean;
+      paused: boolean;
+      src: string;
+      srcObject: MediaProvider | null;
+      removeAttribute: ReturnType<typeof vi.fn>;
+      play: ReturnType<typeof vi.fn>;
+      pause: ReturnType<typeof vi.fn>;
+    }
+    const mockAudioState: MockAudioState = {
       autoplay: true,
       volume: 1,
       muted: false,
       paused: true,
       src: '',
-      srcObject: null as any,
+      srcObject: null,
       removeAttribute: vi.fn((attr: string) => {
-        if (attr === 'src') (mockAudioEl as any).src = '';
+        if (attr === 'src') mockAudioState.src = '';
       }),
       play: vi.fn(async () => {
         if (blockPlay) {
           throw new Error('NotAllowedError');
         }
-        (mockAudioEl as any).paused = false;
+        mockAudioState.paused = false;
       }),
       pause: vi.fn(),
-    } as unknown as HTMLAudioElement;
+    };
+    const mockAudioEl = mockAudioState as unknown as HTMLAudioElement;
 
     const client = new WebRTCAudioClientService({
       realtime: playerEndpoint,
@@ -451,7 +474,7 @@ describe('WebRTC Table Audio — Host & Client Signaling Lifecycle', () => {
     await new Promise((r) => setTimeout(r, 10));
 
     // Trigger remote track arrival while browser blocks autoplay
-    clientPCs[0].ontrack?.({ track: audioTrack, streams: [makeMockMediaStream([audioTrack])] });
+    clientPCs[0].ontrack?.({ track: audioTrack as unknown as MediaStreamTrack, streams: [makeMockMediaStream([audioTrack])] });
     await new Promise((r) => setTimeout(r, 10));
     expect(client.getSnapshot().needsPlaybackUnlock).toBe(true);
 
@@ -483,30 +506,42 @@ describe('WebRTC Table Audio — Host & Client Signaling Lifecycle', () => {
       captureDisplayStream: async () => makeMockMediaStream([audioTrack], []),
     });
 
-    const mockAudioEl = {
+    interface MockAudioFullState {
+      autoplay: boolean;
+      volume: number;
+      muted: boolean;
+      paused: boolean;
+      readyState: number;
+      src: string;
+      srcObject: MediaProvider | null;
+      removeAttribute: ReturnType<typeof vi.fn>;
+      play: ReturnType<typeof vi.fn>;
+      pause: ReturnType<typeof vi.fn>;
+    }
+    const mockAudioEl: MockAudioFullState = {
       autoplay: true,
       volume: 1,
       muted: false,
       paused: true,
       readyState: 4,
       src: '',
-      srcObject: null as any,
+      srcObject: null,
       removeAttribute: vi.fn((attr: string) => {
-        if (attr === 'src') (mockAudioEl as any).src = '';
+        if (attr === 'src') mockAudioEl.src = '';
       }),
       play: vi.fn(async () => {
-        (mockAudioEl as any).paused = false;
+        mockAudioEl.paused = false;
       }),
       pause: vi.fn(() => {
-        (mockAudioEl as any).paused = true;
+        mockAudioEl.paused = true;
       }),
-    } as unknown as HTMLAudioElement;
+    };
 
     const client = new WebRTCAudioClientService({
       realtime: playerEndpoint,
       createPeerConnection: () => {
         const pc = new MockRTCPeerConnection();
-        (pc as any).getStats = async () =>
+        pc.getStats = async () =>
           new Map([
             [
               'inbound-1',
@@ -522,11 +557,13 @@ describe('WebRTC Table Audio — Host & Client Signaling Lifecycle', () => {
         clientPCs.push(pc);
         return pc as unknown as RTCPeerConnection;
       },
-      createAudioElement: () => mockAudioEl,
+      createAudioElement: () => mockAudioEl as unknown as HTMLAudioElement,
     });
 
     // Mock navigator.audioSession
-    const prevAudioSession = (navigator as any).audioSession;
+    type NavigatorWithAudioSession = Navigator & { audioSession?: { type: string } };
+    const navWithSession = navigator as NavigatorWithAudioSession;
+    const prevAudioSession = navWithSession.audioSession;
     Object.defineProperty(navigator, 'audioSession', {
       configurable: true,
       value: { type: 'auto' },
@@ -540,16 +577,19 @@ describe('WebRTC Table Audio — Host & Client Signaling Lifecycle', () => {
       await new Promise((r) => setTimeout(r, 10));
 
       // Gesture unlock must NOT be paused by handleOffer()
-      expect((mockAudioEl as any).pause).not.toHaveBeenCalled();
-      expect((navigator as any).audioSession.type).toBe('playback');
+      expect(mockAudioEl.pause).not.toHaveBeenCalled();
+      expect(navWithSession.audioSession?.type).toBe('playback');
 
       // Track arrives muted, then unmutes when RTP arrives
-      clientPCs[0].ontrack?.({ track: audioTrack, streams: [makeMockMediaStream([audioTrack])] });
-      const playCallsAfterOntrack = (mockAudioEl.play as any).mock.calls.length;
+      clientPCs[0].ontrack?.({
+        track: audioTrack as unknown as MediaStreamTrack,
+        streams: [makeMockMediaStream([audioTrack])],
+      });
+      const playCallsAfterOntrack = mockAudioEl.play.mock.calls.length;
 
       audioTrack.muted = false;
       audioTrack.onunmute?.();
-      expect((mockAudioEl.play as any).mock.calls.length).toBeGreaterThan(playCallsAfterOntrack);
+      expect(mockAudioEl.play.mock.calls.length).toBeGreaterThan(playCallsAfterOntrack);
 
       clientPCs[0].simulateConnected();
       const diag = await client.getDiagnostics();

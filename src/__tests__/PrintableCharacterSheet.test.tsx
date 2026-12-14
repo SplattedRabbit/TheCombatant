@@ -6,10 +6,11 @@ import { PrintPage2SkillsFeatures } from '../components/player/print/pages/Print
 import { PrintPage3EquipmentArmory } from '../components/player/print/pages/PrintPage3EquipmentArmory';
 import { PrintPage4SpellsCompanion } from '../components/player/print/pages/PrintPage4SpellsCompanion';
 import { Combatant } from '@core/models/Combatant.js';
+import type { PrintablePC } from '../components/player/print/PrintableCharacterSheetModal';
 
 describe('Printable D&D 3.5e Character Sheet Folio Suite', () => {
-  let samplePaladin: any;
-  let sampleWizard: any;
+  let samplePaladin: PrintablePC;
+  let sampleWizard: PrintablePC;
 
   beforeEach(() => {
     vi.restoreAllMocks();

@@ -12,7 +12,27 @@ declare module '@core/state.js' {
 
   export const CombatState: {
     updatePCBatch: <T = Combatant>(cb: (pc: T) => void) => void;
-    [key: string]: (...args: any[]) => any;
+    getState: () => StateSnapshot;
+    getActivePC: () => Combatant | null;
+    usePCItemAction: (idx: number, val?: unknown) => { success?: boolean; message?: string };
+    usePCItemCharge: (idx: number, amount?: number) => { success?: boolean; message?: string; healAmount?: number };
+    addPCFeat: (featId: string, option?: string) => { success?: boolean; error?: string };
+    addPCSkillTrick: (trickKey: string, isBonus?: boolean) => { success?: boolean; error?: string };
+    parseInventoryPackage: (text: string) => { isValid: boolean; autoEquip?: boolean; packageName?: string; totalCount?: number; description?: string; weapons: import('./combat').Weapon[]; armors: import('./combat').Armor[]; items: import('./combat').Item[]; customSets?: unknown[]; error?: string; [key: string]: unknown };
+    importStashPackage: (rawJson: string, mode: string) => { success?: boolean; error?: string; weaponsAdded?: number; armorsAdded?: number; itemsAdded?: number; [key: string]: unknown };
+    importPCInventoryPackage: (rawJson: string, opts: { mode: string; autoEquip?: boolean }) => { success?: boolean; error?: string; weaponsAdded?: number; armorsAdded?: number; itemsAdded?: number; [key: string]: unknown };
+    exportPCInventoryPackage: () => { weapons: unknown[]; armors: unknown[]; items: unknown[] };
+    consumeSmiteEvilCharge: (smiteSource?: string) => { remaining: number };
+    togglePCRage: () => { success?: boolean; message?: string };
+    equipItem: (itemId: string) => { success?: boolean; message?: string };
+    unequipItem: (itemId: string) => { success?: boolean; message?: string };
+    getBeltItemUses: (itemId: string) => { remaining: number; max?: number };
+    toggleRage: () => { success?: boolean; message?: string };
+    useBeltItem: (itemId: string) => { success?: boolean; message?: string; healAmount?: number };
+    loadFromStorage: (customState?: Partial<StateSnapshot> | Record<string, unknown> | null) => boolean | Promise<boolean>;
+    saveToStorage: (options?: { localOnly?: boolean }) => void;
+    applyLoadedState: (loadedState: Partial<StateSnapshot> | Record<string, unknown>, preserveRole?: boolean) => boolean;
+    [key: string]: (...args: unknown[]) => unknown;
   };
   export const StateEvents: {
     on: (event: string, cb: (...args: unknown[]) => void) => void;
@@ -45,7 +65,27 @@ declare module '*js/state.js' {
 
   export const CombatState: {
     updatePCBatch: <T = Combatant>(cb: (pc: T) => void) => void;
-    [key: string]: (...args: any[]) => any;
+    getState: () => StateSnapshot;
+    getActivePC: () => Combatant | null;
+    usePCItemAction: (idx: number, val?: unknown) => { success?: boolean; message?: string };
+    usePCItemCharge: (idx: number, amount?: number) => { success?: boolean; message?: string; healAmount?: number };
+    addPCFeat: (featId: string, option?: string) => { success?: boolean; error?: string };
+    addPCSkillTrick: (trickKey: string, isBonus?: boolean) => { success?: boolean; error?: string };
+    parseInventoryPackage: (text: string) => { isValid: boolean; autoEquip?: boolean; packageName?: string; totalCount?: number; description?: string; weapons: import('./combat').Weapon[]; armors: import('./combat').Armor[]; items: import('./combat').Item[]; customSets?: unknown[]; error?: string; [key: string]: unknown };
+    importStashPackage: (rawJson: string, mode: string) => { success?: boolean; error?: string; weaponsAdded?: number; armorsAdded?: number; itemsAdded?: number; [key: string]: unknown };
+    importPCInventoryPackage: (rawJson: string, opts: { mode: string; autoEquip?: boolean }) => { success?: boolean; error?: string; weaponsAdded?: number; armorsAdded?: number; itemsAdded?: number; [key: string]: unknown };
+    exportPCInventoryPackage: () => { weapons: unknown[]; armors: unknown[]; items: unknown[] };
+    consumeSmiteEvilCharge: (smiteSource?: string) => { remaining: number };
+    togglePCRage: () => { success?: boolean; message?: string };
+    equipItem: (itemId: string) => { success?: boolean; message?: string };
+    unequipItem: (itemId: string) => { success?: boolean; message?: string };
+    getBeltItemUses: (itemId: string) => { remaining: number; max?: number };
+    toggleRage: () => { success?: boolean; message?: string };
+    useBeltItem: (itemId: string) => { success?: boolean; message?: string; healAmount?: number };
+    loadFromStorage: (customState?: Partial<StateSnapshot> | Record<string, unknown> | null) => boolean | Promise<boolean>;
+    saveToStorage: (options?: { localOnly?: boolean }) => void;
+    applyLoadedState: (loadedState: Partial<StateSnapshot> | Record<string, unknown>, preserveRole?: boolean) => boolean;
+    [key: string]: (...args: unknown[]) => unknown;
   };
   export const StateEvents: {
     on: (event: string, cb: (...args: unknown[]) => void) => void;
@@ -85,7 +125,27 @@ declare module '@core/state/state-core.js' {
   };
   export const CombatState: {
     updatePCBatch: <T = Combatant>(cb: (pc: T) => void) => void;
-    [key: string]: (...args: any[]) => any;
+    getState: () => StateSnapshot;
+    getActivePC: () => Combatant | null;
+    usePCItemAction: (idx: number, val?: unknown) => { success?: boolean; message?: string };
+    usePCItemCharge: (idx: number, amount?: number) => { success?: boolean; message?: string; healAmount?: number };
+    addPCFeat: (featId: string, option?: string) => { success?: boolean; error?: string };
+    addPCSkillTrick: (trickKey: string, isBonus?: boolean) => { success?: boolean; error?: string };
+    parseInventoryPackage: (text: string) => { isValid: boolean; autoEquip?: boolean; packageName?: string; totalCount?: number; description?: string; weapons: import('./combat').Weapon[]; armors: import('./combat').Armor[]; items: import('./combat').Item[]; customSets?: unknown[]; error?: string; [key: string]: unknown };
+    importStashPackage: (rawJson: string, mode: string) => { success?: boolean; error?: string; weaponsAdded?: number; armorsAdded?: number; itemsAdded?: number; [key: string]: unknown };
+    importPCInventoryPackage: (rawJson: string, opts: { mode: string; autoEquip?: boolean }) => { success?: boolean; error?: string; weaponsAdded?: number; armorsAdded?: number; itemsAdded?: number; [key: string]: unknown };
+    exportPCInventoryPackage: () => { weapons: unknown[]; armors: unknown[]; items: unknown[] };
+    consumeSmiteEvilCharge: (smiteSource?: string) => { remaining: number };
+    togglePCRage: () => { success?: boolean; message?: string };
+    equipItem: (itemId: string) => { success?: boolean; message?: string };
+    unequipItem: (itemId: string) => { success?: boolean; message?: string };
+    getBeltItemUses: (itemId: string) => { remaining: number; max?: number };
+    toggleRage: () => { success?: boolean; message?: string };
+    useBeltItem: (itemId: string) => { success?: boolean; message?: string; healAmount?: number };
+    loadFromStorage: (customState?: Partial<StateSnapshot> | Record<string, unknown> | null) => boolean | Promise<boolean>;
+    saveToStorage: (options?: { localOnly?: boolean }) => void;
+    applyLoadedState: (loadedState: Partial<StateSnapshot> | Record<string, unknown>, preserveRole?: boolean) => boolean;
+    [key: string]: (...args: unknown[]) => unknown;
   };
   export const getState: () => StateSnapshot;
   export const getActivePC: () => Combatant | null;
@@ -121,7 +181,27 @@ declare module '*js/state/state-core.js' {
   };
   export const CombatState: {
     updatePCBatch: <T = Combatant>(cb: (pc: T) => void) => void;
-    [key: string]: (...args: any[]) => any;
+    getState: () => StateSnapshot;
+    getActivePC: () => Combatant | null;
+    usePCItemAction: (idx: number, val?: unknown) => { success?: boolean; message?: string };
+    usePCItemCharge: (idx: number, amount?: number) => { success?: boolean; message?: string; healAmount?: number };
+    addPCFeat: (featId: string, option?: string) => { success?: boolean; error?: string };
+    addPCSkillTrick: (trickKey: string, isBonus?: boolean) => { success?: boolean; error?: string };
+    parseInventoryPackage: (text: string) => { isValid: boolean; autoEquip?: boolean; packageName?: string; totalCount?: number; description?: string; weapons: import('./combat').Weapon[]; armors: import('./combat').Armor[]; items: import('./combat').Item[]; customSets?: unknown[]; error?: string; [key: string]: unknown };
+    importStashPackage: (rawJson: string, mode: string) => { success?: boolean; error?: string; weaponsAdded?: number; armorsAdded?: number; itemsAdded?: number; [key: string]: unknown };
+    importPCInventoryPackage: (rawJson: string, opts: { mode: string; autoEquip?: boolean }) => { success?: boolean; error?: string; weaponsAdded?: number; armorsAdded?: number; itemsAdded?: number; [key: string]: unknown };
+    exportPCInventoryPackage: () => { weapons: unknown[]; armors: unknown[]; items: unknown[] };
+    consumeSmiteEvilCharge: (smiteSource?: string) => { remaining: number };
+    togglePCRage: () => { success?: boolean; message?: string };
+    equipItem: (itemId: string) => { success?: boolean; message?: string };
+    unequipItem: (itemId: string) => { success?: boolean; message?: string };
+    getBeltItemUses: (itemId: string) => { remaining: number; max?: number };
+    toggleRage: () => { success?: boolean; message?: string };
+    useBeltItem: (itemId: string) => { success?: boolean; message?: string; healAmount?: number };
+    loadFromStorage: (customState?: Partial<StateSnapshot> | Record<string, unknown> | null) => boolean | Promise<boolean>;
+    saveToStorage: (options?: { localOnly?: boolean }) => void;
+    applyLoadedState: (loadedState: Partial<StateSnapshot> | Record<string, unknown>, preserveRole?: boolean) => boolean;
+    [key: string]: (...args: unknown[]) => unknown;
   };
 }
 

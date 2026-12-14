@@ -8,8 +8,8 @@ const mockGetCurrentUserId = vi.fn<() => string | null>(() => 'user-1');
 vi.mock('../services/supabase/supabaseClient.ts', () => ({
   isSupabaseConfigured: () => mockIsSupabaseConfigured(),
   supabase: {
-    rpc: (...args: any[]) => mockRpc(...args),
-    from: (...args: any[]) => mockFrom(...args),
+    rpc: (...args: unknown[]) => mockRpc(...args),
+    from: (...args: unknown[]) => mockFrom(...args),
   },
 }));
 
