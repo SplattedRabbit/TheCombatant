@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/triple-slash-reference */
 /**
  * @module    core-modules.d.ts
  * @summary   Fassade — verweist auf core-state.d.ts, core-rules.d.ts, core-models.d.ts, core-data.d.ts, core-ui.d.ts.

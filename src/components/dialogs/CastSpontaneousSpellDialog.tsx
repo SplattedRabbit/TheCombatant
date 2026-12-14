@@ -37,6 +37,7 @@ export const CastSpontaneousSpellDialog: React.FC<CastSpontaneousSpellDialogProp
   onCancel
 }) => {
   const { showCastSuccess } = useDialog();
+  const [selectedMeta, setSelectedMeta] = useState<string[]>([]);
   const spell = findSpell(pc, spellKey);
   if (!spell) return null;
 
@@ -48,8 +49,6 @@ export const CastSpontaneousSpellDialog: React.FC<CastSpontaneousSpellDialogProp
   ];
 
   const learnedFeats = metamagicFeats.filter((f) => pc.feats && pc.feats.some((feat: any) => feat.id === f.id));
-
-  const [selectedMeta, setSelectedMeta] = useState<string[]>([]);
 
   const metaCost = selectedMeta.reduce((acc, featId) => {
     const feat = learnedFeats.find(f => f.id === featId);

@@ -3,9 +3,10 @@
  * @summary   Full-width inline HP bar & Initiative pill with click-to-open Damage/Heal/Temp-HP interaction popover.
  */
 
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import type { Combatant } from '../../../types/combat';
 import { CombatState } from '@core/state.js';
+import { useAnchoredPopover } from '../../../hooks/useAnchoredPopover.ts';
 
 interface PCHeaderStatsWidgetProps {
   pc: Combatant;
@@ -13,56 +14,13 @@ interface PCHeaderStatsWidgetProps {
 }
 
 const POPOVER_WIDTH = 288;
-const VIEWPORT_MARGIN = 8;
 
 export const PCHeaderStatsWidget: React.FC<PCHeaderStatsWidgetProps> = ({ pc, finalIni }) => {
   const [isOpen, setIsOpen] = useState(false);
-  const [align, setAlign] = useState<'left' | 'right'>('right');
   const [dmgValue, setDmgValue] = useState<string>('');
   const [isHalf, setIsHalf] = useState<boolean>(false);
   const [isDouble, setIsDouble] = useState<boolean>(false);
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  // Close popover on outside click
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleOutsideClick = (e: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-        setIsOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleOutsideClick);
-    return () => document.removeEventListener('mousedown', handleOutsideClick);
-  }, [isOpen]);
-
-  // Keep popover within viewport bounds
-  useLayoutEffect(() => {
-    if (!isOpen || !containerRef.current) return;
-    const updateAlignment = () => {
-      if (!containerRef.current) return;
-      const rect = containerRef.current.getBoundingClientRect();
-      const rawScale = parseFloat(
-        getComputedStyle(document.documentElement).getPropertyValue('--app-scale')
-      );
-      const scale = Number.isFinite(rawScale) && rawScale > 0 ? rawScale : 1;
-      const scaledWidth = POPOVER_WIDTH * scale;
-
-      const fitsRightAligned = rect.right - scaledWidth >= VIEWPORT_MARGIN;
-      const fitsLeftAligned = rect.left + scaledWidth <= window.innerWidth - VIEWPORT_MARGIN;
-
-      if (!fitsRightAligned && fitsLeftAligned) {
-        setAlign('left');
-      } else if (fitsRightAligned) {
-        setAlign('right');
-      } else {
-        const spaceIfLeftAligned = window.innerWidth - rect.left;
-        setAlign(spaceIfLeftAligned > rect.right ? 'left' : 'right');
-      }
-    };
-    updateAlignment();
-    window.addEventListener('resize', updateAlignment);
-    return () => window.removeEventListener('resize', updateAlignment);
-  }, [isOpen]);
+  const { containerRef, align } = useAnchoredPopover(POPOVER_WIDTH, isOpen, () => setIsOpen(false));
 
   // Temp HP
   const tempHPObj = pc.conditions.find((c: any) => c === 'Temp-HP' || (c && c.n === 'Temp-HP'));

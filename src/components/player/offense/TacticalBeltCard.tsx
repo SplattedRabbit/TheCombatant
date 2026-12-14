@@ -72,6 +72,7 @@ export const TacticalBeltCard: React.FC<TacticalBeltCardProps> = ({ pc }) => {
         bonus: healDetails.bonus,
         formula: healDetails.formula,
         onConfirm: (val: string) => {
+          // eslint-disable-next-line react-hooks/rules-of-hooks
           const result = CombatState.usePCItemAction(originalIdx, val);
           if (result) {
             setFeedbackToast({
@@ -97,6 +98,7 @@ export const TacticalBeltCard: React.FC<TacticalBeltCardProps> = ({ pc }) => {
         effectDesc: dmgDetails.effectDesc,
         saveText: dmgDetails.saveText,
         onConfirm: () => {
+          // eslint-disable-next-line react-hooks/rules-of-hooks
           const result = CombatState.usePCItemCharge(originalIdx);
           if (result) {
             setFeedbackToast({
@@ -111,6 +113,7 @@ export const TacticalBeltCard: React.FC<TacticalBeltCardProps> = ({ pc }) => {
       return;
     }
 
+    // eslint-disable-next-line react-hooks/rules-of-hooks
     const result = CombatState.usePCItemCharge(originalIdx);
     if (result) {
       const isHeal = !!result.healAmount && result.healAmount > 0;

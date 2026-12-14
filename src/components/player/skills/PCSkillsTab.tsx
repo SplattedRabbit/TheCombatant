@@ -58,6 +58,32 @@ export const PCSkillsTab: React.FC = () => {
   const [focusedMiscKey, setFocusedMiscKey] = useState<string | null>(null);
   const [focusedMiscVal, setFocusedMiscVal] = useState<string>('');
 
+  // Filter & sort skills list (must stay before early return to obey Rules of Hooks)
+  const filteredSkillKeys = useMemo(() => {
+    if (!pc) return [];
+    return Object.keys(SKILLS_REGISTRY)
+      .filter((key) => {
+        const skill = SKILLS_REGISTRY[key];
+        const q = searchQuery.toLowerCase().trim();
+        const name = skill.name || '';
+        const matchesQuery = name.toLowerCase().includes(q) || key.includes(q);
+
+        let matchesFilter = true;
+        if (filterType === 'class') {
+          matchesFilter = CombatRules.isClassSkill(key, pc);
+        } else if (filterType === 'trained') {
+          matchesFilter = getSkillRanks(pc, key) > 0;
+        }
+
+        return matchesQuery && matchesFilter;
+      })
+      .sort((a, b) => {
+        const nameA = SKILLS_REGISTRY[a].name || '';
+        const nameB = SKILLS_REGISTRY[b].name || '';
+        return nameA.localeCompare(nameB);
+      });
+  }, [searchQuery, filterType, pc]);
+
   if (!pc) return null;
 
   // Calculate SP points
@@ -149,31 +175,6 @@ export const PCSkillsTab: React.FC = () => {
       freshPC.skills[key].misc = num;
     });
   };
-
-  // Filter & sort skills list
-  const filteredSkillKeys = useMemo(() => {
-    return Object.keys(SKILLS_REGISTRY)
-      .filter((key) => {
-        const skill = SKILLS_REGISTRY[key];
-        const q = searchQuery.toLowerCase().trim();
-        const name = skill.name || '';
-        const matchesQuery = name.toLowerCase().includes(q) || key.includes(q);
-
-        let matchesFilter = true;
-        if (filterType === 'class') {
-          matchesFilter = CombatRules.isClassSkill(key, pc);
-        } else if (filterType === 'trained') {
-          matchesFilter = getSkillRanks(pc, key) > 0;
-        }
-
-        return matchesQuery && matchesFilter;
-      })
-      .sort((a, b) => {
-        const nameA = SKILLS_REGISTRY[a].name || SKILLS_REGISTRY[a].name || SKILLS_REGISTRY[a].name || '';
-        const nameB = SKILLS_REGISTRY[b].name || SKILLS_REGISTRY[b].name || SKILLS_REGISTRY[b].name || '';
-        return nameA.localeCompare(nameB);
-      });
-  }, [searchQuery, filterType, pc]);
 
   return (
     <div className="panel" id="pcSkillsPanel" style={{ width: '100%', minWidth: 0, boxSizing: 'border-box' }}>

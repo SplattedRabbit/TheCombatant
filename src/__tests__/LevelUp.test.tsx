@@ -491,8 +491,9 @@ describe('Level-Up Assistant Suite', () => {
       expect(getHitDie('arcane_trickster')).toBe(4);
     });
 
-    it('contains all Complete Adventurer feats including Expert Tactician, Brutal Throw, and Ascetic series', () => {
-      const { CombatFeats } = require('../../js/data/feats-data.js');
+    it('contains all Complete Adventurer feats including Expert Tactician, Brutal Throw, and Ascetic series', async () => {
+      // @ts-expect-error untyped JS data module in test
+      const { CombatFeats } = await import('../../js/data/feats-data.js');
       expect(CombatFeats.REGISTRY['expert_tactician']).toBeDefined();
       expect(CombatFeats.REGISTRY['expert_tactician'].source).toBe('ca');
       expect(CombatFeats.REGISTRY['brutal_throw']).toBeDefined();
@@ -506,9 +507,10 @@ describe('Level-Up Assistant Suite', () => {
       expect(CombatFeats.REGISTRY['devoted_tracker']).toBeDefined();
     });
 
-    it('correctly validates prerequisites for Spellwarp Sniper demo character in LevelUp draft', () => {
-      const { spellwarpSniperLvl10Sample } = require('../../js/data/encounter-samples.js');
-      const { validatePrestigeClassPrereqs } = require('../../js/rules/classValidation.js');
+    it('correctly validates prerequisites for Spellwarp Sniper demo character in LevelUp draft', async () => {
+      const { spellwarpSniperLvl10Sample } = await import('../../js/data/encounter-samples.js');
+      // @ts-expect-error untyped JS rules module in test
+      const { validatePrestigeClassPrereqs } = await import('../../js/rules/classValidation.js');
       const pc = new Combatant(spellwarpSniperLvl10Sample);
       const draft = createLevelUpDraft(pc);
 

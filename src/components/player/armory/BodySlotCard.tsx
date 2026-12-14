@@ -108,6 +108,7 @@ export const BodySlotCard: React.FC<BodySlotCardProps> = ({
 
   const handleChargeChange = (e: React.MouseEvent, amount: number) => {
     e.stopPropagation();
+    // eslint-disable-next-line react-hooks/rules-of-hooks
     CombatState.usePCItemCharge(itemIdx, amount);
   };
 

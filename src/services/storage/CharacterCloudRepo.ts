@@ -230,7 +230,7 @@ export async function saveCharacter(
   const combatants = Array.isArray(characterData?.combatants) ? characterData.combatants : [];
   const allPCs = combatants.filter((c: any) => c.type === 'p');
 
-  let pc: any = null;
+  let pc: any;
   if (allPCs.length > 0) {
     pc =
       allPCs.find(

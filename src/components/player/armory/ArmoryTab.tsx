@@ -75,6 +75,7 @@ export const ArmoryTab: React.FC<ArmoryTabProps> = ({ pc }) => {
         bonus: healDetails.bonus,
         formula: healDetails.formula,
         onConfirm: (val: string) => {
+          // eslint-disable-next-line react-hooks/rules-of-hooks
           const res = CombatState.usePCItemAction(idx, val);
           if (res && res.message) showToast(`✨ ${res.message}`);
         }
@@ -93,6 +94,7 @@ export const ArmoryTab: React.FC<ArmoryTabProps> = ({ pc }) => {
         effectDesc: dmgDetails.effectDesc,
         saveText: dmgDetails.saveText,
         onConfirm: () => {
+          // eslint-disable-next-line react-hooks/rules-of-hooks
           const res = CombatState.usePCItemAction(idx);
           if (res && res.message) showToast(`✨ ${res.message}`);
         }
@@ -100,6 +102,7 @@ export const ArmoryTab: React.FC<ArmoryTabProps> = ({ pc }) => {
       return;
     }
 
+    // eslint-disable-next-line react-hooks/rules-of-hooks
     const res = CombatState.usePCItemAction(idx);
     if (res && res.message) showToast(`✨ ${res.message}`);
   };

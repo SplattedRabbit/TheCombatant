@@ -35,7 +35,7 @@ class MockRealtimeBus {
 
   public createEndpoint(userId: string, tabId: string, role: 'host' | 'player'): HostRealtimeTransport & ClientRealtimeTransport {
     this.presenceRoles.set(userId, role);
-    let currentStatus: RealtimeConnectionStatus = 'connected';
+    const currentStatus: RealtimeConnectionStatus = 'connected';
 
     return {
       getStatus: () => currentStatus,

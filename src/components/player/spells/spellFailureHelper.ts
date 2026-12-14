@@ -59,7 +59,7 @@ export function getArcaneSpellFailureBreakdown(pc: any): ASFBreakdown {
     const isShield = a.isShield !== undefined ? !!a.isShield : (def ? !!def.isShield : false);
     const speedCat = a.speedCategory || def?.speedCategory || 'light';
 
-    let rawAsf = 0;
+    let rawAsf: number;
     if (a.spellFailureOverride !== '' && a.spellFailureOverride !== undefined && a.spellFailureOverride !== null) {
       rawAsf = parseInt(a.spellFailureOverride) || 0;
     } else {

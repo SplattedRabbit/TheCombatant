@@ -112,6 +112,7 @@ export const PCBuffsTab: React.FC<PCBuffsTabProps> = ({ pc }) => {
         updatePCBatch: CombatState.updatePCBatch
       });
       if (eb.costType === 'charges' || eb.costType === 'daily') {
+        // eslint-disable-next-line react-hooks/rules-of-hooks
         CombatState.usePCItemCharge(eb.itemIdx, eb.cost || 1);
       }
     }

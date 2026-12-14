@@ -87,6 +87,32 @@ describe('Modal & Dialog UI Components (Task 6.1.2)', () => {
       fireEvent.click(noBtn);
       expect(handleCancel).toHaveBeenCalledTimes(1);
     });
+
+    it('renders custom confirmText and cancelText labels when provided', () => {
+      const handleConfirm = vi.fn();
+      const handleCancel = vi.fn();
+
+      render(
+        <CustomConfirmModal
+          title="Sync Conflict"
+          messageHtml="Newer changes exist in the cloud."
+          confirmText="Load Cloud Version"
+          cancelText="Keep Local & Overwrite"
+          onConfirm={handleConfirm}
+          onCancel={handleCancel}
+        />
+      );
+
+      const confirmBtn = screen.getByRole('button', { name: /Load Cloud Version/i });
+      const cancelBtn = screen.getByRole('button', { name: /Keep Local & Overwrite/i });
+      expect(confirmBtn).toBeInTheDocument();
+      expect(cancelBtn).toBeInTheDocument();
+
+      fireEvent.click(confirmBtn);
+      expect(handleConfirm).toHaveBeenCalledTimes(1);
+      fireEvent.click(cancelBtn);
+      expect(handleCancel).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('CustomPromptModal', () => {
