@@ -54,33 +54,25 @@ Dieses Dokument ist die **zentrale Single Source of Truth** für alle offenen Bu
 
 ## 📋 3. Feature-Backlog (Geplante Erweiterungen)
 
-### 🎒 3.1 Gruppen-Loot & Münz-Verteilung (Erweiterung des DM Stash)
-- **Status:** 🟩 `Großteils umgesetzt (~90 %)` | **Zielgruppe:** DM & Spieler
-- **Bereits umgesetzt:**
+### 🎒 3.1 Gruppen-Loot & Loadout-Pakete (DM Stash)
+- **Status:** ✅ `Abgeschlossen` *(Münz-Verteilung & geteilte Gruppen-Beutetruhe gestrichen)* | **Zielgruppe:** DM & Spieler
+- **Umgesetzt:**
   - **DM Stash & Loot Vault:** Vollständige Verwaltung von Waffen, Rüstungen und Wondrous Items im DM-Screen (`DMStashTab.tsx`, `js/state/DMStash.js`).
   - **1-Klick-Zuweisung & Loot Reveal:** Direkte Vergabe an Spieler (`DistributeItemModal.tsx` via `item_gift` Realtime-Broadcast) inklusive animierter Schatztruhen-Enthüllung (`LootRevealModal.tsx`).
   - **Inventar- & Loadout-Pakete (`dnd35e-inventory-package`):** Export und Import von Ausrüstungspaketen (.json) für DM-Stash und Spielercharaktere mit atomarer Transaktion, D&D 3.5e RAW Slot-Auto-Equip und automatischer Neuberechnung aller Werte (`PCInventoryPackage.js`, `ImportInventoryPackageModal.tsx`, `ArmoryTab.tsx`, `DMStashTab.tsx`).
-- **Noch offen:**
-  - **Münz-Verteilung:** Übergabe von Platin-, Gold-, Silber- und Kupfermünzen (`pp`, `gp`, `sp`, `cp`) aus dem DM Stash direkt an einzelne Spieler oder gleichmäßig aufgeteilt an die Gruppe.
-  - **Geteilte Gruppen-Beutetruhe:** Sichtbarkeit nicht zugewiesener Gruppen-Beute für Spieler zum eigenständigen Beanspruchen („Claim").
 
-### 🐾 3.2 Erweiterter Begleiter-, Vertrauten- & Reittier-Assistent
-- **Status:** 🟨 `Teilweise umgesetzt (~65 %)` | **Zielgruppe:** Druiden, Waldläufer, Magier, Hexenmeister, Paladine
-- **Bereits umgesetzt:**
+### 🐾 3.2 Begleiter- & Vertrauten-Assistent
+- **Status:** ✅ `Abgeschlossen` *(Paladin Special Mount & erweiterte Tierprogression gestrichen)* | **Zielgruppe:** Druiden, Waldläufer, Magier, Hexenmeister
+- **Umgesetzt:**
   - **2-Spalten-Dashboards & Print-Bogen:** `CompanionSheet.tsx` und `FamiliarSheet.tsx` sowie Seite 4 des A4-Print-Folios.
   - **RAW-Skalierungs-Engine & Regel-Popups:** Automatische Berechnung von Bonus-HD, Natural Armor, STR/DEX, Master-Saves und Spezialfähigkeiten (`CompanionRules.js`, `FamiliarRules.js`, `CompanionAbilityDetailsDialog.tsx`).
-- **Noch offen:**
-  - **Paladin Special Mount:** Unterstützung für das besondere Reittier des Paladins ab Stufe 5 (PHB S. 44).
-  - **Erweiterte Tierauswahl & individuelle Progression:** Zusätzliche Tierarten über Wolf/Leopard/Braunbär hinaus sowie manuelle Auswahl von Begleiter-Talenten, Fertigkeiten und Bonus-Tricks bei Bonus-HD-Anstiegen.
 
-### 📜 3.3 Homebrew & Custom Content Creator (Talente & Klassen)
-- **Status:** 🟨 `Teilweise umgesetzt (~50 %)` | **Zielgruppe:** Spieler & DM
-- **Bereits umgesetzt:**
+### 📜 3.3 Homebrew & Custom Content Creator (Zauber, Monster & Items)
+- **Status:** ✅ `Abgeschlossen` *(Custom Feats & Custom Classes gestrichen)* | **Zielgruppe:** Spieler & DM
+- **Umgesetzt:**
   - **Eigene Zauber:** `SpellCreatorDialog.tsx` (`pc.customSpells`).
   - **Eigene Monster:** `CustomMonsterPanel.tsx` im Encounter Builder.
   - **Eigene Waffen, Rüstungen & Magische Gegenstände:** `WeaponEditorModal.tsx`, `ArmorEditorModal.tsx`, `ItemEditorModal.tsx` (mit freien Effekt-Modifikatoren).
-- **Noch offen:**
-  - In-App-Editoren für **eigene Talente (Custom Feats)** und **eigene Klassen (Custom Classes)** sowie ein dedizierter Export/Import für Homebrew-Pakete.
 
 ### 📚 3.4 Dynamische Regelwerk-Auswahl pro Charakter / Kampagne
 - **Status:** ⬜ `Offen (aktuell nur lokale Source-Filter-Pills)` | **Priorität:** `Mittel` | **Aufwand:** 🔴 Hoch (~3–5 Tage)
