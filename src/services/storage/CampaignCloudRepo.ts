@@ -10,7 +10,7 @@
 
 import type { CampaignSummary } from '../../types/campaign.ts';
 import type { CloudRepoContext, CloudSaveResult } from './CharacterCloudRepo.ts';
-import { generateUUID } from '../../utils/uuid.ts';
+import { generateUUID, generateInviteCode } from '../../utils/uuid.ts';
 import { logger } from '../../utils/logger.ts';
 
 export async function saveActiveCampaign(
@@ -77,7 +77,7 @@ export async function saveCampaign(
   const cleanInviteCode =
     metadata?.inviteCode ||
     encounterState?.inviteCode ||
-    `CAMP-${Math.floor(100 + Math.random() * 900)}`;
+    generateInviteCode(encounterName);
   const description = metadata?.description ?? (encounterState?.meta?.description || '');
 
   logger.log(

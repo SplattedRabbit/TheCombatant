@@ -8,18 +8,14 @@
 import type { CampaignSummary, CampaignMember, CampaignCreateInput, CampaignFilterOptions } from '../../types/campaign.ts';
 import { storageService } from '../storage/StorageService.ts';
 import { supabase as defaultSupabaseClient, isSupabaseConfigured } from '../supabase/supabaseClient.ts';
-import { generateUUID } from '../../utils/uuid.ts';
+import { generateUUID, generateInviteCode } from '../../utils/uuid.ts';
+import { logger } from '../../utils/logger.ts';
 import { applyLoadedState, CombatState, getState, StateEvents } from '../../../js/state.js';
 import { createInitialState } from '../../../js/models/model-core.js';
 import { clearSyncCaches } from '../network/RealtimeSyncBridge.ts';
 import { realtimeManager } from '../network/RealtimeManager.ts';
 
-export function generateInviteCode(campaignName: string = ''): string {
-  const cleanName = campaignName.toUpperCase().replace(/[^A-Z0-9]/g, '');
-  const prefix = cleanName.length >= 3 ? cleanName.slice(0, 5) : 'QUEST';
-  const num = Math.floor(10 + Math.random() * 90);
-  return `${prefix}-${num}`;
-}
+export { generateInviteCode };
 
 export class CampaignService {
   private static instance: CampaignService | null = null;
@@ -280,26 +276,42 @@ export class CampaignService {
 
   /**
    * Allows a player to join a campaign using its unique invite code.
+   * In online mode (Supabase configured), verifies the invite code against the cloud DB
+   * and throws explicit errors on network/DB/membership failures instead of falling back silently.
    */
   public async joinCampaignByCode(inviteCode: string, characterId?: string | null): Promise<CampaignMember | null> {
-    try {
-      const cleanCode = inviteCode.trim().toUpperCase().replace(/\s+/g, '-');
-      if (!cleanCode) return null;
+    const cleanCode = inviteCode.trim().toUpperCase().replace(/\s+/g, '-');
+    if (!cleanCode) {
+      throw new Error('Please enter an invite code.');
+    }
 
-      const currentUserId = storageService.getCurrentUserId();
-      const client = defaultSupabaseClient;
+    const currentUserId = storageService.getCurrentUserId();
+    const client = defaultSupabaseClient;
 
-      // 1. Try to search campaign in cloud DB via secure RPC (falls back to table query during rollout)
-      let cloudCampaign: any = null;
-      if (isSupabaseConfigured()) {
-        try {
-          const { data: rpcRows, error: rpcError } = await (client as any).rpc('lookup_campaign_by_invite', {
-            p_invite_code: cleanCode,
-          });
+    // 1. Online mode: verify campaign exists in cloud DB via secure RPC
+    if (isSupabaseConfigured()) {
+      let cloudCampaign: { id: string; name?: string } | null = null;
+      let lookupError: unknown = null;
 
-          if (!rpcError && Array.isArray(rpcRows) && rpcRows.length > 0) {
+      try {
+        const { data: rpcRows, error: rpcError } = await (client as any).rpc('lookup_campaign_by_invite', {
+          p_invite_code: cleanCode,
+        });
+
+        if (!rpcError) {
+          if (Array.isArray(rpcRows) && rpcRows.length > 0) {
             cloudCampaign = rpcRows[0];
-          } else if (rpcError) {
+          }
+        } else {
+          // Fallback query only if the RPC itself is unavailable during schema rollout
+          const rpcMsg = String(rpcError?.message || '').toLowerCase();
+          const isMissingRpc =
+            rpcError?.code === 'PGRST202' ||
+            rpcError?.code === '42883' ||
+            rpcMsg.includes('does not exist') ||
+            rpcMsg.includes('could not find the function');
+
+          if (isMissingRpc) {
             const { data: campaign, error } = await client
               .from('campaigns')
               .select('id, name')
@@ -307,60 +319,78 @@ export class CampaignService {
               .eq('is_active', true)
               .maybeSingle();
 
-            if (!error && campaign) {
+            if (error) {
+              lookupError = error;
+            } else if (campaign) {
               cloudCampaign = campaign;
             }
+          } else {
+            lookupError = rpcError;
           }
-        } catch (cloudErr) {
-          console.warn('[CampaignService] Cloud campaign lookup skipped/failed:', cloudErr);
         }
+      } catch (cloudErr) {
+        lookupError = cloudErr;
       }
 
-      // 2. If user is authenticated and cloud campaign exists, try to persist membership
-      if (currentUserId && cloudCampaign?.id) {
-        try {
-          const { data: member, error: memberError } = await (client.from('campaign_members') as any)
-            .upsert(
-              {
-                campaign_id: cloudCampaign.id,
-                user_id: currentUserId,
-                character_id: characterId || null,
-                role: 'PLAYER',
-              },
-              { onConflict: 'campaign_id,user_id' }
-            )
-            .select()
-            .single();
-
-          if (!memberError && member) {
-            return {
-              id: member.id,
-              campaignId: cleanCode,
-              userId: member.user_id,
-              characterId: member.character_id,
-              role: member.role as 'PLAYER',
-              joinedAt: member.joined_at,
-            };
-          }
-        } catch (memberErr) {
-          console.warn('[CampaignService] Cloud member upsert skipped/failed:', memberErr);
-        }
+      if (lookupError) {
+        logger.warn('[CampaignService] Cloud campaign lookup failed:', lookupError);
+        throw new Error('Could not verify invite code. Please check your connection and try again.');
       }
 
-      // 3. Resilient Direct Room Join (works offline, in local guest mode, and cloud fallback):
-      // Both DM and player connect directly to the room channel matching cleanCode.
+      if (!cloudCampaign?.id) {
+        return null;
+      }
+
+      // 2. If user is authenticated, persist campaign membership in cloud DB
+      if (currentUserId) {
+        const { data: member, error: memberError } = await (client.from('campaign_members') as any)
+          .upsert(
+            {
+              campaign_id: cloudCampaign.id,
+              user_id: currentUserId,
+              character_id: characterId || null,
+              role: 'PLAYER',
+            },
+            { onConflict: 'campaign_id,user_id' }
+          )
+          .select()
+          .single();
+
+        if (memberError || !member) {
+          logger.warn('[CampaignService] Cloud member upsert failed:', memberError);
+          throw new Error('Could not register campaign membership. Please try again.');
+        }
+
+        return {
+          id: member.id,
+          campaignId: cleanCode,
+          userId: member.user_id,
+          characterId: member.character_id,
+          role: member.role as 'PLAYER',
+          joinedAt: member.joined_at,
+        };
+      }
+
+      // Anonymous table guest joining a verified active cloud campaign
       return {
         id: generateUUID(),
         campaignId: cleanCode,
-        userId: currentUserId || 'guest-' + generateUUID().slice(0, 8),
+        userId: 'guest-' + generateUUID().slice(0, 8),
         characterId: characterId || null,
         role: 'PLAYER',
         joinedAt: new Date().toISOString(),
       };
-    } catch (err) {
-      console.error(`[CampaignService] Error joining campaign with code ${inviteCode}:`, err);
-      return null;
     }
+
+    // 3. Offline / Unconfigured Guest Mode (no Supabase backend): allow direct room join
+    return {
+      id: generateUUID(),
+      campaignId: cleanCode,
+      userId: currentUserId || 'guest-' + generateUUID().slice(0, 8),
+      characterId: characterId || null,
+      role: 'PLAYER',
+      joinedAt: new Date().toISOString(),
+    };
   }
 
   /**

@@ -61,17 +61,15 @@ export const JoinCampaignDialog: React.FC<JoinCampaignDialogProps> = ({
       setIsLoading(true);
       setErrorMessage(null);
 
-      // 1. Activate selected character on client screen
-      if (selectedCharId) {
-        await characterService.switchActiveCharacter(selectedCharId);
-      }
-
-      // Ensure player role is active
-      CombatState.setRole('player');
-
-      // 2. Join campaign table
+      // 1. Join campaign table first (validates invite code before mutating local role/session)
       const member = await campaignService.joinCampaignByCode(inviteCode.trim(), selectedCharId || null);
       if (member) {
+        // 2. Activate selected character and player role on client screen
+        if (selectedCharId) {
+          await characterService.switchActiveCharacter(selectedCharId);
+        }
+        CombatState.setRole('player');
+
         const activePC = CombatState.getActivePC();
         const selectedChar = characters.find((c) => c.id === selectedCharId);
         const charName = activePC?.name || selectedChar?.name || 'Player';
@@ -104,7 +102,8 @@ export const JoinCampaignDialog: React.FC<JoinCampaignDialogProps> = ({
         setErrorMessage(`No active campaign found with invite code "${inviteCode.trim().toUpperCase()}".`);
       }
     } catch (err) {
-      setErrorMessage('Error joining campaign: ' + String(err));
+      const msg = err instanceof Error ? err.message : String(err);
+      setErrorMessage(msg || 'Error joining campaign.');
     } finally {
       setIsLoading(false);
     }
