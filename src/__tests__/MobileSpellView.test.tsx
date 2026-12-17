@@ -53,6 +53,7 @@ describe('Mobile Spell Companion UI', () => {
 
   beforeEach(() => {
     vi.restoreAllMocks();
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
     CombatSpells.REGISTRY = {
       bless: {
         id: 'bless',
@@ -135,15 +136,20 @@ describe('Mobile Spell Companion UI', () => {
     expect(screen.getByText(/Wizard 3 · Evocation/)).toBeInTheDocument();
   });
 
-  it('opens full-page spell detail view on spell tap and returns cleanly', () => {
+  it('opens full-page spell detail view on spell tap, scrolls to top, and closes on browser back (popstate)', () => {
+    const pushStateSpy = vi.spyOn(window.history, 'pushState');
+    const scrollToSpy = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+
     render(<MobileSpellView pc={mockCleric} onExitMobile={vi.fn()} />);
 
     fireEvent.click(screen.getByText('Bless'));
     expect(screen.getByRole('button', { name: /← Back/i })).toBeInTheDocument();
     expect(screen.getByText('Bless fills your allies with courage.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /⚡ Cast Spell/i })).toBeInTheDocument();
+    expect(pushStateSpy).toHaveBeenCalledWith({ mobileSpellDetail: true }, '');
+    expect(scrollToSpy).toHaveBeenCalledWith(0, 0);
 
-    fireEvent.click(screen.getByRole('button', { name: /← Back/i }));
+    fireEvent(window, new PopStateEvent('popstate'));
     expect(screen.getByText('Cure Light Wounds')).toBeInTheDocument();
   });
 

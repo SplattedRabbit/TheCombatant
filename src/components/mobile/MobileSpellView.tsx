@@ -7,7 +7,7 @@
  * @depends   MobileCastTab, MobilePrepareTab, MobileSpellCompendiumTab, getCasterProfile, grimoireActions
  */
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getCasterProfile } from './mobileSpellUtils';
 import { MobileCastTab } from './MobileCastTab';
 import { MobilePrepareTab } from './MobilePrepareTab';
@@ -28,6 +28,10 @@ export const MobileSpellView: React.FC<MobileSpellViewProps> = ({ pc, onExitMobi
   const [selectedSpell, setSelectedSpell] = useState<MobileSpellSelection | null>(null);
   const [, setTick] = useState(0);
 
+  const savedScrollYRef = useRef(0);
+  const hasHistoryEntryRef = useRef(false);
+  const restoreScrollOnCloseRef = useRef(false);
+
   const profile = useMemo(() => getCasterProfile(pc), [pc]);
 
   useEffect(() => {
@@ -36,6 +40,63 @@ export const MobileSpellView: React.FC<MobileSpellViewProps> = ({ pc, onExitMobi
       document.body.classList.remove('mobile-spell-mode');
     };
   }, []);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      if (hasHistoryEntryRef.current) {
+        hasHistoryEntryRef.current = false;
+        restoreScrollOnCloseRef.current = true;
+        setSelectedSpell(null);
+      }
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+      hasHistoryEntryRef.current = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (selectedSpell) {
+      window.scrollTo(0, 0);
+      return;
+    }
+
+    if (restoreScrollOnCloseRef.current) {
+      restoreScrollOnCloseRef.current = false;
+      const targetY = savedScrollYRef.current;
+      requestAnimationFrame(() => {
+        window.scrollTo(0, targetY);
+      });
+    }
+  }, [selectedSpell]);
+
+  const handleOpenSpell = useCallback((selection: MobileSpellSelection) => {
+    savedScrollYRef.current = window.scrollY || 0;
+    if (!hasHistoryEntryRef.current) {
+      window.history.pushState({ mobileSpellDetail: true }, '');
+      hasHistoryEntryRef.current = true;
+    }
+    setSelectedSpell(selection);
+  }, []);
+
+  const handleCloseSpell = useCallback((restoreScroll = true) => {
+    restoreScrollOnCloseRef.current = restoreScroll;
+    if (hasHistoryEntryRef.current) {
+      hasHistoryEntryRef.current = false;
+      window.history.back();
+    }
+    setSelectedSpell(null);
+  }, []);
+
+  const handleSwitchTab = (nextTab: MobileSpellTab) => {
+    if (selectedSpell) {
+      handleCloseSpell(false);
+    }
+    setActiveTab(nextTab);
+    window.scrollTo(0, 0);
+  };
 
   const handleNewDay = () => {
     triggerNewDaySpellReset(pc, profile.hasPrepared, () => setTick((t) => t + 1));
@@ -94,27 +155,27 @@ export const MobileSpellView: React.FC<MobileSpellViewProps> = ({ pc, onExitMobi
             pc={pc}
             profile={profile}
             selection={selectedSpell}
-            onBack={() => setSelectedSpell(null)}
+            onBack={() => handleCloseSpell(true)}
           />
         ) : activeTab === 'cast' ? (
           <MobileCastTab
             pc={pc}
             profile={profile}
-            onGoPrepare={() => setActiveTab('prepare')}
-            onSelectSpell={setSelectedSpell}
+            onGoPrepare={() => handleSwitchTab('prepare')}
+            onSelectSpell={handleOpenSpell}
           />
         ) : activeTab === 'prepare' ? (
           <MobilePrepareTab
             pc={pc}
             profile={profile}
-            onOpenSpells={() => setActiveTab('spells')}
-            onSelectSpell={setSelectedSpell}
+            onOpenSpells={() => handleSwitchTab('spells')}
+            onSelectSpell={handleOpenSpell}
           />
         ) : (
           <MobileSpellCompendiumTab
             pc={pc}
             profile={profile}
-            onSelectSpell={setSelectedSpell}
+            onSelectSpell={handleOpenSpell}
           />
         )}
       </main>
@@ -124,10 +185,7 @@ export const MobileSpellView: React.FC<MobileSpellViewProps> = ({ pc, onExitMobi
         <button
           type="button"
           className={`mobile-bottom-tab ${!selectedSpell && activeTab === 'cast' ? 'active' : ''}`}
-          onClick={() => {
-            setSelectedSpell(null);
-            setActiveTab('cast');
-          }}
+          onClick={() => handleSwitchTab('cast')}
         >
           <span>⚡</span>
           <span>Cast</span>
@@ -135,10 +193,7 @@ export const MobileSpellView: React.FC<MobileSpellViewProps> = ({ pc, onExitMobi
         <button
           type="button"
           className={`mobile-bottom-tab ${!selectedSpell && activeTab === 'prepare' ? 'active' : ''}`}
-          onClick={() => {
-            setSelectedSpell(null);
-            setActiveTab('prepare');
-          }}
+          onClick={() => handleSwitchTab('prepare')}
         >
           <span>📝</span>
           <span>{profile.hasPrepared ? 'Prepare' : 'Slots'}</span>
@@ -146,10 +201,7 @@ export const MobileSpellView: React.FC<MobileSpellViewProps> = ({ pc, onExitMobi
         <button
           type="button"
           className={`mobile-bottom-tab ${!selectedSpell && activeTab === 'spells' ? 'active' : ''}`}
-          onClick={() => {
-            setSelectedSpell(null);
-            setActiveTab('spells');
-          }}
+          onClick={() => handleSwitchTab('spells')}
         >
           <span>📚</span>
           <span>Spells</span>
