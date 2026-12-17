@@ -259,6 +259,17 @@ html, body {
   flex-shrink: 0;
 }
 
+@media (max-width: 720px) {
+  html, body:not(.mobile-spell-mode) {
+    overflow-x: auto;
+  }
+
+  body:not(.mobile-spell-mode) #appWrapper {
+    overflow-x: auto;
+    align-items: flex-start;
+  }
+}
+
 /* DM Screen v3.5.0 Layout Grid */
 .dm-layout-grid {
   display: grid;
