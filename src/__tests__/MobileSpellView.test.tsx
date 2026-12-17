@@ -79,6 +79,13 @@ describe('Mobile Spell Companion UI', () => {
         level: 1,
         school: 'Enchantment',
       },
+      fireball: {
+        id: 'fireball',
+        name: 'Fireball',
+        level: 3,
+        school: 'Evocation',
+        classLevels: [{ class: 'wizard', level: 3 }],
+      },
     };
   });
 
@@ -112,7 +119,12 @@ describe('Mobile Spell Companion UI', () => {
     expect(screen.getByRole('button', { name: /\+ Prepare Level 1 Spell/i })).toBeInTheDocument();
 
     fireEvent.click(within(nav).getByRole('button', { name: /Spells/i }));
-    expect(screen.getByPlaceholderText(/Search spells by name or school/i)).toBeInTheDocument();
+    expect(screen.getByPlaceholderText(/Search your class spells/i)).toBeInTheDocument();
+
+    expect(screen.queryByText('Fireball')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /All Spells/i }));
+    expect(screen.getByPlaceholderText(/Search full compendium/i)).toBeInTheDocument();
+    expect(screen.getByText('Fireball')).toBeInTheDocument();
   });
 
   it('opens full-page spell detail view on spell tap and returns cleanly', () => {

@@ -33,9 +33,15 @@ export const MobileSpellCompendiumTab: React.FC<MobileSpellCompendiumTabProps> =
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [levelFilter, setLevelFilter] = useState<'all' | number>('all');
+  const [showAllSpells, setShowAllSpells] = useState(false);
   const [limit, setLimit] = useState(40);
 
-  const eligibleLevels = useMemo(() => getEligibleSpellLevelsForPC(pc), [pc]);
+  const eligibleLevels = useMemo(() => {
+    if (showAllSpells || !profile.hasCasterClass) {
+      return [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+    }
+    return getEligibleSpellLevelsForPC(pc);
+  }, [pc, showAllSpells, profile.hasCasterClass]);
   const allSpells = useMemo(
     () => getAllCompendiumSpells(pc) as SpellDefinition[],
     [pc]
@@ -44,7 +50,7 @@ export const MobileSpellCompendiumTab: React.FC<MobileSpellCompendiumTabProps> =
   const filteredSpells = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const list = allSpells.filter((s) => {
-      if (profile.hasCasterClass && !isSpellEligibleForPC(s, pc)) return false;
+      if (!showAllSpells && profile.hasCasterClass && !isSpellEligibleForPC(s, pc)) return false;
       if (levelFilter !== 'all' && s.level !== levelFilter) return false;
       if (q) {
         const nameMatch = (s.name || '').toLowerCase().includes(q);
@@ -59,7 +65,7 @@ export const MobileSpellCompendiumTab: React.FC<MobileSpellCompendiumTabProps> =
       return (a.name || '').localeCompare(b.name || '');
     });
     return list;
-  }, [allSpells, profile.hasCasterClass, pc, levelFilter, searchQuery]);
+  }, [allSpells, showAllSpells, profile.hasCasterClass, pc, levelFilter, searchQuery]);
 
   const visibleSpells = filteredSpells.slice(0, limit);
 
@@ -68,13 +74,45 @@ export const MobileSpellCompendiumTab: React.FC<MobileSpellCompendiumTabProps> =
       <input
         type="search"
         className="mobile-search-input"
-        placeholder="Search spells by name or school..."
+        placeholder={
+          showAllSpells
+            ? 'Search full compendium (all classes)...'
+            : 'Search your class spells...'
+        }
         value={searchQuery}
         onChange={(e) => {
           setSearchQuery(e.target.value);
           setLimit(40);
         }}
       />
+
+      {profile.hasCasterClass && (
+        <div style={{ display: 'flex', gap: '6px' }}>
+          <button
+            type="button"
+            className={`mobile-level-pill ${!showAllSpells ? 'active' : ''}`}
+            style={{ flex: 1, justifyContent: 'center' }}
+            onClick={() => {
+              setShowAllSpells(false);
+              setLevelFilter('all');
+              setLimit(40);
+            }}
+          >
+            ✨ My Class
+          </button>
+          <button
+            type="button"
+            className={`mobile-level-pill ${showAllSpells ? 'active' : ''}`}
+            style={{ flex: 1, justifyContent: 'center' }}
+            onClick={() => {
+              setShowAllSpells(true);
+              setLimit(40);
+            }}
+          >
+            🌐 All Spells
+          </button>
+        </div>
+      )}
 
       <div className="mobile-level-pills">
         <button
@@ -104,6 +142,7 @@ export const MobileSpellCompendiumTab: React.FC<MobileSpellCompendiumTabProps> =
         visibleSpells.map((sp, idx) => {
           const spellKey = sp.id || sp.name || `spell-${idx}`;
           const isDomain = isDomainSpellForPC(spellKey, pc);
+          const isEligible = !profile.hasCasterClass || isSpellEligibleForPC(sp, pc);
           return (
             <div key={spellKey} className={`mobile-spell-card ${isDomain ? 'is-domain' : ''}`}>
               <div
@@ -138,7 +177,7 @@ export const MobileSpellCompendiumTab: React.FC<MobileSpellCompendiumTabProps> =
                 </div>
               </div>
 
-              {profile.hasPrepared && (
+              {profile.hasPrepared && isEligible && (
                 <button
                   type="button"
                   className="mobile-secondary-btn"
