@@ -4,7 +4,7 @@
  */
 
 import { CombatState } from '@core/state.js';
-import { CombatRules, isDomainSpellForPC, getDomain, getPCDomains } from '@core/rules.js';
+import { CombatRules, isDomainSpellForPC, getDomain, getPCDomains, getMaxSpellLevel, getEffectiveCasterLevel } from '@core/rules.js';
 import { SpellSlotCalculator } from '@core/rules/SpellSlotCalculator.js';
 import { findSpell } from '../PCSpellbookTab';
 import {
@@ -13,6 +13,7 @@ import {
   showCustomPrompt,
   showPrepareSpellDialog,
   showCastSpontaneousSpellDialog,
+  showNewDayTemplateDialog,
 } from '@core/ui/components/dialogs.js';
 import { showCastSuccessDialog } from '@core/ui/components/player/PCBuffsDialog.js';
 import type { CharClass, Combatant, PreparedSpell } from '../../../../types/combat';
@@ -253,4 +254,96 @@ export function deleteTemplate(name: string) {
       }
     });
   });
+}
+
+/**
+ * Shared New Day / Rest reset flow for both Desktop and Mobile Spell views.
+ * Restores spell slots, resets daily class features, and re-injects Cleric domain spells.
+ */
+export function triggerNewDaySpellReset(
+  pc: Combatant,
+  hasPrepared: boolean,
+  onComplete?: () => void
+) {
+  const performNewDayReset = (templateChoice = 'keep') => {
+    CombatState.updatePCBatch((freshPc: Combatant) => {
+      if (templateChoice === 'empty') {
+        freshPc.preparedSpells = [];
+      } else if (templateChoice !== 'keep') {
+        for (let lvl = 0; lvl <= 9; lvl++) {
+          if (freshPc.spellSlots?.[lvl]) {
+            freshPc.spellSlots[lvl].used = 0;
+          }
+        }
+        const template = pc.spellTemplates?.[templateChoice];
+        if (template) {
+          freshPc.preparedSpells = JSON.parse(JSON.stringify(template));
+        }
+      } else if (Array.isArray(freshPc.preparedSpells)) {
+        freshPc.preparedSpells.forEach((p: PreparedSpell) => {
+          p.isUsed = false;
+        });
+      }
+
+      for (let lvl = 0; lvl <= 9; lvl++) {
+        if (freshPc.spellSlots?.[lvl]) {
+          freshPc.spellSlots[lvl].used = 0;
+        }
+      }
+
+      if (Array.isArray(freshPc.preparedSpells)) {
+        freshPc.preparedSpells = freshPc.preparedSpells.filter((p: PreparedSpell) => !p.isDomain);
+      } else {
+        freshPc.preparedSpells = [];
+      }
+
+      const isCleric =
+        Array.isArray(freshPc.classes) &&
+        freshPc.classes.some((c: CharClass) => c.classType === 'cleric');
+      if (isCleric) {
+        const domains = getPCDomains(freshPc);
+        domains.forEach((domId: string) => {
+          const dom = getDomain(domId);
+          if (dom && dom.spells) {
+            const clericMaxLvl = getMaxSpellLevel(
+              'cleric',
+              getEffectiveCasterLevel(freshPc, 'cleric')
+            );
+            for (const [lvlStr, spellKey] of Object.entries(dom.spells)) {
+              const spLvl = Number(lvlStr);
+              if (spLvl <= clericMaxLvl) {
+                freshPc.preparedSpells = freshPc.preparedSpells || [];
+                freshPc.preparedSpells.push({
+                  id: `prep_dom_${domId}_${spLvl}_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+                  spellKey,
+                  preparedLevel: spLvl,
+                  metamagic: [],
+                  isSpecialist: false,
+                  isDomain: true,
+                  isUsed: false,
+                });
+              }
+            }
+          }
+        });
+      }
+    });
+
+    CombatState.resetDailyResources();
+    onComplete?.();
+  };
+
+  if (hasPrepared) {
+    showNewDayTemplateDialog(pc, pc.spellTemplates || {}, (choice: string) => {
+      performNewDayReset(choice);
+    });
+  } else {
+    showCustomConfirm(
+      'A New Day! 🌅',
+      'Would you like to restore all spent spell slots and daily class features and begin a new day?',
+      () => {
+        performNewDayReset('keep');
+      }
+    );
+  }
 }

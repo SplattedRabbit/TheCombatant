@@ -22,12 +22,14 @@ interface PCSpellsHeaderBarProps {
   pc: Combatant;
   onOpenSpecializationDialog?: () => void;
   onNewDayReset: () => void;
+  onEnterMobileSpells?: () => void;
 }
 
 export const PCSpellsHeaderBar: React.FC<PCSpellsHeaderBarProps> = ({
   pc,
   onOpenSpecializationDialog,
   onNewDayReset,
+  onEnterMobileSpells,
 }) => {
   const hasClasses = Array.isArray(pc.classes) && pc.classes.length > 0;
   const isWizard = hasClasses && pc.classes.some((c: CharClass) => c.classType === 'wizard');
@@ -365,6 +367,28 @@ export const PCSpellsHeaderBar: React.FC<PCSpellsHeaderBarProps> = ({
         >
           <span>🌅</span> Daily Reset
         </button>
+
+        {onEnterMobileSpells && (
+          <button
+            type="button"
+            onClick={onEnterMobileSpells}
+            className="btn"
+            style={{
+              fontSize: '8px',
+              padding: '2px 6px',
+              height: '18px',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '3px',
+              fontWeight: 'bold',
+              fontFamily: 'var(--font-title)',
+              cursor: 'pointer',
+            }}
+            title="Switch to Mobile Spell Companion view"
+          >
+            <span>📱</span> Mobile View
+          </button>
+        )}
       </div>
     </div>
   );

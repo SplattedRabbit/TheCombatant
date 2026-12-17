@@ -1,16 +1,39 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useCombatState } from './hooks/useCombatState';
 import { RoleSelection } from './components/RoleSelection';
 import { DMScreen } from './components/dm/DMScreen';
 import { PlayerSheet } from './components/player/PlayerSheet';
+import { MobileSpellView } from './components/mobile/MobileSpellView';
 import { CharacterWizardDialog } from './components/player/CharacterWizardDialog';
 import { initRealtimeSyncBridge } from './services/network/RealtimeSyncBridge.ts';
 import { realtimeManager } from './services/network/RealtimeManager.ts';
 import { TableAudioProvider } from './context/TableAudioContext.tsx';
 import { CombatState } from '@core/state.js';
 
+const MOBILE_SPELL_MODE_KEY = 'dd_mobile_spell_mode';
+
 export default function App() {
   const { state, activePC, isReady } = useCombatState();
+  const [isMobileSpellMode, setIsMobileSpellMode] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(MOBILE_SPELL_MODE_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
+
+  const updateMobileSpellMode = (enabled: boolean) => {
+    setIsMobileSpellMode(enabled);
+    try {
+      if (enabled) {
+        localStorage.setItem(MOBILE_SPELL_MODE_KEY, '1');
+      } else {
+        localStorage.removeItem(MOBILE_SPELL_MODE_KEY);
+      }
+    } catch {
+      // Ignore storage errors in restricted contexts
+    }
+  };
   const rawRole = state?.session?.role || state?.mode;
   const role = (rawRole === 'host' || rawRole === 'dm')
     ? 'host'
@@ -27,8 +50,10 @@ export default function App() {
   useEffect(() => {
     if (!isReady) return;
 
-    if (role === 'choice') {
+    if (role === 'choice' || (isMobileSpellMode && role === 'player' && Boolean(activePC))) {
       document.documentElement.style.setProperty('--app-scale', '1.0');
+      const appRoot = document.getElementById('appRoot');
+      if (appRoot) appRoot.style.width = '';
       return;
     }
 
@@ -62,7 +87,7 @@ export default function App() {
       clearTimeout(t2);
       window.removeEventListener('resize', applyScaleFactor);
     };
-  }, [isReady, role]);
+  }, [isReady, role, isMobileSpellMode, activePC]);
 
   if (!isReady) {
     return (
@@ -128,8 +153,20 @@ export default function App() {
           </div>
         </div>
       );
+    } else if (isMobileSpellMode) {
+      content = (
+        <MobileSpellView
+          pc={activePC}
+          onExitMobile={() => updateMobileSpellMode(false)}
+        />
+      );
     } else {
-      content = <PlayerSheet pc={activePC} />;
+      content = (
+        <PlayerSheet
+          pc={activePC}
+          onEnterMobileSpells={() => updateMobileSpellMode(true)}
+        />
+      );
     }
   }
 

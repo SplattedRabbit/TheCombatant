@@ -32,11 +32,12 @@ import { getErrorMessage } from '../../utils/errorUtils';
 
 interface PlayerSheetProps {
   pc: Combatant;
+  onEnterMobileSpells?: () => void;
 }
 
 type TabType = 'overview' | 'skills' | 'feats' | 'offense' | 'magicitems' | 'spells' | 'features';
 
-export const PlayerSheet: React.FC<PlayerSheetProps> = ({ pc }) => {
+export const PlayerSheet: React.FC<PlayerSheetProps> = ({ pc, onEnterMobileSpells }) => {
   const [activeTab, setActiveTab] = useState<TabType>('overview');
   const [isSystemOpen, setIsSystemOpen] = useState(false);
   const [isLevelUpOpen, setIsLevelUpOpen] = useState(false);
@@ -276,6 +277,9 @@ export const PlayerSheet: React.FC<PlayerSheetProps> = ({ pc }) => {
                 📜 System Options
               </div>
               <button className="fab-item" onClick={() => { setIsSystemOpen(false); CombatState.setRole('wizard'); }}>🧙‍♂️ Character Wizard</button>
+              {hasCasterClass && onEnterMobileSpells && (
+                <button className="fab-item" onClick={() => { setIsSystemOpen(false); onEnterMobileSpells(); }}>📱 Mobile Spell View</button>
+              )}
               <button className="fab-item" onClick={handleSwapRole}>🎭 Change Role</button>
               <button className="fab-item" onClick={handlePrint}>🖨 Print (A4)</button>
               <button className="fab-item" onClick={handleExport}>💾 Export</button>
@@ -330,7 +334,7 @@ export const PlayerSheet: React.FC<PlayerSheetProps> = ({ pc }) => {
 
         {/* Tab 4: Spellbook & Compendium */}
         <div className={`player-tab-panel ${activeTab === 'spells' ? 'active' : ''}`} id="tabPanelSpells">
-          {hasCasterClass && <PCSpellsTab />}
+          {hasCasterClass && <PCSpellsTab onEnterMobileSpells={onEnterMobileSpells} />}
         </div>
 
         {/* Tab 5: Features & Companions */}
