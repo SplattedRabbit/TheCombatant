@@ -218,6 +218,7 @@ If provisioning a fresh Supabase project, run the SQL scripts in the Supabase SQ
 | **UI Component Tests** | `npm run test:ui` | Vitest + React Testing Library component suite |
 | **All Tests** | `npm run test:all` | Runs both Core Node tests and Vitest UI tests |
 | **Typecheck** | `npm run typecheck` | Validates TypeScript types (`tsc --noEmit`, 0 `@ts-ignore` policy) |
+| **Lint** | `npm run lint` | Runs ESLint (`@typescript-eslint/no-explicit-any: 'error'`, React Hooks checks) |
 | **Production Build** | `npm run build` | Compiles Vite bundle and bumps `service-worker.js` via `scratch/update_sw.js` |
 | **Search PHB / DMG** | `node scratch/search_phb.js "<query>"` / `node scratch/search_dmg.js "<query>"` | Targeted D&D 3.5e RAW rule lookup without loading raw book files |
 
@@ -225,12 +226,12 @@ If provisioning a fresh Supabase project, run the SQL scripts in the Supabase SQ
 
 ## 4. Testing Strategy & Quality Gates
 
-The test suite is built on a **dual-runner architecture** (currently **498 Core Node tests** across 44 suites + **95 Vitest tests** across 14 files):
+The test suite is built on a **dual-runner architecture** (currently **505 Core Node tests** across 45 suites + **110 Vitest tests** across 16 files):
 1. **Tier 1 — Deterministic Domain & Rules Tests (`Tests/*.test.js` via Node.js Test Runner):**
    - Verifies D&D 3.5e RAW math (`attribute_modifiers_raw.test.js`, `modifier_stacking_raw.test.js`, `weapons.test.js`, `armor_shield_dual_equip.test.js`, `saving-throws.test.js`, `skills.test.js`, `feat_prerequisites.test.js`, `wizard.test.js`, `spell_slots.test.js`, `prestigeClassEngine.test.js`, `wildshape.test.js`).
    - Verifies storage adapters, offline resilience, schema/legacy DE→EN migration, and multiplayer sync isolation (`multiplayer_roster_isolation.test.js`, `sync_protocol_entity_and_merge.test.js`, `schema_migration.test.js`, `storage_*.test.js`).
 2. **Tier 2 — Component, Sync, Audio & Storage Invariants (`src/__tests__/*.test.ts(x)` via Vitest + RTL):**
-   - Verifies real user workflows across `PlayerSheet`, `CharacterWizard`, `LevelUp`, `PrintableCharacterSheet`, `CharacterRosterDialog`, `EncounterBuilder`, `ACFRestrictions`, `PrestigeGuidance`, and `Modals`, as well as `WebRTCAudio` (9 tests), `SyncProtocol`, `SupabaseStorageAdapter`, `TempHP`, and DOMPurify XSS sanitization (`sanitize.test.ts`).
+   - Verifies real user workflows across `PlayerSheet`, `CharacterWizard`, `LevelUp`, `PrintableCharacterSheet`, `CharacterRosterDialog`, `EncounterBuilder`, `ACFRestrictions`, `PrestigeGuidance`, `HeaderAudioAndStats`, and `Modals`, as well as `WebRTCAudio` (11 tests), `CampaignJoin` (7 tests), `SyncProtocol`, `SupabaseStorageAdapter`, `TempHP`, and DOMPurify XSS sanitization (`sanitize.test.ts`).
 
 ---
 

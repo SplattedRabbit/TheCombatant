@@ -14,16 +14,16 @@ Dieses Dokument ist die **zentrale Single Source of Truth** für alle offenen Bu
 - **Kontext:** Charaktere, die vor `v7.0.0` mit den alten Temp-HP- oder Level-Up-Bugs gespeichert wurden, können vereinzelt noch historisch erhöhte `maxHP`-Werte oder fehlende `levelIncreases` im JSON/Cloud-Datensatz enthalten (`AGENT.md` §6.6). Neue Saves und Level-Ups sind vollständig geschützt; betroffene Bestandscharaktere müssen bei Bedarf einmalig manuell korrigiert werden.
 
 ### 📱 1.2 WebRTC Table Audio — Stille auf Mobilgeräten (Handy) trotz grünem ICE-Status
-- **Status:** 🟧 `Offen (PC → Laptop verifiziert, Handy stumm)` | **Priorität:** `Hoch (nächster Arbeitsschritt)`
-- **Verifizierter Stand (`8c5ed7b`):**
+- **Status:** 🟨 `Fix auf main (0c7a1c8), wartet auf Live-Verifikation auf Android/Samsung` | **Priorität:** `Hoch (nächster Arbeitsschritt)`
+- **Verifizierter Stand (`8c5ed7b` → `0c7a1c8`):**
   - **PC (DM, Chrome) → Laptop (Player) über Production / GitHub Pages:** Funktioniert vollständig inkl. Ton, Pegelausschlägen, Ducking, Lautstärke und Feature-Flag.
-  - **PC (DM, Chrome) → Handy (Player, im selben WLAN):** Signaling (`Live Table Audio Started`), `Join Audio`, Listener-Eintrag im DM-Dock (`Connected`), DM-VU-Meter-Pegel und grüner ICE-Statuspunkt auf dem Handy funktionieren — aber es kommt noch kein Ton aus dem Handy-Lautsprecher.
-- **Bereits umgesetzt (`8c5ed7b`):** DOM-eingehängtes `<audio>`-Element (`#combatant-table-audio-el`), synchrones Silent-WAV-Gesture-Unlock im `Join Audio`-Tap, Re-Play bei ICE `connected`, expliziter `▶ Tap to Enable Sound`-Fallback (`resumePlayback()`), Host-Keep-Alive-Sink auf `dest.stream`.
+  - **Samsung Internet (Android) Diagnose (`8372969` / `1792a63`):** `ICE: connected`, `bytesReceived` steigt an, aber `audioLevel: 0.0000` / `paused = true` (Silent-WAV auf demselben `<audio>`-Element hatte zunächst falsches `paused = false` vorgetäuscht; unmuted `<audio>` wurde beim asynchronen `ontrack` blockiert).
+- **Bereits umgesetzt (`8372969`, `1792a63`, `0c7a1c8`):**
+  - iOS `navigator.audioSession.type = 'playback'`, `pc.getStats()`-Diagnose, `track.onunmute`-Retry, Trennung des Wegwerf-WAV-Unlocks von `#combatant-table-audio-el` sowie `AudioContext`-Ausgabe (`createMediaStreamSource -> GainNode -> destination`) bei stummgeschaltetem `<audio>`-Pull-Sink (`WebRTCAudio.test.ts`: 11/11).
 - **Nächste konkrete Ansatzpunkte für den übernehmenden Agenten:**
-  1. **iOS / Mobile `recvonly` Audio-Session:** `navigator.audioSession.type = 'playback'` (iOS 17+) + Dummy-`AudioContext`-Wakeup (1-Sample-Buffer im `joinAudio()`-Tap) ergänzen, um WebKit-Hardware-Routing ohne `getUserMedia()` auf den Hauptlautsprecher zu erzwingen.
-  2. **Expliziter `recvonly`-Transceiver & Diagnose:** Vor `setRemoteDescription` bzw. im Client-Stats-Check (`pc.getStats()`) prüfen, ob auf dem Handy tatsächlich RTP-Audio-Pakete (`inbound-rtp` → `bytesReceived > 0`, `audioLevel > 0`, `audioEl.paused`, `audioEl.readyState`) ankommen und bei Bedarf ein kompaktes Diagnose-Tooltip anzeigen.
-  3. **Opus-SDP-Kompatibilität auf Mobile prüfen:** Testweise prüfen, ob `cbr=1` / `sprop-stereo=1` im `tuneOpusMusicSdp()` auf dem konkreten Handy-Browser den Decoder blockiert (falls `bytesReceived > 0`, aber `audioLevel === 0` oder `concealedSamples` hoch).
-  4. **Mobilfunk-NAT (4G/5G):** Für Tests außerhalb des lokalen WLANs perspektivisch TURN-Server-Support (`getRtcIceServers(customServers)` ist bereits vorbereitet) einplanen.
+  1. **Live-Test auf Samsung Internet / Android (`0c7a1c8`):** Prüfen, ob mit der `AudioContext`-Ausgabe jetzt Ton ankommt und `audioLevel > 0` steigt.
+  2. **Mobilfunk-NAT (4G/5G):** Für Tests außerhalb des lokalen WLANs perspektivisch TURN-Server-Support (`getRtcIceServers(customServers)` ist bereits vorbereitet) einplanen.
+  3. **Modularisierung:** `WebRTCAudioClientService.ts` (826Z) in `clientPlaybackController.ts`, `clientAudioDiagnostics.ts`, `clientAudioPrefs.ts` & Orchestrator aufteilen.
 
 ---
 
@@ -98,6 +98,10 @@ Dieses Dokument ist die **zentrale Single Source of Truth** für alle offenen Bu
 ## ✅ 4. Zuletzt Abgeschlossene Meilensteine (Kurzübersicht)
 
 *(Details siehe [docs/CHANGELOG.md](docs/CHANGELOG.md))*
+- **Post-v7.0.0 Review Hardening, Armory Sets/Relics, Skills-Fix & Mobile Audio (2026-12-14):**
+  - **Review-Hardening Pakete 1–4 (`00014c6`, `d4d96cc`, `87fadb2`, `8c42a03`–`99fb8e5`):** Kryptographische Invite-Codes & klares Join-Fehlerfeedback, Metadaten-only-Listen (`listCampaigns`/`listCharacters`), ESLint + `@typescript-eslint/no-explicit-any: 'error'` + kompletter `any`-Abbau in `src/` und `src/__tests__/`, `useAnchoredPopover` & Header/Audio-UI-Tests.
+  - **Armory Sets, Relic-Slots & Item-Inspector (`868f8e8`):** Custom Item-Sets (`pc.customSets`), 3 Relic-Slots, grüne Set-Markierungen, `ItemInspectorModal`, neue Kampagnen-Sets & Relics im Compendium sowie Rollenauswahl-Reload-Fix.
+  - **Skills & Mobile Audio (`96db2ec`, `8372969`, `1792a63`, `0c7a1c8`):** Paladin/Domain-Class-Skills, Basis-INT-SP, Half-Rank-Fix, grüne/rote SP-Badge sowie `AudioContext`-Output + stummer Pull-Sink + RTP-Diagnose für Mobile WebRTC Audio.
 - **Post-v7.0.0 Code-Review, `.env.example` & Übergabe-Doku (2026-12-10):**
   - Systematisches Read-Only-Code-Review in `docs/REVIEW_REPORT.md` (`dfe411f`) erstellt (inkl. priorisierter Findings zu Invite-Code-Entropie, Listen-Payloads, `any`-Nutzung, fehlendem ESLint und UI-Test-Lücken).
   - `.env.example` und Supabase-SQL-Setup-Reihenfolge in `docs/ARCHITECTURE.md` ergänzt (`eecacf4`).

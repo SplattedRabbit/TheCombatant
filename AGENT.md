@@ -260,29 +260,32 @@ Die autorisierte Regelbasis der CombatApp umfasst ausschließlich folgende offiz
   - **Supabase Feature-Flag Gate (Pflicht):** Die DM-Audio-Controls und der Host-Service sind in Produktion zwingend über `public.profiles.can_stream_audio === true` (`canBroadcastTableAudio()` in `sdpUtils.ts`) gesperrt. Die SQL-Migration `docs/supabase/add_audio_host_flag.sql` (auch in `docs/supabase/schema.sql`) schützt das Flag zusätzlich per Trigger `prevent_self_audio_flag_elevation` gegen Selbst-Manipulation durch Clients. Andere DM-Accounts und Gäste sehen keinerlei Broadcast-UI.
   - **100 % Spoilerfrei & Opt-in:** Über Supabase Realtime (`rtc_audio_status`, `rtc_audio_probe`, `rtc_audio_join`, `rtc_audio_leave`, `rtc_audio_offer`, `rtc_audio_answer`, `rtc_audio_ice`) werden niemals Track-Titel, URLs oder Thumbnails übertragen. Spieler sehen nur `Live Table Audio Started` + `Join Audio`.
   - **Host-Pipeline (`WebRTCAudioHostService.ts`):** Tab-Capture via `getDisplayMedia({ video: true, audio: { ... }, suppressLocalAudioPlayback: false })`, sofortiges Stoppen des Video-Tracks, Web-Audio-Pipeline (`source → gain → analyser → dest`) mit stummem, verstecktem DOM-Keep-Alive-`<audio>`-Sink auf `dest.stream` (verhindert Chrome-Stummoptimierung), Opus 128 kbps CBR Stereo via `tuneOpusMusicSdp()`. Automatisches Re-Broadcasten von `rtc_audio_status`, falls sich der DM erst nach Stream-Start mit dem Live-Tisch verbindet.
-  - **Client-Pipeline (`WebRTCAudioClientService.ts`):** DOM-eingehängtes `<audio>`-Element (`#combatant-table-audio-el`, niemals detached, niemals `display: none`), synchrones Gesture-Unlock per Silent-WAV direkt im `Join Audio`-Tap, Re-Play bei ICE `connected`, expliziter Fallback `needsPlaybackUnlock` (`▶ Tap to Enable Sound` → `resumePlayback()`). Event-Listener werden **zwingend vor** `onStatusChange()` registriert (da `onStatusChange` bei bestehender Verbindung synchron feuert) + 1,5s Probe-Retry + Presence-Probe.
+  - **Client-Pipeline (`WebRTCAudioClientService.ts`):** DOM-eingehängtes `<audio>`-Element (`#combatant-table-audio-el`, niemals detached, niemals `display: none`), iOS `navigator.audioSession.type = 'playback'`, Entsperrung eines separaten Wegwerf-`<audio>` + `AudioContext`-Wakeup im `Join Audio`-Tap (`0c7a1c8`: Ausgabe über entsperrten `AudioContext` `createMediaStreamSource -> GainNode -> destination` mit stummem `<audio>` als Chromium-Pull-Sink gegen Mobile-Autoplay-Blockaden; `<audio>`-Fallback falls kein `AudioContext`), Re-Play bei ICE `connected`, expliziter Fallback `needsPlaybackUnlock` (`▶ Tap to Enable Sound` → `resumePlayback()`) sowie `getDiagnostics()` (`inbound-rtp` Bytes/Packets/AudioLevel). Event-Listener werden **zwingend vor** `onStatusChange()` registriert + 1,5s Probe-Retry + Presence-Probe.
   - **Same-Account Presence (`RealtimeManager.ts`):** `handlePresenceSync()` priorisiert `role === 'host'`, wenn mehrere Presences denselben `userId`-Key teilen (gleicher Account gleichzeitig als DM am PC und Player auf Zweitgerät).
-  - **Verifizierter Stand & offener Mobile-Punkt (`8c5ed7b`):**
+  - **Verifizierter Stand & offener Mobile-Punkt (`0c7a1c8`):**
     - **PC (DM) → Laptop (Player) über Production / GitHub Pages:** End-to-End verifiziert und voll funktionsfähig.
-    - **Offen (Handy/Mobile):** Signaling und WebRTC-ICE verbinden sich (`connected` / grüner Punkt auf beiden Seiten, Pegel im DM-Dock), aber auf dem Handy ist noch kein Ton hörbar. Siehe `Planned_Features.md` §1.2 für die konkreten nächsten Diagnoseschritte (`navigator.audioSession.type = 'playback'`, Dummy-`AudioContext`-Wakeup, `recvonly`-Transceiver, `pc.getStats()`, ggf. TURN-Server für Mobilfunk).
+    - **In Verifikation (Handy/Mobile):** Samsung-Internet-Diagnose zeigte zuvor `bytesReceived > 0` bei `audioLevel = 0.0000` / `paused = true`. Der `AudioContext` + stummer Pull-Sink-Fix (`0c7a1c8`) ist auf `main` gepusht und wartet auf den erneuten Live-Test auf dem Handy (`Planned_Features.md` §1.2).
 
 ---
 
-## 6.7 Git-, Backup-, Deploy- & Übergabestand (Stand 2026-12-11)
+## 6.7 Git-, Backup-, Deploy- & Übergabestand (Stand 2026-12-17)
 
-- **Aktiver Branch:** `main` (synchron mit `origin/main` — GitHub Pages deployt automatisch bei Push auf `main` über `.github/workflows/deploy.yml`, zweistufig `build` → `deploy`, Node-24-Actions `v5`/`v6`, inkl. manuellem `workflow_dispatch`).
-- **Sauberer Backup-/Rollback-Branch:** `stable/7.0.0` (`origin/stable/7.0.0`, Commit `2a2c069`) — stabiler Stand unmittelbar **vor** dem WebRTC-Table-Audio-Feature.
-- **Experimenteller Planungs-Branch (ohne Code-Änderungen):** `feature/experimental_planning` (lokal auf Stand `dfe411f` angelegt).
+- **Aktiver Branch:** `main` (synchron mit `origin/main` bei `0c7a1c8` — GitHub Pages deployt automatisch bei Push auf `main` über `.github/workflows/deploy.yml`, zweistufig `build` → `deploy`, Node-24-Actions `v5`/`v6`, inkl. manuellem `workflow_dispatch`).
+- **Sauberer Backup-/Rollback-Branch:** `stable/7.0.0` (`origin/stable/7.0.0`).
 - **Supabase-Produktionsstand:** `docs/supabase/add_audio_host_flag.sql` ist aktiv ausgerollt; der Haupt-DM-Account hat `can_stream_audio = true` gesetzt. `.env.example` und die SQL-Setup-Reihenfolge (`docs/ARCHITECTURE.md`) sind im Repo vorhanden.
-- **Code-Review-Bericht:** `docs/REVIEW_REPORT.md` enthält ein vollständiges systematisches Read-Only-Review (Schwerpunkte: schwache Invite-Codes & stiller Join-Fallback, unpaginierte JSONB-Listen in `listCampaigns`/`listCharacters`, `1.698×` `any`, fehlendes ESLint & duplizierte Helfer).
+- **Umgesetzte Review-Hardening-Pakete (1–4) & Feature-Upgrades seit v7.0.0:**
+  - **Armory Upgrade (`868f8e8`):** Custom Item-Sets (`pc.customSets`), 3 Relic-Slots, grüne Set-Hervorhebung, read-only `ItemInspectorModal`, Kampagnen-Sets & Relics im Compendium, sowie Fix für die Rollenauswahl bei lokalem Reload ohne Login.
+  - **Skills & Paladin-Fixes (`96db2ec`):** Korrekte Klassenfertigkeiten (`sense_motive` Paladin, Cleric-Domain-Skills), Basis-INT-SP, Half-Rank-Handling, grüne/rote SP-Badge und bereinigter Sample-Charakter *Sir Valerius*.
+  - **Security, Performance & QA (`00014c6`, `d4d96cc`, `87fadb2`, `8c42a03`–`99fb8e5`):** Kryptographische Invite-Codes + explizite Online-Join-Fehler, Metadaten-only-Abfragen in `listCampaigns`/`listCharacters`, `useAnchoredPopover`-Hook, zusätzliche UI-Tests, sowie kompletter `any`-Abbau über `src/` und `src/__tests__/` mit aktivem ESLint-Guardrail (`@typescript-eslint/no-explicit-any: 'error'`).
 - **Verifizierte Test- & Build-Baseline:**
   - `npm run typecheck`: `0` Fehler (0 `@ts-ignore`)
-  - `node scripts/run_agent_tests.js`: `498 / 498` bestanden (`44` Suites)
-  - `npm run test:ui`: `95 / 95` bestanden (`14` Dateien, inkl. `9/9` in `WebRTCAudio.test.ts`)
+  - `npm run lint`: `0` Fehler (`@typescript-eslint/no-explicit-any: 'error'`, 14 bestehende `react-hooks/exhaustive-deps` Warnings)
+  - `node scripts/run_agent_tests.js`: `505 / 505` bestanden (`45` Suites)
+  - `npm run test:ui`: `110 / 110` bestanden (`16` Dateien, inkl. `11/11` in `WebRTCAudio.test.ts`)
 - **Offene Prioritäten für den übernehmenden Agenten:**
-  1. **Mobile/Handy WebRTC Audio Playback (`Planned_Features.md` §1.2)** — PC→Laptop läuft, Handy bleibt trotz grünem ICE-Status stumm (`navigator.audioSession.type = 'playback'`, `AudioContext`-Wakeup/Routing, `pc.getStats()`-Diagnose, ggf. Opus-SDP-Check).
-  2. **High-Priority Findings aus `docs/REVIEW_REPORT.md`:** Invite-Code-Entropie & klares Join-Fehler-Feedback (`CampaignService.ts`), Metadaten-only-Listen in `CampaignCloudRepo.ts`/`CharacterCloudRepo.ts`, schrittweiser `any`-Abbau & ESLint.
-  3. **Optional danach:** WebRTC Phase 2/3 (`Planned_Features.md` §3.5: TURN-Server für Mobilfunk-NAT) oder reguläres Backlog (`Planned_Features.md` §2.2–§3.4).
+  1. **Live-Check Mobile WebRTC Audio (`Planned_Features.md` §1.2):** Rückmeldung vom Samsung-Internet-/Handy-Test zu `0c7a1c8` abwarten bzw. bei Bedarf TURN-Relay-Support (`Planned_Features.md` §3.5) ergänzen.
+  2. **Service-Modularisierung & verbleibende Mittel-/Niedrig-Findings (`docs/REVIEW_REPORT.md`):** `WebRTCAudioClientService.ts` (826Z) in `clientPlaybackController.ts`, `clientAudioDiagnostics.ts`, `clientAudioPrefs.ts` & Orchestrator splitten (analog perspektivisch `WebRTCAudioHostService.ts`); Logger-Vereinheitlichung (`src/utils/logger.ts`) & ID/`localPCId`-Deduplizierung.
+  3. **Backlog & Session-Feedback (`Planned_Features.md` §2.2, §2.3, §3.4):** Regelwerk-Auswahl (`RulebookContext`), Props-Drilling-Abbau via `usePC()` sowie kommendes Spieler-/DM-Feedback aus der nächsten Tisch-Session.
 
 ---
 

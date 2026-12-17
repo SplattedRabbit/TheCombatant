@@ -5,6 +5,19 @@ The project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+### Added & Fixed (Mobile WebRTC Audio, Armory Sets/Relics, Skills & Review Hardening)
+- **WebRTC Mobile Playback & RTP Diagnostics (`8372969`, `1792a63`, `0c7a1c8`):**
+  - Preserved gesture unlock across `handleOffer` (`closePeer(true)`), added iOS `navigator.audioSession.type = 'playback'`, `track.onunmute` play retry, and `pc.getStats()` diagnostics (`getDiagnostics()`).
+  - Separated disposable silent-WAV unlock from `#combatant-table-audio-el` and routed live mobile playback through the unlocked `AudioContext` (`createMediaStreamSource -> GainNode -> destination`) while keeping `<audio>` muted as a Chromium RTP pull-sink (`WebRTCAudio.test.ts`: 11/11).
+- **Armory Upgrade: Custom Item Sets, Relic Slots & Item Inspector (`868f8e8`):**
+  - Added custom item sets (`pc.customSets`), green set highlighting across Paperdoll, Backpack & Compendium, live set-bonus tracking, 3 Relic slots under Feet/Ring, curated campaign sets/relics, read-only `ItemInspectorModal`, and role-selection reload fix for unauthenticated local sessions.
+- **Skills & Paladin Rules Fixes (`96db2ec`):**
+  - Fixed Paladin `sense_motive` class skill, Cleric domain class skills, base INT skill point calculation, half-rank rounding, green/red open-SP badge styling, and cleaned up sample character *Sir Valerius*.
+- **Review Hardening Packages 1–4 (`00014c6`, `d4d96cc`, `87fadb2`, `8c42a03`–`99fb8e5`):**
+  - Replaced weak invite codes with `crypto.getRandomValues()` tokens and explicit online join errors (`CampaignService.ts`, `CampaignCloudRepo.ts`, `CampaignJoin.test.ts`).
+  - Switched `listCampaigns()` and `listCharacters()` to metadata-only column selects with limits (`CampaignCloudRepo.ts`, `CharacterCloudRepo.ts`).
+  - Added `eslint.config.js` with `react-hooks` + `@typescript-eslint/no-explicit-any: 'error'`, extracted `useAnchoredPopover`, added `HeaderAudioAndStats.test.tsx`, and eliminated `any` across all `src/` modules and `src/__tests__/`.
+
 ### Changed (Header UI Streamlining, Audio Popover & Inline HP Bar)
 - **Header-Anchored Table Audio Popover (`4958f1e`, `6f01752`):**
   - Replaced the bottom-right floating `TableAudioDock` with a viewport-aware popover anchored to `HeaderAudioButton.tsx` (matching `TablePresenceBar`), including an inline live `AudioVuMeter` + 1-click Quick-Duck (`🗣️`) button for DM hosts and one-time auto-invite popover + `▶ Enable Sound` header unlock for players.
