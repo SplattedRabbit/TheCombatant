@@ -26,6 +26,26 @@ interface MobileSpellCompendiumTabProps {
   onSelectSpell: (selection: MobileSpellSelection) => void;
 }
 
+const COMPENDIUM_CLASSES: { key: string; label: string; minLvl: number; maxLvl: number }[] = [
+  { key: 'all', label: 'All Classes', minLvl: 0, maxLvl: 9 },
+  { key: 'cleric', label: 'Cleric', minLvl: 0, maxLvl: 9 },
+  { key: 'wizard', label: 'Wizard', minLvl: 0, maxLvl: 9 },
+  { key: 'sorcerer', label: 'Sorcerer', minLvl: 0, maxLvl: 9 },
+  { key: 'druid', label: 'Druid', minLvl: 0, maxLvl: 9 },
+  { key: 'bard', label: 'Bard', minLvl: 0, maxLvl: 6 },
+  { key: 'paladin', label: 'Paladin', minLvl: 1, maxLvl: 4 },
+  { key: 'ranger', label: 'Ranger', minLvl: 1, maxLvl: 4 },
+  { key: 'duskblade', label: 'Duskblade', minLvl: 0, maxLvl: 5 },
+  { key: 'beguiler', label: 'Beguiler', minLvl: 0, maxLvl: 9 },
+  { key: 'assassin', label: 'Assassin', minLvl: 1, maxLvl: 4 },
+];
+
+function getSpellLevelForClass(spell: SpellDefinition, classKey: string): number | null {
+  if (!Array.isArray(spell.classLevels)) return null;
+  const entry = spell.classLevels.find((c) => c.class === classKey);
+  return entry ? entry.level : null;
+}
+
 export const MobileSpellCompendiumTab: React.FC<MobileSpellCompendiumTabProps> = ({
   pc,
   profile,
@@ -34,14 +54,18 @@ export const MobileSpellCompendiumTab: React.FC<MobileSpellCompendiumTabProps> =
   const [searchQuery, setSearchQuery] = useState('');
   const [levelFilter, setLevelFilter] = useState<'all' | number>('all');
   const [showAllSpells, setShowAllSpells] = useState(false);
+  const [classFilter, setClassFilter] = useState<string>('all');
   const [limit, setLimit] = useState(40);
 
   const eligibleLevels = useMemo(() => {
     if (showAllSpells || !profile.hasCasterClass) {
-      return [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+      const clsCfg = COMPENDIUM_CLASSES.find((c) => c.key === classFilter) || COMPENDIUM_CLASSES[0];
+      const levels: number[] = [];
+      for (let i = clsCfg.minLvl; i <= clsCfg.maxLvl; i++) levels.push(i);
+      return levels;
     }
     return getEligibleSpellLevelsForPC(pc);
-  }, [pc, showAllSpells, profile.hasCasterClass]);
+  }, [pc, showAllSpells, profile.hasCasterClass, classFilter]);
   const allSpells = useMemo(
     () => getAllCompendiumSpells(pc) as SpellDefinition[],
     [pc]
@@ -49,9 +73,19 @@ export const MobileSpellCompendiumTab: React.FC<MobileSpellCompendiumTabProps> =
 
   const filteredSpells = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
+    const useClassFilter = showAllSpells && classFilter !== 'all';
+
     const list = allSpells.filter((s) => {
       if (!showAllSpells && profile.hasCasterClass && !isSpellEligibleForPC(s, pc)) return false;
-      if (levelFilter !== 'all' && s.level !== levelFilter) return false;
+
+      let effectiveLvl = s.level ?? 0;
+      if (useClassFilter) {
+        const clsLvl = getSpellLevelForClass(s, classFilter);
+        if (clsLvl === null) return false;
+        effectiveLvl = clsLvl;
+      }
+
+      if (levelFilter !== 'all' && effectiveLvl !== levelFilter) return false;
       if (q) {
         const nameMatch = (s.name || '').toLowerCase().includes(q);
         const schoolMatch = (s.school || '').toLowerCase().includes(q);
@@ -61,11 +95,13 @@ export const MobileSpellCompendiumTab: React.FC<MobileSpellCompendiumTabProps> =
     });
 
     list.sort((a, b) => {
-      if ((a.level ?? 0) !== (b.level ?? 0)) return (a.level ?? 0) - (b.level ?? 0);
+      const lvlA = useClassFilter ? (getSpellLevelForClass(a, classFilter) ?? a.level ?? 0) : (a.level ?? 0);
+      const lvlB = useClassFilter ? (getSpellLevelForClass(b, classFilter) ?? b.level ?? 0) : (b.level ?? 0);
+      if (lvlA !== lvlB) return lvlA - lvlB;
       return (a.name || '').localeCompare(b.name || '');
     });
     return list;
-  }, [allSpells, showAllSpells, profile.hasCasterClass, pc, levelFilter, searchQuery]);
+  }, [allSpells, showAllSpells, classFilter, profile.hasCasterClass, pc, levelFilter, searchQuery]);
 
   const visibleSpells = filteredSpells.slice(0, limit);
 
@@ -94,6 +130,7 @@ export const MobileSpellCompendiumTab: React.FC<MobileSpellCompendiumTabProps> =
             style={{ flex: 1, justifyContent: 'center' }}
             onClick={() => {
               setShowAllSpells(false);
+              setClassFilter('all');
               setLevelFilter('all');
               setLimit(40);
             }}
@@ -106,12 +143,42 @@ export const MobileSpellCompendiumTab: React.FC<MobileSpellCompendiumTabProps> =
             style={{ flex: 1, justifyContent: 'center' }}
             onClick={() => {
               setShowAllSpells(true);
+              setLevelFilter('all');
               setLimit(40);
             }}
           >
             🌐 All Spells
           </button>
         </div>
+      )}
+
+      {(showAllSpells || !profile.hasCasterClass) && (
+        <select
+          aria-label="Filter compendium by class"
+          value={classFilter}
+          onChange={(e) => {
+            setClassFilter(e.target.value);
+            setLevelFilter('all');
+            setLimit(40);
+          }}
+          style={{
+            width: '100%',
+            minHeight: '40px',
+            padding: '6px 10px',
+            fontFamily: 'var(--font-body)',
+            fontSize: '14.5px',
+            borderRadius: '6px',
+            border: '1px solid var(--pb)',
+            background: '#fdf6e2',
+            color: 'var(--ink)',
+          }}
+        >
+          {COMPENDIUM_CLASSES.map((c) => (
+            <option key={c.key} value={c.key}>
+              {c.label}
+            </option>
+          ))}
+        </select>
       )}
 
       <div className="mobile-level-pills">
@@ -143,6 +210,15 @@ export const MobileSpellCompendiumTab: React.FC<MobileSpellCompendiumTabProps> =
           const spellKey = sp.id || sp.name || `spell-${idx}`;
           const isDomain = isDomainSpellForPC(spellKey, pc);
           const isEligible = !profile.hasCasterClass || isSpellEligibleForPC(sp, pc);
+          const activeClassCfg =
+            showAllSpells && classFilter !== 'all'
+              ? COMPENDIUM_CLASSES.find((c) => c.key === classFilter)
+              : undefined;
+          const displayLvl =
+            activeClassCfg
+              ? (getSpellLevelForClass(sp, activeClassCfg.key) ?? sp.level ?? 0)
+              : (sp.level ?? 0);
+
           return (
             <div key={spellKey} className={`mobile-spell-card ${isDomain ? 'is-domain' : ''}`}>
               <div
@@ -152,7 +228,7 @@ export const MobileSpellCompendiumTab: React.FC<MobileSpellCompendiumTabProps> =
                 onClick={() =>
                   onSelectSpell({
                     spellKey,
-                    lvl: sp.level ?? 0,
+                    lvl: displayLvl,
                     isDomain,
                   })
                 }
@@ -161,7 +237,7 @@ export const MobileSpellCompendiumTab: React.FC<MobileSpellCompendiumTabProps> =
                     e.preventDefault();
                     onSelectSpell({
                       spellKey,
-                      lvl: sp.level ?? 0,
+                      lvl: displayLvl,
                       isDomain,
                     });
                   }
@@ -172,7 +248,7 @@ export const MobileSpellCompendiumTab: React.FC<MobileSpellCompendiumTabProps> =
                   {isDomain && <span className="mobile-domain-badge">✦ Domain</span>}
                 </div>
                 <div className="mobile-spell-card-meta">
-                  L{sp.level ?? 0} · {getSchoolLabel(sp.school || '')}
+                  {activeClassCfg ? `${activeClassCfg.label} ${displayLvl}` : `L${displayLvl}`} · {getSchoolLabel(sp.school || '')}
                   {sp.castingTime ? ` · ${sp.castingTime}` : ''}
                 </div>
               </div>

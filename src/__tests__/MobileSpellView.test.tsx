@@ -125,6 +125,14 @@ describe('Mobile Spell Companion UI', () => {
     fireEvent.click(screen.getByRole('button', { name: /All Spells/i }));
     expect(screen.getByPlaceholderText(/Search full compendium/i)).toBeInTheDocument();
     expect(screen.getByText('Fireball')).toBeInTheDocument();
+
+    const classSelect = screen.getByLabelText('Filter compendium by class');
+    fireEvent.change(classSelect, { target: { value: 'cleric' } });
+    expect(screen.queryByText('Fireball')).not.toBeInTheDocument();
+
+    fireEvent.change(classSelect, { target: { value: 'wizard' } });
+    expect(screen.getByText('Fireball')).toBeInTheDocument();
+    expect(screen.getByText(/Wizard 3 · Evocation/)).toBeInTheDocument();
   });
 
   it('opens full-page spell detail view on spell tap and returns cleanly', () => {
