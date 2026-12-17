@@ -98,6 +98,8 @@ Dieses Dokument ist die **zentrale Single Source of Truth** für alle offenen Bu
 ## ✅ 4. Zuletzt Abgeschlossene Meilensteine (Kurzübersicht)
 
 *(Details siehe [docs/CHANGELOG.md](docs/CHANGELOG.md))*
+- **Mobile Spell Companion (2026-12-17):**
+  - Intentionaler Mobile-Flow für Zaubertracking am Tisch (`src/components/mobile/`, `css/mobile.css`) mit `⚡ Cast`, `📝 Prepare`/`Slots`, `📚 Spells` (`My Class` vs. `All Spells` mit Klassen-/Level-Filter), eigener Vollbild-Spell-Detailseite (`MobileSpellDetailPage.tsx`), Scroll-Restore, isoliertem Browser-Back (`pushState`/`popstate`) sowie Horizontal-Scroll-Fix für den Hochkant-Full-View (`css/layout.css`).
 - **Post-v7.0.0 Review Hardening, Armory Sets/Relics, Skills-Fix & Mobile Audio (2026-12-14):**
   - **Review-Hardening Pakete 1–4 (`00014c6`, `d4d96cc`, `87fadb2`, `8c42a03`–`99fb8e5`):** Kryptographische Invite-Codes & klares Join-Fehlerfeedback, Metadaten-only-Listen (`listCampaigns`/`listCharacters`), ESLint + `@typescript-eslint/no-explicit-any: 'error'` + kompletter `any`-Abbau in `src/` und `src/__tests__/`, `useAnchoredPopover` & Header/Audio-UI-Tests.
   - **Armory Sets, Relic-Slots & Item-Inspector (`868f8e8`):** Custom Item-Sets (`pc.customSets`), 3 Relic-Slots, grüne Set-Markierungen, `ItemInspectorModal`, neue Kampagnen-Sets & Relics im Compendium sowie Rollenauswahl-Reload-Fix.

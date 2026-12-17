@@ -5,6 +5,13 @@ The project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+### Added (Intentional Mobile Spell Companion)
+- **Mobile Spell Companion (`src/components/mobile/`, `css/mobile.css`):**
+  - Added an intentional, opt-in mobile spell tracking view (`dd_mobile_spell_mode` in `localStorage`, triggered via `📱 Mobile View` in `PCSpellsHeaderBar.tsx` or `PlayerSheet.tsx`, exited via `🖥️ Full`) that fixes `--app-scale` to `1.0` without altering desktop or tablet layouts.
+  - Added thumb-friendly `⚡ Cast`, `📝 Prepare`/`Slots`, and `📚 Spells` bottom-navigation tabs reusing `grimoireActions.ts` (including extracted `triggerNewDaySpellReset()` for Cleric domain re-injection), `SpellSlotCalculator.js`, and `getSpellSaveDC()`.
+  - Added a dedicated full-page spell reader (`MobileSpellDetailPage.tsx`) with large mobile typography, scroll-position preservation, and isolated Browser/Mobile-Back (`pushState`/`popstate`) navigation.
+  - Added `✨ My Class` vs. `🌐 All Spells` toggle with class and class-specific spell level filtering in `MobileSpellCompendiumTab.tsx`, plus horizontal scroll support (`overflow-x: auto`) in portrait full-view on screens `<= 720px` (`css/layout.css`), verified in `src/__tests__/MobileSpellView.test.tsx`.
+
 ### Added & Fixed (Mobile WebRTC Audio, Armory Sets/Relics, Skills & Review Hardening)
 - **WebRTC Mobile Playback & RTP Diagnostics (`8372969`, `1792a63`, `0c7a1c8`):**
   - Preserved gesture unlock across `handleOffer` (`closePeer(true)`), added iOS `navigator.audioSession.type = 'playback'`, `track.onunmute` play retry, and `pc.getStats()` diagnostics (`getDiagnostics()`).
