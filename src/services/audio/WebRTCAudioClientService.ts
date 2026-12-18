@@ -350,7 +350,7 @@ export class WebRTCAudioClientService {
 
   public setVolume(percent: number): void {
     const clamped = Math.max(0, Math.min(100, Math.round(percent)));
-    this.prefs = { ...this.prefs, volume: clamped, muted: clamped === 0 ? true : this.prefs.muted };
+    this.prefs = { ...this.prefs, volume: clamped, muted: clamped === 0 };
     savePrefs(this.prefs);
     this.applyVolumeToElement();
     this.emitSnapshot();
@@ -724,9 +724,8 @@ export class WebRTCAudioClientService {
     const el = this.ensureAudioElement();
     this.applyVolumeToElement();
     if (this.wakeupAudioCtx) {
-      // Mute the DOM pull-sink element and call play() directly on this.audioEl inside the tap gesture
-      // so Android/Samsung Internet unlocks this exact element without binding a data: URI to it.
-      el.muted = true;
+      // Only mute the DOM pull-sink when AudioContext is actually running; otherwise let <audio> play directly.
+      el.muted = this.wakeupAudioCtx.state === 'running' ? true : this.prefs.muted;
       if (typeof el.play === 'function') {
         void Promise.resolve(el.play()).catch(() => {});
       }
@@ -759,6 +758,9 @@ export class WebRTCAudioClientService {
       el.srcObject = this.remoteStream;
     }
     if (this.remoteStream) {
+      if (this.wakeupAudioCtx?.state === 'suspended') {
+        this.wakeupAudioContext();
+      }
       this.attachWebAudioPlayback(this.remoteStream);
     }
     this.applyVolumeToElement();
@@ -867,11 +869,6 @@ export class WebRTCAudioClientService {
       return;
     }
     if (!this.audioEl) return;
-    if (this.wakeupAudioCtx) {
-      // Keep pull-sink muted while AudioContext finishes resuming so el.play() is never blocked.
-      this.audioEl.muted = true;
-      return;
-    }
     this.audioEl.muted = this.prefs.muted;
     this.audioEl.volume = normalizedVol;
   }
