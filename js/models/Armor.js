@@ -1,4 +1,5 @@
 import { ARMOR_REGISTRY } from '../data/armor-data.js';
+import { generateEntityId } from './idUtils.js';
 
 /**
  * @module    Armor
@@ -54,7 +55,7 @@ export function matchesShieldFeatOption(shield, option) {
 
 export class Armor {
   constructor(a = {}) {
-    this.id = a.id || (Date.now() + '-' + Math.random().toString(36).slice(2, 7));
+    this.id = a.id || generateEntityId();
     this.name = a.name || '';
     this.type = a.type || 'padded';
     this.enhancement = a.enhancement !== undefined ? parseInt(a.enhancement) : 0;

@@ -7,6 +7,7 @@
 
 import type { CharacterSummary, CharacterCreateInput, CharacterFilterOptions } from '../../types/character.ts';
 import { storageService } from '../storage/StorageService.ts';
+import { resolveLocalPC } from '../storage/CharacterCloudRepo.ts';
 import { generateUUID } from '../../utils/uuid.ts';
 import { applyLoadedState, migrateLoadedState, getState, StateEvents, getActivePC, setLocalPCId } from '../../../js/state.js';
 import { createInitialState, createCombatant } from '../../../js/models/model-core.js';
@@ -156,15 +157,8 @@ export class CharacterService {
       fresh.session = { active: false, role: 'player', roomCode: '' };
       stateData = fresh;
     } else {
-      let localId: string | null = null;
-      try {
-        if (typeof window !== 'undefined' && window.localStorage) {
-          localId = window.localStorage.getItem('dd_local_pc_id');
-        }
-      } catch {}
       const combatants = Array.isArray(stateData.combatants) ? stateData.combatants : [];
-      const allPCs = combatants.filter((c) => c.type === 'p');
-      const pc = allPCs.find((c) => (localId && c.id === localId)) || (allPCs.length === 1 ? allPCs[0] : null);
+      const { pc } = resolveLocalPC(combatants, null, { allowSingleFallback: true });
       if (pc) {
         if (input.name) pc.name = input.name;
         stateData = {

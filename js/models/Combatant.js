@@ -31,17 +31,14 @@ import {
 } from './helpers/classes/CombatantClassFeatures.js';
 import { rebuildCombatantModifiers } from './helpers/modifiers/CombatantModifiers.js';
 import { getPCDomains } from '../data/domains-data.js';
-
-const uid = () => {
-  return Date.now() + '-' + Math.random().toString(36).slice(2, 7);
-};
+import { generateEntityId } from './idUtils.js';
 
 /**
  * Encapsulates any participant creature (Player, Enemy, or NPC) in the encounter.
  */
 export class Combatant {
   constructor(p = {}) {
-    this.id = p.id || uid();
+    this.id = p.id || generateEntityId();
     if (p.characterId) {
       this.characterId = p.characterId;
     }

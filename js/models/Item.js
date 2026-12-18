@@ -5,6 +5,7 @@
  * @reads     item.slot, item.effects[], item.isEquipped, item.charges, item.activation, item.setId
  * @stateOps  None — Mutations via PCEquipment.js
  */
+import { generateEntityId } from './idUtils.js';
 
 export function getDefaultBonusType(effectType, effectTarget) {
   if (effectType === 'attribute') return 'enhancement';
@@ -24,7 +25,7 @@ export function getDefaultBonusType(effectType, effectTarget) {
 
 export class Item {
   constructor(data = {}) {
-    this.id = data.id || 'item_' + Math.random().toString(36).substr(2, 9);
+    this.id = data.id || generateEntityId('item_');
     this.key = data.key || '';
     this.name = data.name || 'Neuer Gegenstand';
     this.slot = data.slot || 'slotless'; // 'head', 'face', 'neck', 'shoulders', 'torso', 'body', 'wrists', 'hands', 'waist', 'feet', 'ring1', 'ring2', 'slotless'

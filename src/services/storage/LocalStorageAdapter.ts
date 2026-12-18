@@ -7,6 +7,7 @@
 
 import type { IStorageAdapter, StoredCharacterData, StoredState, SyncStatus, SyncStatusEvent, SyncStatusListener } from './IStorageAdapter.ts';
 import { isHostSession } from '../../../js/state.js';
+import { readStoredLocalPcId, resolveLocalPC } from './CharacterCloudRepo.ts';
 import type { CharacterSummary } from '../../types/character.ts';
 import type { CampaignSummary } from '../../types/campaign.ts';
 import type { Combatant } from '../../types/combat.ts';
@@ -187,17 +188,11 @@ export class LocalStorageAdapter implements IStorageAdapter {
       } else if (this.activeCharacterId) {
         let characterState = state;
         if (Array.isArray(state?.combatants) && state.combatants.length > 1) {
-          let localId: string | null = null;
-          try {
-            const storage = this.getStorage();
-            localId = storage.getItem('dd_local_pc_id');
-          } catch {}
-
-          const allPCs = state.combatants.filter((c) => c.type === 'p');
-          const pc = allPCs.find((c) => 
-            (this.activeCharacterId && (c.id === this.activeCharacterId || c.characterId === this.activeCharacterId)) || 
-            (localId && c.id === localId)
-          ) || (allPCs.length === 1 && !this.activeCharacterId ? allPCs[0] : null);
+          const localId = readStoredLocalPcId(this.getStorage());
+          const { pc } = resolveLocalPC(state.combatants, this.activeCharacterId, {
+            allowSingleFallback: !this.activeCharacterId,
+            localId,
+          });
 
           if (pc) {
             characterState = {
@@ -281,17 +276,17 @@ export class LocalStorageAdapter implements IStorageAdapter {
       let isolatedState = characterData;
       const asSnapshot = characterData as StoredState;
       if (Array.isArray(asSnapshot?.combatants)) {
-        let localId: string | null = null;
-        try {
-          localId = storage.getItem('dd_local_pc_id');
-        } catch {}
-
-        const allPCs = asSnapshot.combatants.filter((c) => c.type === 'p');
+        const localId = readStoredLocalPcId(storage);
+        const { pc: matchedPc, allPCs } = resolveLocalPC(asSnapshot.combatants, characterId, {
+          allowSingleFallback: false,
+          localId,
+        });
         if (allPCs.length > 0) {
-          const pc = allPCs.find((c) => 
-            (characterId && (c.id === characterId || c.characterId === characterId)) || 
-            (localId && c.id === localId)
-          ) || (allPCs.length === 1 && (!allPCs[0].characterId || allPCs[0].characterId === characterId) ? allPCs[0] : null);
+          const pc =
+            matchedPc ||
+            (allPCs.length === 1 && (!allPCs[0].characterId || allPCs[0].characterId === characterId)
+              ? allPCs[0]
+              : null);
 
           if (!pc) {
             // Multiple or non-matching PCs and none matched characterId: skip to avoid overwriting with foreign PC

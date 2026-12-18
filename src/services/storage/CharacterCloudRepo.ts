@@ -32,8 +32,13 @@ export type CloudSaveResult = {
   skipped?: boolean;
 };
 
-function readStoredLocalPcId(): string | null {
+export function readStoredLocalPcId(
+  customStorage?: { getItem: (key: string) => string | null } | null
+): string | null {
   try {
+    if (customStorage) {
+      return customStorage.getItem('dd_local_pc_id');
+    }
     if (typeof window !== 'undefined' && window.localStorage) {
       return window.localStorage.getItem('dd_local_pc_id');
     }
@@ -44,9 +49,9 @@ function readStoredLocalPcId(): string | null {
 export function resolveLocalPC(
   combatants: Array<Partial<Combatant>>,
   targetId: string | null,
-  options?: { allowSingleFallback?: boolean }
+  options?: { allowSingleFallback?: boolean; localId?: string | null }
 ): { pc: Partial<Combatant> | null; allPCs: Array<Partial<Combatant>> } {
-  const localId = readStoredLocalPcId();
+  const localId = options?.localId !== undefined ? options.localId : readStoredLocalPcId();
   const allPCs = combatants.filter((c) => c.type === 'p');
   const allowSingle = options?.allowSingleFallback ?? true;
 

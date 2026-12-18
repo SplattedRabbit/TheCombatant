@@ -4,9 +4,11 @@
  * @exports   WeaponRegistry, Weapon (class), isLightWeapon, isFinessableWeapon, isMonkWeapon, matchesFeatOption, getCritThreatDisplay
  * @reads     weapon.type, weapon.extraDamageDice, weapon.extraDamageType, weapon.isKeen
  * @stateOps  Keine — Mutation via PCManager (addPCWeapon, updatePCWeapon, togglePCWeaponEquip)
- * @depends   Keine externen Imports
+ * @depends   idUtils.js
  * @notHere   Angriffsberechnung → AttackEngine.js | Waffen-UI → PCOffense.js
  */
+import { generateEntityId } from './idUtils.js';
+
 export const WeaponRegistry = {
   // Melee - Light
   dagger: { key: 'dagger', name: 'Dagger', grip: '1h', damageDice: '1w4', crit: '19-20 / x2', isLight: true },
@@ -61,7 +63,7 @@ export const WeaponRegistry = {
  */
 export class Weapon {
   constructor(w = {}) {
-    this.id = w.id || (Date.now() + '-' + Math.random().toString(36).slice(2, 7));
+    this.id = w.id || generateEntityId();
     this.name = w.name || '';
     this.type = w.type;
     

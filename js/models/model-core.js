@@ -3,10 +3,9 @@ import { Weapon } from './Weapon.js';
 import { Armor, isShieldItem, isAnimatedShield, matchesShieldFeatOption } from './Armor.js';
 import { Item } from './Item.js';
 import { Combatant } from './Combatant.js';
+import { generateEntityId } from './idUtils.js';
 
-const uid = () => {
-  return Date.now() + '-' + Math.random().toString(36).slice(2, 7);
-};
+const uid = () => generateEntityId();
 
 const createCombatant = (p = {}) => {
   return new Combatant(p);

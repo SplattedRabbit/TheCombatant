@@ -13,6 +13,7 @@ import { saveToStorage } from './StorageManager.js';
 import { createCombatant, createConcentration, Stat } from '../models/model-core.js';
 import { tickConditionTimers } from './ConditionManager.js';
 import { recalculatePCStats } from './pc/PCGeneral.js';
+import { generateEntityId } from '../models/idUtils.js';
 
 // Re-export modular functions for 100% backward-compatibility
 export { addConcentration, removeConcentration, updateConcentrationField } from './ConcentrationManager.js';
@@ -24,7 +25,7 @@ export function appendCombatLog(text, category = 'info') {
   const s = getState();
   if (!Array.isArray(s.combatLog)) s.combatLog = [];
   s.combatLog.unshift({
-    id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+    id: generateEntityId('log_'),
     round: s.round || 1,
     text,
     category,
