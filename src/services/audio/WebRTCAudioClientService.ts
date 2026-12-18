@@ -438,6 +438,8 @@ export class WebRTCAudioClientService {
           ? this.audioEl.readyState
           : null,
       audioSessionType,
+      audioContextState: this.wakeupAudioCtx?.state ?? null,
+      webAudioActive: Boolean(this.webAudioGain && this.wakeupAudioCtx?.state === 'running'),
     };
   }
 
@@ -719,10 +721,18 @@ export class WebRTCAudioClientService {
 
   private unlockAudioInGesture(): void {
     this.wakeupAudioContext();
-    this.ensureAudioElement();
+    const el = this.ensureAudioElement();
     this.applyVolumeToElement();
-    // Unlock browser HTMLMediaElement autoplay on a disposable element so this.audioEl
-    // is never bound to a data: URI pipeline (fixes Android/Samsung Internet silent srcObject).
+    if (this.wakeupAudioCtx) {
+      // Mute the DOM pull-sink element and call play() directly on this.audioEl inside the tap gesture
+      // so Android/Samsung Internet unlocks this exact element without binding a data: URI to it.
+      el.muted = true;
+      if (typeof el.play === 'function') {
+        void Promise.resolve(el.play()).catch(() => {});
+      }
+      return;
+    }
+    // Fallback when Web Audio API is unavailable: unlock via disposable element.
     if (typeof document !== 'undefined' && typeof document.createElement === 'function') {
       try {
         const unlockEl = document.createElement('audio');
@@ -857,6 +867,11 @@ export class WebRTCAudioClientService {
       return;
     }
     if (!this.audioEl) return;
+    if (this.wakeupAudioCtx) {
+      // Keep pull-sink muted while AudioContext finishes resuming so el.play() is never blocked.
+      this.audioEl.muted = true;
+      return;
+    }
     this.audioEl.muted = this.prefs.muted;
     this.audioEl.volume = normalizedVol;
   }

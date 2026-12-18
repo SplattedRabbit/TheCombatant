@@ -231,7 +231,10 @@ export const PlayerAudioControls: React.FC = () => {
             color: 'var(--ink)',
           }}
         >
-          <div>ICE: {diag.iceState} | Session: {diag.audioSessionType ?? 'n/a'}</div>
+          <div>
+            ICE: {diag.iceState} | Session: {diag.audioSessionType ?? 'n/a'} | Ctx:{' '}
+            {diag.audioContextState ?? 'none'} ({diag.webAudioActive ? 'on' : 'off'})
+          </div>
           <div>
             RTP: {diag.bytesReceived} B / {diag.packetsReceived} pkts
             {diag.audioLevel !== null ? ` | Lvl: ${diag.audioLevel.toFixed(3)}` : ''}

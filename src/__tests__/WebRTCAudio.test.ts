@@ -603,6 +603,8 @@ describe('WebRTC Table Audio — Host & Client Signaling Lifecycle', () => {
         audioElPaused: false,
         audioElReadyState: 4,
         audioSessionType: 'playback',
+        audioContextState: null,
+        webAudioActive: false,
       });
     } finally {
       Object.defineProperty(navigator, 'audioSession', {

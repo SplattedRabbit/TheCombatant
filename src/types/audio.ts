@@ -33,6 +33,8 @@ export interface ClientAudioDiagnostics {
   audioElPaused: boolean | null;
   audioElReadyState: number | null;
   audioSessionType: string | null;
+  audioContextState: string | null;
+  webAudioActive: boolean;
 }
 
 export interface RtcAudioStatusPayload {
