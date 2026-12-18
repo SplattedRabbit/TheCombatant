@@ -14,6 +14,7 @@ import { CharacterCard } from './roster/CharacterCard.tsx';
 import { CreateCharacterModal } from './roster/CreateCharacterModal.tsx';
 import { RosterToolbar } from './roster/RosterToolbar.tsx';
 import { getErrorMessage } from '../../utils/errorUtils.ts';
+import { logger } from '../../utils/logger.ts';
 
 interface CharacterRosterDialogProps {
   isOpen: boolean;
@@ -41,7 +42,7 @@ export const CharacterRosterDialog: React.FC<CharacterRosterDialogProps> = ({
       const activeId = characterService.getActiveCharacterId();
       setActiveCharId(activeId);
     } catch (err) {
-      console.warn('[CharacterRosterDialog] Failed to load characters:', err);
+      logger.warn('[CharacterRosterDialog] Failed to load characters:', err);
     } finally {
       setIsLoading(false);
     }

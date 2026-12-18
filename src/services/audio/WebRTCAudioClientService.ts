@@ -32,6 +32,7 @@ import type {
   RtcAudioOfferPayload,
   RtcAudioStatusPayload,
 } from '../../types/audio.ts';
+import { logger } from '../../utils/logger.ts';
 
 const PREFS_STORAGE_KEY = 'dd_table_audio_prefs';
 // 1-sample silent PCM WAV used to unlock HTMLAudioElement playback synchronously on mobile tap
@@ -715,7 +716,7 @@ export class WebRTCAudioClientService {
       };
       await this.realtime.broadcast('rtc_audio_answer', answerPayload);
     } catch (err) {
-      console.warn('[WebRTCAudioClient] Failed to process offer:', err);
+      logger.warn('[WebRTCAudioClient] Failed to process offer:', err);
       this.connectionState = 'failed';
       this.error = 'Failed to establish audio stream.';
       this.emitSnapshot();

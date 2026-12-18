@@ -10,6 +10,7 @@ import { DialogOverlay } from './DialogOverlay.tsx';
 import { realtimeManager } from '../../../services/network/RealtimeManager.ts';
 import { useDialog } from '../../../context/DialogContext.tsx';
 import type { CharClass, Combatant } from '../../../types/combat';
+import { logger } from '../../../utils/logger.ts';
 
 interface DistributeItemModalProps {
   itemName: string;
@@ -48,7 +49,7 @@ export const DistributeItemModal: React.FC<DistributeItemModalProps> = ({
         item: itemData,
       });
     } catch (err) {
-      console.warn('[DistributeItemModal] Failed to broadcast item_gift:', err);
+      logger.warn('[DistributeItemModal] Failed to broadcast item_gift:', err);
     }
 
     // 4. If current active local PC is the recipient (e.g. testing locally or host player), trigger reveal immediately

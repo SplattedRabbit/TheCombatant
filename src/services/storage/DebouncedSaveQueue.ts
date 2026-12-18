@@ -9,6 +9,7 @@
  */
 
 import type { StoredState } from './IStorageAdapter.ts';
+import { logger } from '../../utils/logger.ts';
 
 export class DebouncedSaveQueue {
   private debounceMs: number;
@@ -28,7 +29,7 @@ export class DebouncedSaveQueue {
     }
     this.debounceTimer = setTimeout(() => {
       onFlush().catch((err) => {
-        console.error('[SupabaseStorageAdapter] Debounced save failed:', err);
+        logger.error('[SupabaseStorageAdapter] Debounced save failed:', err);
       });
     }, this.debounceMs);
   }

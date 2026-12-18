@@ -5,6 +5,7 @@ import { showCustomAlert } from '@core/ui/components/dialogs.js';
 import { ClassACFSelector } from './ClassACFSelector';
 import type { Combatant, DailyAbility } from '../../../types/combat';
 import { getErrorMessage } from '../../../utils/errorUtils';
+import { logger } from '../../../utils/logger.ts';
 
 interface DruidFeaturesCardProps {
   pc: Combatant;
@@ -53,7 +54,7 @@ export const DruidFeaturesCard: React.FC<DruidFeaturesCardProps> = ({ pc, level 
         activePC.exitShape?.();
       });
     } catch (err: unknown) {
-      console.error("Error in exitShape:", err);
+      logger.error("Error in exitShape:", err);
       showCustomAlert("Wild Shape", "Error exiting Wild Shape: " + getErrorMessage(err), "OK", "⚠️");
     }
   };
@@ -80,7 +81,7 @@ export const DruidFeaturesCard: React.FC<DruidFeaturesCardProps> = ({ pc, level 
       });
       setShowSelectModal(false);
     } catch (err: unknown) {
-      console.error("Error in shape selection:", err);
+      logger.error("Error in shape selection:", err);
       showCustomAlert("Wild Shape", "Error transforming: " + getErrorMessage(err), "OK", "⚠️");
     }
   };

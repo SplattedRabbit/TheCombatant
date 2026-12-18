@@ -243,6 +243,6 @@ export function broadcastStateChanges(): void {
       realtimeManager.broadcastDiff(packet);
     }
   } catch (err) {
-    console.error('[RealtimeSyncBridge] Failed to broadcast local state changes:', err);
+    logger.error('[RealtimeSyncBridge] Failed to broadcast local state changes:', err);
   }
 }

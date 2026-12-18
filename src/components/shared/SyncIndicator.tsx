@@ -3,6 +3,7 @@ import { useSyncStatus } from '../../hooks/useSyncStatus.ts';
 import { storageService } from '../../services/storage/StorageService.ts';
 import { showCustomAlert, showCustomConfirm } from '@core/ui/components/dialogs.js';
 import { getErrorMessage } from '../../utils/errorUtils';
+import { logger } from '../../utils/logger.ts';
 
 export const SyncIndicator: React.FC = () => {
   const { status, adapterName, lastSyncedAt, error, flushPendingSaves } = useSyncStatus();
@@ -28,7 +29,7 @@ export const SyncIndicator: React.FC = () => {
             () => window.location.reload(),
             () => {
               storageService.forceFlushPendingSaves().catch((err) => {
-                console.error('[SyncIndicator] Force flush failed:', err);
+                logger.error('[SyncIndicator] Force flush failed:', err);
               });
             },
             'Load Cloud Version',
@@ -47,7 +48,7 @@ export const SyncIndicator: React.FC = () => {
         );
       }
     } catch (err: unknown) {
-      console.error('[SyncIndicator] Manual sync failed:', err);
+      logger.error('[SyncIndicator] Manual sync failed:', err);
       if (typeof showCustomAlert === 'function') {
         showCustomAlert(
           'Sync Error',

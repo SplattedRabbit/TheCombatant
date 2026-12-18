@@ -222,7 +222,7 @@ export class CampaignService {
       // 1. Load target campaign encounter state from storage
       const targetState = await this.getCampaign(campaignId);
       if (!targetState) {
-        console.warn(`[CampaignService] Could not find encounter state for campaign ${campaignId}`);
+        logger.warn(`[CampaignService] Could not find encounter state for campaign ${campaignId}`);
         return false;
       }
 
@@ -271,7 +271,7 @@ export class CampaignService {
 
       return true;
     } catch (err) {
-      console.error(`[CampaignService] Failed to switch to campaign ${campaignId}:`, err);
+      logger.error(`[CampaignService] Failed to switch to campaign ${campaignId}:`, err);
       return false;
     }
   }

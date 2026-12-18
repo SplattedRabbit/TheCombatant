@@ -28,6 +28,7 @@ import type {
   RtcAudioOfferPayload,
   RtcAudioStatusPayload,
 } from '../../types/audio.ts';
+import { logger } from '../../utils/logger.ts';
 
 export interface HostAudioSnapshot {
   isTableConnected: boolean;
@@ -670,7 +671,7 @@ export class WebRTCAudioHostService {
       };
       await this.realtime.broadcast('rtc_audio_offer', offerPayload);
     } catch (err) {
-      console.warn('[WebRTCAudioHost] Failed to create/send offer for peer:', peerKey, err);
+      logger.warn('[WebRTCAudioHost] Failed to create/send offer for peer:', peerKey, err);
       this.closePeer(peerKey);
       this.emitSnapshot();
     }
@@ -703,7 +704,7 @@ export class WebRTCAudioHostService {
       }
       entry.pendingIce = [];
     } catch (err) {
-      console.warn('[WebRTCAudioHost] Failed to apply answer from peer:', peerKey, err);
+      logger.warn('[WebRTCAudioHost] Failed to apply answer from peer:', peerKey, err);
     }
   }
 

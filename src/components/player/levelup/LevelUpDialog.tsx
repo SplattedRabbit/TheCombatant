@@ -29,6 +29,7 @@ import { LevelUpHeader } from './LevelUpHeader';
 import { LevelUpFooter } from './LevelUpFooter';
 import { getAllCompendiumSpells } from '@core/rules/RulesSpells.js';
 import { calculateLevelUpSpellQuota, validateLevelUpSpellSelection } from '../../../services/levelup/levelUpSpellRules';
+import { logger } from '../../../utils/logger.ts';
 
 interface LevelUpDialogProps {
   activePC: Combatant;
@@ -253,7 +254,7 @@ const LevelUpDialogContent: React.FC<LevelUpDialogContentProps> = ({ activePC, o
             try {
               await storageService.forceFlushPendingSaves();
             } catch (err) {
-              console.error('[LevelUpDialog] Force save failed:', err);
+              logger.error('[LevelUpDialog] Force save failed:', err);
             }
             onClose();
           },
@@ -265,7 +266,7 @@ const LevelUpDialogContent: React.FC<LevelUpDialogContentProps> = ({ activePC, o
       }
       onClose();
     } catch (err) {
-      console.error('[LevelUpDialog] Failed to flush level-up save:', err);
+      logger.error('[LevelUpDialog] Failed to flush level-up save:', err);
       setIsSaving(false);
       onClose();
     }

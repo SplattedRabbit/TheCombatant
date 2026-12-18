@@ -9,6 +9,7 @@ import { getAllCompendiumSpells } from '../../../../js/rules.js';
 import { generateUUID } from '../../../utils/uuid.ts';
 import { storageService } from '../../../services/storage/StorageService.ts';
 import type { LevelConfigDraft, PrestigeSpellLinkEntry } from '../../../services/levelup/levelUpAdapter.ts';
+import { logger } from '../../../utils/logger.ts';
 
 export interface WizardStatMods {
   str?: number;
@@ -396,6 +397,6 @@ export function applyWizardCharacterToState(
     storageService.setActiveCharacterId(newCharId);
     CombatState.saveToStorage();
   } catch (err) {
-    console.warn('[wizardSaveHelper] Failed to sync new character to roster:', err);
+    logger.warn('[wizardSaveHelper] Failed to sync new character to roster:', err);
   }
 }

@@ -14,6 +14,7 @@ import { storageService } from '../../services/storage/StorageService.ts';
 import { campaignService } from '../../services/campaign/CampaignService.ts';
 import { realtimeManager } from '../../services/network/RealtimeManager.ts';
 import { broadcastActivePC } from '../../services/network/RealtimeSyncBridge.ts';
+import { logger } from '../../utils/logger.ts';
 
 interface JoinCampaignDialogProps {
   isOpen: boolean;
@@ -46,7 +47,7 @@ export const JoinCampaignDialog: React.FC<JoinCampaignDialogProps> = ({
           }
         })
         .catch((err) => {
-          console.warn('[JoinCampaignDialog] Could not load characters:', err);
+          logger.warn('[JoinCampaignDialog] Could not load characters:', err);
         });
     }
   }, [isOpen]);

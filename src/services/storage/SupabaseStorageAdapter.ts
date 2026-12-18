@@ -159,7 +159,7 @@ export class SupabaseStorageAdapter implements IStorageAdapter {
     try {
       this.getLocalStorage()?.setItem(this.getCacheKey(), JSON.stringify(data));
     } catch (err) {
-      console.warn('[SupabaseStorageAdapter] Failed to write local cache:', err);
+      logger.warn('[SupabaseStorageAdapter] Failed to write local cache:', err);
     }
   }
 
@@ -190,7 +190,7 @@ export class SupabaseStorageAdapter implements IStorageAdapter {
       try {
         listener(event);
       } catch (err) {
-        console.error('[SupabaseStorageAdapter] Listener error:', err);
+        logger.error('[SupabaseStorageAdapter] Listener error:', err);
       }
     });
 
@@ -277,7 +277,7 @@ export class SupabaseStorageAdapter implements IStorageAdapter {
     } catch (err: unknown) {
       const pgErr = err as { code?: string; message?: string; details?: string; hint?: string };
       this.saveQueue.setPendingState(state);
-      console.error(
+      logger.error(
         '[SupabaseStorage] Cloud save failed | Code:',
         pgErr?.code,
         '| Message:',
@@ -320,7 +320,7 @@ export class SupabaseStorageAdapter implements IStorageAdapter {
         return snapshot;
       }
     } catch (err) {
-      console.warn('[SupabaseStorageAdapter] Cloud load failed, attempting local cache fallback:', err);
+      logger.warn('[SupabaseStorageAdapter] Cloud load failed, attempting local cache fallback:', err);
     }
 
     return cached;
@@ -332,7 +332,7 @@ export class SupabaseStorageAdapter implements IStorageAdapter {
       this.getLocalStorage()?.removeItem(this.getCacheKey());
       this.notify('idle');
     } catch (err) {
-      console.error('[SupabaseStorageAdapter] Failed to clear state:', err);
+      logger.error('[SupabaseStorageAdapter] Failed to clear state:', err);
     }
   }
 
@@ -343,7 +343,7 @@ export class SupabaseStorageAdapter implements IStorageAdapter {
       if (result.skipped) return;
       this.notify('saved');
     } catch (err: unknown) {
-      console.error(`[SupabaseStorageAdapter] Failed to save character ${characterId}:`, err);
+      logger.error(`[SupabaseStorageAdapter] Failed to save character ${characterId}:`, err);
       this.notify('error', err instanceof Error ? err : new Error(getErrorMessage(err)));
       throw err;
     }
@@ -353,7 +353,7 @@ export class SupabaseStorageAdapter implements IStorageAdapter {
     try {
       return await repoLoadCharacter(this.repoContext, characterId);
     } catch (err) {
-      console.error(`[SupabaseStorageAdapter] Failed to load character ${characterId}:`, err);
+      logger.error(`[SupabaseStorageAdapter] Failed to load character ${characterId}:`, err);
       return null;
     }
   }
@@ -362,7 +362,7 @@ export class SupabaseStorageAdapter implements IStorageAdapter {
     try {
       return await repoListCharacters(this.repoContext);
     } catch (err) {
-      console.error('[SupabaseStorageAdapter] Failed to list characters from cloud:', err);
+      logger.error('[SupabaseStorageAdapter] Failed to list characters from cloud:', err);
       return [];
     }
   }
@@ -373,7 +373,7 @@ export class SupabaseStorageAdapter implements IStorageAdapter {
       await repoDeleteCharacter(this.repoContext, characterId);
       this.notify('saved');
     } catch (err: unknown) {
-      console.error(`[SupabaseStorageAdapter] Failed to delete character ${characterId}:`, err);
+      logger.error(`[SupabaseStorageAdapter] Failed to delete character ${characterId}:`, err);
       this.notify('error', err instanceof Error ? err : new Error(getErrorMessage(err)));
     }
   }
@@ -388,7 +388,7 @@ export class SupabaseStorageAdapter implements IStorageAdapter {
       await repoSaveCampaign(this.repoContext, campaignId, encounterState, metadata);
       this.notify('saved');
     } catch (err: unknown) {
-      console.error('[SupabaseStorage] Failed to save campaign:', campaignId, '| Error:', getErrorMessage(err), err);
+      logger.error('[SupabaseStorage] Failed to save campaign:', campaignId, '| Error:', getErrorMessage(err), err);
       this.notify('error', err instanceof Error ? err : new Error(getErrorMessage(err)));
       throw err;
     }
@@ -398,7 +398,7 @@ export class SupabaseStorageAdapter implements IStorageAdapter {
     try {
       return await repoLoadCampaign(this.repoContext, campaignId);
     } catch (err: unknown) {
-      console.error('[SupabaseStorage] Failed to load campaign:', campaignId, '| Error:', getErrorMessage(err), err);
+      logger.error('[SupabaseStorage] Failed to load campaign:', campaignId, '| Error:', getErrorMessage(err), err);
       return null;
     }
   }
@@ -407,7 +407,7 @@ export class SupabaseStorageAdapter implements IStorageAdapter {
     try {
       return await repoListCampaigns(this.repoContext);
     } catch (err: unknown) {
-      console.error('[SupabaseStorage] Failed to list campaigns from cloud | Error:', getErrorMessage(err), err);
+      logger.error('[SupabaseStorage] Failed to list campaigns from cloud | Error:', getErrorMessage(err), err);
       return [];
     }
   }
@@ -418,7 +418,7 @@ export class SupabaseStorageAdapter implements IStorageAdapter {
       await repoDeleteCampaign(this.repoContext, campaignId);
       this.notify('saved');
     } catch (err: unknown) {
-      console.error(`[SupabaseStorageAdapter] Failed to delete campaign ${campaignId}:`, err);
+      logger.error(`[SupabaseStorageAdapter] Failed to delete campaign ${campaignId}:`, err);
       this.notify('error', err instanceof Error ? err : new Error(getErrorMessage(err)));
     }
   }

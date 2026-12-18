@@ -12,6 +12,7 @@ import { getErrorMessage } from '../../utils/errorUtils.ts';
 import { showCustomAlert, showCustomConfirm } from '@core/ui/components/dialogs.js';
 import { CampaignCard } from './campaign/CampaignCard.tsx';
 import { CreateCampaignModal } from './campaign/CreateCampaignModal.tsx';
+import { logger } from '../../utils/logger.ts';
 
 interface CampaignManagerDialogProps {
   isOpen: boolean;
@@ -38,7 +39,7 @@ export const CampaignManagerDialog: React.FC<CampaignManagerDialogProps> = ({
       setCampaigns(list);
       setActiveCampId(campaignService.getActiveCampaignId());
     } catch (err) {
-      console.error('[CampaignManagerDialog] Failed to load campaigns:', err);
+      logger.error('[CampaignManagerDialog] Failed to load campaigns:', err);
     } finally {
       setIsLoading(false);
     }
@@ -126,7 +127,7 @@ export const CampaignManagerDialog: React.FC<CampaignManagerDialogProps> = ({
       onClose();
     } catch (err: unknown) {
       const msg = getErrorMessage(err);
-      console.error('[CampaignManagerDialog] Error creating campaign:', err);
+      logger.error('[CampaignManagerDialog] Error creating campaign:', err);
       showCustomAlert(
         "Create Campaign",
         `Could not create campaign:<br/><br/><strong>${msg}</strong>`,

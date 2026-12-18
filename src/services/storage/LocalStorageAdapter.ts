@@ -11,6 +11,7 @@ import { readStoredLocalPcId, resolveLocalPC } from './CharacterCloudRepo.ts';
 import type { CharacterSummary } from '../../types/character.ts';
 import type { CampaignSummary } from '../../types/campaign.ts';
 import type { Combatant } from '../../types/combat.ts';
+import { logger } from '../../utils/logger.ts';
 
 export const LOCAL_STORAGE_KEY = 'dd_combatsheet_state';
 export const CHARACTER_PREFIX = 'dd_character_';
@@ -85,7 +86,7 @@ export class LocalStorageAdapter implements IStorageAdapter {
         storage.removeItem(ACTIVE_CHARACTER_KEY);
       }
     } catch (err) {
-      console.warn('[LocalStorageAdapter] Failed to store active character id:', err);
+      logger.warn('[LocalStorageAdapter] Failed to store active character id:', err);
     }
   }
 
@@ -112,7 +113,7 @@ export class LocalStorageAdapter implements IStorageAdapter {
         storage.removeItem(ACTIVE_CAMPAIGN_KEY);
       }
     } catch (err) {
-      console.warn('[LocalStorageAdapter] Failed to store active campaign id:', err);
+      logger.warn('[LocalStorageAdapter] Failed to store active campaign id:', err);
     }
   }
 
@@ -133,7 +134,7 @@ export class LocalStorageAdapter implements IStorageAdapter {
       const storage = this.getStorage();
       storage.setItem(CHARACTER_INDEX_KEY, JSON.stringify(index));
     } catch (err) {
-      console.warn('[LocalStorageAdapter] Failed to update character index:', err);
+      logger.warn('[LocalStorageAdapter] Failed to update character index:', err);
     }
   }
 
@@ -154,7 +155,7 @@ export class LocalStorageAdapter implements IStorageAdapter {
       const storage = this.getStorage();
       storage.setItem(CAMPAIGN_INDEX_KEY, JSON.stringify(index));
     } catch (err) {
-      console.warn('[LocalStorageAdapter] Failed to update campaign index:', err);
+      logger.warn('[LocalStorageAdapter] Failed to update campaign index:', err);
     }
   }
 
@@ -172,7 +173,7 @@ export class LocalStorageAdapter implements IStorageAdapter {
       try {
         listener(event);
       } catch (err) {
-        console.error('[LocalStorageAdapter] Listener error:', err);
+        logger.error('[LocalStorageAdapter] Listener error:', err);
       }
     });
   }
@@ -211,7 +212,7 @@ export class LocalStorageAdapter implements IStorageAdapter {
 
       this.notify('saved');
     } catch (err) {
-      console.error('[LocalStorageAdapter] Failed to save state:', err);
+      logger.error('[LocalStorageAdapter] Failed to save state:', err);
       this.notify('error', err instanceof Error ? err : new Error(String(err)));
     }
   }
@@ -244,7 +245,7 @@ export class LocalStorageAdapter implements IStorageAdapter {
 
       return defaultState;
     } catch (err) {
-      console.error('[LocalStorageAdapter] Failed to load state:', err);
+      logger.error('[LocalStorageAdapter] Failed to load state:', err);
       return null;
     }
   }
@@ -263,7 +264,7 @@ export class LocalStorageAdapter implements IStorageAdapter {
       }
       this.notify('idle');
     } catch (err) {
-      console.error('[LocalStorageAdapter] Failed to clear state:', err);
+      logger.error('[LocalStorageAdapter] Failed to clear state:', err);
       this.notify('error', err instanceof Error ? err : new Error(String(err)));
     }
   }
@@ -315,7 +316,7 @@ export class LocalStorageAdapter implements IStorageAdapter {
         this.notify('saved');
       }
     } catch (err) {
-      console.error(`[LocalStorageAdapter] Failed to save character ${characterId}:`, err);
+      logger.error(`[LocalStorageAdapter] Failed to save character ${characterId}:`, err);
       this.notify('error', err instanceof Error ? err : new Error(String(err)));
     }
   }
@@ -326,7 +327,7 @@ export class LocalStorageAdapter implements IStorageAdapter {
       const raw = storage.getItem(`${CHARACTER_PREFIX}${characterId}`);
       return raw ? (JSON.parse(raw) as StoredCharacterData) : null;
     } catch (err) {
-      console.error(`[LocalStorageAdapter] Failed to load character ${characterId}:`, err);
+      logger.error(`[LocalStorageAdapter] Failed to load character ${characterId}:`, err);
       return null;
     }
   }
@@ -448,7 +449,7 @@ export class LocalStorageAdapter implements IStorageAdapter {
 
       this.notify('saved');
     } catch (err) {
-      console.error(`[LocalStorageAdapter] Failed to delete character ${characterId}:`, err);
+      logger.error(`[LocalStorageAdapter] Failed to delete character ${characterId}:`, err);
       this.notify('error', err instanceof Error ? err : new Error(String(err)));
     }
   }
@@ -484,7 +485,7 @@ export class LocalStorageAdapter implements IStorageAdapter {
         this.notify('saved');
       }
     } catch (err) {
-      console.error(`[LocalStorageAdapter] Failed to save campaign ${campaignId}:`, err);
+      logger.error(`[LocalStorageAdapter] Failed to save campaign ${campaignId}:`, err);
       this.notify('error', err instanceof Error ? err : new Error(String(err)));
     }
   }
@@ -495,7 +496,7 @@ export class LocalStorageAdapter implements IStorageAdapter {
       const raw = storage.getItem(`${CAMPAIGN_PREFIX}${campaignId}`);
       return raw ? (JSON.parse(raw) as StoredState) : null;
     } catch (err) {
-      console.error(`[LocalStorageAdapter] Failed to load campaign ${campaignId}:`, err);
+      logger.error(`[LocalStorageAdapter] Failed to load campaign ${campaignId}:`, err);
       return null;
     }
   }
@@ -552,7 +553,7 @@ export class LocalStorageAdapter implements IStorageAdapter {
 
       this.notify('saved');
     } catch (err) {
-      console.error(`[LocalStorageAdapter] Failed to delete campaign ${campaignId}:`, err);
+      logger.error(`[LocalStorageAdapter] Failed to delete campaign ${campaignId}:`, err);
       this.notify('error', err instanceof Error ? err : new Error(String(err)));
     }
   }

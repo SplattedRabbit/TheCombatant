@@ -23,6 +23,7 @@ import {
 } from '../../../js/data/encounter-samples.js';
 import type { StoredCharacterData, StoredState } from '../storage/IStorageAdapter.ts';
 import type { Combatant } from '../../types/combat.ts';
+import { logger } from '../../utils/logger.ts';
 
 export class CharacterService {
   private static instance: CharacterService | null = null;
@@ -393,7 +394,7 @@ export class CharacterService {
       await this.switchActiveCharacter(created.id);
       return created;
     } catch (err) {
-      console.error('[CharacterService] Error importing from local storage:', err);
+      logger.error('[CharacterService] Error importing from local storage:', err);
       return null;
     }
   }
@@ -441,7 +442,7 @@ export class CharacterService {
       await this.switchActiveCharacter(created.id);
       return created;
     } catch (err) {
-      console.error('[CharacterService] Error saving current PC to cloud:', err);
+      logger.error('[CharacterService] Error saving current PC to cloud:', err);
       return null;
     }
   }
@@ -479,7 +480,7 @@ export class CharacterService {
       await this.switchActiveCharacter(created.id);
       return created;
     } catch (err) {
-      console.error('[CharacterService] Error loading sample character:', err);
+      logger.error('[CharacterService] Error loading sample character:', err);
       return null;
     }
   }
@@ -498,7 +499,7 @@ export class CharacterService {
       // 2. Load target character data
       const targetData = await this.getCharacter(characterId);
       if (!targetData) {
-        console.warn(`[CharacterService] Could not find data for character ${characterId}`);
+        logger.warn(`[CharacterService] Could not find data for character ${characterId}`);
         return false;
       }
 
@@ -530,13 +531,13 @@ export class CharacterService {
       try {
         broadcastActivePC();
       } catch (syncErr) {
-        console.warn('[CharacterService] Could not broadcast active PC switch:', syncErr);
+        logger.warn('[CharacterService] Could not broadcast active PC switch:', syncErr);
       }
 
       this.invalidateCache();
       return true;
     } catch (err) {
-      console.error(`[CharacterService] Failed to switch to character ${characterId}:`, err);
+      logger.error(`[CharacterService] Failed to switch to character ${characterId}:`, err);
       return false;
     }
   }
@@ -588,7 +589,7 @@ export class CharacterService {
         return { loaded: false, recentCharacter: mostRecent, hasLocalUnsaved: true };
       }
     } catch (err) {
-      console.warn('[CharacterService] autoLoadRecentCharacter failed:', err);
+      logger.warn('[CharacterService] autoLoadRecentCharacter failed:', err);
       return { loaded: false };
     }
   }

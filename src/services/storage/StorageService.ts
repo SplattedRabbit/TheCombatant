@@ -19,6 +19,7 @@ import type { CharacterSummary } from '../../types/character.ts';
 import type { CampaignSummary } from '../../types/campaign.ts';
 import { LocalStorageAdapter } from './LocalStorageAdapter.ts';
 import { SupabaseStorageAdapter } from './SupabaseStorageAdapter.ts';
+import { logger } from '../../utils/logger.ts';
 
 export class StorageService {
   private static instance: StorageService | null = null;
@@ -58,7 +59,7 @@ export class StorageService {
       try {
         listener(event);
       } catch (err) {
-        console.error('[StorageService] Error in sync status listener:', err);
+        logger.error('[StorageService] Error in sync status listener:', err);
       }
     });
   }
@@ -85,7 +86,7 @@ export class StorageService {
       try {
         await this.activeAdapter.flushPendingSaves();
       } catch (err) {
-        console.warn('[StorageService] Error flushing pending saves during adapter transition:', err);
+        logger.warn('[StorageService] Error flushing pending saves during adapter transition:', err);
       }
     }
 

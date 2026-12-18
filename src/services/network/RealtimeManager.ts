@@ -23,6 +23,7 @@ import type {
 } from '../../types/realtime.ts';
 
 import { clearCachedEncounterState, clearCachedPCState } from '../../../js/network/SyncProtocol.js';
+import { logger } from '../../utils/logger.ts';
 
 export interface RealtimeChannelLike {
   on: (type: string, filter: Record<string, unknown>, cb: (msg: { payload: RealtimeEnvelope }) => void) => RealtimeChannelLike;
@@ -161,7 +162,7 @@ export class RealtimeManager {
     }
   ): Promise<boolean> {
     if (!campaignId) {
-      console.warn('[RealtimeManager] Cannot join empty campaignId');
+      logger.warn('[RealtimeManager] Cannot join empty campaignId');
       return false;
     }
 
@@ -208,13 +209,13 @@ export class RealtimeManager {
           }
         };
       } catch (bcErr) {
-        console.warn('[RealtimeManager] BroadcastChannel init skipped:', bcErr);
+        logger.warn('[RealtimeManager] BroadcastChannel init skipped:', bcErr);
       }
     }
 
     try {
       if (!this.client || typeof this.client.channel !== 'function') {
-        console.warn('[RealtimeManager] No Realtime client available, fallback to local BroadcastChannel');
+        logger.warn('[RealtimeManager] No Realtime client available, fallback to local BroadcastChannel');
         if (this.localBroadcastChannel) {
           this.updateStatus('connected');
           return true;
@@ -287,7 +288,7 @@ export class RealtimeManager {
                 await channel.track(presencePayload);
               }
             } catch (trackErr) {
-              console.warn('[RealtimeManager] Presence track warning:', trackErr);
+              logger.warn('[RealtimeManager] Presence track warning:', trackErr);
             }
 
             resolve();
@@ -306,7 +307,7 @@ export class RealtimeManager {
 
       return true;
     } catch (err: unknown) {
-      console.error('[RealtimeManager] Failed to join campaign channel:', err);
+      logger.error('[RealtimeManager] Failed to join campaign channel:', err);
       this.updateStatus('error', err instanceof Error ? err : new Error(getErrorMessage(err)));
       return false;
     }
@@ -335,7 +336,7 @@ export class RealtimeManager {
           await channelToClose.unsubscribe();
         }
       } catch (err) {
-        console.warn('[RealtimeManager] Error while leaving channel:', err);
+        logger.warn('[RealtimeManager] Error while leaving channel:', err);
       }
     }
 
@@ -343,7 +344,7 @@ export class RealtimeManager {
       try {
         this.localBroadcastChannel.close();
       } catch (err) {
-        console.warn('[RealtimeManager] Error while closing local BroadcastChannel:', err);
+        logger.warn('[RealtimeManager] Error while closing local BroadcastChannel:', err);
       }
       this.localBroadcastChannel = null;
     }
@@ -435,7 +436,7 @@ export class RealtimeManager {
       }
       return false;
     } catch (err) {
-      console.error(`[RealtimeManager] Failed to broadcast event ${eventType}:`, err);
+      logger.error(`[RealtimeManager] Failed to broadcast event ${eventType}:`, err);
       return false;
     }
   }
@@ -500,7 +501,7 @@ export class RealtimeManager {
         try {
           listener(envelope);
         } catch (err) {
-          console.error(`[RealtimeManager] Error in event listener (${envelope.eventType}):`, err);
+          logger.error(`[RealtimeManager] Error in event listener (${envelope.eventType}):`, err);
         }
       }
     }
@@ -512,7 +513,7 @@ export class RealtimeManager {
         try {
           listener(envelope);
         } catch (err) {
-          console.error('[RealtimeManager] Error in wildcard event listener:', err);
+          logger.error('[RealtimeManager] Error in wildcard event listener:', err);
         }
       }
     }
@@ -552,7 +553,7 @@ export class RealtimeManager {
 
       this.notifyPresence(users);
     } catch (err) {
-      console.warn('[RealtimeManager] Error parsing presence state:', err);
+      logger.warn('[RealtimeManager] Error parsing presence state:', err);
     }
   }
 
@@ -561,7 +562,7 @@ export class RealtimeManager {
       try {
         listener(users);
       } catch (err) {
-        console.error('[RealtimeManager] Error in presence listener:', err);
+        logger.error('[RealtimeManager] Error in presence listener:', err);
       }
     }
   }
@@ -573,7 +574,7 @@ export class RealtimeManager {
       try {
         listener(newStatus, error);
       } catch (err) {
-        console.error('[RealtimeManager] Error in status listener:', err);
+        logger.error('[RealtimeManager] Error in status listener:', err);
       }
     }
   }
