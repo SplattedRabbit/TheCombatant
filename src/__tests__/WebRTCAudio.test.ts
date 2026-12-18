@@ -605,7 +605,9 @@ describe('WebRTC Table Audio — Host & Client Signaling Lifecycle', () => {
         audioSessionType: 'playback',
         audioContextState: null,
         webAudioActive: false,
+        eventLog: expect.any(Array),
       });
+      expect(diag.eventLog.some((l) => l.includes('ontrack'))).toBe(true);
     } finally {
       Object.defineProperty(navigator, 'audioSession', {
         configurable: true,
@@ -674,6 +676,7 @@ describe('WebRTC Table Audio — Host & Client Signaling Lifecycle', () => {
         return pc as unknown as RTCPeerConnection;
       },
       createAudioElement: () => mockAudioState as unknown as HTMLAudioElement,
+      useWebAudio: true,
     });
 
     try {
@@ -706,6 +709,143 @@ describe('WebRTC Table Audio — Host & Client Signaling Lifecycle', () => {
       winWithAudio.AudioContext = prevAudioCtx;
       host.dispose();
       client.dispose();
+    }
+  });
+
+  it('unlocks an empty MediaStream in the join tap, adds the track without swapping srcObject, and plays unmuted without AudioContext (Android path)', async () => {
+    const bus = new MockRealtimeBus();
+    const hostEndpoint = bus.createEndpoint('dm-1', 'tab-dm', 'host');
+    const playerEndpoint = bus.createEndpoint('player-android', 'tab-android', 'player');
+    const audioTrack = makeMockTrack('audio', 'Tavern');
+    const host = new WebRTCAudioHostService({
+      realtime: hostEndpoint,
+      createPeerConnection: () => new MockRTCPeerConnection() as unknown as RTCPeerConnection,
+      captureDisplayStream: async () => makeMockMediaStream([audioTrack], []),
+    });
+
+    const tracks: unknown[] = [];
+    const playbackStream = {
+      getTracks: () => tracks,
+      getAudioTracks: () => tracks,
+      addTrack: vi.fn((t: unknown) => tracks.push(t)),
+      removeTrack: vi.fn(),
+    } as unknown as MediaStream;
+
+    const srcObjectWrites: unknown[] = [];
+    let srcObjectValue: MediaProvider | null = null;
+    const mockAudio = {
+      autoplay: true,
+      volume: 1,
+      muted: false,
+      paused: true,
+      get srcObject() {
+        return srcObjectValue;
+      },
+      set srcObject(v: MediaProvider | null) {
+        srcObjectWrites.push(v);
+        srcObjectValue = v;
+      },
+      play: vi.fn(async () => {
+        mockAudio.paused = false;
+      }),
+      pause: vi.fn(),
+    };
+
+    const clientPCs: MockRTCPeerConnection[] = [];
+    const client = new WebRTCAudioClientService({
+      realtime: playerEndpoint,
+      createPeerConnection: () => {
+        const pc = new MockRTCPeerConnection();
+        clientPCs.push(pc);
+        return pc as unknown as RTCPeerConnection;
+      },
+      createAudioElement: () => mockAudio as unknown as HTMLAudioElement,
+      createMediaStream: () => playbackStream,
+      useWebAudio: false,
+    });
+
+    try {
+      host.bindSignaling();
+      client.bindSignaling();
+      await host.startBroadcast();
+      await client.joinAudio('AndroidUser');
+      await new Promise((r) => setTimeout(r, 10));
+
+      // Tap: element bound to the empty stream + play() called synchronously inside the gesture
+      expect(srcObjectValue).toBe(playbackStream);
+      expect(mockAudio.play).toHaveBeenCalled();
+
+      clientPCs[0].ontrack?.({
+        track: audioTrack as unknown as MediaStreamTrack,
+        streams: [makeMockMediaStream([audioTrack])],
+      });
+
+      // Track is added to the SAME stream, srcObject is never swapped again (no load/AbortError reset)
+      expect(playbackStream.addTrack).toHaveBeenCalledWith(audioTrack);
+      expect(srcObjectWrites).toEqual([playbackStream]);
+      // Android path: unmuted <audio>, volume via el.volume, no AudioContext
+      expect(mockAudio.muted).toBe(false);
+      expect(mockAudio.volume).toBeCloseTo(0.7, 2);
+      client.setVolume(40);
+      expect(mockAudio.volume).toBeCloseTo(0.4, 2);
+      expect((await client.getDiagnostics()).audioContextState).toBeNull();
+    } finally {
+      host.dispose();
+      client.dispose();
+    }
+  });
+
+  it('watchdog surfaces needsPlaybackUnlock when the element stays silently paused after a track arrived', async () => {
+    vi.useFakeTimers();
+    const bus = new MockRealtimeBus();
+    const hostEndpoint = bus.createEndpoint('dm-1', 'tab-dm', 'host');
+    const playerEndpoint = bus.createEndpoint('player-silent', 'tab-silent', 'player');
+    const audioTrack = makeMockTrack('audio', 'Tavern');
+    const host = new WebRTCAudioHostService({
+      realtime: hostEndpoint,
+      createPeerConnection: () => new MockRTCPeerConnection() as unknown as RTCPeerConnection,
+      captureDisplayStream: async () => makeMockMediaStream([audioTrack], []),
+    });
+    // play() resolves, but the browser keeps the element paused (Samsung Internet behaviour)
+    const mockAudio = {
+      autoplay: true,
+      volume: 1,
+      muted: false,
+      paused: true,
+      srcObject: null as MediaProvider | null,
+      play: vi.fn(async () => {}),
+      pause: vi.fn(),
+    };
+    const clientPCs: MockRTCPeerConnection[] = [];
+    const client = new WebRTCAudioClientService({
+      realtime: playerEndpoint,
+      createPeerConnection: () => {
+        const pc = new MockRTCPeerConnection();
+        clientPCs.push(pc);
+        return pc as unknown as RTCPeerConnection;
+      },
+      createAudioElement: () => mockAudio as unknown as HTMLAudioElement,
+      useWebAudio: false,
+    });
+
+    try {
+      host.bindSignaling();
+      client.bindSignaling();
+      await host.startBroadcast();
+      await client.joinAudio('SilentUser');
+      await vi.advanceTimersByTimeAsync(10);
+      clientPCs[0].ontrack?.({
+        track: audioTrack as unknown as MediaStreamTrack,
+        streams: [makeMockMediaStream([audioTrack])],
+      });
+      expect(client.getSnapshot().needsPlaybackUnlock).toBe(false);
+      await vi.advanceTimersByTimeAsync(2000);
+      expect(client.getSnapshot().needsPlaybackUnlock).toBe(true);
+      expect((await client.getDiagnostics()).eventLog.some((l) => l.includes('watchdog'))).toBe(true);
+    } finally {
+      host.dispose();
+      client.dispose();
+      vi.useRealTimers();
     }
   });
 });

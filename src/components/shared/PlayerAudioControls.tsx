@@ -243,6 +243,13 @@ export const PlayerAudioControls: React.FC = () => {
             Track: {diag.trackReadyState ?? 'none'} (muted={String(diag.trackMuted)}) | El: paused=
             {String(diag.audioElPaused)} rs={diag.audioElReadyState ?? 'n/a'}
           </div>
+          {diag.eventLog.length > 0 && (
+            <div style={{ marginTop: '3px', maxHeight: '90px', overflowY: 'auto', opacity: 0.85 }}>
+              {diag.eventLog.slice(-12).map((line, i) => (
+                <div key={i}>{line}</div>
+              ))}
+            </div>
+          )}
         </div>
       )}
 

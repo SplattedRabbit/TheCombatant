@@ -35,6 +35,7 @@ export interface ClientAudioDiagnostics {
   audioSessionType: string | null;
   audioContextState: string | null;
   webAudioActive: boolean;
+  eventLog: string[];
 }
 
 export interface RtcAudioStatusPayload {

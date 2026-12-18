@@ -38,6 +38,28 @@ const PREFS_STORAGE_KEY = 'dd_table_audio_prefs';
 const SILENT_WAV_DATA_URI =
   'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
 const PROBE_RETRY_DELAY_MS = 1500;
+// If the <audio> element is still paused this long after a track arrived, surface "Enable Sound"
+const PLAYBACK_WATCHDOG_MS = 1500;
+const EVENT_LOG_LIMIT = 24;
+const ELEMENT_LOG_EVENTS = [
+  'play',
+  'playing',
+  'pause',
+  'waiting',
+  'stalled',
+  'emptied',
+  'suspend',
+  'error',
+  'volumechange',
+] as const;
+
+function isIOSDevice(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  const ua = navigator.userAgent || '';
+  if (/iPad|iPhone|iPod/.test(ua)) return true;
+  // iPadOS reports as Macintosh but has touch support
+  return /Macintosh/.test(ua) && (navigator.maxTouchPoints || 0) > 1;
+}
 
 export interface ClientAudioSnapshot {
   isTableConnected: boolean;
@@ -71,6 +93,9 @@ export interface WebRTCAudioClientOptions {
   createPeerConnection?: (config: RTCConfiguration) => RTCPeerConnection;
   createAudioElement?: () => HTMLAudioElement;
   iceServersProvider?: () => RTCIceServer[];
+  createMediaStream?: () => MediaStream;
+  /** Route playback through Web Audio GainNode (iOS needs it, since <audio>.volume is ignored). Default: iOS only. */
+  useWebAudio?: boolean;
 }
 
 function loadSavedPrefs(): ClientAudioPrefs {
@@ -142,6 +167,13 @@ export class WebRTCAudioClientService {
   private webAudioStream: MediaStream | null = null;
   private ownsAudioElement = false;
   private probeRetryTimer: ReturnType<typeof setTimeout> | null = null;
+  private playbackStream: MediaStream | null = null;
+  private createMediaStream: (() => MediaStream) | null;
+  private useWebAudio: boolean;
+  private watchdogTimer: ReturnType<typeof setTimeout> | null = null;
+  private eventLog: string[] = [];
+  private boundElements = new WeakSet<object>();
+  private elementCleanups: Array<() => void> = [];
 
   private snapshotListeners = new Set<ClientSnapshotListener>();
   private unsubscribers: Array<() => void> = [];
@@ -177,6 +209,18 @@ export class WebRTCAudioClientService {
         return el;
       });
     this.iceServersProvider = options.iceServersProvider || (() => getRtcIceServers());
+    this.createMediaStream =
+      options.createMediaStream ||
+      (typeof MediaStream !== 'undefined' ? () => new MediaStream() : null);
+    this.useWebAudio = options.useWebAudio ?? isIOSDevice();
+  }
+
+  private logEvent(message: string): void {
+    const stamp = new Date().toISOString().slice(11, 23);
+    this.eventLog.push(`${stamp} ${message}`);
+    if (this.eventLog.length > EVENT_LOG_LIMIT) {
+      this.eventLog.splice(0, this.eventLog.length - EVENT_LOG_LIMIT);
+    }
   }
 
   public bindSignaling(): void {
@@ -296,20 +340,25 @@ export class WebRTCAudioClientService {
     this.wakeupAudioContext();
     const el = this.ensureAudioElement();
     if (this.remoteStream) {
-      if (el.hasAttribute?.('src')) {
-        el.removeAttribute('src');
-        el.load?.();
+      if (el.srcObject !== this.remoteStream) {
+        if (el.hasAttribute?.('src')) {
+          el.removeAttribute('src');
+          el.load?.();
+        }
+        el.srcObject = this.remoteStream;
       }
-      el.srcObject = this.remoteStream;
       this.attachWebAudioPlayback(this.remoteStream);
     }
     this.applyVolumeToElement();
     if (typeof el.play === 'function') {
       try {
+        this.logEvent('play() in gesture (Enable Sound)');
         await el.play();
+        this.logEvent('play() ok');
         this.needsPlaybackUnlock = false;
         this.error = null;
-      } catch {
+      } catch (err) {
+        this.logEvent(`play() rejected: ${(err as Error)?.name ?? 'error'}`);
         this.needsPlaybackUnlock = true;
         this.error = 'Tap "Enable Sound" to start audio playback.';
       }
@@ -353,6 +402,9 @@ export class WebRTCAudioClientService {
     this.prefs = { ...this.prefs, volume: clamped, muted: clamped === 0 };
     savePrefs(this.prefs);
     this.applyVolumeToElement();
+    if (clamped > 0 && this.remoteStream && this.audioEl && this.audioEl.paused === true) {
+      this.attemptAudioPlay();
+    }
     this.emitSnapshot();
   }
 
@@ -368,7 +420,16 @@ export class WebRTCAudioClientService {
 
   public dispose(): void {
     this.clearProbeRetry();
+    this.clearWatchdog();
     this.closePeer();
+    for (const cleanup of this.elementCleanups) {
+      try {
+        cleanup();
+      } catch {
+        // ignore
+      }
+    }
+    this.elementCleanups = [];
     this.unbindSignaling();
     if (this.wakeupAudioCtx) {
       try {
@@ -440,6 +501,7 @@ export class WebRTCAudioClientService {
       audioSessionType,
       audioContextState: this.wakeupAudioCtx?.state ?? null,
       webAudioActive: Boolean(this.webAudioGain && this.wakeupAudioCtx?.state === 'running'),
+      eventLog: [...this.eventLog],
     };
   }
 
@@ -532,12 +594,24 @@ export class WebRTCAudioClientService {
 
     pc.ontrack = (ev) => {
       const el = this.ensureAudioElement();
-      const mediaStream =
-        ev.streams && ev.streams[0]
-          ? ev.streams[0]
-          : typeof MediaStream !== 'undefined'
-            ? new MediaStream([ev.track])
-            : null;
+      // Prefer the stream that was unlocked inside the join tap: adding the track to it avoids a
+      // srcObject swap (= media element load algorithm = paused reset + AbortError on mobile).
+      const unlockedStream = ev.track ? this.ensurePlaybackStream() : null;
+      let mediaStream: MediaStream | null = null;
+      if (unlockedStream && ev.track) {
+        for (const old of unlockedStream.getAudioTracks()) {
+          if (old !== ev.track) unlockedStream.removeTrack(old);
+        }
+        if (!unlockedStream.getTracks().includes(ev.track)) {
+          unlockedStream.addTrack(ev.track);
+        }
+        mediaStream = unlockedStream;
+      } else if (ev.streams && ev.streams[0]) {
+        mediaStream = ev.streams[0];
+      } else if (typeof MediaStream !== 'undefined') {
+        mediaStream = new MediaStream([ev.track]);
+      }
+      this.logEvent(`ontrack (muted=${String(ev.track?.muted)})`);
       if (this.remoteTrack && this.remoteTrack !== ev.track) {
         this.remoteTrack.onunmute = null;
       }
@@ -550,7 +624,7 @@ export class WebRTCAudioClientService {
         };
       }
       this.remoteStream = mediaStream;
-      if (mediaStream) {
+      if (mediaStream && el.srcObject !== mediaStream) {
         if (el.hasAttribute?.('src')) {
           el.removeAttribute('src');
           el.load?.();
@@ -559,6 +633,7 @@ export class WebRTCAudioClientService {
       }
       this.applyVolumeToElement();
       this.attemptAudioPlay();
+      this.scheduleWatchdog();
     };
 
     pc.onicecandidate = (ev) => {
@@ -684,6 +759,7 @@ export class WebRTCAudioClientService {
   }
 
   private wakeupAudioContext(): void {
+    if (!this.useWebAudio) return;
     try {
       const winWithWebkit =
         typeof window !== 'undefined'
@@ -693,6 +769,8 @@ export class WebRTCAudioClientService {
       if (!AudioCtxCtor) return;
       if (!this.wakeupAudioCtx) {
         this.wakeupAudioCtx = new AudioCtxCtor();
+        const created = this.wakeupAudioCtx;
+        created.onstatechange = () => this.logEvent(`ctx:${created.state}`);
       }
       const ctx = this.wakeupAudioCtx;
       if (!ctx) return;
@@ -719,19 +797,39 @@ export class WebRTCAudioClientService {
     }
   }
 
+  private ensurePlaybackStream(): MediaStream | null {
+    if (!this.playbackStream && this.createMediaStream) {
+      try {
+        this.playbackStream = this.createMediaStream();
+      } catch {
+        this.playbackStream = null;
+      }
+    }
+    return this.playbackStream;
+  }
+
   private unlockAudioInGesture(): void {
     this.wakeupAudioContext();
     const el = this.ensureAudioElement();
-    this.applyVolumeToElement();
-    if (this.wakeupAudioCtx) {
-      // Only mute the DOM pull-sink when AudioContext is actually running; otherwise let <audio> play directly.
-      el.muted = this.wakeupAudioCtx.state === 'running' ? true : this.prefs.muted;
-      if (typeof el.play === 'function') {
-        void Promise.resolve(el.play()).catch(() => {});
+    // Bind the element to a (still empty) MediaStream INSIDE the tap and start playback on it.
+    // The remote track is later added to this same stream, so the element is never reloaded.
+    const stream = this.ensurePlaybackStream();
+    if (stream && el.srcObject !== stream) {
+      if (el.hasAttribute?.('src')) {
+        el.removeAttribute('src');
+        el.load?.();
       }
-      return;
+      el.srcObject = stream;
     }
-    // Fallback when Web Audio API is unavailable: unlock via disposable element.
+    this.applyVolumeToElement();
+    if (typeof el.play === 'function') {
+      this.logEvent('play() in gesture (join)');
+      void Promise.resolve(el.play())
+        .then(() => this.logEvent('play() ok (join)'))
+        .catch((err) => this.logEvent(`play() rejected (join): ${(err as Error)?.name ?? 'error'}`));
+    }
+    if (stream || this.wakeupAudioCtx) return;
+    // Fallback when neither MediaStream nor Web Audio API is available: unlock via disposable element.
     if (typeof document !== 'undefined' && typeof document.createElement === 'function') {
       try {
         const unlockEl = document.createElement('audio');
@@ -765,15 +863,18 @@ export class WebRTCAudioClientService {
     }
     this.applyVolumeToElement();
     if (typeof el.play === 'function') {
+      this.logEvent('play() (no gesture)');
       void Promise.resolve(el.play())
         .then(() => {
+          this.logEvent('play() ok');
           if (this.needsPlaybackUnlock || this.error) {
             this.needsPlaybackUnlock = false;
             this.error = null;
             this.emitSnapshot();
           }
         })
-        .catch(() => {
+        .catch((err) => {
+          this.logEvent(`play() rejected: ${(err as Error)?.name ?? 'error'}`);
           this.needsPlaybackUnlock = true;
           this.error = 'Tap "Enable Sound" to start audio playback.';
           this.emitSnapshot();
@@ -802,7 +903,65 @@ export class WebRTCAudioClientService {
     if (!this.audioEl) {
       this.audioEl = this.createAudioElement();
     }
+    this.bindElementEvents(this.audioEl);
     return this.audioEl;
+  }
+
+  private bindElementEvents(el: HTMLAudioElement): void {
+    if (this.boundElements.has(el) || typeof el.addEventListener !== 'function') return;
+    this.boundElements.add(el);
+    for (const name of ELEMENT_LOG_EVENTS) {
+      const handler = () => {
+        if (name === 'volumechange') {
+          this.logEvent(`el:volumechange muted=${String(el.muted)} vol=${el.volume}`);
+        } else {
+          this.logEvent(`el:${name}`);
+        }
+      };
+      el.addEventListener(name, handler);
+      this.elementCleanups.push(() => el.removeEventListener?.(name, handler));
+    }
+    if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+      const onVis = () => this.logEvent(`page:${document.visibilityState}`);
+      document.addEventListener('visibilitychange', onVis);
+      this.elementCleanups.push(() => document.removeEventListener('visibilitychange', onVis));
+    }
+  }
+
+  /**
+   * Some mobile browsers silently refuse non-gesture play() or pause the element afterwards,
+   * without rejecting. If the element is still paused after a track arrived, make it visible.
+   */
+  private scheduleWatchdog(): void {
+    this.clearWatchdog();
+    this.watchdogTimer = setTimeout(() => {
+      this.watchdogTimer = null;
+      const el = this.audioEl;
+      if (!this.isListening || !this.remoteStream || !el || el.paused !== true) return;
+      this.logEvent('watchdog: element still paused');
+      const flag = () => {
+        if (!this.isListening || this.needsPlaybackUnlock) return;
+        this.needsPlaybackUnlock = true;
+        this.error = 'Tap "Enable Sound" to start audio playback.';
+        this.emitSnapshot();
+      };
+      if (typeof el.play !== 'function') {
+        flag();
+        return;
+      }
+      void Promise.resolve(el.play())
+        .then(() => {
+          if (el.paused === true) flag();
+        })
+        .catch(flag);
+    }, PLAYBACK_WATCHDOG_MS);
+  }
+
+  private clearWatchdog(): void {
+    if (this.watchdogTimer) {
+      clearTimeout(this.watchdogTimer);
+      this.watchdogTimer = null;
+    }
   }
 
   private attachWebAudioPlayback(stream: MediaStream): boolean {
@@ -874,6 +1033,7 @@ export class WebRTCAudioClientService {
   }
 
   private closePeer(preserveAudioUnlock = false): void {
+    this.clearWatchdog();
     this.detachWebAudioPlayback();
     if (this.pc) {
       this.pc.ontrack = null;
@@ -900,6 +1060,9 @@ export class WebRTCAudioClientService {
       } catch {
         // ignore
       }
+    }
+    if (!preserveAudioUnlock) {
+      this.playbackStream = null;
     }
   }
 
