@@ -343,7 +343,7 @@ export const PCSpellCompendium: React.FC<PCSpellCompendiumProps> = ({ pc, custom
           display: 'flex',
           flexDirection: 'column',
           gap: '4px',
-          maxHeight: 'clamp(220px, calc(100vh / var(--app-scale, 1) - 260px), 340px)',
+          maxHeight: 'clamp(220px, calc(100vh / var(--app-scale, 1) - 290px), 360px)',
           overflowY: 'auto',
           paddingRight: '4px',
           scrollbarGutter: 'stable',

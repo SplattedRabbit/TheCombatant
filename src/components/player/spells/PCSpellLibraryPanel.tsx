@@ -119,7 +119,7 @@ export const PCSpellLibraryPanel: React.FC<PCSpellLibraryPanelProps> = ({
 
       {/* Tab 2: Compendium (Search all D&D 3.5e Spells) */}
       {activeTab === 'compendium' && (
-        <div style={{ minHeight: '380px' }}>
+        <div>
           <PCSpellCompendium pc={pc} />
         </div>
       )}

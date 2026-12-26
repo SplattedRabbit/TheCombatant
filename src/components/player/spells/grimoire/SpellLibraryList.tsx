@@ -266,7 +266,7 @@ export const SpellLibraryList: React.FC<SpellLibraryListProps> = ({ pc, onOpenCo
           flexDirection: 'column',
           gap: '2px',
           overflowY: 'auto',
-          maxHeight: '460px',
+          maxHeight: 'clamp(220px, calc(100vh / var(--app-scale, 1) - 290px), 460px)',
           paddingRight: '4px',
           scrollbarGutter: 'stable',
         }}
