@@ -7,7 +7,7 @@
  * @depends   findSpell, CombatRules, getSpellSaveDC, getSpellDomains, grimoireActions
  */
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { findSpell } from '../player/spells/PCSpellbookTab';
 import {
   CombatRules,
@@ -46,6 +46,12 @@ export const MobileSpellDetailPage: React.FC<MobileSpellDetailPageProps> = ({
   selection,
   onBack,
 }) => {
+  const [showFullDesc, setShowFullDesc] = useState(false);
+
+  useEffect(() => {
+    setShowFullDesc(false);
+  }, [selection.spellKey]);
+
   const sp = findSpell(pc, selection.spellKey);
 
   if (!sp) {
@@ -158,7 +164,21 @@ export const MobileSpellDetailPage: React.FC<MobileSpellDetailPageProps> = ({
       </div>
 
       <div className="mobile-detail-desc">
-        {sp.description || 'No description available.'}
+        {sp.shortDesc && !showFullDesc
+          ? sp.shortDesc
+          : sp.description || sp.shortDesc || 'No description available.'}
+        {sp.shortDesc && sp.description && sp.description !== sp.shortDesc && (
+          <div style={{ marginTop: '12px' }}>
+            <button
+              type="button"
+              className="mobile-secondary-btn"
+              style={{ width: '100%' }}
+              onClick={() => setShowFullDesc((prev) => !prev)}
+            >
+              {showFullDesc ? 'Hide full description' : 'Show full description'}
+            </button>
+          </div>
+        )}
       </div>
 
       {(canCastPrepared || canCastSpontaneous || profile.hasPrepared) && (

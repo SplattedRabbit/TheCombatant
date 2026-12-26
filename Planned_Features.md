@@ -108,8 +108,8 @@ Dieses Dokument ist die **zentrale Single Source of Truth** für alle offenen Bu
 - **Umgesetzt:**
   - `shortDesc` für **515 / 515 Zauber** ergänzt: `spells-phb.json` (`458/458`, direkt aus den tabellarischen Übersichten in `data/phb/phb_ch10_magic.txt` & `phb_ch11_spells.txt`, inkl. 5 Sonderfällen wie `detect_evil`, `wall_of_iron`, `time_stop`, `wish`, `enchantment_charm_language`/Enthrall), `spells-phb2.json` (`19/19`), `spells-ca.json` (`10/10`) und `spells-cs.json` (`28/28`).
   - Bestehendes `description` bleibt in allen Dateien 100 % unverändert.
-  - **Mobile View (`css/mobile.css` `.mobile-spell-card-short`):** Schlanke 1-Zeilen-Vorschau mit `ellipsis` in `MobileSpellCard`, `MobilePrepareTab` und `MobileSpellCompendiumTab`.
-  - **Desktop / Tablet:** Dezente `shortDesc`-Anzeige mit `ellipsis` + Hover-`title` in `GrimoireSpellRow`, `SpellLibraryItemRow` und `CompendiumSpellRow`.
+  - **Listen bleiben ruhig:** In Mobile (`Cast`/`Prepare`/`Spells`) und Desktop (`Grimoire`/`Spell Library`/`Compendium`) wird kein `shortDesc` eingeblendet.
+  - **Detail-Ansicht (`MobileSpellDetailPage.tsx` & `SpellDetailsDialog.tsx`):** Zeigt standardmäßig `shortDesc` (mit Fallback auf `description`); per Button **`Show full description`** / **`Hide full description`** wird der vollständige Regeltext auf Abruf ein-/ausgeklappt.
   - Abgesichert durch `src/__tests__/MobileSpellView.test.tsx`.
 
 ### 📱 3.8 Level-Up-Wizard für Mobile View

@@ -251,9 +251,6 @@ export const MobileSpellCompendiumTab: React.FC<MobileSpellCompendiumTabProps> =
                   {activeClassCfg ? `${activeClassCfg.label} ${displayLvl}` : `L${displayLvl}`} · {getSchoolLabel(sp.school || '')}
                   {sp.castingTime ? ` · ${sp.castingTime}` : ''}
                 </div>
-                {sp.shortDesc && (
-                  <div className="mobile-spell-card-short">{sp.shortDesc}</div>
-                )}
               </div>
 
               {profile.hasPrepared && isEligible && (

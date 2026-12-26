@@ -28,6 +28,11 @@ interface SpellDetailsDialogProps {
 
 export const SpellDetailsDialog: React.FC<SpellDetailsDialogProps> = ({ spell, spellKey, pc, onClose, onLearnSpell }) => {
   const { showAlert } = useDialog();
+  const [showFullDesc, setShowFullDesc] = React.useState(false);
+
+  React.useEffect(() => {
+    setShowFullDesc(false);
+  }, [spellKey]);
   const isLearned = Array.isArray(pc.learnedSpells) && pc.learnedSpells.includes(spellKey);
   const learnEligibility = React.useMemo(() => {
     if (isLearned || !spell) return { allowed: true };
@@ -272,10 +277,32 @@ export const SpellDetailsDialog: React.FC<SpellDetailsDialogProps> = ({ spell, s
           </div>
 
           <div style={{ fontSize: '9.5px', marginBottom: '4px', lineHeight: 1.35 }}>
-            <strong style={{ color: '#8b1a1a', fontFamily: 'var(--font-title)' }}>Description:</strong>
+            <strong style={{ color: '#8b1a1a', fontFamily: 'var(--font-title)' }}>
+              {spell.shortDesc && !showFullDesc ? 'Summary:' : 'Description:'}
+            </strong>
             <div style={{ fontStyle: 'normal', color: '#2a1b0a', paddingLeft: '2px', marginTop: '2px', whiteSpace: 'pre-wrap' }}>
-              {spell.description || 'No description available.'}
+              {spell.shortDesc && !showFullDesc
+                ? spell.shortDesc
+                : spell.description || spell.shortDesc || 'No description available.'}
             </div>
+            {spell.shortDesc && spell.description && spell.description !== spell.shortDesc && (
+              <button
+                type="button"
+                className="btn"
+                onClick={() => setShowFullDesc((prev) => !prev)}
+                style={{
+                  marginTop: '6px',
+                  fontSize: '8.5px',
+                  padding: '2px 8px',
+                  fontFamily: 'var(--font-title)',
+                  borderColor: 'var(--pb)',
+                  color: '#8b1a1a',
+                  cursor: 'pointer',
+                }}
+              >
+                {showFullDesc ? 'Hide full description' : 'Show full description'}
+              </button>
+            )}
           </div>
         </div>
 

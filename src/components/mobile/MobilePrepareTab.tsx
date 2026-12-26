@@ -185,9 +185,6 @@ export const MobilePrepareTab: React.FC<MobilePrepareTabProps> = ({
                       </span>
                       {p.isDomain && <span className="mobile-domain-badge">✦ Domain</span>}
                     </div>
-                    {sp?.shortDesc && (
-                      <div className="mobile-spell-card-short">{sp.shortDesc}</div>
-                    )}
                   </div>
                   <button
                     type="button"

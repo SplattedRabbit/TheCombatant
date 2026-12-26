@@ -79,7 +79,7 @@ export const SpellLibraryItemRow: React.FC<SpellLibraryItemRowProps> = ({
           textOverflow: 'ellipsis',
           whiteSpace: 'nowrap',
         }}
-        title={s.shortDesc ? `${s.shortDesc} — Click for full spell rules` : 'Click for full spell rules'}
+        title="Click for full spell rules"
       >
         <strong
           style={{
@@ -89,7 +89,6 @@ export const SpellLibraryItemRow: React.FC<SpellLibraryItemRowProps> = ({
             textOverflow: 'ellipsis',
             whiteSpace: 'nowrap',
             fontSize: '8.5px',
-            flexShrink: 0,
           }}
         >
           {sName}
@@ -97,21 +96,6 @@ export const SpellLibraryItemRow: React.FC<SpellLibraryItemRowProps> = ({
         <span style={{ fontSize: '7px', color: 'var(--inkl)', fontStyle: 'italic', flexShrink: 0 }}>
           ({s.school || 'Magic'})
         </span>
-        {s.shortDesc && (
-          <span
-            style={{
-              fontSize: '7px',
-              color: 'var(--inkm)',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
-              minWidth: 0,
-              flex: 1,
-            }}
-          >
-            — {s.shortDesc}
-          </span>
-        )}
         {isOverCap && (
           <span
             style={{

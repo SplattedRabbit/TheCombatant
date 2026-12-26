@@ -106,7 +106,7 @@ export const GrimoireSpellRow: React.FC<GrimoireSpellRowProps> = ({
           textOverflow: 'ellipsis',
           whiteSpace: 'nowrap',
         }}
-        title={sp.shortDesc ? `${sp.shortDesc} — Click for full spell rules` : 'Click for full spell rules'}
+        title="Click for full spell rules"
       >
         <span style={{ color: 'var(--red)', fontSize: '8.5px' }}>📜</span>
         <strong
@@ -117,7 +117,6 @@ export const GrimoireSpellRow: React.FC<GrimoireSpellRowProps> = ({
             textOverflow: 'ellipsis',
             whiteSpace: 'nowrap',
             fontSize: '8.5px',
-            flexShrink: 0,
           }}
         >
           {sName}
@@ -125,21 +124,6 @@ export const GrimoireSpellRow: React.FC<GrimoireSpellRowProps> = ({
         <span style={{ fontSize: '7px', color: 'var(--inkl)', fontStyle: 'italic', flexShrink: 0 }}>
           ({sp.school || 'Magic'})
         </span>
-        {sp.shortDesc && (
-          <span
-            style={{
-              fontSize: '7px',
-              color: 'var(--inkm)',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
-              minWidth: 0,
-              flex: 1,
-            }}
-          >
-            — {sp.shortDesc}
-          </span>
-        )}
       </div>
 
       {/* Col 3: Range & Save DC */}

@@ -101,7 +101,7 @@ describe('Mobile Spell Companion UI', () => {
     expect(screen.getByText('Aeloria')).toBeInTheDocument();
     expect(screen.getByText('Cleric 5')).toBeInTheDocument();
     expect(screen.getByText('Bless')).toBeInTheDocument();
-    expect(screen.getByText('Allies gain +1 on attacks and saves against fear.')).toBeInTheDocument();
+    expect(screen.queryByText('Allies gain +1 on attacks and saves against fear.')).not.toBeInTheDocument();
     expect(screen.getByText('Cure Light Wounds')).toBeInTheDocument();
     expect(screen.getByText('✦ Domain')).toBeInTheDocument();
     expect(screen.getByText(/Spent \(1\)/)).toBeInTheDocument();
@@ -146,7 +146,12 @@ describe('Mobile Spell Companion UI', () => {
 
     fireEvent.click(screen.getByText('Bless'));
     expect(screen.getByRole('button', { name: /← Back/i })).toBeInTheDocument();
+    expect(screen.getByText('Allies gain +1 on attacks and saves against fear.')).toBeInTheDocument();
+    expect(screen.queryByText('Bless fills your allies with courage.')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Show full description/i }));
     expect(screen.getByText('Bless fills your allies with courage.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Hide full description/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /⚡ Cast Spell/i })).toBeInTheDocument();
     expect(pushStateSpy).toHaveBeenCalledWith({ mobileSpellDetail: true }, '');
     expect(scrollToSpy).toHaveBeenCalledWith(0, 0);

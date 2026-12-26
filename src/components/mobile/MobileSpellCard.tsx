@@ -102,9 +102,6 @@ export const MobileSpellCard: React.FC<MobileSpellCardProps> = ({
           )}
         </div>
         <div className="mobile-spell-card-meta">{metaParts.filter(Boolean).join(' · ')}</div>
-        {sp.shortDesc && (
-          <div className="mobile-spell-card-short">{sp.shortDesc}</div>
-        )}
       </div>
 
       <button
