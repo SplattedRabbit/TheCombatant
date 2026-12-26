@@ -263,30 +263,33 @@ Die autorisierte Regelbasis der CombatApp umfasst ausschließlich folgende offiz
   - **Host-Pipeline (`WebRTCAudioHostService.ts`):** Tab-Capture via `getDisplayMedia({ video: true, audio: { ... }, suppressLocalAudioPlayback: false })`, sofortiges Stoppen des Video-Tracks, Web-Audio-Pipeline (`source → gain → analyser → dest`) mit stummem, verstecktem DOM-Keep-Alive-`<audio>`-Sink auf `dest.stream` (verhindert Chrome-Stummoptimierung), Opus 128 kbps CBR Stereo via `tuneOpusMusicSdp()`. Automatisches Re-Broadcasten von `rtc_audio_status`, falls sich der DM erst nach Stream-Start mit dem Live-Tisch verbindet.
   - **Client-Pipeline (`WebRTCAudioClientService.ts`):** DOM-eingehängtes `<audio>`-Element (`#combatant-table-audio-el`, niemals detached, niemals `display: none`), iOS `navigator.audioSession.type = 'playback'`, Entsperrung eines separaten Wegwerf-`<audio>` + `AudioContext`-Wakeup im `Join Audio`-Tap (`0c7a1c8`: Ausgabe über entsperrten `AudioContext` `createMediaStreamSource -> GainNode -> destination` mit stummem `<audio>` als Chromium-Pull-Sink gegen Mobile-Autoplay-Blockaden; `<audio>`-Fallback falls kein `AudioContext`), Re-Play bei ICE `connected`, expliziter Fallback `needsPlaybackUnlock` (`▶ Tap to Enable Sound` → `resumePlayback()`) sowie `getDiagnostics()` (`inbound-rtp` Bytes/Packets/AudioLevel). Event-Listener werden **zwingend vor** `onStatusChange()` registriert + 1,5s Probe-Retry + Presence-Probe.
   - **Same-Account Presence (`RealtimeManager.ts`):** `handlePresenceSync()` priorisiert `role === 'host'`, wenn mehrere Presences denselben `userId`-Key teilen (gleicher Account gleichzeitig als DM am PC und Player auf Zweitgerät).
-  - **Verifizierter Stand & offener Mobile-Punkt (`0c7a1c8`):**
+  - **Verifizierter Stand & offener Mobile-Punkt (`edffd57`):**
     - **PC (DM) → Laptop (Player) über Production / GitHub Pages:** End-to-End verifiziert und voll funktionsfähig.
-    - **In Verifikation (Handy/Mobile):** Samsung-Internet-Diagnose zeigte zuvor `bytesReceived > 0` bei `audioLevel = 0.0000` / `paused = true`. Der `AudioContext` + stummer Pull-Sink-Fix (`0c7a1c8`) ist auf `main` gepusht und wartet auf den erneuten Live-Test auf dem Handy (`Planned_Features.md` §1.2).
+    - **In Verifikation (Handy/Mobile):** Nach den Fixes `b8d85d0`–`edffd57` (Empty-`MediaStream`-Unlock im Join-Tap, Tracks ohne `srcObject`-Swap, plain `<audio>` auf Android, Slider-Unmute, Watchdog & Event-Log) steht der erneute Live-Test auf Android / Samsung Internet an (`Planned_Features.md` §1.2).
 
 ---
 
-## 6.7 Git-, Backup-, Deploy- & Übergabestand (Stand 2026-12-17)
+## 6.7 Git-, Backup-, Deploy- & Übergabestand (Stand 2026-12-26)
 
-- **Aktiver Branch:** `main` (synchron mit `origin/main` bei `0c7a1c8` — GitHub Pages deployt automatisch bei Push auf `main` über `.github/workflows/deploy.yml`, zweistufig `build` → `deploy`, Node-24-Actions `v5`/`v6`, inkl. manuellem `workflow_dispatch`).
-- **Sauberer Backup-/Rollback-Branch:** `stable/7.0.0` (`origin/stable/7.0.0`).
+- **Aktiver Branch:** `main` (synchron mit `origin/main` ab `99ddf28` — GitHub Pages deployt automatisch bei Push auf `main` über `.github/workflows/deploy.yml`, zweistufig `build` → `deploy`, Node-24-Actions `v5`/`v6`, inkl. manuellem `workflow_dispatch`).
+- **Sauberer Backup-/Rollback-Branch:** `stable/7.0.0` (`origin/stable/7.0.0`). Alle übrigen Feature-/Refactor-Branches wurden abgeschlossen, gemergt und lokal wie remote bereinigt.
 - **Supabase-Produktionsstand:** `docs/supabase/add_audio_host_flag.sql` ist aktiv ausgerollt; der Haupt-DM-Account hat `can_stream_audio = true` gesetzt. `.env.example` und die SQL-Setup-Reihenfolge (`docs/ARCHITECTURE.md`) sind im Repo vorhanden.
-- **Umgesetzte Review-Hardening-Pakete (1–4) & Feature-Upgrades seit v7.0.0:**
+- **Umgesetzte Review-Hardening-Pakete (1–4), Clean Cut & Feature-Upgrades seit v7.0.0:**
+  - **Clean Cut & Refactor-Abschluss (`9c5acac`–`99ddf28`):** ID-Generierung zentralisiert (`js/models/idUtils.js` + `generateUUID()`), `localPCId`-Auflösung vereinheitlicht, `console.*` in `src/` auf `utils/logger` umgestellt, `AbortSignal.timeout(8000)` in `js/spells.js`, alle 14 `react-hooks/exhaustive-deps` Warnings behoben und alle 6 UI-Komponenten über 450 Zeilen modularisiert.
+  - **Mobile Spell Companion (`b6c883e`–`5d00c4b`):** Opt-in Mobile-Flow (`src/components/mobile/`, `css/mobile.css`) mit `Cast`/`Prepare`/`Spells` Tabs, Vollbild-Detailseite, `My Class`/`All Spells` Filter und Browser-Back.
   - **Armory Upgrade (`868f8e8`):** Custom Item-Sets (`pc.customSets`), 3 Relic-Slots, grüne Set-Hervorhebung, read-only `ItemInspectorModal`, Kampagnen-Sets & Relics im Compendium, sowie Fix für die Rollenauswahl bei lokalem Reload ohne Login.
   - **Skills & Paladin-Fixes (`96db2ec`):** Korrekte Klassenfertigkeiten (`sense_motive` Paladin, Cleric-Domain-Skills), Basis-INT-SP, Half-Rank-Handling, grüne/rote SP-Badge und bereinigter Sample-Charakter *Sir Valerius*.
   - **Security, Performance & QA (`00014c6`, `d4d96cc`, `87fadb2`, `8c42a03`–`99fb8e5`):** Kryptographische Invite-Codes + explizite Online-Join-Fehler, Metadaten-only-Abfragen in `listCampaigns`/`listCharacters`, `useAnchoredPopover`-Hook, zusätzliche UI-Tests, sowie kompletter `any`-Abbau über `src/` und `src/__tests__/` mit aktivem ESLint-Guardrail (`@typescript-eslint/no-explicit-any: 'error'`).
 - **Verifizierte Test- & Build-Baseline:**
-  - `npm run typecheck`: `0` Fehler (0 `@ts-ignore`)
-  - `npm run lint`: `0` Fehler (`@typescript-eslint/no-explicit-any: 'error'`, 14 bestehende `react-hooks/exhaustive-deps` Warnings)
+  - `tsc --noEmit`: `0` Fehler (0 `@ts-ignore`)
+  - `npm run lint`: `0` Fehler, **`0` Warnings** (`@typescript-eslint/no-explicit-any: 'error'`)
   - `node scripts/run_agent_tests.js`: `505 / 505` bestanden (`45` Suites)
-  - `npm run test:ui`: `110 / 110` bestanden (`16` Dateien, inkl. `11/11` in `WebRTCAudio.test.ts`)
-- **Offene Prioritäten für den übernehmenden Agenten:**
-  1. **Live-Check Mobile WebRTC Audio (`Planned_Features.md` §1.2):** Rückmeldung vom Samsung-Internet-/Handy-Test zu `0c7a1c8` abwarten bzw. bei Bedarf TURN-Relay-Support (`Planned_Features.md` §3.5) ergänzen.
-  2. **Service-Modularisierung & verbleibende Mittel-/Niedrig-Findings (`docs/REVIEW_REPORT.md`):** `WebRTCAudioClientService.ts` (826Z) in `clientPlaybackController.ts`, `clientAudioDiagnostics.ts`, `clientAudioPrefs.ts` & Orchestrator splitten (analog perspektivisch `WebRTCAudioHostService.ts`); Logger-Vereinheitlichung (`src/utils/logger.ts`) & ID/`localPCId`-Deduplizierung.
-  3. **Backlog & Session-Feedback (`Planned_Features.md` §2.2, §2.3, §3.4):** Regelwerk-Auswahl (`RulebookContext`), Props-Drilling-Abbau via `usePC()` sowie kommendes Spieler-/DM-Feedback aus der nächsten Tisch-Session.
+  - `npx vitest run`: `116 / 116` bestanden (`17` Dateien, inkl. `13/13` in `WebRTCAudio.test.ts` und `4/4` in `MobileSpellView.test.tsx`)
+  - `src/components/**/*.tsx > 450 Zeilen`: **keine**
+- **Offene Prioritäten (vollständige Roadmap in `Planned_Features.md`):**
+  1. **Live-Check Mobile WebRTC Audio (`Planned_Features.md` §1.2):** Rückmeldung vom Samsung-Internet-/Handy-Test zu `edffd57` abwarten bzw. bei Bedarf TURN-Relay-Support (`Planned_Features.md` §3.5) ergänzen.
+  2. **Neue geplante Features (`Planned_Features.md` §3.4, §3.6–§3.8):** Dynamische Regelwerk-Auswahl (`RulebookContext`), Prestige Class *Alchemist Savant* (*Complete Arcane*, ohne weitere Talente/Zauber aus dem Buch), Kurzbeschreibungen für alle Zauber (Normal + Mobile View) sowie Level-Up-Wizard für Mobile View.
+  3. **Nebenbei:** Props-Drilling schrittweise via `usePC()` reduzieren (`Planned_Features.md` §2.2).
 
 ---
 
@@ -352,7 +355,7 @@ An **nicht-offensichtlichen Stellen** (Feature-Logik in generischer Datei, Cross
 ### 9.1 UI-Komponenten (`src/components/`) — Harter Standard
 | Größe | Bedeutung | Status |
 |---|---|---|
-| **<= 450Z** | **Harter Standard für alle UI-Komponenten in `src/components/`** | **Weitgehend eingehalten** (5 Bestandskomponenten bei 454–471Z in `Planned_Features.md` §2.3 + statische Daten-Registry `phbCoreMartial.ts` mit 514Z) |
+| **<= 450Z** | **Harter Standard für alle UI-Komponenten in `src/components/`** | **Vollständig eingehalten** (alle `.tsx`-Komponenten in `src/components/` liegen bei `<= 450Z`) |
 | < 300Z | Ideal — modular, lesbar ohne Scroll, agent-freundlich. | Standard für extrahierte Subviews |
 | > 450Z | **Unzulässig:** Sofort in Domain-Subkomponenten im passenden Subfolder aufteilen. | — |
 

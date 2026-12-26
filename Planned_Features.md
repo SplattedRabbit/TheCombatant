@@ -92,15 +92,38 @@ Dieses Dokument ist die **zentrale Single Source of Truth** für alle offenen Bu
   - Strenges Supabase Feature-Flag-Gating (`public.profiles.can_stream_audio` + Anti-Tampering-Trigger `prevent_self_audio_flag_elevation` in `docs/supabase/add_audio_host_flag.sql`).
   - Spoilerfreie Spieler-Einladung (`Live Table Audio Started` + `Join Audio`), lokale Lautstärke/Mute-Persistenz (`dd_table_audio_prefs`) und `▶ Tap to Enable Sound`-Fallback.
 - **Noch offen (Phase 2 & 3):**
-  - **Mobile/Handy-Audio-Fix:** Siehe §1.2 (`navigator.audioSession`, `AudioContext`-Wakeup, Mobile-SDP/Stats-Check).
+  - **Mobile/Handy-Audio-Fix:** Siehe §1.2 (Live-Test von `edffd57`, Event-Log & Watchdog).
   - **TURN-Relay-Support (für Mobilfunk 4G/5G & strenge Firewalls):** Dynamische Credentials (z. B. via Supabase Edge Function / Cloudflare Calls / Metered) in `getRtcIceServers(customServers)` einspeisen.
   - **Optionales Feintuning:** Live-Verbindungsdiagnose-Tooltip (Bitrate/RTT), sanftes Fade-In/Fade-Out beim Tab-Wechsel sowie lokale Audio-Soundboard-Stings.
+
+### 🧪 3.6 Prestige Class: *Alchemist Savant* (*Complete Arcane*)
+- **Status:** ⬜ `Offen (noch nicht gestartet)` | **Priorität:** `Mittel` | **Aufwand:** 🟡 Mittel
+- **Scope (bewusst eingegrenzt):**
+  - Hinzufügen der Prestige Class **Alchemist Savant** (laut Planung aus *Complete Arcane*) inkl. Voraussetzungen (`classValidation.js`), Stufen-Progression/Features (`prestigeClassEngine.js`), Registry-Eintrag (`prestigeClasses-data.js`) und UI-Anbindung (`PrestigeClassFeaturesCard.tsx`).
+  - **Explizit ohne** weitere Talente (Feats) oder Zauber aus demselben Buch.
+  - *(Hinweis zur Umsetzung: D&D-3.5e-RAW-Quelle vor Implementierung kurz gegenprüfen.)*
+
+### 📝 3.7 Kurzbeschreibungen für alle Zauber & UI (Normal + Mobile View)
+- **Status:** ⬜ `Offen (noch nicht gestartet)` | **Priorität:** `Mittel` | **Aufwand:** 🟡 Mittel–Hoch
+- **Ziel:**
+  - Prägnante Kurzbeschreibungen (z. B. `shortDesc` / `summary` auf Englisch, D&D 3.5e RAW) für **alle** Zauber in `data/spells-*.json` (`phb`, `phb2`, `ca`, `cs`) ergänzen.
+  - Anzeige der Kurzbeschreibung sowohl in der **normalen Desktop-/Tablet-UI** (z. B. Grimoire, Spellbook, Compendium) als auch in der **Mobile View** (`src/components/mobile/`), damit Spieler am Tisch auf einen Blick erfassen können, was ein Zauber tut, ohne immer die volle Detailansicht öffnen zu müssen.
+
+### 📱 3.8 Level-Up-Wizard für Mobile View
+- **Status:** ⬜ `Offen (noch nicht gestartet)` | **Priorität:** `Mittel` | **Aufwand:** 🟡 Mittel
+- **Ziel:**
+  - Mobil-tauglicher **Level-Up-Wizard** (`src/components/mobile/` / responsive Mobile-Ansicht analog zum *Mobile Spell Companion*) für die komfortable Stufensteigerung direkt am Smartphone (Klassenwahl, HP, Attributssteigerung, Skills, Feats & Zauberauswahl).
 
 ---
 
 ## ✅ 4. Zuletzt Abgeschlossene Meilensteine (Kurzübersicht)
 
 *(Details siehe [docs/CHANGELOG.md](docs/CHANGELOG.md))*
+- **Clean Cut, Refactor-Abschluss & Zero-Warning-QA (2026-12-26, `9c5acac`–`99ddf28`):**
+  - **Review-Cleanup gemergt (`9c5acac`, `b402aeb`, `a2116b8`):** ID-Generierung zentralisiert (`js/models/idUtils.js` + `generateUUID()`), `localPCId`-Auflösung vereinheitlicht, `console.*` in `src/` auf `utils/logger` umgestellt und `AbortSignal.timeout(8000)` in `js/spells.js` ergänzt.
+  - **ESLint & UI-Komponenten-Limit (`99ddf28`):** Alle 14 `react-hooks/exhaustive-deps` Warnings behoben (`0` Errors, `0` Warnings) und alle 6 UI-Komponenten über 450 Zeilen modularisiert (`wizardFeatFilter.ts`, `FavoredEnemyFooter.tsx`, `DMStashModals.tsx`, `useLevelConfigSync.ts`, `CompendiumSpellRow.tsx`, `GrimoireSearchInput.tsx`).
+  - **Branch-Hygiene:** Alle 8 abgeschlossenen lokalen und 2 Remote-Branches sowie `refactor/review-cleanup` geschlossen; nur `main` und `stable/7.0.0` verbleiben.
+  - **WebRTC Audio Mobile-Hardening (`b8d85d0`, `abe4730`, `edffd57`):** Empty-`MediaStream`-Unlock im Join-Tap, plain `<audio>` auf Android, Slider-Unmute, Watchdog & Event-Log (wartet auf Live-Test auf Android/Samsung).
 - **Mobile Spell Companion (2026-12-17):**
   - Intentionaler Mobile-Flow für Zaubertracking am Tisch (`src/components/mobile/`, `css/mobile.css`) mit `⚡ Cast`, `📝 Prepare`/`Slots`, `📚 Spells` (`My Class` vs. `All Spells` mit Klassen-/Level-Filter), eigener Vollbild-Spell-Detailseite (`MobileSpellDetailPage.tsx`), Scroll-Restore, isoliertem Browser-Back (`pushState`/`popstate`) sowie Horizontal-Scroll-Fix für den Hochkant-Full-View (`css/layout.css`).
 - **Post-v7.0.0 Review Hardening, Armory Sets/Relics, Skills-Fix & Mobile Audio (2026-12-14):**

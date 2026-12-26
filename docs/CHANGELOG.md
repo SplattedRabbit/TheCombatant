@@ -5,6 +5,18 @@ The project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+### Changed & Fixed (Clean Cut, Review Cleanup, Zero ESLint Warnings & Android Audio)
+- **Clean Cut Refactor & Zero-Warning QA (`9c5acac`, `b402aeb`, `a2116b8`, `99ddf28`):**
+  - Centralized entity ID generation in `js/models/idUtils.js` (`generateEntityId`) across domain/spell/inventory modules and reused `generateUUID()` in `PCSpellbookTab.tsx` and `PrepareSpellDialog.tsx`.
+  - Consolidated `localPCId` resolution across `CharacterService.ts`, `CharacterCloudRepo.ts`, and `LocalStorageAdapter.ts`.
+  - Routed direct `console.*` calls across 19 `src/` files through `src/utils/logger.ts`.
+  - Added `AbortSignal.timeout(8000)` to spell book fetching in `js/spells.js`.
+  - Fixed all 14 `react-hooks/exhaustive-deps` ESLint warnings (`npm run lint`: 0 errors, 0 warnings).
+  - Split all 6 remaining UI components over 450 lines into focused helpers/subcomponents (`wizardFeatFilter.ts`, `FavoredEnemyFooter.tsx`, `DMStashModals.tsx`, `useLevelConfigSync.ts`, `CompendiumSpellRow.tsx`, `GrimoireSearchInput.tsx`); every `.tsx` file in `src/components/` is now `<= 450` lines.
+  - Closed all 8 finished local branches, 2 remote branches, and `refactor/review-cleanup` (only `main` and `stable/7.0.0` remain).
+- **WebRTC Audio Android Playback Hardening (`b8d85d0`, `abe4730`, `edffd57`):**
+  - Unlocked playback on an empty `MediaStream` directly inside the join tap, added incoming tracks without swapping `srcObject`, switched Android to plain `<audio>`, unmuted on volume slider drag, kept `<audio>` active when `AudioContext` is suspended, and added watchdog + event log diagnostics (`WebRTCAudio.test.ts`: 13/13).
+
 ### Added (Intentional Mobile Spell Companion)
 - **Mobile Spell Companion (`src/components/mobile/`, `css/mobile.css`):**
   - Added an intentional, opt-in mobile spell tracking view (`dd_mobile_spell_mode` in `localStorage`, triggered via `📱 Mobile View` in `PCSpellsHeaderBar.tsx` or `PlayerSheet.tsx`, exited via `🖥️ Full`) that fixes `--app-scale` to `1.0` without altering desktop or tablet layouts.

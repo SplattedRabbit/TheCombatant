@@ -14,6 +14,7 @@ Models used:
 ## 📚 Documentation (Single Source of Truth)
 - [AI Agent Guide (`AGENT.md`)](AGENT.md) — Core rules, feature-to-file index, state API, and architectural invariants
 - [Roadmap & Open Issues (`Planned_Features.md`)](Planned_Features.md) — Open bugs/mechanics, planned refactorings, and feature backlog
+- [Mobile Spell Flow (`docs/MOBILE_SPELL_FLOW.md`)](docs/MOBILE_SPELL_FLOW.md) — Intentional opt-in Mobile Spell Companion design and navigation flow
 - [System Architecture & Developer Guide (`docs/ARCHITECTURE.md`)](docs/ARCHITECTURE.md) — 6-tier architecture, setup/commands, quality gates, and testing strategy
 - [Changelog (`docs/CHANGELOG.md`)](docs/CHANGELOG.md) — Complete release notes and milestone history
 
@@ -49,6 +50,7 @@ Models used:
 * **Zauberbibliothek:** Integriertes D&D 3.5e Zauber-Kompendium (PHB, PHB II, Complete Adventurer, Complete Scoundrel) mit Volltextsuche, Schul-Spezialisierung sowie Multiclass-Zauber-SG inkl. *Spell Focus* / *Greater Spell Focus*.
 * **Vorbereitung & Spontanes Wirken:** Unterstützung für vorbereitende Zauberer (Wizard, Cleric, Druid, Paladin, Ranger) und spontane Zauberer (Sorcerer, Bard, Duskblade, Assassin) inkl. RAW Zauberbuch-Caps und zweizeiligen `Grad X`-Filter-Pills (`verfügbar/max` Slots).
 * **Metamagie-Assistent & Vorlagen:** Wende metamagische Talente direkt auf Zauberslots an und speichere tägliche Vorbereitungs-Templates.
+* **Mobile Spell Companion (Opt-in):** Eigene Smartphone-Ansicht (`📱 Mobile View`) mit `Cast`, `Prepare`/`Slots`, `Spells`-Kompendium (`My Class` / `All Spells`), Vollbild-Detailseite und Browser-Back-Unterstützung.
 
 ---
 
