@@ -35,7 +35,8 @@
     "savingThrow": "None",
     "spellResistance": "No",
     "description": "With a single word, you alter the outcome of an event by changing fortune itself. You cause any creature within range to immediately reroll any die roll it just made (attack roll, saving throw, skill check, or level check). The subject must abide by the result of the second roll. XP Cost: 200 XP.",
-    "name": "Alter Fortune"
+    "name": "Alter Fortune",
+    "shortDesc": "Forces creature to reroll one die roll just made."
   },
   "blade_brothers": {
     "id": "blade_brothers",
@@ -63,7 +64,8 @@
     "savingThrow": "None",
     "spellResistance": "No",
     "description": "When you or your targeted ally makes a saving throw against an ongoing or instantaneous effect, you can each roll the save and choose the higher result for both of you.",
-    "name": "Blade Brothers"
+    "name": "Blade Brothers",
+    "shortDesc": "You and ally both roll save, taking higher result."
   },
   "celerity": {
     "id": "celerity",
@@ -96,7 +98,8 @@
     "savingThrow": "None",
     "spellResistance": "No",
     "description": "You immediately take a standard action as if your turn had just begun. After you take this action, you are dazed until the end of your next turn.",
-    "name": "Celerity"
+    "name": "Celerity",
+    "shortDesc": "Take immediate standard action; dazed next turn."
   },
   "chasing_perfection": {
     "id": "chasing_perfection",
@@ -134,7 +137,8 @@
     "savingThrow": "Will negates (harmless)",
     "spellResistance": "Yes (harmless)",
     "description": "The subject gains a +4 enhancement bonus to all six ability scores: Strength, Dexterity, Constitution, Intelligence, Wisdom, and Charisma.",
-    "name": "Chasing Perfection"
+    "name": "Chasing Perfection",
+    "shortDesc": "+4 enhancement bonus to all six ability scores."
   },
   "deflect": {
     "id": "deflect",
@@ -167,7 +171,8 @@
     "savingThrow": "None",
     "spellResistance": "No",
     "description": "You gain a +1/2 caster level deflection bonus to AC (maximum +5 at 10th level) against a single incoming melee or ranged attack.",
-    "name": "Deflect"
+    "name": "Deflect",
+    "shortDesc": "+1/2 CL deflection bonus to AC vs. one attack (max +5)."
   },
   "dimension_hop": {
     "id": "dimension_hop",
@@ -197,7 +202,8 @@
         "level": 2
       }
     ],
-    "name": "Dimension Hop"
+    "name": "Dimension Hop",
+    "shortDesc": "Teleport subject 10 ft. + 5 ft./2 levels."
   },
   "energy_aegis": {
     "id": "energy_aegis",
@@ -235,7 +241,8 @@
     "savingThrow": "Will negates (harmless)",
     "spellResistance": "Yes (harmless)",
     "description": "You grant the target energy resistance 20 against an energy type of your choice (acid, cold, electricity, fire, or sonic) until the start of your next turn.",
-    "name": "Energy Aegis"
+    "name": "Energy Aegis",
+    "shortDesc": "Grants energy resistance 20 until next turn."
   },
   "evards_menacing_tentacles": {
     "id": "evards_menacing_tentacles",
@@ -260,7 +267,8 @@
         "level": 3
       }
     ],
-    "name": "Evard's Menacing Tentacles"
+    "name": "Evard's Menacing Tentacles",
+    "shortDesc": "Grow 4 tentacles for free grapple or attack checks."
   },
   "greater_celerity": {
     "id": "greater_celerity",
@@ -288,7 +296,8 @@
     "savingThrow": "None",
     "spellResistance": "No",
     "description": "You immediately take a full-round action (or a standard action and a move action). After you take this action, you are dazed until the end of your next turn.",
-    "name": "Greater Celerity"
+    "name": "Greater Celerity",
+    "shortDesc": "Take immediate full-round action; dazed next turn."
   },
   "hesitate": {
     "id": "hesitate",
@@ -326,7 +335,8 @@
     "savingThrow": "Will negates; see text",
     "spellResistance": "Yes",
     "description": "You force a subject to second-guess its actions. Each round on its turn, the subject can only take a move action unless it makes a successful Will save as a move action.",
-    "name": "Hesitate"
+    "name": "Hesitate",
+    "shortDesc": "Subject limited to move action unless Will save."
   },
   "kelgores_fire_bolt": {
     "id": "kelgores_fire_bolt",
@@ -359,7 +369,8 @@
     "savingThrow": "Reflex half; see text",
     "spellResistance": "Special; see text",
     "description": "A fiery bolt deals 1d6 fire damage per level (maximum 5d6). Even if the target has spell resistance that resists the evocation effect, 1d6 points of fire damage pierces through as conjured flame without allowing spell resistance.",
-    "name": "Kelgore's Fire Bolt"
+    "name": "Kelgore's Fire Bolt",
+    "shortDesc": "1d6 fire damage/level (max 5d6); 1d6 ignores SR."
   },
   "kelgores_grave_mist": {
     "id": "kelgores_grave_mist",
@@ -388,7 +399,8 @@
     "savingThrow": "None",
     "spellResistance": "No",
     "description": "A chilling fog of negative energy and frost settles over the area. Living creatures within the mist take 1d6 cold damage each round and become fatigued while they remain within the mist. No saving throw or spell resistance applies.",
-    "name": "Kelgore's Grave Mist"
+    "name": "Kelgore's Grave Mist",
+    "shortDesc": "Fog deals 1d6 cold/round and fatigues living foes."
   },
   "legion_of_sentinels": {
     "id": "legion_of_sentinels",
@@ -426,7 +438,8 @@
     "savingThrow": "None",
     "spellResistance": "No",
     "description": "A ghostly squad of armored sentinels appears in the area. They do not attack on your turn, but they threaten all squares in the area and make attacks of opportunity with ghostly swords (attack bonus equal to your caster level + your casting stat mod, dealing 1d8+1 damage per 3 caster levels).",
-    "name": "Legion of Sentinels"
+    "name": "Legion of Sentinels",
+    "shortDesc": "Ghostly squad threatens area and makes AoOs."
   },
   "lesser_celerity": {
     "id": "lesser_celerity",
@@ -459,7 +472,8 @@
     "savingThrow": "None",
     "spellResistance": "No",
     "description": "You can immediately take a single move action on your turn or anyone else’s turn. After you take this action, you are dazed until the end of your next turn.",
-    "name": "Lesser Celerity"
+    "name": "Lesser Celerity",
+    "shortDesc": "Take immediate move action; dazed next turn."
   },
   "lesser_deflect": {
     "id": "lesser_deflect",
@@ -492,7 +506,8 @@
     "savingThrow": "None",
     "spellResistance": "No",
     "description": "You project a barrier of invisible force that deflects a single incoming attack, granting you a +1 deflection bonus to AC per 3 caster levels (maximum +5 at 15th level) against that single attack.",
-    "name": "Lesser Deflect"
+    "name": "Lesser Deflect",
+    "shortDesc": "+1/3 CL deflection bonus to AC vs. one attack (max +5)."
   },
   "seeking_ray": {
     "id": "seeking_ray",
@@ -522,7 +537,8 @@
         "level": 2
       }
     ],
-    "name": "Seeking Ray"
+    "name": "Seeking Ray",
+    "shortDesc": "4d6 electricity ray; ignores cover/concealment."
   },
   "stay_the_hand": {
     "id": "stay_the_hand",
@@ -560,7 +576,8 @@
     "savingThrow": "Will negates",
     "spellResistance": "Yes",
     "description": "You cause an opponent who is about to make an attack or cast a harmful spell to hesitate. If the target fails its Will save, its action is lost for that round and cannot be redirected.",
-    "name": "Stay the Hand"
+    "name": "Stay the Hand",
+    "shortDesc": "Target loses attack or harmful spell action (Will)."
   },
   "sure_strike": {
     "id": "sure_strike",
@@ -593,7 +610,8 @@
     "savingThrow": "None",
     "spellResistance": "No",
     "description": "You gain a +1 insight bonus on your next single attack roll for every 3 caster levels (maximum +5 at 15th level).",
-    "name": "Sure Strike"
+    "name": "Sure Strike",
+    "shortDesc": "+1/3 CL insight bonus on next attack (max +5)."
   },
   "vertigo_field": {
     "id": "vertigo_field",
@@ -631,6 +649,7 @@
     "savingThrow": "Fortitude partial; see text",
     "spellResistance": "Yes",
     "description": "You create a field of swirling, illusory colors and shifting geometry. Any creature inside the area must succeed on a Fortitude save or become nauseated for as long as it remains in the field plus 1 round after. The area provides 20% concealment to creatures inside.",
-    "name": "Vertigo Field"
+    "name": "Vertigo Field",
+    "shortDesc": "Creatures in area are nauseated (Fort)."
   }
 }

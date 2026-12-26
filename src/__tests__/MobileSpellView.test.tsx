@@ -63,6 +63,7 @@ describe('Mobile Spell Companion UI', () => {
         castingTime: '1 standard action',
         range: '50 ft.',
         savingThrow: 'None',
+        shortDesc: 'Allies gain +1 on attacks and saves against fear.',
         description: 'Bless fills your allies with courage.',
       },
       cure_light_wounds: {
@@ -100,6 +101,7 @@ describe('Mobile Spell Companion UI', () => {
     expect(screen.getByText('Aeloria')).toBeInTheDocument();
     expect(screen.getByText('Cleric 5')).toBeInTheDocument();
     expect(screen.getByText('Bless')).toBeInTheDocument();
+    expect(screen.getByText('Allies gain +1 on attacks and saves against fear.')).toBeInTheDocument();
     expect(screen.getByText('Cure Light Wounds')).toBeInTheDocument();
     expect(screen.getByText('✦ Domain')).toBeInTheDocument();
     expect(screen.getByText(/Spent \(1\)/)).toBeInTheDocument();

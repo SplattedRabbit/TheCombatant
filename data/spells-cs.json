@@ -17,7 +17,8 @@
         "level": 2
       }
     ],
-    "name": "Animate Instrument"
+    "name": "Animate Instrument",
+    "shortDesc": "Instrument continues playing at your command."
   },
   "aquatic_escape": {
     "id": "aquatic_escape",
@@ -37,7 +38,8 @@
         "level": 1
       }
     ],
-    "name": "Aquatic Escape"
+    "name": "Aquatic Escape",
+    "shortDesc": "Take form of small aquatic animal with swim speed."
   },
   "armor_lock": {
     "id": "armor_lock",
@@ -72,7 +74,8 @@
         "level": 1
       }
     ],
-    "name": "Armor Lock"
+    "name": "Armor Lock",
+    "shortDesc": "Armor locks; speed 10 ft., doubled check penalty."
   },
   "assassins_darkness": {
     "id": "assassins_darkness",
@@ -102,7 +105,8 @@
         "level": 4
       }
     ],
-    "name": "Assassin's Darkness"
+    "name": "Assassin's Darkness",
+    "shortDesc": "20-ft. globe of darkness grants total concealment."
   },
   "blockade": {
     "id": "blockade",
@@ -137,7 +141,8 @@
         "level": 1
       }
     ],
-    "name": "Blockade"
+    "name": "Blockade",
+    "shortDesc": "Creates 5-ft. solid wooden cube for cover/blocking."
   },
   "catapult": {
     "id": "catapult",
@@ -167,7 +172,8 @@
         "level": 2
       }
     ],
-    "name": "Catapult"
+    "name": "Catapult",
+    "shortDesc": "Launch held 5-lb. object as ranged attack."
   },
   "create_fetch": {
     "id": "create_fetch",
@@ -202,7 +208,8 @@
         "level": 4
       }
     ],
-    "name": "Create Fetch"
+    "name": "Create Fetch",
+    "shortDesc": "Creates half-HP shadow duplicate of yourself."
   },
   "disobedience": {
     "id": "disobedience",
@@ -232,7 +239,8 @@
         "level": 3
       }
     ],
-    "name": "Disobedience"
+    "name": "Disobedience",
+    "shortDesc": "Blocks mental control; caster thinks it succeeded."
   },
   "enlarge_weapon": {
     "id": "enlarge_weapon",
@@ -257,7 +265,8 @@
         "level": 2
       }
     ],
-    "name": "Enlarge Weapon"
+    "name": "Enlarge Weapon",
+    "shortDesc": "Target weapon increases one size category."
   },
   "evacuation_rune": {
     "id": "evacuation_rune",
@@ -287,7 +296,8 @@
         "level": 5
       }
     ],
-    "name": "Evacuation Rune"
+    "name": "Evacuation Rune",
+    "shortDesc": "Invisible rune lets you teleport back to it."
   },
   "fatal_flame": {
     "id": "fatal_flame",
@@ -312,7 +322,8 @@
         "level": 2
       }
     ],
-    "name": "Fatal Flame"
+    "name": "Fatal Flame",
+    "shortDesc": "Slain target explodes for 1d6 fire/2 levels."
   },
   "grasping_wall": {
     "id": "grasping_wall",
@@ -337,7 +348,8 @@
         "level": 3
       }
     ],
-    "name": "Grasping Wall"
+    "name": "Grasping Wall",
+    "shortDesc": "Stone hands entangle adjacent foes on wall."
   },
   "harmonic_void": {
     "id": "harmonic_void",
@@ -357,7 +369,8 @@
         "level": 5
       }
     ],
-    "name": "Harmonic Void"
+    "name": "Harmonic Void",
+    "shortDesc": "60-ft. aura disrupts verbal spellcasting."
   },
   "healers_vision": {
     "id": "healers_vision",
@@ -382,7 +395,8 @@
         "level": 1
       }
     ],
-    "name": "Healer's Vision"
+    "name": "Healer's Vision",
+    "shortDesc": "+5 Heal; bonuses vs. critical/sneak targets."
   },
   "lucky_streak": {
     "id": "lucky_streak",
@@ -412,7 +426,8 @@
         "level": 2
       }
     ],
-    "name": "Lucky Streak"
+    "name": "Lucky Streak",
+    "shortDesc": "+2 luck bonus on luck feat rerolls."
   },
   "mage_burr": {
     "id": "mage_burr",
@@ -447,7 +462,8 @@
         "level": 1
       }
     ],
-    "name": "Mage Burr"
+    "name": "Mage Burr",
+    "shortDesc": "Doubles ASF and -5 on Concentration checks."
   },
   "manifestation_of_the_deity": {
     "id": "manifestation_of_the_deity",
@@ -467,7 +483,8 @@
         "level": 2
       }
     ],
-    "name": "Manifestation of the Deity"
+    "name": "Manifestation of the Deity",
+    "shortDesc": "Deity illusion shakes lower-HD foes (Will)."
   },
   "mimicry": {
     "id": "mimicry",
@@ -492,7 +509,8 @@
         "level": 1
       }
     ],
-    "name": "Mimicry"
+    "name": "Mimicry",
+    "shortDesc": "Imitate any voice or sound you have heard."
   },
   "opportune_dodge": {
     "id": "opportune_dodge",
@@ -512,7 +530,8 @@
         "level": 2
       }
     ],
-    "name": "Opportune Dodge"
+    "name": "Opportune Dodge",
+    "shortDesc": "Avoid one attack of opportunity per casting."
   },
   "scry_location": {
     "id": "scry_location",
@@ -552,7 +571,8 @@
         "level": 6
       }
     ],
-    "name": "Scry Location"
+    "name": "Scry Location",
+    "shortDesc": "Invisible scrying sensor at a known location."
   },
   "siphon": {
     "id": "siphon",
@@ -577,7 +597,8 @@
         "level": 3
       }
     ],
-    "name": "Siphon"
+    "name": "Siphon",
+    "shortDesc": "Drain 5 wand/staff charges per spell level restored."
   },
   "smoke_stairs": {
     "id": "smoke_stairs",
@@ -602,7 +623,8 @@
         "level": 2
       }
     ],
-    "name": "Smoke Stairs"
+    "name": "Smoke Stairs",
+    "shortDesc": "Walk up and down a column of smoke."
   },
   "spell_theft": {
     "id": "spell_theft",
@@ -637,7 +659,8 @@
         "level": 5
       }
     ],
-    "name": "Spell Theft"
+    "name": "Spell Theft",
+    "shortDesc": "Dispel target spells and gain their benefits."
   },
   "spore_field": {
     "id": "spore_field",
@@ -662,7 +685,8 @@
         "level": 2
       }
     ],
-    "name": "Spore Field"
+    "name": "Spore Field",
+    "shortDesc": "Fungal patch slows movement and affects living foes."
   },
   "spymasters_coin": {
     "id": "spymasters_coin",
@@ -692,7 +716,8 @@
         "level": 2
       }
     ],
-    "name": "Spymaster's Coin"
+    "name": "Spymaster's Coin",
+    "shortDesc": "Enchant coin into dormant scrying sensor (1 mile)."
   },
   "wall_of_vermin": {
     "id": "wall_of_vermin",
@@ -712,7 +737,8 @@
         "level": 3
       }
     ],
-    "name": "Wall of Vermin"
+    "name": "Wall of Vermin",
+    "shortDesc": "Wall of insects gives 20% concealment, deals 2d6."
   },
   "wand_modulation": {
     "id": "wand_modulation",
@@ -737,7 +763,8 @@
         "level": 3
       }
     ],
-    "name": "Wand Modulation"
+    "name": "Wand Modulation",
+    "shortDesc": "Wand casts another prepared spell of <= level."
   },
   "winged_watcher": {
     "id": "winged_watcher",
@@ -757,6 +784,7 @@
         "level": 1
       }
     ],
-    "name": "Winged Watcher"
+    "name": "Winged Watcher",
+    "shortDesc": "Turn into small bird (fly 40 ft., +4 Hide)."
   }
 }

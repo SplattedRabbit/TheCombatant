@@ -237,6 +237,17 @@ body.mobile-levelup-mode #appRoot {
   line-height: 1.35;
 }
 
+.mobile-spell-card-short {
+  font-size: 12.5px;
+  font-style: italic;
+  color: var(--inkl);
+  margin-top: 2px;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .mobile-domain-badge {
   font-family: var(--font-body);
   font-size: 11.5px;

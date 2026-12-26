@@ -27,7 +27,8 @@
         "level": 1
       }
     ],
-    "name": "Arrow Mind"
+    "name": "Arrow Mind",
+    "shortDesc": "Fire bows in melee without AoOs; threaten with bow."
   },
   "bladeweave": {
     "id": "bladeweave",
@@ -60,7 +61,8 @@
     "savingThrow": "Will negates; see text",
     "spellResistance": "Yes",
     "description": "For the duration of the spell, once per round when you hit a creature with a melee attack, that creature must make a Will save or be dazed for 1 round.",
-    "name": "Bladeweave"
+    "name": "Bladeweave",
+    "shortDesc": "Melee hit forces Will save or dazed 1 round."
   },
   "blindsight": {
     "id": "blindsight",
@@ -85,7 +87,8 @@
         "level": 3
       }
     ],
-    "name": "Blindsight"
+    "name": "Blindsight",
+    "shortDesc": "Subject gains blindsight out to 30 ft."
   },
   "critical_strike": {
     "id": "critical_strike",
@@ -123,7 +126,8 @@
     "savingThrow": "None",
     "spellResistance": "No",
     "description": "For 1 round, your melee attacks against flanked foes or foes denied their Dexterity bonus to AC double their critical threat range, gain +4 bonus on rolls to confirm critical hits, and deal an additional 1d6 points of damage.",
-    "name": "Critical Strike"
+    "name": "Critical Strike",
+    "shortDesc": "Double threat range, +4 confirm, +1d6 sneak damage."
   },
   "guided_shot": {
     "id": "guided_shot",
@@ -156,7 +160,8 @@
     "savingThrow": "None",
     "spellResistance": "No",
     "description": "For 1 round, your ranged attacks ignore range increment penalties, and distance penalties. Your ranged attacks also ignore cover and concealment bonuses to AC (except for total cover and total concealment).",
-    "name": "Guided Shot"
+    "name": "Guided Shot",
+    "shortDesc": "Ranged attacks ignore range, cover, and concealment."
   },
   "iron_silence": {
     "id": "iron_silence",
@@ -189,7 +194,8 @@
     "savingThrow": "Will negates (harmless, object)",
     "spellResistance": "Yes (harmless, object)",
     "description": "This spell completely negates the armor check penalty of the touched suit of armor on Hide and Move Silently checks. The armor functions normally in all other respects.",
-    "name": "Iron Silence"
+    "name": "Iron Silence",
+    "shortDesc": "Negates armor check penalty for Hide/Move Silently."
   },
   "sniper_s_shot": {
     "id": "sniper_s_shot",
@@ -227,7 +233,8 @@
     "savingThrow": "None",
     "spellResistance": "No",
     "description": "For 1 round, you can make sneak attacks, sudden strikes, or skirmish attacks with ranged weapons without the normal 30-foot range limitation (up to your weapon’s maximum range).",
-    "name": "Sniper's Shot"
+    "name": "Sniper's Shot",
+    "shortDesc": "Make ranged sneak/sudden/skirmish attacks at any range."
   },
   "snipers_eye": {
     "id": "snipers_eye",
@@ -251,7 +258,8 @@
         "level": 4
       }
     ],
-    "name": "Sniper's Eye"
+    "name": "Sniper's Eye",
+    "shortDesc": "60-ft. sneak/death attacks plus darkvision."
   },
   "sonic_weapon": {
     "id": "sonic_weapon",
@@ -284,7 +292,8 @@
     "savingThrow": "Will negates (harmless, object)",
     "spellResistance": "Yes (harmless, object)",
     "description": "This spell imbues a weapon with sonic energy. The weapon deals an extra 1d6 points of sonic damage on each successful hit.",
-    "name": "Sonic Weapon"
+    "name": "Sonic Weapon",
+    "shortDesc": "Weapon deals +1d6 sonic damage per hit."
   },
   "wraithstrike": {
     "id": "wraithstrike",
@@ -317,6 +326,7 @@
     "savingThrow": "None",
     "spellResistance": "No",
     "description": "For 1 round, your melee attacks and natural attacks are resolved as melee touch attacks, ignoring your opponents’ armor bonuses and natural armor bonuses to Armor Class.",
-    "name": "Wraithstrike"
+    "name": "Wraithstrike",
+    "shortDesc": "Melee and natural attacks resolve as touch attacks."
   }
 }

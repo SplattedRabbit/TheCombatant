@@ -104,10 +104,13 @@ Dieses Dokument ist die **zentrale Single Source of Truth** für alle offenen Bu
   - *(Hinweis zur Umsetzung: D&D-3.5e-RAW-Quelle vor Implementierung kurz gegenprüfen.)*
 
 ### 📝 3.7 Kurzbeschreibungen für alle Zauber & UI (Normal + Mobile View)
-- **Status:** ⬜ `Offen (noch nicht gestartet)` | **Priorität:** `Mittel` | **Aufwand:** 🟡 Mittel–Hoch
-- **Ziel:**
-  - Prägnante Kurzbeschreibungen (z. B. `shortDesc` / `summary` auf Englisch, D&D 3.5e RAW) für **alle** Zauber in `data/spells-*.json` (`phb`, `phb2`, `ca`, `cs`) ergänzen.
-  - Anzeige der Kurzbeschreibung sowohl in der **normalen Desktop-/Tablet-UI** (z. B. Grimoire, Spellbook, Compendium) als auch in der **Mobile View** (`src/components/mobile/`), damit Spieler am Tisch auf einen Blick erfassen können, was ein Zauber tut, ohne immer die volle Detailansicht öffnen zu müssen.
+- **Status:** ✅ `Abgeschlossen` | **Priorität:** `Mittel` | **Aufwand:** 🟡 Mittel–Hoch
+- **Umgesetzt:**
+  - `shortDesc` für **515 / 515 Zauber** ergänzt: `spells-phb.json` (`458/458`, direkt aus den tabellarischen Übersichten in `data/phb/phb_ch10_magic.txt` & `phb_ch11_spells.txt`, inkl. 5 Sonderfällen wie `detect_evil`, `wall_of_iron`, `time_stop`, `wish`, `enchantment_charm_language`/Enthrall), `spells-phb2.json` (`19/19`), `spells-ca.json` (`10/10`) und `spells-cs.json` (`28/28`).
+  - Bestehendes `description` bleibt in allen Dateien 100 % unverändert.
+  - **Mobile View (`css/mobile.css` `.mobile-spell-card-short`):** Schlanke 1-Zeilen-Vorschau mit `ellipsis` in `MobileSpellCard`, `MobilePrepareTab` und `MobileSpellCompendiumTab`.
+  - **Desktop / Tablet:** Dezente `shortDesc`-Anzeige mit `ellipsis` + Hover-`title` in `GrimoireSpellRow`, `SpellLibraryItemRow` und `CompendiumSpellRow`.
+  - Abgesichert durch `src/__tests__/MobileSpellView.test.tsx`.
 
 ### 📱 3.8 Level-Up-Wizard für Mobile View
 - **Status:** ✅ `Abgeschlossen` | **Priorität:** `Mittel` | **Aufwand:** 🟡 Mittel

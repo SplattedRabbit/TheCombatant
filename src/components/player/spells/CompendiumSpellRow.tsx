@@ -64,40 +64,56 @@ export const CompendiumSpellRow: React.FC<CompendiumSpellRowProps> = ({
         onClick={() => onShowDetails(spell)}
         style={{
           display: 'flex',
-          alignItems: 'center',
-          gap: '5px',
-          flexWrap: 'wrap',
+          flexDirection: 'column',
+          gap: '1px',
           cursor: 'pointer',
           flex: 1,
           minWidth: 0,
           marginRight: '6px',
           lineHeight: 1.25,
         }}
+        title={spell.shortDesc ? `${spell.shortDesc} — Click for full spell rules` : 'Click for full spell rules'}
       >
-        <span style={{ fontWeight: 600, color: 'var(--red)', fontFamily: 'var(--font-body)', fontSize: '9.5px', whiteSpace: 'nowrap' }}>
-          📜 {spell.name}
-        </span>
-        <span style={{ fontSize: '8px', fontWeight: 'normal', color: 'var(--inkl)', fontStyle: 'italic', whiteSpace: 'nowrap' }}>
-          [Level {spell.level} - {spell.school}]
-        </span>
-        {domains.length > 0 && (
-          <span
-            style={{
-              fontSize: '7px',
-              padding: '0.5px 3px',
-              borderRadius: '2px',
-              background: isPCDomain ? 'rgba(46, 125, 50, 0.12)' : 'rgba(139, 26, 26, 0.08)',
-              border: `0.5px solid ${isPCDomain ? 'rgba(46, 125, 50, 0.35)' : 'rgba(139, 26, 26, 0.2)'}`,
-              color: isPCDomain ? '#1b5e20' : '#8b1a1a',
-              fontWeight: isPCDomain ? 'bold' : 'normal',
-              whiteSpace: 'nowrap',
-              display: 'inline-flex',
-              alignItems: 'center',
-            }}
-            title={domains.map((d) => `${d.domainName} ${d.level}`).join(', ')}
-          >
-            {isPCDomain ? '✓ ' : ''}Domain: {domains.map((d) => d.domainName).join(', ')}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '5px', flexWrap: 'wrap', minWidth: 0 }}>
+          <span style={{ fontWeight: 600, color: 'var(--red)', fontFamily: 'var(--font-body)', fontSize: '9.5px', whiteSpace: 'nowrap' }}>
+            📜 {spell.name}
           </span>
+          <span style={{ fontSize: '8px', fontWeight: 'normal', color: 'var(--inkl)', fontStyle: 'italic', whiteSpace: 'nowrap' }}>
+            [Level {spell.level} - {spell.school}]
+          </span>
+          {domains.length > 0 && (
+            <span
+              style={{
+                fontSize: '7px',
+                padding: '0.5px 3px',
+                borderRadius: '2px',
+                background: isPCDomain ? 'rgba(46, 125, 50, 0.12)' : 'rgba(139, 26, 26, 0.08)',
+                border: `0.5px solid ${isPCDomain ? 'rgba(46, 125, 50, 0.35)' : 'rgba(139, 26, 26, 0.2)'}`,
+                color: isPCDomain ? '#1b5e20' : '#8b1a1a',
+                fontWeight: isPCDomain ? 'bold' : 'normal',
+                whiteSpace: 'nowrap',
+                display: 'inline-flex',
+                alignItems: 'center',
+              }}
+              title={domains.map((d) => `${d.domainName} ${d.level}`).join(', ')}
+            >
+              {isPCDomain ? '✓ ' : ''}Domain: {domains.map((d) => d.domainName).join(', ')}
+            </span>
+          )}
+        </div>
+        {spell.shortDesc && (
+          <div
+            style={{
+              fontSize: '8px',
+              color: 'var(--inkm)',
+              fontStyle: 'italic',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {spell.shortDesc}
+          </div>
         )}
       </div>
       <div style={{ display: 'flex', gap: '2.5px', alignItems: 'center' }}>
