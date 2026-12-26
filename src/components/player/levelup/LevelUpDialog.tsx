@@ -19,14 +19,16 @@ interface LevelUpDialogProps {
   activePC: Combatant;
   isOpen: boolean;
   onClose: () => void;
+  onSwitchToMobile?: () => void;
 }
 
 interface LevelUpDialogContentProps {
   activePC: Combatant;
   onClose: () => void;
+  onSwitchToMobile?: () => void;
 }
 
-const LevelUpDialogContent: React.FC<LevelUpDialogContentProps> = ({ activePC, onClose }) => {
+const LevelUpDialogContent: React.FC<LevelUpDialogContentProps> = ({ activePC, onClose, onSwitchToMobile }) => {
   const wizard = useLevelUpWizard({ activePC, onClose });
 
   if (!wizard.currentConfig) return null;
@@ -84,6 +86,14 @@ const LevelUpDialogContent: React.FC<LevelUpDialogContentProps> = ({ activePC, o
           stepLabels={wizard.stepLabels}
           onStepClick={wizard.setStep}
           onClose={onClose}
+          onSwitchToMobile={
+            onSwitchToMobile
+              ? () => {
+                  onClose();
+                  onSwitchToMobile();
+                }
+              : undefined
+          }
         />
 
         {/* Content Body: Step Container */}
@@ -185,13 +195,13 @@ const LevelUpDialogContent: React.FC<LevelUpDialogContentProps> = ({ activePC, o
   );
 };
 
-export const LevelUpDialog: React.FC<LevelUpDialogProps> = ({ activePC, isOpen, onClose }) => {
+export const LevelUpDialog: React.FC<LevelUpDialogProps> = ({ activePC, isOpen, onClose, onSwitchToMobile }) => {
   if (!isOpen || !activePC) return null;
   if (typeof document === 'undefined') {
-    return <LevelUpDialogContent activePC={activePC} onClose={onClose} />;
+    return <LevelUpDialogContent activePC={activePC} onClose={onClose} onSwitchToMobile={onSwitchToMobile} />;
   }
   return createPortal(
-    <LevelUpDialogContent activePC={activePC} onClose={onClose} />,
+    <LevelUpDialogContent activePC={activePC} onClose={onClose} onSwitchToMobile={onSwitchToMobile} />,
     document.body
   );
 };

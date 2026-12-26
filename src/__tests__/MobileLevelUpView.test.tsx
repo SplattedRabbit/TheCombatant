@@ -5,6 +5,7 @@ import { Combatant } from '@core/models/Combatant.js';
 import type { Combatant as CombatantType } from '../types/combat';
 import { MobileLevelUpView } from '../components/mobile/levelup/MobileLevelUpView';
 import { MobileSpellView } from '../components/mobile/MobileSpellView';
+import { LevelUpDialog } from '../components/player/levelup/LevelUpDialog';
 import { renderWithProviders } from '../test/test-utils';
 
 describe('Mobile Level-Up Wizard UI', () => {
@@ -116,5 +117,28 @@ describe('Mobile Level-Up Wizard UI', () => {
     const lvlBtn = screen.getByRole('button', { name: /Lvl/i });
     fireEvent.click(lvlBtn);
     expect(onOpenMobileLevelUp).toHaveBeenCalledTimes(1);
+  });
+
+  it('renders Mobile View switch button inside LevelUpDialog header', () => {
+    const pc = new Combatant({
+      name: 'Gareth',
+      race: 'human',
+      classes: [{ classType: 'fighter', level: 2 }],
+    });
+    const onClose = vi.fn();
+    const onSwitchToMobile = vi.fn();
+
+    renderWithProviders(
+      <LevelUpDialog
+        activePC={pc}
+        isOpen={true}
+        onClose={onClose}
+        onSwitchToMobile={onSwitchToMobile}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Mobile View/i }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onSwitchToMobile).toHaveBeenCalledTimes(1);
   });
 });

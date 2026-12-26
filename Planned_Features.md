@@ -114,7 +114,7 @@ Dieses Dokument ist die **zentrale Single Source of Truth** für alle offenen Bu
 - **Umgesetzt:**
   - Gemeinsamer State-/Validierungs-/Save-Hook `src/components/player/levelup/useLevelUpWizard.ts` extrahiert (100 % Logik-Wiederverwendung zwischen Desktop `LevelUpDialog.tsx` und Mobile View).
   - Thumb-freundliche Single-Column-UI unter `src/components/mobile/levelup/` (`MobileLevelUpView.tsx`, `MobileLevelUpClassStep.tsx`, `MobileLevelUpReviewStep.tsx`) + Styles in `css/mobile.css` (`body.mobile-levelup-mode`, `zoom: 1`, Sticky Header/Step-Pills/Footer, 44px+ Touch-Targets, 3×2 Attributs-Grid, 2×2 Summary-Grid).
-  - Einstiegspunkte in `PlayerSheet.tsx` (`⚙️ System` → `📱 Mobile Level-Up`, für alle Klassen) und `MobileSpellView.tsx` (Header-Button `⬆️ Lvl`).
+  - Einstiegspunkte direkt im `LevelUpDialog`-Header (`LevelUpHeader.tsx`: **`📱 Mobile View`**-Button analog zu `PCSpellsHeaderBar`) und in `MobileSpellView.tsx` (Header-Button **`⬆️ Lvl`**) — kein Eintrag im `System`-Menü.
   - Bestehende `Step2Skills`, `Step3Feats` und `StepSpells` werden direkt wiederverwendet (Mobile-Stacking via `.levelup-feats-grid` / `.levelup-spells-grid`).
   - Abgesichert durch `src/__tests__/MobileLevelUpView.test.tsx` (3/3 Tests grün).
 

@@ -278,9 +278,6 @@ export const PlayerSheet: React.FC<PlayerSheetProps> = ({ pc, onEnterMobileSpell
                 📜 System Options
               </div>
               <button className="fab-item" onClick={() => { setIsSystemOpen(false); CombatState.setRole('wizard'); }}>🧙‍♂️ Character Wizard</button>
-              {onEnterMobileLevelUp && (
-                <button className="fab-item" onClick={() => { setIsSystemOpen(false); onEnterMobileLevelUp(); }}>📱 Mobile Level-Up</button>
-              )}
               {hasCasterClass && onEnterMobileSpells && (
                 <button className="fab-item" onClick={() => { setIsSystemOpen(false); onEnterMobileSpells(); }}>📱 Mobile Spell View</button>
               )}
@@ -351,7 +348,8 @@ export const PlayerSheet: React.FC<PlayerSheetProps> = ({ pc, onEnterMobileSpell
       <LevelUpDialog 
         activePC={pc} 
         isOpen={isLevelUpOpen} 
-        onClose={() => setIsLevelUpOpen(false)} 
+        onClose={() => setIsLevelUpOpen(false)}
+        onSwitchToMobile={onEnterMobileLevelUp}
       />
 
       {/* Printable Character Sheet Folio Modal (A4 / PDF) */}

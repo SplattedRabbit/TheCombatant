@@ -20,6 +20,7 @@ export interface LevelUpHeaderProps {
   stepLabels: StepLabel[];
   onStepClick: (stepNum: number) => void;
   onClose: () => void;
+  onSwitchToMobile?: () => void;
 }
 
 export const LevelUpHeader: React.FC<LevelUpHeaderProps> = ({
@@ -30,6 +31,7 @@ export const LevelUpHeader: React.FC<LevelUpHeaderProps> = ({
   stepLabels,
   onStepClick,
   onClose,
+  onSwitchToMobile,
 }) => {
   return (
     <div
@@ -64,22 +66,48 @@ export const LevelUpHeader: React.FC<LevelUpHeaderProps> = ({
             Level {totalCurrentLevel} ➔ Level {targetLevel}
           </span>
         </div>
-        <button
-          type="button"
-          onClick={onClose}
-          className="btn"
-          style={{
-            padding: '2px 8px',
-            fontSize: '13px',
-            cursor: 'pointer',
-            color: 'var(--ink)',
-            border: '1px solid var(--pb)',
-            borderRadius: '4px',
-            background: 'rgba(200, 169, 110, 0.2)',
-          }}
-        >
-          ✕
-        </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+          {onSwitchToMobile && (
+            <button
+              type="button"
+              onClick={onSwitchToMobile}
+              className="btn"
+              title="Switch to Mobile Level-Up Wizard view"
+              style={{
+                padding: '2px 8px',
+                fontSize: '11px',
+                fontFamily: 'var(--font-title)',
+                cursor: 'pointer',
+                color: 'var(--ink)',
+                border: '1px solid var(--pb)',
+                borderRadius: '4px',
+                background: 'rgba(200, 169, 110, 0.22)',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              <span>📱</span> Mobile View
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onClose}
+            className="btn"
+            style={{
+              padding: '2px 8px',
+              fontSize: '13px',
+              cursor: 'pointer',
+              color: 'var(--ink)',
+              border: '1px solid var(--pb)',
+              borderRadius: '4px',
+              background: 'rgba(200, 169, 110, 0.2)',
+            }}
+          >
+            ✕
+          </button>
+        </div>
       </div>
 
       {/* Linear Step Breadcrumbs */}
