@@ -14,16 +14,18 @@ Dieses Dokument ist die **zentrale Single Source of Truth** für alle offenen Bu
 - **Kontext:** Charaktere, die vor `v7.0.0` mit den alten Temp-HP- oder Level-Up-Bugs gespeichert wurden, können vereinzelt noch historisch erhöhte `maxHP`-Werte oder fehlende `levelIncreases` im JSON/Cloud-Datensatz enthalten (`AGENT.md` §6.6). Neue Saves und Level-Ups sind vollständig geschützt; betroffene Bestandscharaktere müssen bei Bedarf einmalig manuell korrigiert werden.
 
 ### 📱 1.2 WebRTC Table Audio — Stille auf Mobilgeräten (Handy) trotz grünem ICE-Status
-- **Status:** 🟨 `Fix auf main (0c7a1c8), wartet auf Live-Verifikation auf Android/Samsung` | **Priorität:** `Hoch (nächster Arbeitsschritt)`
-- **Verifizierter Stand (`8c5ed7b` → `0c7a1c8`):**
+- **Status:** 🟨 `Fixes auf main (edffd57), wartet auf Live-Verifikation auf Android/Samsung` | **Priorität:** `Hoch (nächster Arbeitsschritt)`
+- **Verifizierter Stand (`8c5ed7b` → `edffd57`):**
   - **PC (DM, Chrome) → Laptop (Player) über Production / GitHub Pages:** Funktioniert vollständig inkl. Ton, Pegelausschlägen, Ducking, Lautstärke und Feature-Flag.
   - **Samsung Internet (Android) Diagnose (`8372969` / `1792a63`):** `ICE: connected`, `bytesReceived` steigt an, aber `audioLevel: 0.0000` / `paused = true` (Silent-WAV auf demselben `<audio>`-Element hatte zunächst falsches `paused = false` vorgetäuscht; unmuted `<audio>` wurde beim asynchronen `ontrack` blockiert).
-- **Bereits umgesetzt (`8372969`, `1792a63`, `0c7a1c8`):**
-  - iOS `navigator.audioSession.type = 'playback'`, `pc.getStats()`-Diagnose, `track.onunmute`-Retry, Trennung des Wegwerf-WAV-Unlocks von `#combatant-table-audio-el` sowie `AudioContext`-Ausgabe (`createMediaStreamSource -> GainNode -> destination`) bei stummgeschaltetem `<audio>`-Pull-Sink (`WebRTCAudio.test.ts`: 11/11).
-- **Nächste konkrete Ansatzpunkte für den übernehmenden Agenten:**
-  1. **Live-Test auf Samsung Internet / Android (`0c7a1c8`):** Prüfen, ob mit der `AudioContext`-Ausgabe jetzt Ton ankommt und `audioLevel > 0` steigt.
+- **Bereits umgesetzt (`8372969`, `1792a63`, `0c7a1c8`, `b8d85d0`, `abe4730`, `edffd57`):**
+  - iOS `navigator.audioSession.type = 'playback'`, `pc.getStats()`-Diagnose, `track.onunmute`-Retry, Trennung des Wegwerf-WAV-Unlocks von `#combatant-table-audio-el` sowie `AudioContext`-Ausgabe (`createMediaStreamSource -> GainNode -> destination`) mit stummgeschaltetem `<audio>`-Pull-Sink.
+  - Direktes Entsperren des Pull-Sink-Elements + `AudioContext`-Diagnose (`b8d85d0`), Unmute beim Ziehen des Sliders / `<audio>`-Element aktiv halten bei suspendiertem `AudioContext` (`abe4730`).
+  - Playback-Unlock auf leerem `MediaStream` direkt im Join-Tap, Tracks ohne `srcObject`-Swap hinzufügen, plain `<audio>` auf Android, plus Watchdog und Event-Log (`edffd57`, `WebRTCAudio.test.ts` grün).
+- **Nächste konkrete Ansatzpunkte:**
+  1. **Live-Test auf Samsung Internet / Android (`edffd57`):** Prüfen, ob mit dem neuen Unlock-Flow Ton ankommt und `audioLevel > 0` steigt (sonst Event-Log/Watchdog auswerten).
   2. **Mobilfunk-NAT (4G/5G):** Für Tests außerhalb des lokalen WLANs perspektivisch TURN-Server-Support (`getRtcIceServers(customServers)` ist bereits vorbereitet) einplanen.
-  3. **Modularisierung:** `WebRTCAudioClientService.ts` (826Z) in `clientPlaybackController.ts`, `clientAudioDiagnostics.ts`, `clientAudioPrefs.ts` & Orchestrator aufteilen.
+  3. **Modularisierung:** `WebRTCAudioClientService.ts` perspektivisch in `clientPlaybackController.ts`, `clientAudioDiagnostics.ts`, `clientAudioPrefs.ts` & Orchestrator aufteilen.
 
 ---
 
