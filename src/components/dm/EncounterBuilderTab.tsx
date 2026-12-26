@@ -5,6 +5,7 @@
  */
 
 import React, { useState, useMemo, useEffect } from 'react';
+import { SafeNumberInput } from '../shared/SafeNumberInput';
 import { CombatState } from '@core/state.js';
 import { MONSTER_PRESETS, type MonsterPreset } from '@core/data/monsters-data.js';
 import { calculatePartyMetrics, calculateEncounterSummary, parseCR } from '@core/rules/EncounterRules.js';
@@ -129,24 +130,22 @@ export const EncounterBuilderTab: React.FC<EncounterBuilderTabProps> = ({
             <div style={{ display: 'flex', gap: '4px', alignItems: 'center', fontSize: '9px' }}>
               <label>
                 Party:{' '}
-                <input
-                  type="number"
+                <SafeNumberInput
                   min={1}
                   max={12}
                   value={partySize}
-                  onChange={(e) => setPartySize(Math.max(1, parseInt(e.target.value, 10) || 1))}
+                  onValueChange={setPartySize}
                   className="cinput"
                   style={{ width: '32px', height: '16px', textAlign: 'center', fontSize: '9px' }}
                 />
               </label>
               <label>
                 APL:{' '}
-                <input
-                  type="number"
+                <SafeNumberInput
                   min={1}
                   max={20}
                   value={apl}
-                  onChange={(e) => setApl(Math.max(1, parseInt(e.target.value, 10) || 1))}
+                  onValueChange={setApl}
                   className="cinput"
                   style={{ width: '32px', height: '16px', textAlign: 'center', fontSize: '9px' }}
                 />

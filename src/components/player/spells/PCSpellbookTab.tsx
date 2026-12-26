@@ -10,6 +10,7 @@
 import React, { useState } from 'react';
 import { CombatState } from '@core/state.js';
 import { CombatSpells, getSchoolLabel } from '@core/spells.js';
+import { SafeNumberInput } from '../../shared/SafeNumberInput';
 import {
   showCustomConfirm,
   showPrepareSpellDialog,
@@ -342,11 +343,12 @@ export const PCSpellbookTab: React.FC<PCSpellbookTabProps> = ({ pc }) => {
                 <span style={{ fontWeight: 600, minWidth: '40px' }} title={hasDomainSlot ? 'Includes 1 Domain Spell Slot' : undefined}>
                   Level {spellLvl}{hasDomainSlot ? <span style={{ color: '#8b1a1a', fontSize: '7.5px', marginLeft: '1px' }}>+D</span> : ''}:
                 </span>
-                <input
-                  type="number"
+                <SafeNumberInput
+                  min={0}
+                  fallback={0}
                   value={max}
                   readOnly={!!hasClasses}
-                  onChange={(e) => !hasClasses && CombatState.updatePCSpellSlotsMax(spellLvl, parseInt(e.target.value) || 0)}
+                  onValueChange={(val) => !hasClasses && CombatState.updatePCSpellSlotsMax(spellLvl, val)}
                   className="cinput max-slots-inp"
                   style={{ width: '16px', fontSize: '8px', padding: 0, textAlign: 'center', height: '12px', borderRadius: '1px', border: '0.5px solid var(--pb)', outline: 'none', marginRight: '1px', ...(hasClasses ? { background: 'rgba(0,0,0,0.04)', color: 'var(--inkl)', cursor: 'not-allowed' } : {}) }}
                   tabIndex={hasClasses ? -1 : undefined}

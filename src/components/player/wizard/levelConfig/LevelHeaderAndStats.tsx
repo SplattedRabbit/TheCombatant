@@ -4,6 +4,7 @@
  */
 
 import React from 'react';
+import { SafeNumberInput } from '../../../shared/SafeNumberInput';
 import { PrestigeSpellLinkSection } from './PrestigeSpellLinkSection';
 import { ClassSelector } from './ClassSelector';
 import { WizardSpecializationSection } from './WizardSpecializationSection';
@@ -120,16 +121,12 @@ export const LevelHeaderAndStats: React.FC<LevelHeaderAndStatsProps> = ({
             Hit Points (Hit Die: d{getClassHitDie(currentConfig.classType)})
           </label>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <input
-              type="number"
-              min="1"
+            <SafeNumberInput
+              min={1}
               max={getClassHitDie(currentConfig.classType)}
+              fallback={currentLevelIndex === 0 ? getClassHitDie(currentConfig.classType) : Math.ceil(getClassHitDie(currentConfig.classType) / 2) + 1}
               value={currentConfig.hpRoll || ''}
-              onChange={(e) => {
-                const maxHD = getClassHitDie(currentConfig.classType);
-                const val = Math.max(1, Math.min(maxHD, parseInt(e.target.value, 10) || 1));
-                updateLevelConfig(currentLevelIndex, 'hpRoll', val);
-              }}
+              onValueChange={(val) => updateLevelConfig(currentLevelIndex, 'hpRoll', val)}
               className="cinput"
               style={{ width: '80px', padding: '5px', fontSize: '13px', textAlign: 'center' }}
             />

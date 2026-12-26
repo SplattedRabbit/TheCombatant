@@ -15,6 +15,7 @@ import { CombatRules, validatePrestigeClassPrereqs, isOnlySpecialTextUnmet } fro
 import { showCustomAlert, showCustomConfirm } from '@core/ui/components/dialogs.js';
 import { PrestigeSpellLinkSection } from '../../player/wizard/levelConfig/PrestigeSpellLinkSection';
 import { getAblMod } from '../../player/attributeHelper';
+import { SafeNumberInput } from '../../shared/SafeNumberInput';
 import type { CharClass, Combatant } from '../../../types/combat';
 import type { LevelConfigDraft, LevelUpDraftState } from '../../../services/levelup/levelUpAdapter';
 import type { DraftPCState } from '../../player/wizard/helpers';
@@ -237,17 +238,14 @@ export const MobileLevelUpClassStep: React.FC<MobileLevelUpClassStepProps> = ({
       <section className="mobile-lu-card">
         <div className="mobile-lu-card-title">🎲 Hit Die HP Roll (d{currentHitDie})</div>
         <div className="mobile-lu-hp-row">
-          <input
+          <SafeNumberInput
             aria-label="Hit Die HP Roll"
-            type="number"
             inputMode="numeric"
             min={1}
             max={currentHitDie}
+            fallback={avgRoll}
             value={currentConfig.hpRoll || ''}
-            onChange={(e) => {
-              const val = Math.max(1, Math.min(currentHitDie, parseInt(e.target.value, 10) || 1));
-              updateLevelConfig(currentLevelIndex, 'hpRoll', val);
-            }}
+            onValueChange={(val) => updateLevelConfig(currentLevelIndex, 'hpRoll', val)}
             className="mobile-lu-hp-input"
           />
           <button

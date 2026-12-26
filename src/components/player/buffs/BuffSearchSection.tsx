@@ -9,6 +9,7 @@ import { CLASS_BUFFS } from '@core/data/class-buffs-data.js';
 import { isBuffEligible, checkBuffConflict } from '@core/rules/BuffRules.js';
 import { showCustomAlert, showCustomConfirm } from '@core/ui/components/dialogs.js';
 import { CombatState } from '@core/state.js';
+import { SafeNumberInput } from '../../shared/SafeNumberInput';
 import type { Combatant } from '../../../types/combat';
 
 export interface BuffSearchResultItem {
@@ -268,10 +269,10 @@ export const BuffSearchSection: React.FC<BuffSearchSectionProps> = ({
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1px', textAlign: 'left' }}>
             <label style={{ fontSize: '8px', fontWeight: 'bold', color: 'var(--inkl)', fontFamily: 'var(--font-body)', lineHeight: 1 }}>Value</label>
-            <input
-              type="number"
+            <SafeNumberInput
+              fallback={0}
               value={customValue}
-              onChange={(e) => setCustomValue(parseInt(e.target.value) || 0)}
+              onValueChange={setCustomValue}
               className="cinput"
               style={{ height: '18px', fontSize: '9px', textAlign: 'center', padding: 0, boxSizing: 'border-box' }}
             />

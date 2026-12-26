@@ -4,6 +4,7 @@
  */
 
 import React, { useState } from 'react';
+import { SafeNumberInput } from '../../shared/SafeNumberInput';
 
 interface ItemActivationSectionProps {
   hasCharges: boolean;
@@ -111,10 +112,11 @@ export const ItemActivationSection: React.FC<ItemActivationSectionProps> = ({
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px', marginTop: '6px' }}>
               <div>
                 <span style={{ display: 'block', fontSize: '8.5px', fontFamily: 'var(--font-title)', color: 'var(--inkm)', marginBottom: '1px' }}>Current:</span>
-                <input
-                  type="number"
+                <SafeNumberInput
+                  min={0}
+                  fallback={0}
                   value={chargesCur}
-                  onChange={(e) => setChargesCur(parseInt(e.target.value) || 0)}
+                  onValueChange={setChargesCur}
                   placeholder="Cur"
                   className="cinput"
                   style={{ width: '100%', fontSize: '11px', height: '24px', textAlign: 'center', fontWeight: 'bold', background: 'rgba(255, 255, 255, 0.85)', border: '1px solid var(--pb)', borderRadius: '3px', boxSizing: 'border-box' }}
@@ -122,10 +124,11 @@ export const ItemActivationSection: React.FC<ItemActivationSectionProps> = ({
               </div>
               <div>
                 <span style={{ display: 'block', fontSize: '8.5px', fontFamily: 'var(--font-title)', color: 'var(--inkm)', marginBottom: '1px' }}>Maximum:</span>
-                <input
-                  type="number"
+                <SafeNumberInput
+                  min={0}
+                  fallback={0}
                   value={chargesMax}
-                  onChange={(e) => setChargesMax(parseInt(e.target.value) || 0)}
+                  onValueChange={setChargesMax}
                   placeholder="Max"
                   className="cinput"
                   style={{ width: '100%', fontSize: '11px', height: '24px', textAlign: 'center', fontWeight: 'bold', background: 'rgba(255, 255, 255, 0.85)', border: '1px solid var(--pb)', borderRadius: '3px', boxSizing: 'border-box' }}
@@ -150,10 +153,11 @@ export const ItemActivationSection: React.FC<ItemActivationSectionProps> = ({
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px', marginTop: '6px' }}>
               <div>
                 <span style={{ display: 'block', fontSize: '8.5px', fontFamily: 'var(--font-title)', color: 'var(--inkm)', marginBottom: '1px' }}>Current:</span>
-                <input
-                  type="number"
+                <SafeNumberInput
+                  min={0}
+                  fallback={0}
                   value={dailyUsesCur}
-                  onChange={(e) => setDailyUsesCur(parseInt(e.target.value) || 0)}
+                  onValueChange={setDailyUsesCur}
                   placeholder="Cur"
                   className="cinput"
                   style={{ width: '100%', fontSize: '11px', height: '24px', textAlign: 'center', fontWeight: 'bold', background: 'rgba(255, 255, 255, 0.85)', border: '1px solid var(--pb)', borderRadius: '3px', boxSizing: 'border-box' }}
@@ -161,10 +165,11 @@ export const ItemActivationSection: React.FC<ItemActivationSectionProps> = ({
               </div>
               <div>
                 <span style={{ display: 'block', fontSize: '8.5px', fontFamily: 'var(--font-title)', color: 'var(--inkm)', marginBottom: '1px' }}>Maximum:</span>
-                <input
-                  type="number"
+                <SafeNumberInput
+                  min={0}
+                  fallback={0}
                   value={dailyUsesMax}
-                  onChange={(e) => setDailyUsesMax(parseInt(e.target.value) || 0)}
+                  onValueChange={setDailyUsesMax}
                   placeholder="Max"
                   className="cinput"
                   style={{ width: '100%', fontSize: '11px', height: '24px', textAlign: 'center', fontWeight: 'bold', background: 'rgba(255, 255, 255, 0.85)', border: '1px solid var(--pb)', borderRadius: '3px', boxSizing: 'border-box' }}
@@ -229,11 +234,11 @@ export const ItemActivationSection: React.FC<ItemActivationSectionProps> = ({
                 <label style={{ display: 'block', fontSize: '9px', fontWeight: 'bold', fontFamily: 'var(--font-title)', color: 'var(--inkm)', marginBottom: '2px', textTransform: 'uppercase' }}>
                   Cost:
                 </label>
-                <input
-                  type="number"
-                  min="0"
+                <SafeNumberInput
+                  min={0}
+                  fallback={0}
                   value={cost}
-                  onChange={(e) => setCost(parseInt(e.target.value) || 0)}
+                  onValueChange={setCost}
                   className="cinput"
                   style={{ width: '100%', fontSize: '11px', height: '26px', textAlign: 'center', fontWeight: 'bold', background: 'rgba(255, 255, 255, 0.85)', border: '1px solid var(--pb)', borderRadius: '3px', boxSizing: 'border-box' }}
                 />

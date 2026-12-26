@@ -7,6 +7,7 @@
 import React, { useState } from 'react';
 import { WeaponRegistry } from '@core/models/Weapon.js';
 import { DialogOverlay } from './DialogOverlay.tsx';
+import { SafeNumberInput } from '../../shared/SafeNumberInput';
 import type { Weapon } from '../../../types/combat';
 
 interface WeaponEditorModalProps {
@@ -171,12 +172,12 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
               <label style={{ display: 'block', fontSize: '10px', fontWeight: 'bold', fontFamily: 'var(--font-title)', color: 'var(--inkm)', marginBottom: '3px', letterSpacing: '0.02em', textTransform: 'uppercase' }}>
                 Enhancement:
               </label>
-              <input
-                type="number"
-                min="0"
-                max="10"
+              <SafeNumberInput
+                min={0}
+                max={10}
+                fallback={0}
                 value={enhancement}
-                onChange={(e) => setEnhancement(parseInt(e.target.value) || 0)}
+                onValueChange={setEnhancement}
                 className="cinput"
                 style={{
                   width: '100%',
@@ -295,12 +296,12 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
           {(typeDef.isComposite || typeDef.isBow) && (
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', background: 'rgba(200, 169, 110, 0.08)', padding: '6px 10px', borderRadius: '4px', border: '1px solid rgba(200, 169, 110, 0.3)' }}>
               <span style={{ fontSize: '10px', fontWeight: 'bold', fontFamily: 'var(--font-title)', color: 'var(--inkm)' }}>Composite Strength Rating (+STR cap):</span>
-              <input
-                type="number"
-                min="0"
-                max="10"
+              <SafeNumberInput
+                min={0}
+                max={10}
+                fallback={0}
                 value={strengthRating}
-                onChange={(e) => setStrengthRating(parseInt(e.target.value) || 0)}
+                onValueChange={setStrengthRating}
                 className="cinput"
                 style={{ width: '50px', height: '25px', fontSize: '11px', textAlign: 'center', background: 'rgba(255, 255, 255, 0.85)', border: '1px solid var(--pb)', borderRadius: '3px', fontWeight: 'bold' }}
               />

@@ -2,6 +2,7 @@ import React from 'react';
 import { CLASSES_LIST, CLASS_KEY_ATTRIBUTES, PRESTIGE_PREREQS } from './constants';
 import { showAttributeExplanation } from '../attributeHelper';
 import { getRacialModifier, getMod, getRacialModifierString } from './helpers';
+import { SafeNumberInput } from '../../shared/SafeNumberInput';
 
 interface Step2AttributesProps {
   baseStats: {
@@ -120,32 +121,14 @@ export const Step2Attributes: React.FC<Step2AttributesProps> = ({
                     −
                   </button>
 
-                  <input
-                    type="number"
+                  <SafeNumberInput
                     value={base}
-                    onChange={(e) => {
-                      let val = parseInt(e.target.value);
-                      if (isNaN(val)) return;
-                      if (val < 3) {
-                        setBaseStats({ ...baseStats, [k]: 3 });
-                        return;
-                      }
-                      if (val > 18) val = 18;
-                      const theoreticalSum = totalStatsSpent - base + val;
+                    fallback={base}
+                    onValueChange={(val) => {
+                      const clamped = Math.max(3, Math.min(18, val));
+                      const theoreticalSum = totalStatsSpent - base + clamped;
                       if (theoreticalSum <= 74) {
-                        setBaseStats({ ...baseStats, [k]: val });
-                      } else {
-                        const remaining = 74 - (totalStatsSpent - base);
-                        setBaseStats({ ...baseStats, [k]: Math.min(18, remaining) });
-                      }
-                    }}
-                    onBlur={(e) => {
-                      let val = parseInt(e.target.value);
-                      if (isNaN(val) || val < 3) val = 3;
-                      if (val > 18) val = 18;
-                      const theoreticalSum = totalStatsSpent - base + val;
-                      if (theoreticalSum <= 74) {
-                        setBaseStats({ ...baseStats, [k]: val });
+                        setBaseStats({ ...baseStats, [k]: clamped });
                       } else {
                         const remaining = 74 - (totalStatsSpent - base);
                         setBaseStats({ ...baseStats, [k]: Math.min(18, Math.max(3, remaining)) });

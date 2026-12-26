@@ -5,6 +5,7 @@ import { CombatRules, validatePrestigeClassPrereqs, isOnlySpecialTextUnmet } fro
 import { showCustomAlert, showCustomConfirm } from '@core/ui/components/dialogs.js';
 import { PrestigeSpellLinkSection } from '../../wizard/levelConfig/PrestigeSpellLinkSection';
 import { getAblMod } from '../../attributeHelper';
+import { SafeNumberInput } from '../../../shared/SafeNumberInput';
 import type { CharClass, Combatant } from '../../../../types/combat';
 import type { LevelConfigDraft, LevelUpDraftState } from '../../../../services/levelup/levelUpAdapter';
 import type { DraftPCState } from '../../wizard/helpers';
@@ -303,15 +304,12 @@ export const Step1ClassAndStats: React.FC<Step1ClassAndStatsProps> = ({
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <label style={{ fontSize: '11.5px', fontWeight: 'bold', color: 'var(--inkm)' }}>Roll (1..{currentHitDie}):</label>
-            <input
-              type="number"
+            <SafeNumberInput
               min={1}
               max={currentHitDie}
+              fallback={Math.ceil(currentHitDie / 2) + 1}
               value={currentConfig.hpRoll || ''}
-              onChange={(e) => {
-                const val = Math.max(1, Math.min(currentHitDie, parseInt(e.target.value) || 1));
-                updateLevelConfig(currentLevelIndex, 'hpRoll', val);
-              }}
+              onValueChange={(val) => updateLevelConfig(currentLevelIndex, 'hpRoll', val)}
               className="cinput"
               style={{ width: '56px', height: '26px', fontSize: '13px', fontWeight: 'bold', textAlign: 'center' }}
             />

@@ -7,6 +7,7 @@
 import React, { useState } from 'react';
 import { ARMOR_REGISTRY } from '@core/data/armor-data.js';
 import { DialogOverlay } from './DialogOverlay.tsx';
+import { SafeNumberInput } from '../../shared/SafeNumberInput';
 import type { Armor } from '../../../types/combat';
 
 interface ArmorEditorModalProps {
@@ -171,12 +172,12 @@ export const ArmorEditorModal: React.FC<ArmorEditorModalProps> = ({
               <label style={{ display: 'block', fontSize: '10px', fontWeight: 'bold', fontFamily: 'var(--font-title)', color: 'var(--inkm)', marginBottom: '3px', letterSpacing: '0.02em', textTransform: 'uppercase' }}>
                 Enhancement:
               </label>
-              <input
-                type="number"
-                min="0"
-                max="10"
+              <SafeNumberInput
+                min={0}
+                max={10}
+                fallback={0}
                 value={enhancement}
-                onChange={(e) => setEnhancement(parseInt(e.target.value) || 0)}
+                onValueChange={setEnhancement}
                 className="cinput"
                 style={{
                   width: '100%',

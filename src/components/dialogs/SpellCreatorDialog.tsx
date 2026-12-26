@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { CombatState } from '@core/state.js';
 import { CombatRules } from '@core/rules.js';
 import { CombatSpells } from '@core/spells.js';
+import { SafeNumberInput } from '../shared/SafeNumberInput';
 
 import type { CharClass, Combatant, SpellDefinition } from '../../types/combat';
 
@@ -143,8 +144,8 @@ export const SpellCreatorDialog: React.FC<SpellCreatorDialogProps> = ({ pc: _pc,
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
             <div>
               <label style={labelStyle}>Spell Level (0–9) *</label>
-              <input className="cinput" type="number" style={{ ...inputStyle, textAlign: 'center' }}
-                min={0} max={9} value={level} onChange={e => setLevel(parseInt(e.target.value) || 0)} />
+              <SafeNumberInput className="cinput" style={{ ...inputStyle, textAlign: 'center' }}
+                min={0} max={9} fallback={0} value={level} onValueChange={setLevel} />
             </div>
             <div>
               <label style={labelStyle}>School *</label>

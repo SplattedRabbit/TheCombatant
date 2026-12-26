@@ -3,6 +3,7 @@ import { CombatState } from '@core/state.js';
 import { showRollBreakdown } from '@core/ui/components/dialogs.js';
 import { ClassACFSelector } from './ClassACFSelector';
 import { getAblMod, extractStatValue } from '../attributeHelper';
+import { SafeNumberInput } from '../../shared/SafeNumberInput';
 import type { Combatant, DailyAbility } from '../../../types/combat';
 
 interface PaladinFeaturesCardProps {
@@ -84,8 +85,7 @@ export const PaladinFeaturesCard: React.FC<PaladinFeaturesCardProps> = ({ pc, le
     });
   };
 
-  const handleLohChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const val = parseInt(e.target.value) || 0;
+  const handleLohChange = (val: number) => {
     CombatState.updatePCBatch((activePC: Combatant) => {
       if (!Array.isArray(activePC.dailyAbilities)) {
         activePC.dailyAbilities = [];
@@ -250,10 +250,11 @@ export const PaladinFeaturesCard: React.FC<PaladinFeaturesCardProps> = ({ pc, le
                   >
                     -
                   </button>
-                  <input 
-                    type="number" 
-                    value={lohRemaining} 
-                    onChange={handleLohChange}
+                  <SafeNumberInput
+                    min={0}
+                    fallback={0}
+                    value={lohRemaining}
+                    onValueChange={handleLohChange}
                     className="cinput paladin-loh-val" 
                     style={{ width: '26px', fontSize: '8px', textAlign: 'center', height: '14px', fontWeight: 'bold', color: 'var(--red)', borderRadius: '1px', border: '0.5px solid var(--pb)', padding: 0 }} 
                     title="Remaining points"

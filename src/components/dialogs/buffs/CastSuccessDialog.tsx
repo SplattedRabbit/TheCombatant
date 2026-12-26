@@ -4,6 +4,7 @@
  */
 
 import React, { useState } from 'react';
+import { SafeNumberInput } from '../../shared/SafeNumberInput';
 import { CombatState } from '@core/state.js';
 import { uiRegistry } from '@core/ui/ui-shared.js';
 import { CombatSpells } from '@core/spells.js';
@@ -210,13 +211,12 @@ export const CastSuccessDialog: React.FC<CastSuccessDialogProps> = ({
 
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '10px', fontSize: '9px', color: 'var(--ink)' }}>
           <strong>Caster Level:</strong>
-          <input
-            type="number"
+          <SafeNumberInput
             className="cast-cl-input"
             value={casterLevel}
-            onChange={(e) => setCasterLevel(Math.max(1, parseInt(e.target.value) || 1))}
-            min="1"
-            max="40"
+            onValueChange={setCasterLevel}
+            min={1}
+            max={40}
             style={{
               width: '40px',
               height: '16px',

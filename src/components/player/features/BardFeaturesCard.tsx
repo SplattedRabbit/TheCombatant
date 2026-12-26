@@ -5,6 +5,7 @@ import { applyFeatSkillBonuses } from '@core/models/helpers/skills/SkillFeatAppl
 import { SKILLS_REGISTRY } from '@core/data/skills-data.js';
 import { ClassACFSelector } from './ClassACFSelector';
 import { getAblMod, extractStatValue } from '../attributeHelper';
+import { SafeNumberInput } from '../../shared/SafeNumberInput';
 import type { Combatant, CombatantCondition, DailyAbility } from '../../../types/combat';
 
 interface BardFeaturesCardProps {
@@ -112,8 +113,7 @@ export const BardFeaturesCard: React.FC<BardFeaturesCardProps> = ({ pc, level })
     });
   };
 
-  const handleExtraMusicChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const val = parseInt(e.target.value) || 0;
+  const handleExtraMusicChange = (val: number) => {
     CombatState.updatePCBatch((activePC: Combatant) => {
       activePC.bardicMusicExtra = val;
     });
@@ -326,10 +326,11 @@ export const BardFeaturesCard: React.FC<BardFeaturesCardProps> = ({ pc, level })
 
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '8px' }}>
               <span>Extra Music (Feat/Item):</span>
-              <input 
-                type="number" 
+              <SafeNumberInput
+                min={0}
+                fallback={0}
                 value={extraMusic}
-                onChange={handleExtraMusicChange}
+                onValueChange={handleExtraMusicChange}
                 className="cinput bard-extra-music" 
                 style={{ width: '35px', fontSize: '7.5px', height: '14px', padding: '0 2px', borderRadius: '1px', border: '0.5px solid var(--pb)', outline: 'none', textAlign: 'center' }}
               />

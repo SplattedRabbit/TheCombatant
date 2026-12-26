@@ -5,6 +5,7 @@
  */
 
 import React, { useState } from 'react';
+import { SafeNumberInput } from '../../../shared/SafeNumberInput';
 import { getItemSetRegistry } from '@core/rules.js';
 
 import type { Combatant, ItemEffect } from '../../../../types/combat';
@@ -197,15 +198,15 @@ export const ItemSetSection: React.FC<ItemSetSectionProps> = ({
               <label style={{ display: 'block', fontSize: '9px', fontWeight: 'bold', color: 'var(--inkm)', marginBottom: '2px' }}>
                 Total Pieces:
               </label>
-              <input
-                type="number"
+              <SafeNumberInput
                 min={2}
                 max={12}
+                fallback={4}
                 value={customSetDraft.totalPieces}
-                onChange={(e) =>
+                onValueChange={(totalPieces) =>
                   updateDraft((prev) => ({
                     ...prev,
-                    totalPieces: Math.max(2, Math.min(12, parseInt(e.target.value, 10) || 4)),
+                    totalPieces,
                   }))
                 }
                 className="cinput"
@@ -235,13 +236,12 @@ export const ItemSetSection: React.FC<ItemSetSectionProps> = ({
 
           {customSetDraft.bonuses.map((bonus, idx) => (
             <div key={idx} style={{ display: 'grid', gridTemplateColumns: '62px 1fr 24px', gap: '4px', alignItems: 'center' }}>
-              <input
-                type="number"
+              <SafeNumberInput
                 min={2}
                 max={customSetDraft.totalPieces}
+                fallback={2}
                 value={bonus.requiredPieces}
-                onChange={(e) => {
-                  const req = Math.max(2, parseInt(e.target.value, 10) || 2);
+                onValueChange={(req) => {
                   updateDraft((prev) => ({
                     ...prev,
                     bonuses: prev.bonuses.map((b, i) => (i === idx ? { ...b, requiredPieces: req } : b)),

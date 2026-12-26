@@ -7,6 +7,7 @@ import React from 'react';
 import { CLASS_BUFFS } from '@core/data/class-buffs-data.js';
 import { CombatSpells } from '@core/spells.js';
 import { isBuffSuppressed } from '@core/rules/BuffRules.js';
+import { SafeNumberInput } from '../../shared/SafeNumberInput';
 import type { ActiveBuff, Combatant } from '../../../types/combat';
 
 interface BuffPillEffect {
@@ -146,12 +147,12 @@ export const ActiveBuffsPills: React.FC<ActiveBuffsPillsProps> = ({
                 </span>
                 {buff.durationRemainingRounds !== undefined && buff.durationRemainingRounds !== null && (
                   <>
-                    <input
-                      type="number"
+                    <SafeNumberInput
+                      min={0}
+                      fallback={0}
                       className="buff-rounds-input"
                       value={buff.durationRemainingRounds}
-                      onChange={(e) => onRoundsChange(idx, parseInt(e.target.value) || 0)}
-                      min="0"
+                      onValueChange={(val) => onRoundsChange(idx, val)}
                       style={{
                         width: '24px',
                         height: '13px',

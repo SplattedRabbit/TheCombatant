@@ -4,6 +4,7 @@
  */
 
 import React from 'react';
+import { SafeNumberInput } from '../../shared/SafeNumberInput';
 
 import type { ItemEffect } from '../../../types/combat';
 
@@ -286,10 +287,10 @@ export const ItemEffectsEditor: React.FC<ItemEffectsEditorProps> = ({
 
                 {/* Column 3: Numeric Value */}
                 <div>
-                  <input
-                    type="number"
+                  <SafeNumberInput
+                    fallback={0}
                     value={eff.value}
-                    onChange={(e) => onEffectChange(idx, 'value', parseInt(e.target.value) || 0)}
+                    onValueChange={(val) => onEffectChange(idx, 'value', val)}
                     placeholder="+0"
                     className="cinput"
                     style={{
