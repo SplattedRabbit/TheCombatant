@@ -33,11 +33,12 @@ import { getErrorMessage } from '../../utils/errorUtils';
 interface PlayerSheetProps {
   pc: Combatant;
   onEnterMobileSpells?: () => void;
+  onEnterMobileLevelUp?: () => void;
 }
 
 type TabType = 'overview' | 'skills' | 'feats' | 'offense' | 'magicitems' | 'spells' | 'features';
 
-export const PlayerSheet: React.FC<PlayerSheetProps> = ({ pc, onEnterMobileSpells }) => {
+export const PlayerSheet: React.FC<PlayerSheetProps> = ({ pc, onEnterMobileSpells, onEnterMobileLevelUp }) => {
   const [activeTab, setActiveTab] = useState<TabType>('overview');
   const [isSystemOpen, setIsSystemOpen] = useState(false);
   const [isLevelUpOpen, setIsLevelUpOpen] = useState(false);
@@ -277,6 +278,9 @@ export const PlayerSheet: React.FC<PlayerSheetProps> = ({ pc, onEnterMobileSpell
                 📜 System Options
               </div>
               <button className="fab-item" onClick={() => { setIsSystemOpen(false); CombatState.setRole('wizard'); }}>🧙‍♂️ Character Wizard</button>
+              {onEnterMobileLevelUp && (
+                <button className="fab-item" onClick={() => { setIsSystemOpen(false); onEnterMobileLevelUp(); }}>📱 Mobile Level-Up</button>
+              )}
               {hasCasterClass && onEnterMobileSpells && (
                 <button className="fab-item" onClick={() => { setIsSystemOpen(false); onEnterMobileSpells(); }}>📱 Mobile Spell View</button>
               )}

@@ -125,7 +125,7 @@ export const Step3Feats: React.FC<Step3FeatsProps> = ({
       <div style={{ flex: 1, overflowY: 'auto', minHeight: '300px' }}>
         {activeSubTab === 'feats' ? (
           hasFeats ? (
-            <div style={{ display: 'grid', gridTemplateColumns: '200px 1fr', gap: '14px', alignItems: 'start' }}>
+            <div className="levelup-feats-grid" style={{ display: 'grid', gridTemplateColumns: '200px 1fr', gap: '14px', alignItems: 'start' }}>
               <FeatSlotsSidebar
                 currentFeatSlots={currentFeatSlots}
                 currentConfig={currentConfig}

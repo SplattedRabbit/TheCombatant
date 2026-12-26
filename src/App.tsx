@@ -4,6 +4,7 @@ import { RoleSelection } from './components/RoleSelection';
 import { DMScreen } from './components/dm/DMScreen';
 import { PlayerSheet } from './components/player/PlayerSheet';
 import { MobileSpellView } from './components/mobile/MobileSpellView';
+import { MobileLevelUpView } from './components/mobile/levelup/MobileLevelUpView';
 import { CharacterWizardDialog } from './components/player/CharacterWizardDialog';
 import { initRealtimeSyncBridge } from './services/network/RealtimeSyncBridge.ts';
 import { realtimeManager } from './services/network/RealtimeManager.ts';
@@ -21,6 +22,7 @@ export default function App() {
       return false;
     }
   });
+  const [isMobileLevelUpOpen, setIsMobileLevelUpOpen] = useState(false);
 
   const updateMobileSpellMode = (enabled: boolean) => {
     setIsMobileSpellMode(enabled);
@@ -50,7 +52,7 @@ export default function App() {
   useEffect(() => {
     if (!isReady) return;
 
-    if (role === 'choice' || (isMobileSpellMode && role === 'player' && Boolean(activePC))) {
+    if (role === 'choice' || ((isMobileSpellMode || isMobileLevelUpOpen) && role === 'player' && Boolean(activePC))) {
       document.documentElement.style.setProperty('--app-scale', '1.0');
       const appRoot = document.getElementById('appRoot');
       if (appRoot) appRoot.style.width = '';
@@ -87,7 +89,7 @@ export default function App() {
       clearTimeout(t2);
       window.removeEventListener('resize', applyScaleFactor);
     };
-  }, [isReady, role, isMobileSpellMode, activePC]);
+  }, [isReady, role, isMobileSpellMode, isMobileLevelUpOpen, activePC]);
 
   if (!isReady) {
     return (
@@ -153,11 +155,19 @@ export default function App() {
           </div>
         </div>
       );
+    } else if (isMobileLevelUpOpen) {
+      content = (
+        <MobileLevelUpView
+          pc={activePC}
+          onClose={() => setIsMobileLevelUpOpen(false)}
+        />
+      );
     } else if (isMobileSpellMode) {
       content = (
         <MobileSpellView
           pc={activePC}
           onExitMobile={() => updateMobileSpellMode(false)}
+          onOpenMobileLevelUp={() => setIsMobileLevelUpOpen(true)}
         />
       );
     } else {
@@ -165,6 +175,7 @@ export default function App() {
         <PlayerSheet
           pc={activePC}
           onEnterMobileSpells={() => updateMobileSpellMode(true)}
+          onEnterMobileLevelUp={() => setIsMobileLevelUpOpen(true)}
         />
       );
     }

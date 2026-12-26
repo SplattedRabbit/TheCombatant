@@ -21,9 +21,10 @@ export type MobileSpellTab = 'cast' | 'prepare' | 'spells';
 interface MobileSpellViewProps {
   pc: Combatant;
   onExitMobile: () => void;
+  onOpenMobileLevelUp?: () => void;
 }
 
-export const MobileSpellView: React.FC<MobileSpellViewProps> = ({ pc, onExitMobile }) => {
+export const MobileSpellView: React.FC<MobileSpellViewProps> = ({ pc, onExitMobile, onOpenMobileLevelUp }) => {
   const [activeTab, setActiveTab] = useState<MobileSpellTab>('cast');
   const [selectedSpell, setSelectedSpell] = useState<MobileSpellSelection | null>(null);
   const [, setTick] = useState(0);
@@ -112,6 +113,16 @@ export const MobileSpellView: React.FC<MobileSpellViewProps> = ({ pc, onExitMobi
         </div>
 
         <div className="mobile-spell-header-actions">
+          {onOpenMobileLevelUp && (
+            <button
+              type="button"
+              className="mobile-hdr-btn"
+              onClick={onOpenMobileLevelUp}
+              title="Open Mobile Level-Up Wizard"
+            >
+              ⬆️ Lvl
+            </button>
+          )}
           <button
             type="button"
             className="mobile-hdr-btn"

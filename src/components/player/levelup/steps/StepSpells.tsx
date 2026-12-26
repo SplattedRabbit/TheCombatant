@@ -257,7 +257,7 @@ export const StepSpells: React.FC<StepSpellsProps> = ({
       />
 
       {/* Main Dual-Column: Left (Spell Picker) / Right (RAW Rules Inspector) */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1.3fr 1fr', gap: '14px', minHeight: '380px' }}>
+      <div className="levelup-spells-grid" style={{ display: 'grid', gridTemplateColumns: '1.3fr 1fr', gap: '14px', minHeight: '380px' }}>
         {/* Left Column: Filter & List */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
           {/* Search and Filters */}

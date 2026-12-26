@@ -110,9 +110,13 @@ Dieses Dokument ist die **zentrale Single Source of Truth** für alle offenen Bu
   - Anzeige der Kurzbeschreibung sowohl in der **normalen Desktop-/Tablet-UI** (z. B. Grimoire, Spellbook, Compendium) als auch in der **Mobile View** (`src/components/mobile/`), damit Spieler am Tisch auf einen Blick erfassen können, was ein Zauber tut, ohne immer die volle Detailansicht öffnen zu müssen.
 
 ### 📱 3.8 Level-Up-Wizard für Mobile View
-- **Status:** ⬜ `Offen (noch nicht gestartet)` | **Priorität:** `Mittel` | **Aufwand:** 🟡 Mittel
-- **Ziel:**
-  - Mobil-tauglicher **Level-Up-Wizard** (`src/components/mobile/` / responsive Mobile-Ansicht analog zum *Mobile Spell Companion*) für die komfortable Stufensteigerung direkt am Smartphone (Klassenwahl, HP, Attributssteigerung, Skills, Feats & Zauberauswahl).
+- **Status:** ✅ `Abgeschlossen` | **Priorität:** `Mittel` | **Aufwand:** 🟡 Mittel
+- **Umgesetzt:**
+  - Gemeinsamer State-/Validierungs-/Save-Hook `src/components/player/levelup/useLevelUpWizard.ts` extrahiert (100 % Logik-Wiederverwendung zwischen Desktop `LevelUpDialog.tsx` und Mobile View).
+  - Thumb-freundliche Single-Column-UI unter `src/components/mobile/levelup/` (`MobileLevelUpView.tsx`, `MobileLevelUpClassStep.tsx`, `MobileLevelUpReviewStep.tsx`) + Styles in `css/mobile.css` (`body.mobile-levelup-mode`, `zoom: 1`, Sticky Header/Step-Pills/Footer, 44px+ Touch-Targets, 3×2 Attributs-Grid, 2×2 Summary-Grid).
+  - Einstiegspunkte in `PlayerSheet.tsx` (`⚙️ System` → `📱 Mobile Level-Up`, für alle Klassen) und `MobileSpellView.tsx` (Header-Button `⬆️ Lvl`).
+  - Bestehende `Step2Skills`, `Step3Feats` und `StepSpells` werden direkt wiederverwendet (Mobile-Stacking via `.levelup-feats-grid` / `.levelup-spells-grid`).
+  - Abgesichert durch `src/__tests__/MobileLevelUpView.test.tsx` (3/3 Tests grün).
 
 ---
 
