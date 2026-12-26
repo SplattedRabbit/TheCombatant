@@ -7,9 +7,7 @@
 
 import React, { useState, useMemo, useEffect } from 'react';
 import type { LevelConfigDraft } from '../../services/levelup/levelUpAdapter';
-import type { FeatDefinition } from '../../types/combat';
 import { CombatState } from '@core/state.js';
-import { CombatFeats } from '@core/data/feats-data.js';
 import { showCustomAlert } from '@core/ui/components/dialogs.js';
 
 import { 
@@ -21,10 +19,9 @@ import {
 import { CharacterWizardStepContent } from './wizard/CharacterWizardStepContent';
 import { CharacterWizardNav } from './wizard/CharacterWizardNav';
 import { applyWizardCharacterToState } from './wizard/wizardSaveHelper';
-import { PRESTIGE_PREREQS } from './wizard/constants';
-import { isSkillFeat, isTotemFeat } from './feats/skillFeatsHelper';
 import { resolveSpellLevelInfo } from './wizard/spells/spellSelectionRules';
 import { getClassHitDie, validateStep3Config } from './wizard/wizardValidation';
+import { filterWizardFeats } from './wizard/wizardFeatFilter';
 
 interface CharacterWizardDialogProps {
   onClose: () => void;
@@ -169,11 +166,14 @@ export const CharacterWizardDialog: React.FC<CharacterWizardDialogProps> = ({ on
     }
     const firstSelectable = currentFeatSlots.findIndex(slot => !slot.defaultFeat || (slot.allowedFeats && slot.allowedFeats.length > 1));
     if (firstSelectable !== -1) {
-      const activeSlot = featSelectSlotIndex !== null ? currentFeatSlots[featSelectSlotIndex] : null;
-      const isCurrentFixed = activeSlot?.defaultFeat && (!activeSlot?.allowedFeats || activeSlot?.allowedFeats.length <= 1);
-      if (featSelectSlotIndex === null || featSelectSlotIndex >= currentFeatSlots.length || isCurrentFixed) {
-        setFeatSelectSlotIndex(firstSelectable);
-      }
+      setFeatSelectSlotIndex((prev) => {
+        const activeSlot = prev !== null ? currentFeatSlots[prev] : null;
+        const isCurrentFixed = activeSlot?.defaultFeat && (!activeSlot?.allowedFeats || activeSlot?.allowedFeats.length <= 1);
+        if (prev === null || prev >= currentFeatSlots.length || isCurrentFixed) {
+          return firstSelectable;
+        }
+        return prev;
+      });
     } else {
       setFeatSelectSlotIndex(null);
     }
@@ -181,37 +181,13 @@ export const CharacterWizardDialog: React.FC<CharacterWizardDialogProps> = ({ on
 
   const filteredFeats = useMemo(() => {
     if (!activeFeatSlot || !currentDraft) return [];
-    const q = featSearch.toLowerCase().trim();
-    const alreadyChosenIds = new Set<string>();
-    levelConfigs.forEach(cfg => {
-      (cfg.feats || []).forEach((rawFid) => {
-        const fid = typeof rawFid === 'object' && rawFid !== null ? rawFid.id : rawFid;
-        if (fid) alreadyChosenIds.add(fid);
-      });
-    });
-
-    const reqFeats = targetPrestigeClass ? (PRESTIGE_PREREQS[targetPrestigeClass]?.feats || []) : [];
-    const totemKey = activeFeatSlot?.totemKey || currentConfig?.dragonTotem || (levelConfigs?.find((c: { dragonTotem?: string }) => c.dragonTotem)?.dragonTotem);
-
-    return Object.values(CombatFeats.REGISTRY).filter((feat: FeatDefinition) => {
-      if (featFilter === 'prc_target') {
-        if (!reqFeats.includes(feat.id)) return false;
-      } else if (featFilter === 'skill') {
-        if (!isSkillFeat(feat)) return false;
-      } else if (featFilter === 'totem') {
-        if (!isTotemFeat(feat, totemKey)) return false;
-      } else if (featFilter !== 'all' && feat.category !== featFilter) {
-        return false;
-      }
-      if (activeFeatSlot.allowedCategories && !activeFeatSlot.allowedCategories.includes(feat.category)) return false;
-      if (q) {
-        const featName = (feat.name || '').toLowerCase();
-        const benefit = (feat.benefit || '').toLowerCase();
-        const isSkillQuery = q.includes('skill') || q.includes('fertigkeit');
-        const matchesSkill = isSkillQuery && isSkillFeat(feat);
-        if (!featName.includes(q) && !benefit.includes(q) && !matchesSkill) return false;
-      }
-      return true;
+    return filterWizardFeats({
+      activeFeatSlot,
+      featSearch,
+      featFilter,
+      levelConfigs,
+      targetPrestigeClass,
+      currentConfig: currentConfig ?? undefined,
     });
   }, [activeFeatSlot, currentDraft, featSearch, featFilter, levelConfigs, targetPrestigeClass, currentConfig]);
 

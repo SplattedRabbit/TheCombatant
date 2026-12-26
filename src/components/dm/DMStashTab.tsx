@@ -8,11 +8,7 @@ import React, { useState } from 'react';
 import { CombatState } from '@core/state.js';
 import type { Armor, CombatStateSnapshot, Combatant, Item, ItemEffect, Weapon } from '../../types/combat';
 import { BaseCard } from '../shared/BaseCard';
-import { WeaponEditorModal } from '../dialogs/modals/WeaponEditorModal';
-import { ArmorEditorModal } from '../dialogs/modals/ArmorEditorModal';
-import { ItemEditorModal } from '../dialogs/modals/ItemEditorModal';
-import { DistributeItemModal } from '../dialogs/modals/DistributeItemModal';
-import { ImportInventoryPackageModal } from '../dialogs/modals/ImportInventoryPackageModal';
+import { DMStashModals } from './DMStashModals';
 import { WeaponRegistry } from '@core/models/Weapon.js';
 import { ARMOR_REGISTRY } from '@core/data/armor-data.js';
 
@@ -410,60 +406,19 @@ export const DMStashTab: React.FC<DMStashTabProps> = ({ state }) => {
         </BaseCard>
       </div>
 
-      {/* Weapon Modal */}
-      {editingWeapon && (
-        <WeaponEditorModal
-          weapon={editingWeapon.item}
-          onSave={(weaponData) => {
-            if (editingWeapon.index !== undefined) CombatState.updateStashItem('weapons', editingWeapon.index, weaponData);
-            else CombatState.addStashItem('weapons', weaponData);
-          }}
-          onClose={() => setEditingWeapon(null)}
-        />
-      )}
-
-      {/* Armor Modal */}
-      {editingArmor && (
-        <ArmorEditorModal
-          armor={editingArmor.item}
-          onSave={(armorData) => {
-            if (editingArmor.index !== undefined) CombatState.updateStashItem('armors', editingArmor.index, armorData);
-            else CombatState.addStashItem('armors', armorData);
-          }}
-          onClose={() => setEditingArmor(null)}
-        />
-      )}
-
-      {/* Item Modal */}
-      {editingItem && (
-        <ItemEditorModal
-          item={editingItem.item}
-          onSave={(itemData) => {
-            if (editingItem.index !== undefined) CombatState.updateStashItem('items', editingItem.index, itemData);
-            else CombatState.addStashItem('items', itemData);
-          }}
-          onClose={() => setEditingItem(null)}
-        />
-      )}
-
-      {/* Distribute to PC Modal */}
-      {distributeData && (
-        <DistributeItemModal
-          itemName={distributeData.itemName}
-          category={distributeData.category}
-          index={distributeData.index}
-          pcs={pcs}
-          onClose={() => setDistributeData(null)}
-        />
-      )}
-
-      {/* Import Package Modal */}
-      {isImportModalOpen && (
-        <ImportInventoryPackageModal
-          target="stash"
-          onClose={() => setIsImportModalOpen(false)}
-        />
-      )}
+      <DMStashModals
+        pcs={pcs}
+        editingWeapon={editingWeapon}
+        setEditingWeapon={setEditingWeapon}
+        editingArmor={editingArmor}
+        setEditingArmor={setEditingArmor}
+        editingItem={editingItem}
+        setEditingItem={setEditingItem}
+        distributeData={distributeData}
+        setDistributeData={setDistributeData}
+        isImportModalOpen={isImportModalOpen}
+        setIsImportModalOpen={setIsImportModalOpen}
+      />
     </div>
   );
 };

@@ -41,9 +41,9 @@ export const JoinCampaignDialog: React.FC<JoinCampaignDialogProps> = ({
         .listCharacters()
         .then((chars) => {
           setCharacters(chars);
-          if (chars.length > 0 && !selectedCharId) {
+          if (chars.length > 0) {
             const active = chars.find((c) => c.isCurrentActive) || chars[0];
-            setSelectedCharId(active.id);
+            setSelectedCharId((prev) => prev || active.id);
           }
         })
         .catch((err) => {

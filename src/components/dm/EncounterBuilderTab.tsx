@@ -33,13 +33,15 @@ export const EncounterBuilderTab: React.FC<EncounterBuilderTabProps> = ({
   const [crFilter, setCrFilter] = useState<string>('all');
   const [roster, setRoster] = useState<RosterEntry[]>([]);
 
+  const hasPlayerCombatants = combatants.some((c) => c.type === 'p');
+
   // Keep defaults synced when players join/leave unless manually tweaked? Keep a Sync-from-Table button + initial sync
   useEffect(() => {
-    if (combatants.some((c) => c.type === 'p')) {
+    if (hasPlayerCombatants) {
       setPartySize(autoParty.partySize);
       setApl(autoParty.apl);
     }
-  }, [autoParty.partySize, autoParty.apl]);
+  }, [hasPlayerCombatants, autoParty.partySize, autoParty.apl]);
 
   const filteredPresets = useMemo(() => {
     const q = search.toLowerCase().trim();

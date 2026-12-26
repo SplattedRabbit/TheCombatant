@@ -109,7 +109,7 @@ export const StepSpells: React.FC<StepSpellsProps> = ({
       const nameB = b.name || '';
       return nameA.localeCompare(nameB);
     });
-  }, [eligibleSpells, searchQuery, levelFilter, schoolFilter, quota.casterClass]);
+  }, [eligibleSpells, searchQuery, levelFilter, schoolFilter, quota.casterClass, chosenSpellKeys]);
 
   const alreadyLearnedKeys = useMemo(() => {
     return new Set<string>(Array.isArray(activePC.learnedSpells) ? activePC.learnedSpells : []);

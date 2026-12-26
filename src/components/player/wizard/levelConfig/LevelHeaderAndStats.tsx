@@ -61,7 +61,14 @@ export const LevelHeaderAndStats: React.FC<LevelHeaderAndStatsProps> = ({
         updateLevelConfig(currentLevelIndex, 'dragonTotem', firstDSConfig.dragonTotem);
       }
     }
-  }, [currentConfig?.classType, currentLevelIndex, allLevelConfigs]);
+  }, [
+    currentConfig?.classType,
+    currentConfig?.dragonTotem,
+    currentConfig?.wizardSpecialization,
+    currentLevelIndex,
+    allLevelConfigs,
+    updateLevelConfig,
+  ]);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', minWidth: 0, width: '100%' }}>

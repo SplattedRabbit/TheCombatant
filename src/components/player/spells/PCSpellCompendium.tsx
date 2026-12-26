@@ -24,6 +24,7 @@ import {
 import { showCustomConfirm, showCustomAlert, showSpellDetailsDialog, showSpellCreatorWizard } from '@core/ui/components/dialogs.js';
 import { findSpell } from './PCSpellbookTab';
 import { computeWizardBudget } from './wizardBudget';
+import { CompendiumSpellRow } from './CompendiumSpellRow';
 import type { CharClass, Combatant, SpellDefinition } from '../../../types/combat';
 
 interface PCSpellCompendiumProps {
@@ -360,93 +361,21 @@ export const PCSpellCompendium: React.FC<PCSpellCompendiumProps> = ({ pc, custom
             const isPCDomain = isDomainSpellForPC(spellId, pc);
 
             return (
-              <div key={s.id} className="compendium-spell-item" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(200, 169, 110, 0.08)', border: '0.5px solid rgba(200, 169, 110, 0.2)', borderRadius: '2px', padding: '2px 5px', fontSize: '9px', minHeight: '22px' }}>
-                <div
-                  onClick={() => handleShowDetails(s)}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '5px',
-                    flexWrap: 'wrap',
-                    cursor: 'pointer',
-                    flex: 1,
-                    minWidth: 0,
-                    marginRight: '6px',
-                    lineHeight: 1.25,
-                  }}
-                >
-                  <span style={{ fontWeight: 600, color: 'var(--red)', fontFamily: 'var(--font-body)', fontSize: '9.5px', whiteSpace: 'nowrap' }}>
-                    📜 {s.name}
-                  </span>
-                  <span style={{ fontSize: '8px', fontWeight: 'normal', color: 'var(--inkl)', fontStyle: 'italic', whiteSpace: 'nowrap' }}>
-                    [Level {s.level} - {s.school}]
-                  </span>
-                  {domains.length > 0 && (
-                    <span
-                      style={{
-                        fontSize: '7px',
-                        padding: '0.5px 3px',
-                        borderRadius: '2px',
-                        background: isPCDomain ? 'rgba(46, 125, 50, 0.12)' : 'rgba(139, 26, 26, 0.08)',
-                        border: `0.5px solid ${isPCDomain ? 'rgba(46, 125, 50, 0.35)' : 'rgba(139, 26, 26, 0.2)'}`,
-                        color: isPCDomain ? '#1b5e20' : '#8b1a1a',
-                        fontWeight: isPCDomain ? 'bold' : 'normal',
-                        whiteSpace: 'nowrap',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                      }}
-                      title={domains.map(d => `${d.domainName} ${d.level}`).join(', ')}
-                    >
-                      {isPCDomain ? '✓ ' : ''}Domain: {domains.map(d => d.domainName).join(', ')}
-                    </span>
-                  )}
-                </div>
-                <div style={{ display: 'flex', gap: '2.5px', alignItems: 'center' }}>
-                  {isLearned ? (
-                    <span style={{ fontSize: '8px', color: '#1a5c1a', fontWeight: 'bold', padding: '1px 4px' }}>In Book ✓</span>
-                  ) : (() => {
-                    // Wizard: check canAddSpell per level and total budget
-                    const wizCheck = quotaInfo?.type === 'wizard' && quotaInfo.wizBudget
-                      ? quotaInfo.wizBudget.canAddSpell(s.level ?? 0)
-                      : { allowed: true };
-                    const isWizBlocked = !wizCheck.allowed;
-                    const blocked = !isEligible || isWizBlocked;
-                    return (
-                      <button
-                        onClick={() => !blocked && handleLearnSpell(spellId)}
-                        className="btn learn-spell-btn"
-                        style={{
-                          fontSize: '7.5px',
-                          padding: '1px 4px',
-                          borderColor: blocked ? 'rgba(160, 140, 110, 0.3)' : '#c8a96e',
-                          color: blocked ? 'var(--inkl)' : '#c8a96e',
-                          opacity: blocked ? 0.5 : 1,
-                          fontWeight: 'bold',
-                          cursor: blocked ? 'not-allowed' : 'pointer',
-                        }}
-                        title={
-                          !isEligible ? 'Not on your class spell list'
-                          : isWizBlocked ? (wizCheck.reason || 'Spellbook budget reached')
-                          : 'Add to spellbook'
-                        }
-                        disabled={blocked}
-                      >
-                        + Book
-                      </button>
-                    );
-                  })()}
-                  {isCustom && (
-                    <button
-                      onClick={() => handleDeleteCustomSpell(spellId)}
-                      className="btn delete-custom-spell-btn"
-                      style={{ fontSize: '8px', padding: '1px 3px', borderColor: 'transparent', color: 'var(--inkl)', cursor: 'pointer' }}
-                      title="Permanently delete this custom spell"
-                    >
-                      ✕
-                    </button>
-                  )}
-                </div>
-              </div>
+              <CompendiumSpellRow
+                key={s.id}
+                spell={s}
+                spellId={spellId}
+                isLearned={isLearned}
+                isCustom={isCustom}
+                isEligible={isEligible}
+                domains={domains}
+                isPCDomain={isPCDomain}
+                quotaType={quotaInfo?.type}
+                wizBudget={quotaInfo?.type === 'wizard' ? quotaInfo.wizBudget : undefined}
+                onShowDetails={handleShowDetails}
+                onLearnSpell={handleLearnSpell}
+                onDeleteCustomSpell={handleDeleteCustomSpell}
+              />
             );
           })
         )}

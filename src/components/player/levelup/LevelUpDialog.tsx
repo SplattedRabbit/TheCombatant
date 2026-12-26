@@ -3,7 +3,7 @@
  * @summary   Guided 4-Step Linear Wizard for single level advancement (n -> n+1).
  */
 
-import React, { useState, useMemo, useEffect, useRef } from 'react';
+import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { CombatFeats } from '@core/data/feats-data.js';
 import { CLASSES_LIST } from '../wizard/constants';
@@ -60,13 +60,13 @@ const LevelUpDialogContent: React.FC<LevelUpDialogContentProps> = ({ activePC, o
   const selectedRace = initialDraft.selectedRace;
   const baseStats = initialDraft.baseStats;
 
-  const updateLevelConfig = <K extends keyof LevelConfigDraft>(idx: number, key: K, val: LevelConfigDraft[K]) => {
+  const updateLevelConfig = useCallback(<K extends keyof LevelConfigDraft>(idx: number, key: K, val: LevelConfigDraft[K]) => {
     setLevelConfigs(prev => {
       const next = [...prev];
       next[idx] = { ...next[idx], [key]: val };
       return next;
     });
-  };
+  }, []);
 
   const prevDraft = useMemo(() => {
     return getDraftPCState(newLevelIndex - 1, baseStats, selectedRace, levelConfigs, activePC?.alignment);
@@ -95,9 +95,13 @@ const LevelUpDialogContent: React.FC<LevelUpDialogContentProps> = ({ activePC, o
   const currentLevelRemainingSkillPoints = currentLevelMaxSkillPoints - (spentOnSkills + spentOnTricks);
 
   // Feats calculation
-  const currentFeatSlots = currentConfig?.classType
-    ? getFeatSlotsAtLevel(newLevelIndex, currentConfig.classType, selectedRace, levelConfigs)
-    : [];
+  const currentFeatSlots = useMemo(
+    () =>
+      currentConfig?.classType
+        ? getFeatSlotsAtLevel(newLevelIndex, currentConfig.classType, selectedRace, levelConfigs)
+        : [],
+    [currentConfig?.classType, newLevelIndex, selectedRace, levelConfigs]
+  );
 
   useEffect(() => {
     if (!currentConfig || !currentFeatSlots || currentFeatSlots.length === 0) {
@@ -125,15 +129,18 @@ const LevelUpDialogContent: React.FC<LevelUpDialogContentProps> = ({ activePC, o
 
     const firstSelectable = currentFeatSlots.findIndex(slot => !slot.defaultFeat || (slot.allowedFeats && slot.allowedFeats.length > 1));
     if (firstSelectable !== -1) {
-      const activeSlot = featSelectSlotIndex !== null ? currentFeatSlots[featSelectSlotIndex] : null;
-      const isCurrentFixed = activeSlot?.defaultFeat && (!activeSlot?.allowedFeats || activeSlot?.allowedFeats.length <= 1);
-      if (featSelectSlotIndex === null || featSelectSlotIndex >= currentFeatSlots.length || isCurrentFixed) {
-        setFeatSelectSlotIndex(firstSelectable);
-      }
+      setFeatSelectSlotIndex((prev) => {
+        const activeSlot = prev !== null ? currentFeatSlots[prev] : null;
+        const isCurrentFixed = activeSlot?.defaultFeat && (!activeSlot?.allowedFeats || activeSlot?.allowedFeats.length <= 1);
+        if (prev === null || prev >= currentFeatSlots.length || isCurrentFixed) {
+          return firstSelectable;
+        }
+        return prev;
+      });
     } else {
       setFeatSelectSlotIndex(null);
     }
-  }, [currentConfig?.classType, currentFeatSlots.length, newLevelIndex]);
+  }, [currentConfig, currentFeatSlots, newLevelIndex, updateLevelConfig]);
 
   const activeFeatSlot = featSelectSlotIndex !== null ? currentFeatSlots[featSelectSlotIndex] : null;
 

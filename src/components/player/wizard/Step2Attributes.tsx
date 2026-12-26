@@ -41,7 +41,7 @@ export const Step2Attributes: React.FC<Step2AttributesProps> = ({
     if (targetPrestigeClass && !highlightClass) {
       setHighlightClass(targetPrestigeClass);
     }
-  }, [targetPrestigeClass]);
+  }, [targetPrestigeClass, highlightClass, setHighlightClass]);
 
   const activePrereq = PRESTIGE_PREREQS[highlightClass];
 

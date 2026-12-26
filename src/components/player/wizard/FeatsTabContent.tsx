@@ -56,7 +56,10 @@ export const FeatsTabContent: React.FC<FeatsTabContentProps> = ({
     [levelConfigs, currentFeatSlots]
   );
 
-  const reqFeats = targetPrestigeClass ? (PRESTIGE_PREREQS[targetPrestigeClass]?.feats || []) : [];
+  const reqFeats = useMemo(
+    () => (targetPrestigeClass ? (PRESTIGE_PREREQS[targetPrestigeClass]?.feats || []) : []),
+    [targetPrestigeClass]
+  );
   const targetClassDef = targetPrestigeClass ? CLASSES_LIST.find(c => c.key === targetPrestigeClass) : null;
 
   const toggleParent = (featId: string, e: React.MouseEvent) => {

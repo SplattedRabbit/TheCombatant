@@ -9,6 +9,7 @@
 import React, { useState, useMemo } from 'react';
 import { GrimoireTemplateMenu } from './grimoire/GrimoireTemplateMenu';
 import { GrimoireLevelGroup } from './grimoire/GrimoireLevelGroup';
+import { GrimoireSearchInput } from './grimoire/GrimoireSearchInput';
 import { getAblMod } from '../attributeHelper';
 import { findSpell } from './PCSpellbookTab';
 import {
@@ -228,7 +229,7 @@ export const PCCompactGrimoireView: React.FC<PCCompactGrimoireViewProps> = ({
       totalRemainingSlots,
       stats,
     };
-  }, [pc, activeCasters, minLvl, maxLvl, hasPrepared]);
+  }, [pc, activeCasters, minLvl, maxLvl, hasPrepared, hasSpontaneous]);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', width: '100%', minWidth: 0 }}>
@@ -369,42 +370,7 @@ export const PCCompactGrimoireView: React.FC<PCCompactGrimoireViewProps> = ({
         {/* Action Controls: Search & Templates */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '3px' }}>
           {/* Quick Search */}
-          <div style={{ position: 'relative' }}>
-            <input
-              type="text"
-              placeholder="🔍 Filter..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="cinput"
-              style={{
-                fontSize: '7.5px',
-                height: '17px',
-                width: '75px',
-                padding: '0 4px',
-                borderRadius: '2px',
-                borderColor: 'var(--pb)',
-              }}
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery('')}
-                style={{
-                  position: 'absolute',
-                  right: '2px',
-                  top: '50%',
-                  transform: 'translateY(-50%)',
-                  background: 'transparent',
-                  border: 'none',
-                  color: 'var(--inkl)',
-                  fontSize: '7px',
-                  cursor: 'pointer',
-                }}
-              >
-                ✕
-              </button>
-            )}
-          </div>
+          <GrimoireSearchInput value={searchQuery} onChange={setSearchQuery} />
 
           {/* Template Menu Popover */}
           {hasPrepared && (

@@ -40,7 +40,7 @@ export const PCFeatsTab: React.FC = () => {
   const hasDragonShaman = useMemo(() => Array.isArray(pc.classes) && pc.classes.some((c: CharClass) => c.classType === 'dragon_shaman'), [pc.classes]);
   const hasRanger = useMemo(() => Array.isArray(pc.classes) && pc.classes.some((c: CharClass) => c.classType === 'ranger'), [pc.classes]);
 
-  const autoFeats = useMemo(() => typeof pc.getAutomaticFeats === 'function' ? pc.getAutomaticFeats() : [], [pc.getAutomaticFeats, pc.classes, pc.rangerCombatStyle]);
+  const autoFeats = useMemo(() => typeof pc.getAutomaticFeats === 'function' ? pc.getAutomaticFeats() : [], [pc]);
   const activeFeats = useMemo((): Feat[] => {
     if (!Array.isArray(pc?.feats)) return [];
     return pc.feats.map((f: string | Feat) => (typeof f === 'string' ? { id: f, option: '' } : f));

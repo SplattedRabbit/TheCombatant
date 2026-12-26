@@ -29,22 +29,26 @@ export const SpellLibraryList: React.FC<SpellLibraryListProps> = ({ pc, onOpenCo
   const [searchQuery, setSearchQuery] = useState('');
 
   const hasClasses = Array.isArray(pc.classes) && pc.classes.length > 0;
-  const activeCasters = hasClasses
-    ? pc.classes.filter((c: CharClass) =>
-        [
-          'cleric',
-          'wizard',
-          'sorcerer',
-          'bard',
-          'druid',
-          'paladin',
-          'ranger',
-          'duskblade',
-          'beguiler',
-          'assassin',
-        ].includes(c.classType)
-      )
-    : [];
+  const activeCasters = useMemo(
+    () =>
+      hasClasses
+        ? pc.classes.filter((c: CharClass) =>
+            [
+              'cleric',
+              'wizard',
+              'sorcerer',
+              'bard',
+              'druid',
+              'paladin',
+              'ranger',
+              'duskblade',
+              'beguiler',
+              'assassin',
+            ].includes(c.classType)
+          )
+        : [],
+    [hasClasses, pc.classes]
+  );
 
   const hasPrepared = activeCasters.some((c: CharClass) =>
     ['wizard', 'cleric', 'druid', 'paladin', 'ranger', 'duskblade'].includes(c.classType)
@@ -94,7 +98,7 @@ export const SpellLibraryList: React.FC<SpellLibraryListProps> = ({ pc, onOpenCo
         return s ? { ...s, id: k } : null;
       })
       .filter((s): s is NonNullable<typeof s> => s !== null && s !== undefined);
-  }, [pc, pc.learnedSpells, pc.clericDomains, pc.classes]);
+  }, [pc]);
 
   // Quota and capacity calculations (D&D 3.5e RAW)
   const quotaStats = useMemo(() => {

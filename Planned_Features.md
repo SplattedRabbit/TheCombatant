@@ -47,10 +47,11 @@ Dieses Dokument ist die **zentrale Single Source of Truth** für alle offenen Bu
 - **Noch offen:**
   - Schrittweiser Ersatz von tiefem Props-Drilling (`pc`, `onUpdate`) durch direkten `usePC()`-Konsum in tief verschachtelten Subkomponenten sowie gezieltes `React.memo` bei teuren Listen-Komponenten.
 
-### 📏 2.3 UI-Komponenten-Limit (`<= 450 Zeilen`) nachschärfen
-- **Status:** ⬜ `Offen (5 Dateien leicht über Limit)` | **Priorität:** `Niedrig` | **Aufwand:** 🟢 Gering
-- **Betroffene Dateien:** `FavoredEnemyDialog.tsx` (471Z), `CharacterWizardDialog.tsx` (469Z), `DMStashTab.tsx` (457Z), `PCSpellCompendium.tsx` (454Z), `Step3LevelConfig.tsx` (454Z) *(plus statische Daten-Registry `phbCoreMartial.ts` mit 514Z)*.
-- **Geplante Lösung:** Bei der nächsten funktionalen Änderung an einer dieser Dateien jeweils einen kleinen Teilblock in eine Subkomponente extrahieren.
+### 📏 2.3 UI-Komponenten-Limit (`<= 450 Zeilen`) & ESLint-Warnings
+- **Status:** ✅ `Abgeschlossen`
+- **Umgesetzt:**
+  - Alle 6 zuvor über dem 450-Zeilen-Limit liegenden UI-Komponenten (`CharacterWizardDialog.tsx`, `FavoredEnemyDialog.tsx`, `DMStashTab.tsx`, `Step3LevelConfig.tsx`, `PCSpellCompendium.tsx`, `PCCompactGrimoireView.tsx`) modularisiert (`wizardFeatFilter.ts`, `FavoredEnemyFooter.tsx`, `DMStashModals.tsx`, `useLevelConfigSync.ts`, `CompendiumSpellRow.tsx`, `GrimoireSearchInput.tsx`) — alle UI-Komponenten liegen nun bei `<= 450` Zeilen.
+  - Alle 14 `react-hooks/exhaustive-deps` ESLint-Warnings in `src/` behoben (`npm run lint`: 0 Errors, 0 Warnings).
 
 ---
 
