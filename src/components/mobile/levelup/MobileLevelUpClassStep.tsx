@@ -167,12 +167,12 @@ export const MobileLevelUpClassStep: React.FC<MobileLevelUpClassStepProps> = ({
       {/* 1. Class Picker */}
       <section className="mobile-lu-card">
         <div className="mobile-lu-card-title">⚔️ Choose Class for Level {targetLevel}</div>
-        <div className="mobile-level-pills">
+        <div className="mobile-lu-source-pills">
           {(['all', 'phb', 'phb2', 'ca', 'prestige'] as const).map((tab) => (
             <button
               key={tab}
               type="button"
-              className={`mobile-level-pill ${sourceTab === tab ? 'active' : ''}`}
+              className={`mobile-lu-source-pill ${sourceTab === tab ? 'active' : ''}`}
               onClick={() => handleTabChange(tab)}
             >
               {tab === 'all' ? 'All' : tab.toUpperCase()}

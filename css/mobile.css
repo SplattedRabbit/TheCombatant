@@ -489,14 +489,89 @@ body.mobile-levelup-mode .react-modal-container > div {
   gap: 8px;
 }
 
-.mobile-level-pill.is-past {
-  background: rgba(200, 169, 110, 0.28);
+.mobile-lu-stepper {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 4px;
+  width: 100%;
+}
+
+.mobile-lu-step-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 4px 2px;
+  border-radius: 7px;
+  border: 1px solid var(--pb);
+  background: rgba(200, 169, 110, 0.14);
+  color: var(--inkm);
+  font-family: var(--font-title);
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.mobile-lu-step-btn.active {
+  background: var(--red);
+  border-color: #5a0a0a;
+  color: #fff;
+}
+
+.mobile-lu-step-btn.is-past {
+  background: rgba(200, 169, 110, 0.3);
   color: var(--ink);
 }
 
-.mobile-level-pill:disabled:not(.active) {
-  opacity: 0.55;
+.mobile-lu-step-btn:disabled:not(.active) {
+  opacity: 0.52;
   cursor: default;
+}
+
+.mobile-lu-step-icon {
+  font-size: 13.5px;
+  line-height: 1.1;
+}
+
+.mobile-lu-step-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.mobile-lu-source-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mobile-lu-source-pill {
+  min-height: 34px;
+  padding: 5px 10px;
+  border-radius: 17px;
+  border: 1px solid var(--pb);
+  background: rgba(200, 169, 110, 0.14);
+  color: var(--inkm);
+  font-family: var(--font-title);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mobile-lu-source-pill.active {
+  background: var(--red);
+  border-color: #5a0a0a;
+  color: #fff;
 }
 
 .mobile-lu-body {

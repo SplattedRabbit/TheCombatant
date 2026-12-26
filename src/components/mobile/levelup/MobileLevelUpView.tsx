@@ -63,8 +63,8 @@ export const MobileLevelUpView: React.FC<MobileLevelUpViewProps> = ({ pc, onClos
           </button>
         </div>
 
-        {/* Scrollable Step Pills */}
-        <nav className="mobile-level-pills" aria-label="Level-Up Steps">
+        {/* Full-width Stepper (no horizontal clipping) */}
+        <nav className="mobile-lu-stepper" aria-label="Level-Up Steps">
           {wizard.stepLabels.map((s) => {
             const isActive = wizard.step === s.num;
             const isPast = wizard.step > s.num;
@@ -72,16 +72,14 @@ export const MobileLevelUpView: React.FC<MobileLevelUpViewProps> = ({ pc, onClos
               <button
                 key={s.num}
                 type="button"
-                className={`mobile-level-pill ${isActive ? 'active' : ''} ${isPast ? 'is-past' : ''}`}
+                className={`mobile-lu-step-btn ${isActive ? 'active' : ''} ${isPast ? 'is-past' : ''}`}
                 disabled={!isPast && !isActive}
                 onClick={() => {
                   if (isPast) wizard.setStep(s.num);
                 }}
               >
-                <span>{s.icon}</span>
-                <span>
-                  {s.num}. {s.shortLabel}
-                </span>
+                <span className="mobile-lu-step-icon">{s.icon}</span>
+                <span className="mobile-lu-step-label">{s.shortLabel}</span>
               </button>
             );
           })}
