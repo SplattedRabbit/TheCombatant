@@ -12,8 +12,12 @@ export const CombatSpells = {
   async loadSpells() {
     try {
       const books = ['phb', 'phb2', 'ca', 'cs'];
+      const signal =
+        typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function'
+          ? AbortSignal.timeout(8000)
+          : undefined;
       const promises = books.map(book =>
-        fetch(`./data/spells-${book}.json`).then(res => {
+        fetch(`./data/spells-${book}.json`, signal ? { signal } : undefined).then(res => {
           if (!res.ok) throw new Error(`HTTP ${res.status} loading spells-${book}.json`);
           return res.json();
         })

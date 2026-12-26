@@ -5,6 +5,7 @@ import { SpellSlotCalculator } from '@core/rules/SpellSlotCalculator.js';
 import { getDomain, getPCDomains } from '@core/rules.js';
 
 import { showCustomConfirm } from '@core/ui/components/dialogs.js';
+import { generateUUID } from '../../utils/uuid';
 import type { CharClass, Combatant, Feat, SpellDefinition } from '../../types/combat';
 
 function findSpell(pc: Combatant, key: string): SpellDefinition | null {
@@ -125,7 +126,7 @@ export const PrepareSpellDialog: React.FC<PrepareSpellDialogProps> = ({
           freshPc.preparedSpells = [];
         }
         freshPc.preparedSpells.push({
-          id: `prep_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`,
+          id: `prep_${generateUUID()}`,
           spellKey: selectedSpellKey,
           preparedLevel: finalLevel,
           metamagic: selectedMeta,

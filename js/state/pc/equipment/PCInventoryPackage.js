@@ -9,6 +9,7 @@ import { getActivePC, StateEvents } from '../../state-core.js';
 import { saveToStorage } from '../../StorageManager.js';
 import { recalculatePCStats, syncPCToHost } from '../PCGeneral.js';
 import { Weapon, Armor, isShieldItem, isAnimatedShield, Item } from '../../../models/model-core.js';
+import { generateEntityId } from '../../../models/idUtils.js';
 import { WeaponRegistry } from '../../../models/Weapon.js';
 import { ARMOR_REGISTRY } from '../../../data/armor-data.js';
 import { MAGIC_ITEMS_REGISTRY } from '../../../data/magicItems-data.js';
@@ -43,7 +44,7 @@ function clampFiniteInt(val, min, max, fallback = 0) {
 }
 
 function genId(prefix = 'id') {
-  return `${prefix}_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+  return generateEntityId(`${prefix}_`);
 }
 
 function isTwoHandedRangedWeapon(w) {

@@ -19,6 +19,7 @@ import {
 } from '@core/ui/components/dialogs.js';
 import { WizardSpecializationDialog } from '../../dialogs/BaseDialogs';
 import { getDomain, getMaxSpellLevel, getEffectiveCasterLevel, getPCDomains } from '@core/rules.js';
+import { generateUUID } from '../../../utils/uuid';
 import type { Armor, CharClass, Combatant, PreparedSpell, SpellDefinition } from '../../../types/combat';
 
 interface PCSpellbookTabProps {
@@ -160,7 +161,7 @@ export const PCSpellbookTab: React.FC<PCSpellbookTabProps> = ({ pc }) => {
                 if (spLvl <= clericMaxLvl) {
                   freshPc.preparedSpells = freshPc.preparedSpells || [];
                   freshPc.preparedSpells.push({
-                    id: `prep_dom_${domId}_${spLvl}_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`,
+                    id: `prep_dom_${domId}_${spLvl}_${generateUUID()}`,
                     spellKey,
                     preparedLevel: spLvl,
                     metamagic: [],

@@ -10,16 +10,13 @@
 
 import { findSpell } from './SpellFinder.js';
 import { SpellSlotCalculator } from '../../../rules/SpellSlotCalculator.js';
-
-const generateUid = () => {
-  return Date.now() + '-' + Math.random().toString(36).slice(2, 7);
-};
+import { generateEntityId } from '../../idUtils.js';
 
 export function prepareSpell(pc, spellKey, metamagicList = [], isSpecialist = false, isDomain = false) {
   if (!Array.isArray(pc.preparedSpells)) {
     pc.preparedSpells = [];
   }
-  const id = generateUid();
+  const id = generateEntityId();
   pc.preparedSpells.push({
     id,
     spellKey,

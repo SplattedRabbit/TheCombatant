@@ -11,10 +11,7 @@
 import { findSpell } from './SpellFinder.js';
 import { SpellSlotCalculator } from '../../../rules/SpellSlotCalculator.js';
 import { getSpellSchoolCode } from '../../../spells.js';
-
-const generateUid = () => {
-  return Date.now() + '-' + Math.random().toString(36).slice(2, 7);
-};
+import { generateEntityId } from '../../idUtils.js';
 
 export function applySpellTemplate(pc, name) {
   const template = pc.spellTemplates && pc.spellTemplates[name];
@@ -73,7 +70,7 @@ export function applySpellTemplate(pc, name) {
       const s = spellsToAlloc[specIndex];
       spellsToAlloc.splice(specIndex, 1);
       pc.preparedSpells.push({
-        id: generateUid(),
+        id: generateEntityId(),
         spellKey: s.spellKey,
         metamagic: [...s.metamagic],
         isUsed: false,
@@ -85,7 +82,7 @@ export function applySpellTemplate(pc, name) {
     for (let i = 0; i < numToPrep; i++) {
       const s = spellsToAlloc[i];
       pc.preparedSpells.push({
-        id: generateUid(),
+        id: generateEntityId(),
         spellKey: s.spellKey,
         metamagic: [...s.metamagic],
         isUsed: false,
