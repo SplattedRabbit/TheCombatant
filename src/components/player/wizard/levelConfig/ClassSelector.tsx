@@ -7,6 +7,7 @@ import React, { useState } from 'react';
 import { CLASSES_LIST } from '../constants';
 import { validatePrestigeClassPrereqs, isOnlySpecialTextUnmet } from '@core/rules.js';
 import { showCustomAlert, showCustomConfirm } from '@core/ui/components/dialogs.js';
+import { useRulebooks } from '../../../../context/RulebookContext';
 import type { LevelConfigDraft } from '../../../../services/levelup/levelUpAdapter';
 import type { DraftPCState } from '../helpers';
 
@@ -27,9 +28,11 @@ export const ClassSelector: React.FC<ClassSelectorProps> = ({
   getClassHitDie,
   updateLevelConfig,
 }) => {
+  const { isSourceAllowed } = useRulebooks();
   const [sourceTab, setSourceTab] = useState<'all' | 'phb' | 'phb2' | 'ca' | 'prestige'>('all');
 
   const filteredWizardClasses = CLASSES_LIST.filter((c) => {
+    if (!isSourceAllowed(c.source)) return false;
     if (sourceTab === 'prestige' && !c.isPrestige) return false;
     if (sourceTab === 'phb' && (c.isPrestige || c.source !== 'phb')) return false;
     if (sourceTab === 'phb2' && (c.isPrestige || c.source !== 'phb2')) return false;

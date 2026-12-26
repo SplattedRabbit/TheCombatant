@@ -19,6 +19,7 @@ import { showPrepareSpellDialog } from '@core/ui/components/dialogs.js';
 import type { CasterProfile } from './mobileSpellUtils';
 import type { MobileSpellSelection } from './MobileSpellDetailPage';
 import type { Combatant, SpellDefinition } from '../../types/combat';
+import { useRulebooks } from '../../context/RulebookContext';
 
 interface MobileSpellCompendiumTabProps {
   pc: Combatant;
@@ -52,6 +53,7 @@ export const MobileSpellCompendiumTab: React.FC<MobileSpellCompendiumTabProps> =
   onSelectSpell,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
+  const { isSourceAllowed } = useRulebooks();
   const [levelFilter, setLevelFilter] = useState<'all' | number>('all');
   const [showAllSpells, setShowAllSpells] = useState(false);
   const [classFilter, setClassFilter] = useState<string>('all');
@@ -76,6 +78,7 @@ export const MobileSpellCompendiumTab: React.FC<MobileSpellCompendiumTabProps> =
     const useClassFilter = showAllSpells && classFilter !== 'all';
 
     const list = allSpells.filter((s) => {
+      if (!isSourceAllowed(s.source)) return false;
       if (!showAllSpells && profile.hasCasterClass && !isSpellEligibleForPC(s, pc)) return false;
 
       let effectiveLvl = s.level ?? 0;
@@ -101,7 +104,7 @@ export const MobileSpellCompendiumTab: React.FC<MobileSpellCompendiumTabProps> =
       return (a.name || '').localeCompare(b.name || '');
     });
     return list;
-  }, [allSpells, showAllSpells, classFilter, profile.hasCasterClass, pc, levelFilter, searchQuery]);
+  }, [allSpells, showAllSpells, classFilter, profile.hasCasterClass, pc, levelFilter, searchQuery, isSourceAllowed]);
 
   const visibleSpells = filteredSpells.slice(0, limit);
 

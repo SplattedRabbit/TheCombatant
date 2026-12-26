@@ -9,7 +9,24 @@ import { CharacterWizardDialog } from './components/player/CharacterWizardDialog
 import { initRealtimeSyncBridge } from './services/network/RealtimeSyncBridge.ts';
 import { realtimeManager } from './services/network/RealtimeManager.ts';
 import { TableAudioProvider } from './context/TableAudioContext.tsx';
+import { RulebookProvider, useRulebooks } from './context/RulebookContext.tsx';
+import { RulebookSelectionModal } from './components/dialogs/RulebookSelectionModal.tsx';
 import { CombatState } from '@core/state.js';
+import type { Combatant } from './types/combat';
+
+const RulebookPromptGate: React.FC<{ pc: Combatant | null }> = ({ pc }) => {
+  const { allowedSources, needsSelection, saveAllowedSources } = useRulebooks();
+  if (!pc || !needsSelection) return null;
+  return (
+    <RulebookSelectionModal
+      isOpen={true}
+      isRequired={true}
+      characterName={pc.name}
+      initialSources={allowedSources}
+      onSave={saveAllowedSources}
+    />
+  );
+};
 
 const MOBILE_SPELL_MODE_KEY = 'dd_mobile_spell_mode';
 
@@ -183,11 +200,14 @@ export default function App() {
 
   return (
     <TableAudioProvider role={role}>
-      <div id="appWrapper">
-        <div id="appRoot">
-          {content}
+      <RulebookProvider pc={role === 'player' ? activePC : null}>
+        <div id="appWrapper">
+          <div id="appRoot">
+            {content}
+          </div>
         </div>
-      </div>
+        {role === 'player' && <RulebookPromptGate pc={activePC} />}
+      </RulebookProvider>
     </TableAudioProvider>
   );
 }

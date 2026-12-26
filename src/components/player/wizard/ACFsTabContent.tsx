@@ -10,6 +10,7 @@ import { ACF_REGISTRY, getConflictingACFs, getACF } from '@core/data/acf-data.js
 import type { LevelConfigDraft } from '../../../services/levelup/levelUpAdapter';
 import type { DraftPCState } from './helpers';
 import type { CharClass } from '../../../types/combat';
+import { useRulebooks } from '../../../context/RulebookContext';
 
 interface ACFsTabContentProps {
   currentConfig: LevelConfigDraft;
@@ -26,6 +27,7 @@ export const ACFsTabContent: React.FC<ACFsTabContentProps> = ({
   currentDraft,
   updateLevelConfig
 }) => {
+  const { isSourceAllowed } = useRulebooks();
   const [search, setSearch] = useState('');
   const [classFilter, setClassFilter] = useState('all');
 
@@ -66,6 +68,7 @@ export const ACFsTabContent: React.FC<ACFsTabContentProps> = ({
 
   // Filter ACFs by character classes and level requirement
   const filteredACFs = allACFEntries.filter(acf => {
+    if (!isSourceAllowed(acf.source)) return false;
     // Class match: if classFilter is all, match any active class of PC
     if (classFilter === 'all') {
       if (activeClassTypes.length > 0 && !activeClassTypes.includes(acf.classKey)) return false;

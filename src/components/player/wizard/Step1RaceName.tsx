@@ -1,5 +1,7 @@
 import React from 'react';
 import { RACES, CLASSES_LIST, checkPrestigeAlignment } from './constants';
+import { RulebookQuickPicker } from './RulebookQuickPicker';
+import { useRulebooks } from '../../../context/RulebookContext';
 
 interface Step1RaceNameProps {
   name: string;
@@ -26,12 +28,14 @@ export const Step1RaceName: React.FC<Step1RaceNameProps> = ({
   targetPrestigeClass,
   setTargetPrestigeClass
 }) => {
+  const { allowedSources, saveAllowedSources } = useRulebooks();
   const activeRaceInfo = RACES.find(r => r.key === selectedRace);
   const targetClassDef = targetPrestigeClass ? CLASSES_LIST.find(c => c.key === targetPrestigeClass) : null;
   const alignmentCheck = targetPrestigeClass ? checkPrestigeAlignment(alignmentEthical, alignmentMoral, targetPrestigeClass) : { compatible: true };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', textAlign: 'left', marginTop: '10px' }}>
+      <RulebookQuickPicker value={allowedSources} onChange={saveAllowedSources} />
       
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.1fr 1.3fr', gap: '16px' }}>
         {/* Name Input */}

@@ -42,6 +42,12 @@ export class Combatant {
     if (p.characterId) {
       this.characterId = p.characterId;
     }
+    if (p.settings && typeof p.settings === 'object') {
+      this.settings = { ...p.settings };
+      if (Array.isArray(p.settings.allowedSources)) {
+        this.settings.allowedSources = [...p.settings.allowedSources];
+      }
+    }
     this.name = p.name || 'Adventurer';
     this.playerName = p.playerName || '';
     this.type = p.type || 'p'; // 'p' (Player), 'e' (Enemy), 'n' (NPC)
@@ -422,6 +428,7 @@ export class Combatant {
     return {
       id: this.id,
       ...(this.characterId ? { characterId: this.characterId } : {}),
+      ...(this.settings ? { settings: this.settings } : {}),
       name: this.name,
       type: this.type,
       init: this.init,

@@ -392,7 +392,7 @@ export const PCCompactGrimoireView: React.FC<PCCompactGrimoireViewProps> = ({
           flexDirection: 'column',
           gap: '3px',
           overflowY: 'auto',
-          maxHeight: '480px',
+          maxHeight: 'clamp(260px, calc(100vh / var(--app-scale, 1) - 210px), 480px)',
           paddingRight: '4px',
           scrollbarGutter: 'stable',
         }}

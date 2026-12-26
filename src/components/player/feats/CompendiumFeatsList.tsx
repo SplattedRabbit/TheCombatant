@@ -11,6 +11,7 @@ import { DRAGON_TOTEMS } from '@core/rules/data/dragonTotems.js';
 import type { DragonTotemDef } from '@core/rules/data/dragonTotems.js';
 import type { CharClass, Combatant, Feat, FeatDefinition } from '../../../types/combat';
 import type { CombinedFeatEntry } from './PCFeatsTab';
+import { useRulebooks } from '../../../context/RulebookContext';
 
 interface CompendiumFeatsListProps {
   pc: Combatant;
@@ -33,6 +34,7 @@ export const CompendiumFeatsList: React.FC<CompendiumFeatsListProps> = ({
   isLimitReached,
   onFeatClick,
 }) => {
+  const { isSourceAllowed } = useRulebooks();
   const [compendiumSearch, setCompendiumSearch] = useState('');
   const [compendiumFilter, setCompendiumFilter] = useState<string>('all');
   const [sourceFilter, setSourceFilter] = useState<string>('all');
@@ -128,6 +130,8 @@ export const CompendiumFeatsList: React.FC<CompendiumFeatsListProps> = ({
         return false;
       }
 
+      if (!isSourceAllowed(feat.source)) return false;
+
       if (sourceFilter !== 'all' && feat.source !== sourceFilter) {
         return false;
       }
@@ -139,7 +143,7 @@ export const CompendiumFeatsList: React.FC<CompendiumFeatsListProps> = ({
 
       return true;
     });
-  }, [compendiumList, compendiumSearch, compendiumFilter, sourceFilter, showOnlyMet, expandedParents, pc, totemKey]);
+  }, [compendiumList, compendiumSearch, compendiumFilter, sourceFilter, showOnlyMet, expandedParents, pc, totemKey, isSourceAllowed]);
 
   const toggleParent = (featId: string, e: React.MouseEvent) => {
     e.stopPropagation();

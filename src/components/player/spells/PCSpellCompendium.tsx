@@ -25,6 +25,7 @@ import { showCustomConfirm, showCustomAlert, showSpellDetailsDialog, showSpellCr
 import { findSpell } from './PCSpellbookTab';
 import { computeWizardBudget } from './wizardBudget';
 import { CompendiumSpellRow } from './CompendiumSpellRow';
+import { useRulebooks } from '../../../context/RulebookContext';
 import type { CharClass, Combatant, SpellDefinition } from '../../../types/combat';
 
 interface PCSpellCompendiumProps {
@@ -34,6 +35,7 @@ interface PCSpellCompendiumProps {
 }
 
 export const PCSpellCompendium: React.FC<PCSpellCompendiumProps> = ({ pc, customLearnedSpells, onLearnSpell }) => {
+  const { isSourceAllowed } = useRulebooks();
   const [searchQuery, setSearchQuery] = useState('');
   const [levelFilter, setLevelFilter] = useState('all');
   const [sourceFilter, setSourceFilter] = useState('all');
@@ -69,7 +71,8 @@ export const PCSpellCompendium: React.FC<PCSpellCompendiumProps> = ({ pc, custom
       const matchLevel = levelFilter === 'all' || String(s.level) === levelFilter;
       const matchClass = showAll || !isCaster || isSpellEligibleForPC(s, pc);
       const matchSource = sourceFilter === 'all' || s.source === sourceFilter;
-      return matchName && matchLevel && matchClass && matchSource;
+      const matchAllowed = isSourceAllowed(s.source);
+      return matchName && matchLevel && matchClass && matchSource && matchAllowed;
     });
 
     list.sort((a, b) => {
@@ -80,7 +83,7 @@ export const PCSpellCompendium: React.FC<PCSpellCompendiumProps> = ({ pc, custom
     });
 
     return list;
-  }, [allSpells, searchQuery, levelFilter, sourceFilter, filterClassAndLevel, isCaster, pc]);
+  }, [allSpells, searchQuery, levelFilter, sourceFilter, filterClassAndLevel, isCaster, pc, isSourceAllowed]);
 
   const handleLearnSpell = (key: string) => {
     if (onLearnSpell) {
@@ -340,7 +343,7 @@ export const PCSpellCompendium: React.FC<PCSpellCompendiumProps> = ({ pc, custom
           display: 'flex',
           flexDirection: 'column',
           gap: '4px',
-          maxHeight: '300px',
+          maxHeight: 'clamp(220px, calc(100vh / var(--app-scale, 1) - 260px), 340px)',
           overflowY: 'auto',
           paddingRight: '4px',
           scrollbarGutter: 'stable',

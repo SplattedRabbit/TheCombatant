@@ -16,6 +16,7 @@ import { showCustomAlert, showCustomConfirm } from '@core/ui/components/dialogs.
 import { PrestigeSpellLinkSection } from '../../player/wizard/levelConfig/PrestigeSpellLinkSection';
 import { getAblMod } from '../../player/attributeHelper';
 import { SafeNumberInput } from '../../shared/SafeNumberInput';
+import { useRulebooks } from '../../../context/RulebookContext';
 import type { CharClass, Combatant } from '../../../types/combat';
 import type { LevelConfigDraft, LevelUpDraftState } from '../../../services/levelup/levelUpAdapter';
 import type { DraftPCState } from '../../player/wizard/helpers';
@@ -43,9 +44,12 @@ export const MobileLevelUpClassStep: React.FC<MobileLevelUpClassStepProps> = ({
   currentDraft,
   completedDraft,
 }) => {
+  const { isSourceAllowed } = useRulebooks();
   const [sourceTab, setSourceTab] = useState<'all' | 'phb' | 'phb2' | 'ca' | 'prestige'>('all');
 
+  const startedClassKeys = new Set((activePC?.classes || []).map((c: CharClass) => c.classType));
   const filteredClasses = CLASSES_LIST.filter((c) => {
+    if (!isSourceAllowed(c.source) && !startedClassKeys.has(c.key)) return false;
     if (sourceTab === 'prestige' && !c.isPrestige) return false;
     if (sourceTab === 'phb' && (c.isPrestige || c.source !== 'phb')) return false;
     if (sourceTab === 'phb2' && (c.isPrestige || c.source !== 'phb2')) return false;

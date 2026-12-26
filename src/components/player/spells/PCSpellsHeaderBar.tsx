@@ -165,7 +165,7 @@ export const PCSpellsHeaderBar: React.FC<PCSpellsHeaderBarProps> = ({
         boxShadow: '0 1px 2px rgba(0, 0, 0, 0.04)',
       }}
     >
-      {/* Left side: Wizard Specialization Badge */}
+      {/* Left side: Wizard Specialization / ASF Badge + Quota Badge */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0, flexWrap: 'wrap' }}>
         {isWizard && (
           <div
@@ -274,59 +274,58 @@ export const PCSpellsHeaderBar: React.FC<PCSpellsHeaderBarProps> = ({
             )}
           </div>
         )}
-      </div>
-
-      {/* Center: Learned / Known Spells Quota Badge */}
-      <div
-        style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: '5px',
-          padding: '2px 8px',
-          background: 'rgba(200, 169, 110, 0.12)',
-          border: '0.5px solid var(--pb)',
-          borderRadius: '3px',
-          fontSize: '9px',
-          fontFamily: 'var(--font-title)',
-          color: 'var(--ink)',
-        }}
-      >
-        {quotaStats.isSpontaneous ? (
-          <span>
-            ✨ <strong>Known Spells:</strong>{' '}
-            <strong style={{ color: 'var(--red)' }}>{quotaStats.totalLearned}</strong> / {quotaStats.totalMaxSpontaneous}
-          </span>
-        ) : quotaStats.isWizard && quotaStats.wizBudget ? (
-          <span
-            title={wizTooltip}
-            style={{ cursor: 'help' }}
-          >
-            📖 <strong>Spellbook:</strong>{' '}
-            <strong style={{
-              color: (quotaStats.wizBudget.overCap || quotaStats.wizBudget.anyLevelOverCap) ? '#c0392b'
-                : quotaStats.wizBudget.atCap ? '#1a6b1a'
-                : 'var(--red)',
-            }}>
-              {quotaStats.wizBudget.currentNonCantrip}
-            </strong>{' '}/ {quotaStats.wizBudget.maxFromLevelUps}{' '}
-            <span style={{ fontWeight: 'normal', color: 'var(--inkm)' }}>Spells</span>
-            {quotaStats.wizBudget.currentCantrips > 0 && (
-              <span style={{ marginLeft: '5px', fontSize: '7.5px', color: 'var(--inkl)', fontWeight: 'normal' }}>
-                +{quotaStats.wizBudget.currentCantrips} Cantrips
-              </span>
-            )}
-            {(quotaStats.wizBudget.overCap || quotaStats.wizBudget.anyLevelOverCap) && (
-              <span style={{ marginLeft: '4px', color: '#c0392b', fontWeight: 'bold' }} title="One or more spell levels or the total spellbook budget exceed the RAW limit!">
-                ⚠️
-              </span>
-            )}
-          </span>
-        ) : (
-          <span>
-            📜 <strong>Spellbook:</strong>{' '}
-            <strong style={{ color: 'var(--red)' }}>{quotaStats.totalLearned}</strong> Spells
-          </span>
-        )}
+        {/* Learned / Known Spells Quota Badge */}
+        <div
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '5px',
+            padding: '2px 8px',
+            background: 'rgba(200, 169, 110, 0.12)',
+            border: '0.5px solid var(--pb)',
+            borderRadius: '3px',
+            fontSize: '9px',
+            fontFamily: 'var(--font-title)',
+            color: 'var(--ink)',
+          }}
+        >
+          {quotaStats.isSpontaneous ? (
+            <span>
+              ✨ <strong>Known Spells:</strong>{' '}
+              <strong style={{ color: 'var(--red)' }}>{quotaStats.totalLearned}</strong> / {quotaStats.totalMaxSpontaneous}
+            </span>
+          ) : quotaStats.isWizard && quotaStats.wizBudget ? (
+            <span
+              title={wizTooltip}
+              style={{ cursor: 'help' }}
+            >
+              📖 <strong>Spellbook:</strong>{' '}
+              <strong style={{
+                color: (quotaStats.wizBudget.overCap || quotaStats.wizBudget.anyLevelOverCap) ? '#c0392b'
+                  : quotaStats.wizBudget.atCap ? '#1a6b1a'
+                  : 'var(--red)',
+              }}>
+                {quotaStats.wizBudget.currentNonCantrip}
+              </strong>{' '}/ {quotaStats.wizBudget.maxFromLevelUps}{' '}
+              <span style={{ fontWeight: 'normal', color: 'var(--inkm)' }}>Spells</span>
+              {quotaStats.wizBudget.currentCantrips > 0 && (
+                <span style={{ marginLeft: '5px', fontSize: '7.5px', color: 'var(--inkl)', fontWeight: 'normal' }}>
+                  +{quotaStats.wizBudget.currentCantrips} Cantrips
+                </span>
+              )}
+              {(quotaStats.wizBudget.overCap || quotaStats.wizBudget.anyLevelOverCap) && (
+                <span style={{ marginLeft: '4px', color: '#c0392b', fontWeight: 'bold' }} title="One or more spell levels or the total spellbook budget exceed the RAW limit!">
+                  ⚠️
+                </span>
+              )}
+            </span>
+          ) : (
+            <span>
+              📜 <strong>Spellbook:</strong>{' '}
+              <strong style={{ color: 'var(--red)' }}>{quotaStats.totalLearned}</strong> Spells
+            </span>
+          )}
+        </div>
       </div>
 
       {/* Right side: Slot counter + Daily Reset button */}

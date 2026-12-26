@@ -77,12 +77,15 @@ Dieses Dokument ist die **zentrale Single Source of Truth** für alle offenen Bu
   - **Eigene Monster:** `CustomMonsterPanel.tsx` im Encounter Builder.
   - **Eigene Waffen, Rüstungen & Magische Gegenstände:** `WeaponEditorModal.tsx`, `ArmorEditorModal.tsx`, `ItemEditorModal.tsx` (mit freien Effekt-Modifikatoren).
 
-### 📚 3.4 Dynamische Regelwerk-Auswahl pro Charakter / Kampagne
-- **Status:** ⬜ `Offen (aktuell nur lokale Source-Filter-Pills)` | **Priorität:** `Mittel` | **Aufwand:** 🔴 Hoch (~3–5 Tage)
-- **Bereits vorhanden:** Lokale `sourceFilter`-Pills (`phb`, `phb2`, `ca`, `cs`, `dmg`) in `CompendiumFeatsList.tsx`, `PCSpellCompendium.tsx`, `ClassSelector.tsx` und `Step1ClassAndStats.tsx`.
-- **Geplanter Ausbau:**
-  - Globaler `RulebookContext` bzw. Speicherung erlaubter Quellen in `pc.settings.allowedSources` (oder kampagnenweit durch den DM).
-  - Konsequente Filterung aller Registries (`CLASSES_LIST`, `FEATS_LIST`, Zauber-JSONs, `SKILLS_DATA`, `ACFS`) anhand der freigeschalteten Regelwerke im Charakter-Wizard, Level-Up und Sheet.
+### 📚 3.4 Dynamische Regelwerk-Auswahl pro Charakter
+- **Status:** ✅ `Abgeschlossen (v1 auf Branch feat/dynamic-rulebooks)` | **Priorität:** `Mittel` | **Aufwand:** 🟡 Mittel
+- **Umgesetzt:**
+  - Kanonische Registry `js/rules/sourceRegistry.js` für die **5 Charakter-Bücher** (`phb` Pflicht, `dmg`, `phb2`, `ca`, `cs`; ohne `MIC` und ohne Kampagnen-Override) inkl. `normalizeSourceCode()`, `ensureValidAllowedSources()`, `hasConfiguredAllowedSources()`, `resolveAllowedSources()` und `isSourceAllowed()`.
+  - `pc.settings.allowedSources` in `Combatant.js` (`toJSON()`, bewusst ohne Default-Vorbelegung bei `undefined`) und `src/types/combat.ts` ergänzt.
+  - `RulebookContext.tsx` + `RulebookSelectionModal.tsx` (automatische Pflicht-Abfrage beim ersten Laden wenn noch nicht gesetzt, danach jederzeit über `⚙️ System` → `📚 Rulebooks` änderbar) + `RulebookQuickPicker.tsx` in Wizard Step 1.
+  - Durchgängige Filterung in `ClassSelector`, `Step1ClassAndStats`, `MobileLevelUpClassStep` (Soft-Lock: bereits begonnene Klassen bleiben weitersteigerbar), `useLevelUpWizard`, `CompendiumFeatsList`, `ACFsTabContent`, `PCSpellCompendium`, `StepSpells` und `MobileSpellCompendiumTab`.
+  - DMG-Prestigeklassen in `wizard/constants.ts` sauber auf `source: 'dmg'` umgestellt.
+  - Abgesichert durch `Tests/sourceRegistry.test.js` und `src/__tests__/RulebookSelection.test.tsx`.
 
 ### 🎵 3.5 WebRTC DM Table Audio Broadcast (Phase 2 & 3 Ausbau)
 - **Status:** 🟩 `Phase 1 MVP umgesetzt & PC → Laptop live verifiziert (~75 %)` | **Zielgruppe:** DM (mit `profiles.can_stream_audio = true`) & alle Spieler am Tisch
