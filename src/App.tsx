@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useCombatState } from './hooks/useCombatState';
 import { RoleSelection } from './components/RoleSelection';
 import { DMScreen } from './components/dm/DMScreen';
@@ -11,6 +11,7 @@ import { realtimeManager } from './services/network/RealtimeManager.ts';
 import { TableAudioProvider } from './context/TableAudioContext.tsx';
 import { RulebookProvider, useRulebooks } from './context/RulebookContext.tsx';
 import { RulebookSelectionModal } from './components/dialogs/RulebookSelectionModal.tsx';
+import { ALL_CHARACTER_SOURCES, type RulebookSourceId } from '@core/rules.js';
 import { CombatState } from '@core/state.js';
 import type { Combatant } from './types/combat';
 
@@ -40,6 +41,9 @@ export default function App() {
     }
   });
   const [isMobileLevelUpOpen, setIsMobileLevelUpOpen] = useState(false);
+  const [wizardAllowedSources, setWizardAllowedSources] = useState<RulebookSourceId[]>([...ALL_CHARACTER_SOURCES]);
+  const wizardStartPCIdRef = useRef<string | null>(null);
+  const prevRoleRef = useRef<string>('choice');
 
   const updateMobileSpellMode = (enabled: boolean) => {
     setIsMobileSpellMode(enabled);
@@ -59,6 +63,26 @@ export default function App() {
     : (rawRole === 'player' || rawRole === 'client'
       ? 'player'
       : (rawRole === 'wizard' ? 'wizard' : 'choice'));
+
+  useEffect(() => {
+    const prevRole = prevRoleRef.current;
+    prevRoleRef.current = role;
+    if (role === 'wizard' && prevRole !== 'wizard') {
+      wizardStartPCIdRef.current = activePC?.id || null;
+      setWizardAllowedSources([...ALL_CHARACTER_SOURCES]);
+    } else if (prevRole === 'wizard' && role === 'player') {
+      const freshPC = CombatState.getActivePC();
+      if (freshPC && freshPC.id !== wizardStartPCIdRef.current && !freshPC.settings?.allowedSources) {
+        CombatState.updatePCBatch((targetPC: Combatant) => {
+          targetPC.settings = {
+            ...(targetPC.settings || {}),
+            allowedSources: [...wizardAllowedSources],
+          };
+        });
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [role]);
 
   // Initialize Realtime Sync Bridge
   useEffect(() => {
@@ -137,13 +161,27 @@ export default function App() {
     content = <DMScreen state={state} />;
   } else if (role === 'wizard') {
     content = (
-      <CharacterWizardDialog
-        onClose={() => {
-          if (CombatState.getState()?.session?.role === 'wizard') {
-            CombatState.setRole(activePC ? 'player' : 'choice');
-          }
-        }}
-      />
+      <RulebookProvider
+        allowedSourcesOverride={wizardAllowedSources}
+        onSaveOverride={setWizardAllowedSources}
+      >
+        <CharacterWizardDialog
+          onClose={() => {
+            const freshPC = CombatState.getActivePC();
+            if (freshPC && freshPC.id !== wizardStartPCIdRef.current && !freshPC.settings?.allowedSources) {
+              CombatState.updatePCBatch((targetPC: Combatant) => {
+                targetPC.settings = {
+                  ...(targetPC.settings || {}),
+                  allowedSources: [...wizardAllowedSources],
+                };
+              });
+            }
+            if (CombatState.getState()?.session?.role === 'wizard') {
+              CombatState.setRole(freshPC ? 'player' : 'choice');
+            }
+          }}
+        />
+      </RulebookProvider>
     );
   } else {
     // Player

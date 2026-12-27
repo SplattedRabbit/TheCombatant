@@ -28,7 +28,7 @@ export const Step1RaceName: React.FC<Step1RaceNameProps> = ({
   targetPrestigeClass,
   setTargetPrestigeClass
 }) => {
-  const { allowedSources, saveAllowedSources } = useRulebooks();
+  const { allowedSources, isSourceAllowed, saveAllowedSources } = useRulebooks();
   const activeRaceInfo = RACES.find(r => r.key === selectedRace);
   const targetClassDef = targetPrestigeClass ? CLASSES_LIST.find(c => c.key === targetPrestigeClass) : null;
   const alignmentCheck = targetPrestigeClass ? checkPrestigeAlignment(alignmentEthical, alignmentMoral, targetPrestigeClass) : { compatible: true };
@@ -79,7 +79,7 @@ export const Step1RaceName: React.FC<Step1RaceNameProps> = ({
             }}
           >
             <option value="">-- None / Flexible --</option>
-            {CLASSES_LIST.filter(c => c.isPrestige).map(c => (
+            {CLASSES_LIST.filter(c => c.isPrestige && isSourceAllowed(c.source)).map(c => (
               <option key={c.key} value={c.key}>{c.name}</option>
             ))}
           </select>

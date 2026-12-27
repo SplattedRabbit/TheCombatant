@@ -138,6 +138,7 @@ export const Step1ClassAndStats: React.FC<Step1ClassAndStatsProps> = ({
     setSourceTab(tab);
     if (tab === 'all') return;
     const tabClasses = CLASSES_LIST.filter((c) => {
+      if (!isSourceAllowed(c.source) && !startedClassKeys.has(c.key)) return false;
       if (tab === 'prestige') return c.isPrestige;
       if (tab === 'phb') return !c.isPrestige && c.source === 'phb';
       if (tab === 'phb2') return !c.isPrestige && c.source === 'phb2';
@@ -178,7 +179,15 @@ export const Step1ClassAndStats: React.FC<Step1ClassAndStatsProps> = ({
             ⚔️ Step 1.1: Choose Class for Level {targetLevel}
           </span>
           <div style={{ display: 'flex', gap: '3px' }}>
-            {(['all', 'phb', 'phb2', 'ca', 'prestige'] as const).map((tab) => (
+            {(['all', 'phb', 'phb2', 'ca', 'prestige'] as const)
+              .filter(
+                (tab) =>
+                  tab === 'all' ||
+                  tab === 'prestige' ||
+                  isSourceAllowed(tab) ||
+                  CLASSES_LIST.some((c) => !c.isPrestige && c.source === tab && startedClassKeys.has(c.key))
+              )
+              .map((tab) => (
               <button
                 key={tab}
                 type="button"

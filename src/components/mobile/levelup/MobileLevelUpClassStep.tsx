@@ -143,6 +143,7 @@ export const MobileLevelUpClassStep: React.FC<MobileLevelUpClassStepProps> = ({
     setSourceTab(tab);
     if (tab === 'all') return;
     const tabClasses = CLASSES_LIST.filter((c) => {
+      if (!isSourceAllowed(c.source) && !startedClassKeys.has(c.key)) return false;
       if (tab === 'prestige') return c.isPrestige;
       if (tab === 'phb') return !c.isPrestige && c.source === 'phb';
       if (tab === 'phb2') return !c.isPrestige && c.source === 'phb2';
@@ -173,7 +174,15 @@ export const MobileLevelUpClassStep: React.FC<MobileLevelUpClassStepProps> = ({
       <section className="mobile-lu-card">
         <div className="mobile-lu-card-title">⚔️ Choose Class for Level {targetLevel}</div>
         <div className="mobile-lu-source-pills">
-          {(['all', 'phb', 'phb2', 'ca', 'prestige'] as const).map((tab) => (
+          {(['all', 'phb', 'phb2', 'ca', 'prestige'] as const)
+            .filter(
+              (tab) =>
+                tab === 'all' ||
+                tab === 'prestige' ||
+                isSourceAllowed(tab) ||
+                CLASSES_LIST.some((c) => !c.isPrestige && c.source === tab && startedClassKeys.has(c.key))
+            )
+            .map((tab) => (
             <button
               key={tab}
               type="button"

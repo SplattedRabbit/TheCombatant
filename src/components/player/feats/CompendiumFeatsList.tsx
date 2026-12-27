@@ -202,9 +202,9 @@ export const CompendiumFeatsList: React.FC<CompendiumFeatsListProps> = ({
           >
             <option value="all">All Books</option>
             <option value="phb">PHB</option>
-            <option value="phb2">PHB2</option>
-            <option value="ca">CA</option>
-            <option value="cs">CS</option>
+            {isSourceAllowed('phb2') && <option value="phb2">PHB2</option>}
+            {isSourceAllowed('ca') && <option value="ca">CA</option>}
+            {isSourceAllowed('cs') && <option value="cs">CS</option>}
           </select>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', padding: '0 2px', minWidth: 0 }}>
