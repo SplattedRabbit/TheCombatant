@@ -7,6 +7,7 @@ import React, { useState } from 'react';
 import { SkillsTabContent } from '../../wizard/SkillsTabContent';
 import { SkillTricksTabContent } from '../../wizard/SkillTricksTabContent';
 import { CombatRules } from '@core/rules.js';
+import { useRulebooks } from '../../../../context/RulebookContext';
 import type { LevelConfigDraft } from '../../../../services/levelup/levelUpAdapter';
 import type { DraftPCState } from '../../wizard/helpers';
 
@@ -33,6 +34,8 @@ export const Step2Skills: React.FC<Step2SkillsProps> = ({
   skillSearch,
   setSkillSearch,
 }) => {
+  const { isSourceAllowed } = useRulebooks();
+  const isCSAllowed = isSourceAllowed('cs');
   const [activeSubTab, setActiveSubTab] = useState<'skills' | 'tricks'>('skills');
 
   const totalLearnedTricksCount = levelConfigs
@@ -136,14 +139,38 @@ export const Step2Skills: React.FC<Step2SkillsProps> = ({
             setSkillSearch={setSkillSearch}
           />
         ) : (
-          <SkillTricksTabContent
-            currentConfig={currentConfig}
-            levelConfigs={levelConfigs}
-            currentLevelIndex={currentLevelIndex}
-            updateLevelConfig={updateLevelConfig}
-            currentDraft={currentDraft}
-            currentLevelRemainingSkillPoints={currentLevelRemainingSkillPoints}
-          />
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            {!isCSAllowed && (
+              <div
+                style={{
+                  padding: '12px 14px',
+                  borderRadius: '6px',
+                  border: '1px solid var(--pb)',
+                  background: 'rgba(200, 169, 110, 0.16)',
+                  color: 'var(--inkm)',
+                  fontSize: '12px',
+                  textAlign: 'center',
+                }}
+              >
+                <strong style={{ color: 'var(--red)', fontFamily: 'var(--font-title)' }}>
+                  📚 Requires Complete Scoundrel (CS)
+                </strong>
+                <div style={{ marginTop: '4px' }}>
+                  Enable <strong>Complete Scoundrel</strong> in your allowed Rulebooks to select new Skill Tricks.
+                </div>
+              </div>
+            )}
+            {(isCSAllowed || totalLearnedTricksCount > 0) && (
+              <SkillTricksTabContent
+                currentConfig={currentConfig}
+                levelConfigs={levelConfigs}
+                currentLevelIndex={currentLevelIndex}
+                updateLevelConfig={updateLevelConfig}
+                currentDraft={currentDraft}
+                currentLevelRemainingSkillPoints={currentLevelRemainingSkillPoints}
+              />
+            )}
+          </div>
         )}
       </div>
     </div>
