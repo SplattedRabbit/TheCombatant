@@ -30,6 +30,7 @@ export const CLASSES = [
   {
     key: 'mystic_theurge',
     name: 'Mystic Theurge',
+    source: 'dmg',
     isPrestige: true,
     hitDie: 4,
     hd: 4,
@@ -44,6 +45,7 @@ export const CLASSES = [
   {
     key: 'arcane_trickster',
     name: 'Arcane Trickster',
+    source: 'dmg',
     isPrestige: true,
     hitDie: 4,
     hd: 4,
@@ -60,6 +62,7 @@ export const CLASSES = [
   {
     key: 'dragon_disciple',
     name: 'Dragon Disciple',
+    source: 'dmg',
     isPrestige: true,
     hitDie: 12,
     hd: 12,
@@ -76,6 +79,7 @@ export const CLASSES = [
   {
     key: 'assassin',
     name: 'Assassin',
+    source: 'dmg',
     isPrestige: true,
     hitDie: 6,
     hd: 6,
@@ -93,6 +97,7 @@ export const CLASSES = [
   {
     key: 'spellwarp_sniper',
     name: 'Spellwarp Sniper',
+    source: 'cs',
     isPrestige: true,
     maxLevel: 5,
     hitDie: 6,
@@ -112,6 +117,7 @@ export const CLASSES = [
   {
     key: 'battle_trickster',
     name: 'Battle Trickster',
+    source: 'cs',
     isPrestige: true,
     maxLevel: 3,
     hitDie: 10,

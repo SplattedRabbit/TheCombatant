@@ -3,7 +3,7 @@
  * @summary   Race selector and multiclass manager (+ Class form, validation, and level changes) in PCAttributes.
  */
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { CombatState } from '@core/state.js';
 import { CombatRules } from '@core/rules.js';
 import { showCustomAlert, showCustomConfirm } from '@core/ui/components/dialogs.js';
@@ -33,7 +33,10 @@ export const PCClassesManager: React.FC<PCClassesManagerProps> = ({ pc }) => {
   const prevFilterRef = useRef({ filter: 'all', search: '' });
 
   const classesCount = Array.isArray(pc.classes) ? pc.classes.length : 0;
-  const availableClasses = (CombatRules.CLASSES as ClassRegistryEntry[]) || [];
+  const availableClasses = useMemo(
+    () => (CombatRules.CLASSES as ClassRegistryEntry[]) || [],
+    []
+  );
 
   const formatPrereqLines = (validation: { metDetails?: Array<Record<string, unknown>> }) => {
     return (validation.metDetails || []).map((req) => {
@@ -115,7 +118,10 @@ export const PCClassesManager: React.FC<PCClassesManagerProps> = ({ pc }) => {
     return 'phb';
   };
 
-  const startedClassKeys = new Set((pc.classes || []).map((c) => c.classType));
+  const startedClassKeys = useMemo(
+    () => new Set((pc.classes || []).map((c) => c.classType)),
+    [pc.classes]
+  );
   const filteredAddClasses = availableClasses.filter((cls) => {
     if (cls.key === 'custom') return false;
     if (!isSourceAllowed(cls.source) && !startedClassKeys.has(cls.key)) return false;
@@ -127,6 +133,16 @@ export const PCClassesManager: React.FC<PCClassesManagerProps> = ({ pc }) => {
     }
     return true;
   });
+
+  useEffect(() => {
+    const hasExpansionAccess =
+      isSourceAllowed('phb2') ||
+      isSourceAllowed('ca') ||
+      availableClasses.some((c) => !c.isPrestige && (c.source === 'phb2' || c.source === 'ca') && startedClassKeys.has(c.key));
+    if (classFilter === 'expansion' && !hasExpansionAccess) {
+      setClassFilter('all');
+    }
+  }, [classFilter, isSourceAllowed, availableClasses, startedClassKeys]);
 
   useEffect(() => {
     const prev = prevFilterRef.current;
@@ -293,7 +309,15 @@ export const PCClassesManager: React.FC<PCClassesManagerProps> = ({ pc }) => {
       {showAddForm && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', background: 'rgba(200,169,110,0.15)', border: '0.5px solid var(--pb)', borderRadius: '1.5px', padding: '3px', marginTop: '2px' }}>
           <div style={{ display: 'flex', gap: '2px', flexWrap: 'wrap' }}>
-            {(['all', 'phb', 'expansion', 'prestige'] as const).map(tab => (
+            {(['all', 'phb', 'expansion', 'prestige'] as const)
+              .filter(
+                (tab) =>
+                  tab !== 'expansion' ||
+                  isSourceAllowed('phb2') ||
+                  isSourceAllowed('ca') ||
+                  availableClasses.some((c) => !c.isPrestige && (c.source === 'phb2' || c.source === 'ca') && startedClassKeys.has(c.key))
+              )
+              .map(tab => (
               <button
                 key={tab}
                 onClick={() => setClassFilter(tab)}
@@ -306,13 +330,13 @@ export const PCClassesManager: React.FC<PCClassesManagerProps> = ({ pc }) => {
                   fontWeight: classFilter === tab ? 700 : 400,
                 }}
               >
-                {tab === 'all' ? 'Alle' : tab === 'phb' ? 'Core PHB' : tab === 'expansion' ? 'PHB2 / CA' : 'Prestige'}
+                {tab === 'all' ? 'All' : tab === 'phb' ? 'Core PHB' : tab === 'expansion' ? 'PHB2 / CA' : 'Prestige'}
               </button>
             ))}
           </div>
           <input
             type="text"
-            placeholder="Klasse suchen..."
+            placeholder="Search class..."
             value={classSearch}
             onChange={(e) => setClassSearch(e.target.value)}
             className="cinput"
@@ -327,18 +351,33 @@ export const PCClassesManager: React.FC<PCClassesManagerProps> = ({ pc }) => {
             >
               {filteredAddClasses.length === 0 ? (
                 <option value="" disabled>No classes match</option>
-              ) : filteredAddClasses.map((cls) => {
-                const isAlreadyChosen = pc.classes?.some((x) => x.classType === cls.key);
-                const validation = CombatRules.validatePrestigeClassPrereqs(pc, cls.key);
-                const isAvailable = !cls.isPrestige || isAlreadyChosen || validation.success;
-                const hardLocked = !isAvailable && !CombatRules.isOnlySpecialTextUnmet(validation);
-                const suffix = hardLocked ? ' 🔒' : (!isAvailable ? ' ⚠' : '');
-                return (
-                  <option key={cls.key} value={cls.key}>
-                    {cls.name}{suffix}
-                  </option>
-                );
-              })}
+              ) : (
+                <>
+                  {[
+                    { label: 'Core Classes (PHB)', items: filteredAddClasses.filter((c) => !c.isPrestige && (!c.source || c.source === 'phb')) },
+                    { label: "Player's Handbook II (PHB2)", items: filteredAddClasses.filter((c) => !c.isPrestige && c.source === 'phb2') },
+                    { label: 'Complete Adventurer (CA)', items: filteredAddClasses.filter((c) => !c.isPrestige && c.source === 'ca') },
+                    { label: 'Prestige Classes', items: filteredAddClasses.filter((c) => c.isPrestige) },
+                  ]
+                    .filter((g) => g.items.length > 0)
+                    .map((group) => (
+                      <optgroup key={group.label} label={group.label}>
+                        {group.items.map((cls) => {
+                          const isAlreadyChosen = pc.classes?.some((x) => x.classType === cls.key);
+                          const validation = CombatRules.validatePrestigeClassPrereqs(pc, cls.key);
+                          const isAvailable = !cls.isPrestige || isAlreadyChosen || validation.success;
+                          const hardLocked = !isAvailable && !CombatRules.isOnlySpecialTextUnmet(validation);
+                          const suffix = hardLocked ? ' 🔒' : (!isAvailable ? ' ⚠' : '');
+                          return (
+                            <option key={cls.key} value={cls.key}>
+                              {cls.name}{suffix}
+                            </option>
+                          );
+                        })}
+                      </optgroup>
+                    ))}
+                </>
+              )}
             </select>
             <select
               value={newClassLvl}

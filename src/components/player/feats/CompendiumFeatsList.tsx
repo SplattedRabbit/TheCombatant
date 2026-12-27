@@ -46,6 +46,12 @@ export const CompendiumFeatsList: React.FC<CompendiumFeatsListProps> = ({
     setVisibleLimit(30);
   }, [compendiumSearch, compendiumFilter, sourceFilter, showOnlyMet]);
 
+  React.useEffect(() => {
+    if (sourceFilter !== 'all' && !isSourceAllowed(sourceFilter)) {
+      setSourceFilter('all');
+    }
+  }, [sourceFilter, isSourceAllowed]);
+
   const compendiumList = useMemo(() => {
     const list: Array<{ feat: FeatDefinition; depth: number }> = [];
     const visited = new Set<string>();

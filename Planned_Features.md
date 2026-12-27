@@ -78,7 +78,7 @@ Dieses Dokument ist die **zentrale Single Source of Truth** für alle offenen Bu
   - **Eigene Waffen, Rüstungen & Magische Gegenstände:** `WeaponEditorModal.tsx`, `ArmorEditorModal.tsx`, `ItemEditorModal.tsx` (mit freien Effekt-Modifikatoren).
 
 ### 📚 3.4 Dynamische Regelwerk-Auswahl pro Charakter
-- **Status:** ✅ `Abgeschlossen (v1 auf Branch feat/dynamic-rulebooks)` | **Priorität:** `Mittel` | **Aufwand:** 🟡 Mittel
+- **Status:** ✅ `Abgeschlossen (v1 gemergt in main)` | **Priorität:** `Mittel` | **Aufwand:** 🟡 Mittel
 - **Umgesetzt:**
   - Kanonische Registry `js/rules/sourceRegistry.js` für die **5 Charakter-Bücher** (`phb` Pflicht, `dmg`, `phb2`, `ca`, `cs`; ohne `MIC` und ohne Kampagnen-Override) inkl. `normalizeSourceCode()`, `ensureValidAllowedSources()`, `hasConfiguredAllowedSources()`, `resolveAllowedSources()` und `isSourceAllowed()`.
   - `pc.settings.allowedSources` in `Combatant.js` (`toJSON()`, bewusst ohne Default-Vorbelegung bei `undefined`) und `src/types/combat.ts` ergänzt.

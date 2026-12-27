@@ -217,16 +217,27 @@ export const Step1ClassAndStats: React.FC<Step1ClassAndStatsProps> = ({
           style={{ width: '100%', height: '28px', fontSize: '12px', fontWeight: 600, padding: '2px 8px', cursor: 'pointer' }}
         >
           <option value="" disabled>-- Select a class --</option>
-          {filteredClasses.map((cls) => {
-            const isPrestige = cls.isPrestige;
-            const clsName = cls.name || cls.key;
-            const clsHd = cls.hd || 8;
-            return (
-              <option key={cls.key} value={cls.key}>
-                {isPrestige ? '⭐ ' : ''}{clsName} (d{clsHd})
-              </option>
-            );
-          })}
+          {[
+            { label: 'Core Classes (PHB)', items: filteredClasses.filter((c) => !c.isPrestige && c.source === 'phb') },
+            { label: "Player's Handbook II (PHB2)", items: filteredClasses.filter((c) => !c.isPrestige && c.source === 'phb2') },
+            { label: 'Complete Adventurer (CA)', items: filteredClasses.filter((c) => !c.isPrestige && c.source === 'ca') },
+            { label: 'Prestige Classes', items: filteredClasses.filter((c) => c.isPrestige) },
+          ]
+            .filter((g) => g.items.length > 0)
+            .map((group) => (
+              <optgroup key={group.label} label={group.label}>
+                {group.items.map((cls) => {
+                  const isPrestige = cls.isPrestige;
+                  const clsName = cls.name || cls.key;
+                  const clsHd = cls.hd || 8;
+                  return (
+                    <option key={cls.key} value={cls.key}>
+                      {isPrestige ? '⭐ ' : ''}{clsName} (d{clsHd})
+                    </option>
+                  );
+                })}
+              </optgroup>
+            ))}
         </select>
 
         {/* Prestige Spell Link */}

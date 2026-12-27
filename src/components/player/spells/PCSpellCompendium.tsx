@@ -46,6 +46,12 @@ export const PCSpellCompendium: React.FC<PCSpellCompendiumProps> = ({ pc, custom
     setVisibleLimit(30);
   }, [searchQuery, levelFilter, sourceFilter, filterClassAndLevel]);
 
+  React.useEffect(() => {
+    if (sourceFilter !== 'all' && !isSourceAllowed(sourceFilter)) {
+      setSourceFilter('all');
+    }
+  }, [sourceFilter, isSourceAllowed]);
+
   const hasClasses = Array.isArray(pc.classes) && pc.classes.length > 0;
   const isCaster = hasClasses && (pc.classes ?? []).some((c: CharClass) =>
     ['cleric', 'wizard', 'sorcerer', 'bard', 'druid', 'paladin', 'ranger', 'duskblade', 'beguiler', 'assassin'].includes(c.classType)

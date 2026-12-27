@@ -15,6 +15,7 @@ import type { LevelConfigDraft } from '../../../services/levelup/levelUpAdapter'
 import type { DraftPCState } from './helpers';
 import type { FeatSlotDefinition } from './helpers.feats';
 import type { FeatDefinition } from '../../../types/combat';
+import { useRulebooks } from '../../../context/RulebookContext';
 
 interface FeatsTabContentProps {
   currentConfig: LevelConfigDraft;
@@ -49,6 +50,7 @@ export const FeatsTabContent: React.FC<FeatsTabContentProps> = ({
   levelConfigs,
   currentFeatSlots
 }) => {
+  const { isSourceAllowed } = useRulebooks();
   const [expandedParents, setExpandedParents] = useState<Set<string>>(new Set());
 
   const classGrantedFeatIds = useMemo(
@@ -76,7 +78,11 @@ export const FeatsTabContent: React.FC<FeatsTabContentProps> = ({
   };
 
   // Build hierarchical tree identical to Playerscreen's CompendiumFeatsList
-  const treeList = useMemo(() => buildFeatTree(filteredFeats), [filteredFeats]);
+  const rulebookFeats = useMemo(
+    () => filteredFeats.filter((f) => isSourceAllowed(f.source)),
+    [filteredFeats, isSourceAllowed]
+  );
+  const treeList = useMemo(() => buildFeatTree(rulebookFeats), [rulebookFeats]);
 
   const totemKey: string | undefined = activeFeatSlot?.totemKey || currentConfig?.dragonTotem || (levelConfigs?.find((c: { dragonTotem?: string }) => c.dragonTotem)?.dragonTotem) || undefined;
   const totemDef: DragonTotemDef | undefined = totemKey ? DRAGON_TOTEMS[totemKey] : undefined;

@@ -200,13 +200,22 @@ export const MobileLevelUpClassStep: React.FC<MobileLevelUpClassStepProps> = ({
           onChange={(e) => handleClassChange(e.target.value)}
         >
           <option value="" disabled>-- Select a class --</option>
-          {filteredClasses.map((cls) => {
-            return (
-              <option key={cls.key} value={cls.key}>
-                {cls.isPrestige ? '⭐ ' : ''}{cls.name || cls.key} (d{cls.hd || 8})
-              </option>
-            );
-          })}
+          {[
+            { label: 'Core Classes (PHB)', items: filteredClasses.filter((c) => !c.isPrestige && c.source === 'phb') },
+            { label: "Player's Handbook II (PHB2)", items: filteredClasses.filter((c) => !c.isPrestige && c.source === 'phb2') },
+            { label: 'Complete Adventurer (CA)', items: filteredClasses.filter((c) => !c.isPrestige && c.source === 'ca') },
+            { label: 'Prestige Classes', items: filteredClasses.filter((c) => c.isPrestige) },
+          ]
+            .filter((g) => g.items.length > 0)
+            .map((group) => (
+              <optgroup key={group.label} label={group.label}>
+                {group.items.map((cls) => (
+                  <option key={cls.key} value={cls.key}>
+                    {cls.isPrestige ? '⭐ ' : ''}{cls.name || cls.key} (d{cls.hd || 8})
+                  </option>
+                ))}
+              </optgroup>
+            ))}
         </select>
 
         <PrestigeSpellLinkSection

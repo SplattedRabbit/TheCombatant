@@ -111,7 +111,11 @@ export default function App() {
       // exakt der Bildschirmbreite entspricht.
       appRoot.style.width = targetWidth + 'px';
 
-      const maxScale = role === 'wizard' ? 1.2 : 1.6;
+      const maxScale = role === 'wizard' ? 0.95 : 1.6;
+      if (role === 'wizard') {
+        const heightScale = window.innerHeight / 860;
+        scale = Math.min(scale, heightScale);
+      }
       scale = Math.max(0.6, Math.min(maxScale, scale));
       document.documentElement.style.setProperty('--app-scale', scale.toString());
     };

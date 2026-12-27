@@ -10,12 +10,15 @@ import { SKILL_TRICKS_REGISTRY } from '@core/data/skillTricks-data.js';
 import { SkillTrickDetailsDialog } from '../../dialogs/SkillTrickDetailsDialog';
 
 import type { Combatant, SkillTrickDefinition } from '../../../types/combat';
+import { useRulebooks } from '../../../context/RulebookContext';
 
 export interface SkillTricksSubPanelProps {
   pc: Combatant;
 }
 
 export const SkillTricksSubPanel: React.FC<SkillTricksSubPanelProps> = ({ pc }) => {
+  const { isSourceAllowed } = useRulebooks();
+  const isCSAllowed = isSourceAllowed('cs');
   const [tricksSearchQuery, setTricksSearchQuery] = useState('');
   const [tricksFilterCategory, setTricksFilterCategory] = useState<string>('all');
   const [selectedTrick, setSelectedTrick] = useState<(SkillTrickDefinition & { isLearned?: boolean; isBonus?: boolean }) | null>(null);
@@ -24,6 +27,7 @@ export const SkillTricksSubPanel: React.FC<SkillTricksSubPanelProps> = ({ pc }) 
   const maxTricksLimit = CombatRules.getMaxSkillTricksLimit(pc);
 
   const filteredTricks = useMemo(() => {
+    if (!isCSAllowed) return [];
     return Object.values(SKILL_TRICKS_REGISTRY).filter((trick) => {
       const q = tricksSearchQuery.toLowerCase().trim();
       const name = trick.name || '';
@@ -34,7 +38,7 @@ export const SkillTricksSubPanel: React.FC<SkillTricksSubPanelProps> = ({ pc }) 
         tricksFilterCategory === 'all' || trick.category === tricksFilterCategory;
       return matchesQuery && matchesCategory;
     }).sort((a, b) => (a.name || '').localeCompare(b.name || ''));
-  }, [tricksSearchQuery, tricksFilterCategory]);
+  }, [tricksSearchQuery, tricksFilterCategory, isCSAllowed]);
 
   return (
     <div style={{ flex: '4 1 0%', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '4px', boxSizing: 'border-box' }}>
@@ -154,7 +158,30 @@ export const SkillTricksSubPanel: React.FC<SkillTricksSubPanelProps> = ({ pc }) 
         )}
       </div>
 
+      {!isCSAllowed && (
+        <div
+          style={{
+            padding: '8px 10px',
+            borderRadius: '3px',
+            border: '0.5px solid var(--pb)',
+            background: 'rgba(200, 169, 110, 0.14)',
+            color: 'var(--inkm)',
+            fontSize: '8.5px',
+            textAlign: 'center',
+          }}
+        >
+          <strong style={{ color: 'var(--red)', fontFamily: 'var(--font-title)' }}>
+            📚 Requires Complete Scoundrel (CS)
+          </strong>
+          <div style={{ marginTop: '2px' }}>
+            Enable <strong>Complete Scoundrel</strong> in Rulebooks to learn new Skill Tricks.
+          </div>
+        </div>
+      )}
+
       {/* Filter Tabs & Search */}
+      {isCSAllowed && (
+      <>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', margin: '4px 0 2px 0' }}>
         <div style={{ display: 'flex', gap: '2px' }}>
           {(['all', 'interaction', 'movement', 'manipulation', 'mental'] as const).map((cat) => (
@@ -350,6 +377,8 @@ export const SkillTricksSubPanel: React.FC<SkillTricksSubPanelProps> = ({ pc }) 
           );
         })}
       </div>
+      </>
+      )}
 
       {/* Details Popup */}
       {selectedTrick && (
