@@ -443,6 +443,9 @@ export interface Combatant {
   hasFeat?: (featId: string) => boolean;
   getArmorCheckPenalty?: () => number;
   levelIncreases?: Record<string, number>;
+  settings?: {
+    allowedSources?: Array<'phb' | 'dmg' | 'phb2' | 'ca' | 'cs'>;
+  };
   isRaging?: boolean;
   enterRage?: () => void;
   exitRage?: () => void;

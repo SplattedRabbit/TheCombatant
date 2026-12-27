@@ -81,7 +81,6 @@ export const PCSpellsTab: React.FC<PCSpellsTabProps> = ({ onEnterMobileSpells })
         flexDirection: 'column',
         gap: '6px',
         boxSizing: 'border-box',
-        minHeight: '520px',
         width: '100%',
       }}
     >

@@ -10,6 +10,7 @@ import { getSpellSchoolCode, getSchoolLabel } from '@core/spells.js';
 import { SpellInspectorPanel } from './SpellInspectorPanel';
 import { SelectedSpellsBar, type LevelUpSpellItem } from './SelectedSpellsBar';
 import { SpellFilterControls } from './SpellFilterControls';
+import { useRulebooks } from '../../../../context/RulebookContext';
 import type { Combatant } from '../../../../types/combat';
 import type { LevelConfigDraft } from '../../../../services/levelup/levelUpAdapter';
 
@@ -30,6 +31,7 @@ export const StepSpells: React.FC<StepSpellsProps> = ({
   updateLevelConfig,
   quota,
 }) => {
+  const { isSourceAllowed } = useRulebooks();
   const [searchQuery, setSearchQuery] = useState('');
   const [levelFilter, setLevelFilter] = useState<string>('all');
   const [schoolFilter, setSchoolFilter] = useState<string>('all');
@@ -57,8 +59,10 @@ export const StepSpells: React.FC<StepSpellsProps> = ({
   }, [chosenSpellKeys, spellsByIdOrKey]);
 
   const eligibleSpells = useMemo(() => {
-    return getEligibleSpellsForLevelUp(activePC, quota, allCompendiumSpells);
-  }, [activePC, quota, allCompendiumSpells]);
+    return getEligibleSpellsForLevelUp(activePC, quota, allCompendiumSpells).filter((s) =>
+      isSourceAllowed(s.source)
+    );
+  }, [activePC, quota, allCompendiumSpells, isSourceAllowed]);
 
   // Set initial preview spell to the first eligible spell
   React.useEffect(() => {

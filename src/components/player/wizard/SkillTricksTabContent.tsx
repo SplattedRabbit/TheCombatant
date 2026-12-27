@@ -4,6 +4,7 @@ import { CombatRules } from '@core/rules.js';
 import { showCustomAlert } from '@core/ui/components/dialogs.js';
 import type { LevelConfigDraft } from '../../../services/levelup/levelUpAdapter';
 import type { DraftPCState } from './helpers';
+import { useRulebooks } from '../../../context/RulebookContext';
 
 interface SkillTricksTabContentProps {
   currentConfig: LevelConfigDraft;
@@ -22,6 +23,8 @@ export const SkillTricksTabContent: React.FC<SkillTricksTabContentProps> = ({
   currentLevelRemainingSkillPoints,
   updateLevelConfig
 }) => {
+  const { isSourceAllowed } = useRulebooks();
+  const isCSAllowed = isSourceAllowed('cs');
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
 
@@ -74,7 +77,7 @@ export const SkillTricksTabContent: React.FC<SkillTricksTabContentProps> = ({
 
   const allTricks = Object.values(SKILL_TRICKS_REGISTRY);
 
-  const filteredTricks = allTricks.filter(trick => {
+  const filteredTricks = isCSAllowed ? allTricks.filter(trick => {
     if (categoryFilter !== 'all' && trick.category !== categoryFilter) return false;
     if (search.trim()) {
       const q = search.toLowerCase();
@@ -83,10 +86,30 @@ export const SkillTricksTabContent: React.FC<SkillTricksTabContentProps> = ({
       return matchName || matchDesc;
     }
     return true;
-  });
+  }) : [];
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', minHeight: '420px' }}>
+      {!isCSAllowed && (
+        <div
+          style={{
+            padding: '12px 14px',
+            borderRadius: '6px',
+            border: '1px solid var(--pb)',
+            background: 'rgba(200, 169, 110, 0.16)',
+            color: 'var(--inkm)',
+            fontSize: '12px',
+            textAlign: 'center',
+          }}
+        >
+          <strong style={{ color: 'var(--red)', fontFamily: 'var(--font-title)' }}>
+            📚 Requires Complete Scoundrel (CS)
+          </strong>
+          <div style={{ marginTop: '4px' }}>
+            Enable <strong>Complete Scoundrel</strong> in your allowed Rulebooks to select new Skill Tricks.
+          </div>
+        </div>
+      )}
       {!currentConfig.classType ? (
         <div style={{ padding: '40px', fontSize: '12px', color: 'var(--inkl)', fontStyle: 'italic', textAlign: 'center' }}>
           Select a class on the left to configure Skill Tricks.

@@ -1,5 +1,7 @@
 import React from 'react';
 import { RACES, CLASSES_LIST, checkPrestigeAlignment } from './constants';
+import { RulebookQuickPicker } from './RulebookQuickPicker';
+import { useRulebooks } from '../../../context/RulebookContext';
 
 interface Step1RaceNameProps {
   name: string;
@@ -26,12 +28,20 @@ export const Step1RaceName: React.FC<Step1RaceNameProps> = ({
   targetPrestigeClass,
   setTargetPrestigeClass
 }) => {
+  const { allowedSources, isSourceAllowed, saveAllowedSources } = useRulebooks();
   const activeRaceInfo = RACES.find(r => r.key === selectedRace);
   const targetClassDef = targetPrestigeClass ? CLASSES_LIST.find(c => c.key === targetPrestigeClass) : null;
   const alignmentCheck = targetPrestigeClass ? checkPrestigeAlignment(alignmentEthical, alignmentMoral, targetPrestigeClass) : { compatible: true };
 
+  React.useEffect(() => {
+    if (targetPrestigeClass && targetClassDef && !isSourceAllowed(targetClassDef.source)) {
+      setTargetPrestigeClass?.('');
+    }
+  }, [targetPrestigeClass, targetClassDef, isSourceAllowed, setTargetPrestigeClass]);
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', textAlign: 'left', marginTop: '10px' }}>
+      <RulebookQuickPicker value={allowedSources} onChange={saveAllowedSources} />
       
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.1fr 1.3fr', gap: '16px' }}>
         {/* Name Input */}
@@ -75,7 +85,7 @@ export const Step1RaceName: React.FC<Step1RaceNameProps> = ({
             }}
           >
             <option value="">-- None / Flexible --</option>
-            {CLASSES_LIST.filter(c => c.isPrestige).map(c => (
+            {CLASSES_LIST.filter(c => c.isPrestige && isSourceAllowed(c.source)).map(c => (
               <option key={c.key} value={c.key}>{c.name}</option>
             ))}
           </select>

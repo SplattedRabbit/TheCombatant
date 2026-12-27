@@ -16,6 +16,7 @@ import { showCustomAlert, showCustomConfirm } from '@core/ui/components/dialogs.
 import { PrestigeSpellLinkSection } from '../../player/wizard/levelConfig/PrestigeSpellLinkSection';
 import { getAblMod } from '../../player/attributeHelper';
 import { SafeNumberInput } from '../../shared/SafeNumberInput';
+import { useRulebooks } from '../../../context/RulebookContext';
 import type { CharClass, Combatant } from '../../../types/combat';
 import type { LevelConfigDraft, LevelUpDraftState } from '../../../services/levelup/levelUpAdapter';
 import type { DraftPCState } from '../../player/wizard/helpers';
@@ -43,9 +44,12 @@ export const MobileLevelUpClassStep: React.FC<MobileLevelUpClassStepProps> = ({
   currentDraft,
   completedDraft,
 }) => {
+  const { isSourceAllowed } = useRulebooks();
   const [sourceTab, setSourceTab] = useState<'all' | 'phb' | 'phb2' | 'ca' | 'prestige'>('all');
 
+  const startedClassKeys = new Set((activePC?.classes || []).map((c: CharClass) => c.classType));
   const filteredClasses = CLASSES_LIST.filter((c) => {
+    if (!isSourceAllowed(c.source) && !startedClassKeys.has(c.key)) return false;
     if (sourceTab === 'prestige' && !c.isPrestige) return false;
     if (sourceTab === 'phb' && (c.isPrestige || c.source !== 'phb')) return false;
     if (sourceTab === 'phb2' && (c.isPrestige || c.source !== 'phb2')) return false;
@@ -139,6 +143,7 @@ export const MobileLevelUpClassStep: React.FC<MobileLevelUpClassStepProps> = ({
     setSourceTab(tab);
     if (tab === 'all') return;
     const tabClasses = CLASSES_LIST.filter((c) => {
+      if (!isSourceAllowed(c.source) && !startedClassKeys.has(c.key)) return false;
       if (tab === 'prestige') return c.isPrestige;
       if (tab === 'phb') return !c.isPrestige && c.source === 'phb';
       if (tab === 'phb2') return !c.isPrestige && c.source === 'phb2';
@@ -169,7 +174,15 @@ export const MobileLevelUpClassStep: React.FC<MobileLevelUpClassStepProps> = ({
       <section className="mobile-lu-card">
         <div className="mobile-lu-card-title">⚔️ Choose Class for Level {targetLevel}</div>
         <div className="mobile-lu-source-pills">
-          {(['all', 'phb', 'phb2', 'ca', 'prestige'] as const).map((tab) => (
+          {(['all', 'phb', 'phb2', 'ca', 'prestige'] as const)
+            .filter(
+              (tab) =>
+                tab === 'all' ||
+                tab === 'prestige' ||
+                isSourceAllowed(tab) ||
+                CLASSES_LIST.some((c) => !c.isPrestige && c.source === tab && startedClassKeys.has(c.key))
+            )
+            .map((tab) => (
             <button
               key={tab}
               type="button"
@@ -187,14 +200,22 @@ export const MobileLevelUpClassStep: React.FC<MobileLevelUpClassStepProps> = ({
           onChange={(e) => handleClassChange(e.target.value)}
         >
           <option value="" disabled>-- Select a class --</option>
-          {filteredClasses.map((cls) => {
-            const badge = cls.source && cls.source !== 'phb' ? ` [${cls.source.toUpperCase()}]` : '';
-            return (
-              <option key={cls.key} value={cls.key}>
-                {cls.isPrestige ? '⭐ ' : ''}{cls.name || cls.key} (d{cls.hd || 8}){badge}
-              </option>
-            );
-          })}
+          {[
+            { label: 'Core Classes (PHB)', items: filteredClasses.filter((c) => !c.isPrestige && c.source === 'phb') },
+            { label: "Player's Handbook II (PHB2)", items: filteredClasses.filter((c) => !c.isPrestige && c.source === 'phb2') },
+            { label: 'Complete Adventurer (CA)', items: filteredClasses.filter((c) => !c.isPrestige && c.source === 'ca') },
+            { label: 'Prestige Classes', items: filteredClasses.filter((c) => c.isPrestige) },
+          ]
+            .filter((g) => g.items.length > 0)
+            .map((group) => (
+              <optgroup key={group.label} label={group.label}>
+                {group.items.map((cls) => (
+                  <option key={cls.key} value={cls.key}>
+                    {cls.isPrestige ? '⭐ ' : ''}{cls.name || cls.key} (d{cls.hd || 8})
+                  </option>
+                ))}
+              </optgroup>
+            ))}
         </select>
 
         <PrestigeSpellLinkSection

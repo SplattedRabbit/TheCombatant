@@ -7,6 +7,7 @@ import React, { useState } from 'react';
 import { CLASSES_LIST } from '../constants';
 import { validatePrestigeClassPrereqs, isOnlySpecialTextUnmet } from '@core/rules.js';
 import { showCustomAlert, showCustomConfirm } from '@core/ui/components/dialogs.js';
+import { useRulebooks } from '../../../../context/RulebookContext';
 import type { LevelConfigDraft } from '../../../../services/levelup/levelUpAdapter';
 import type { DraftPCState } from '../helpers';
 
@@ -27,9 +28,11 @@ export const ClassSelector: React.FC<ClassSelectorProps> = ({
   getClassHitDie,
   updateLevelConfig,
 }) => {
+  const { isSourceAllowed } = useRulebooks();
   const [sourceTab, setSourceTab] = useState<'all' | 'phb' | 'phb2' | 'ca' | 'prestige'>('all');
 
   const filteredWizardClasses = CLASSES_LIST.filter((c) => {
+    if (!isSourceAllowed(c.source)) return false;
     if (sourceTab === 'prestige' && !c.isPrestige) return false;
     if (sourceTab === 'phb' && (c.isPrestige || c.source !== 'phb')) return false;
     if (sourceTab === 'phb2' && (c.isPrestige || c.source !== 'phb2')) return false;
@@ -120,7 +123,9 @@ export const ClassSelector: React.FC<ClassSelectorProps> = ({
         </h4>
 
         <div style={{ display: 'flex', gap: '3px', alignItems: 'center' }}>
-          {(['all', 'phb', 'phb2', 'ca', 'prestige'] as const).map((tab) => (
+          {(['all', 'phb', 'phb2', 'ca', 'prestige'] as const)
+            .filter((tab) => tab === 'all' || tab === 'prestige' || isSourceAllowed(tab))
+            .map((tab) => (
             <button
               key={tab}
               type="button"
@@ -173,39 +178,45 @@ export const ClassSelector: React.FC<ClassSelectorProps> = ({
         {sourceTab === 'all' ? (
           <>
             <optgroup label="Core Classes (PHB)">
-              {CLASSES_LIST.filter((c) => !c.isPrestige && c.source === 'phb').map((c) => (
+              {CLASSES_LIST.filter((c) => !c.isPrestige && c.source === 'phb' && isSourceAllowed(c.source)).map((c) => (
                 <option key={c.key} value={c.key}>
                   {c.name} (d{c.hd}, {c.skillBase}+INT Skills)
                 </option>
               ))}
             </optgroup>
-            <optgroup label="Player's Handbook II (PHB2)">
-              {CLASSES_LIST.filter((c) => !c.isPrestige && c.source === 'phb2').map((c) => (
-                <option key={c.key} value={c.key}>
-                  {c.name} (d{c.hd}, {c.skillBase}+INT Skills)
-                </option>
-              ))}
-            </optgroup>
-            <optgroup label="Complete Adventurer (CA)">
-              {CLASSES_LIST.filter((c) => !c.isPrestige && c.source === 'ca').map((c) => (
-                <option key={c.key} value={c.key}>
-                  {c.name} (d{c.hd}, {c.skillBase}+INT Skills)
-                </option>
-              ))}
-            </optgroup>
-            <optgroup label="Prestige Classes (PHB / CS)">
-              {CLASSES_LIST.filter((c) => c.isPrestige).map((c) => {
-                const validation = prevDraft
-                  ? validatePrestigeClassPrereqs(prevDraft.draftPC, c.key)
-                  : { success: false, metDetails: [] };
-                const isAvailable = validation.success;
-                return (
+            {isSourceAllowed('phb2') && (
+              <optgroup label="Player's Handbook II (PHB2)">
+                {CLASSES_LIST.filter((c) => !c.isPrestige && c.source === 'phb2').map((c) => (
                   <option key={c.key} value={c.key}>
-                    {c.name} (d{c.hd}) {isAvailable ? '🔓' : '🔒 [Locked]'}
+                    {c.name} (d{c.hd}, {c.skillBase}+INT Skills)
                   </option>
-                );
-              })}
-            </optgroup>
+                ))}
+              </optgroup>
+            )}
+            {isSourceAllowed('ca') && (
+              <optgroup label="Complete Adventurer (CA)">
+                {CLASSES_LIST.filter((c) => !c.isPrestige && c.source === 'ca').map((c) => (
+                  <option key={c.key} value={c.key}>
+                    {c.name} (d{c.hd}, {c.skillBase}+INT Skills)
+                  </option>
+                ))}
+              </optgroup>
+            )}
+            {CLASSES_LIST.some((c) => c.isPrestige && isSourceAllowed(c.source)) && (
+              <optgroup label="Prestige Classes">
+                {CLASSES_LIST.filter((c) => c.isPrestige && isSourceAllowed(c.source)).map((c) => {
+                  const validation = prevDraft
+                    ? validatePrestigeClassPrereqs(prevDraft.draftPC, c.key)
+                    : { success: false, metDetails: [] };
+                  const isAvailable = validation.success;
+                  return (
+                    <option key={c.key} value={c.key}>
+                      {c.name} (d{c.hd}) {isAvailable ? '🔓' : '🔒 [Locked]'}
+                    </option>
+                  );
+                })}
+              </optgroup>
+            )}
           </>
         ) : (
           filteredWizardClasses.map((c) => {

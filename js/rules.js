@@ -231,4 +231,14 @@ export { SpellwarpSniperRules } from './rules/classes/SpellwarpSniperRules.js';
 export { EldritchKnightRules } from './rules/classes/EldritchKnightRules.js';
 export { getItemModForSkill } from './rules/RulesSkills.js';
 
+export {
+  RULEBOOK_SOURCES,
+  ALL_CHARACTER_SOURCES,
+  normalizeSourceCode,
+  ensureValidAllowedSources,
+  hasConfiguredAllowedSources,
+  resolveAllowedSources,
+  isSourceAllowed
+} from './rules/sourceRegistry.js';
+
 

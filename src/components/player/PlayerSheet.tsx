@@ -26,6 +26,8 @@ import { realtimeManager } from '../../services/network/RealtimeManager.ts';
 import { PCFeaturesTab } from './features/PCFeaturesTab';
 import { LevelUpDialog } from './levelup/LevelUpDialog';
 import { PrintableCharacterSheetModal } from './print/PrintableCharacterSheetModal';
+import { RulebookSelectionModal } from '../dialogs/RulebookSelectionModal';
+import { useRulebooks } from '../../context/RulebookContext';
 import { showCustomConfirm, showCustomAlert, showCustomPrompt, showSampleChoiceDialog } from '@core/ui/components/dialogs.js';
 import { logger } from '../../utils/logger';
 import { getErrorMessage } from '../../utils/errorUtils';
@@ -39,10 +41,12 @@ interface PlayerSheetProps {
 type TabType = 'overview' | 'skills' | 'feats' | 'offense' | 'magicitems' | 'spells' | 'features';
 
 export const PlayerSheet: React.FC<PlayerSheetProps> = ({ pc, onEnterMobileSpells, onEnterMobileLevelUp }) => {
+  const { allowedSources, saveAllowedSources } = useRulebooks();
   const [activeTab, setActiveTab] = useState<TabType>('overview');
   const [isSystemOpen, setIsSystemOpen] = useState(false);
   const [isLevelUpOpen, setIsLevelUpOpen] = useState(false);
   const [isPrintModalOpen, setIsPrintModalOpen] = useState(false);
+  const [isRulebooksOpen, setIsRulebooksOpen] = useState(false);
   const systemBtnRef = useRef<HTMLButtonElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -278,6 +282,7 @@ export const PlayerSheet: React.FC<PlayerSheetProps> = ({ pc, onEnterMobileSpell
                 📜 System Options
               </div>
               <button className="fab-item" onClick={() => { setIsSystemOpen(false); CombatState.setRole('wizard'); }}>🧙‍♂️ Character Wizard</button>
+              <button className="fab-item" onClick={() => { setIsSystemOpen(false); setIsRulebooksOpen(true); }}>📚 Rulebooks</button>
               {hasCasterClass && onEnterMobileSpells && (
                 <button className="fab-item" onClick={() => { setIsSystemOpen(false); onEnterMobileSpells(); }}>📱 Mobile Spell View</button>
               )}
@@ -350,6 +355,13 @@ export const PlayerSheet: React.FC<PlayerSheetProps> = ({ pc, onEnterMobileSpell
         isOpen={isLevelUpOpen} 
         onClose={() => setIsLevelUpOpen(false)}
         onSwitchToMobile={onEnterMobileLevelUp}
+      />
+      <RulebookSelectionModal
+        isOpen={isRulebooksOpen}
+        characterName={pc.name}
+        initialSources={allowedSources}
+        onSave={saveAllowedSources}
+        onClose={() => setIsRulebooksOpen(false)}
       />
 
       {/* Printable Character Sheet Folio Modal (A4 / PDF) */}

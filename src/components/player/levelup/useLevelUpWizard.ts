@@ -34,6 +34,7 @@ import {
   validateLevelUpSpellSelection,
 } from '../../../services/levelup/levelUpSpellRules';
 import { logger } from '../../../utils/logger.ts';
+import { useRulebooks } from '../../../context/RulebookContext';
 
 export interface LevelUpStepDef {
   num: number;
@@ -49,6 +50,7 @@ interface UseLevelUpWizardOptions {
 }
 
 export function useLevelUpWizard({ activePC, onClose }: UseLevelUpWizardOptions) {
+  const { isSourceAllowed } = useRulebooks();
   const [initialDraft] = useState(() => createLevelUpDraft(activePC));
   const [isSaving, setIsSaving] = useState(false);
   const hasAppliedRef = useRef(false);
@@ -172,6 +174,7 @@ export function useLevelUpWizard({ activePC, onClose }: UseLevelUpWizardOptions)
       levelConfigs?.find((c: { dragonTotem?: string }) => c.dragonTotem)?.dragonTotem;
 
     return Object.values(CombatFeats.REGISTRY).filter((feat: FeatDefinition) => {
+      if (!isSourceAllowed(feat.source)) return false;
       if (featFilter === 'skill') {
         if (!isSkillFeat(feat)) return false;
       } else if (featFilter === 'totem') {
@@ -190,7 +193,7 @@ export function useLevelUpWizard({ activePC, onClose }: UseLevelUpWizardOptions)
       }
       return true;
     });
-  }, [activeFeatSlot, currentDraft, featSearch, featFilter, levelConfigs, currentConfig, activePC]);
+  }, [activeFeatSlot, currentDraft, featSearch, featFilter, levelConfigs, currentConfig, activePC, isSourceAllowed]);
 
   const spellQuota = useMemo(() => {
     return calculateLevelUpSpellQuota(activePC, currentDraft, currentConfig);

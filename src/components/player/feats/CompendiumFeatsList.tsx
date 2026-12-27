@@ -11,6 +11,7 @@ import { DRAGON_TOTEMS } from '@core/rules/data/dragonTotems.js';
 import type { DragonTotemDef } from '@core/rules/data/dragonTotems.js';
 import type { CharClass, Combatant, Feat, FeatDefinition } from '../../../types/combat';
 import type { CombinedFeatEntry } from './PCFeatsTab';
+import { useRulebooks } from '../../../context/RulebookContext';
 
 interface CompendiumFeatsListProps {
   pc: Combatant;
@@ -33,6 +34,7 @@ export const CompendiumFeatsList: React.FC<CompendiumFeatsListProps> = ({
   isLimitReached,
   onFeatClick,
 }) => {
+  const { isSourceAllowed } = useRulebooks();
   const [compendiumSearch, setCompendiumSearch] = useState('');
   const [compendiumFilter, setCompendiumFilter] = useState<string>('all');
   const [sourceFilter, setSourceFilter] = useState<string>('all');
@@ -43,6 +45,12 @@ export const CompendiumFeatsList: React.FC<CompendiumFeatsListProps> = ({
   React.useEffect(() => {
     setVisibleLimit(30);
   }, [compendiumSearch, compendiumFilter, sourceFilter, showOnlyMet]);
+
+  React.useEffect(() => {
+    if (sourceFilter !== 'all' && !isSourceAllowed(sourceFilter)) {
+      setSourceFilter('all');
+    }
+  }, [sourceFilter, isSourceAllowed]);
 
   const compendiumList = useMemo(() => {
     const list: Array<{ feat: FeatDefinition; depth: number }> = [];
@@ -128,6 +136,8 @@ export const CompendiumFeatsList: React.FC<CompendiumFeatsListProps> = ({
         return false;
       }
 
+      if (!isSourceAllowed(feat.source)) return false;
+
       if (sourceFilter !== 'all' && feat.source !== sourceFilter) {
         return false;
       }
@@ -139,7 +149,7 @@ export const CompendiumFeatsList: React.FC<CompendiumFeatsListProps> = ({
 
       return true;
     });
-  }, [compendiumList, compendiumSearch, compendiumFilter, sourceFilter, showOnlyMet, expandedParents, pc, totemKey]);
+  }, [compendiumList, compendiumSearch, compendiumFilter, sourceFilter, showOnlyMet, expandedParents, pc, totemKey, isSourceAllowed]);
 
   const toggleParent = (featId: string, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -198,9 +208,9 @@ export const CompendiumFeatsList: React.FC<CompendiumFeatsListProps> = ({
           >
             <option value="all">All Books</option>
             <option value="phb">PHB</option>
-            <option value="phb2">PHB2</option>
-            <option value="ca">CA</option>
-            <option value="cs">CS</option>
+            {isSourceAllowed('phb2') && <option value="phb2">PHB2</option>}
+            {isSourceAllowed('ca') && <option value="ca">CA</option>}
+            {isSourceAllowed('cs') && <option value="cs">CS</option>}
           </select>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', padding: '0 2px', minWidth: 0 }}>

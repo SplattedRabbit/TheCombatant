@@ -6,6 +6,7 @@ import { showCustomAlert, showCustomConfirm } from '@core/ui/components/dialogs.
 import { PrestigeSpellLinkSection } from '../../wizard/levelConfig/PrestigeSpellLinkSection';
 import { getAblMod } from '../../attributeHelper';
 import { SafeNumberInput } from '../../../shared/SafeNumberInput';
+import { useRulebooks } from '../../../../context/RulebookContext';
 import type { CharClass, Combatant } from '../../../../types/combat';
 import type { LevelConfigDraft, LevelUpDraftState } from '../../../../services/levelup/levelUpAdapter';
 import type { DraftPCState } from '../../wizard/helpers';
@@ -35,9 +36,12 @@ export const Step1ClassAndStats: React.FC<Step1ClassAndStatsProps> = ({
   currentDraft,
   completedDraft,
 }) => {
+  const { isSourceAllowed } = useRulebooks();
   const [sourceTab, setSourceTab] = useState<'all' | 'phb' | 'phb2' | 'ca' | 'prestige'>('all');
 
+  const startedClassKeys = new Set((activePC?.classes || []).map((c: CharClass) => c.classType));
   const filteredClasses = CLASSES_LIST.filter((c) => {
+    if (!isSourceAllowed(c.source) && !startedClassKeys.has(c.key)) return false;
     if (sourceTab === 'prestige' && !c.isPrestige) return false;
     if (sourceTab === 'phb' && (c.isPrestige || c.source !== 'phb')) return false;
     if (sourceTab === 'phb2' && (c.isPrestige || c.source !== 'phb2')) return false;
@@ -134,6 +138,7 @@ export const Step1ClassAndStats: React.FC<Step1ClassAndStatsProps> = ({
     setSourceTab(tab);
     if (tab === 'all') return;
     const tabClasses = CLASSES_LIST.filter((c) => {
+      if (!isSourceAllowed(c.source) && !startedClassKeys.has(c.key)) return false;
       if (tab === 'prestige') return c.isPrestige;
       if (tab === 'phb') return !c.isPrestige && c.source === 'phb';
       if (tab === 'phb2') return !c.isPrestige && c.source === 'phb2';
@@ -174,7 +179,15 @@ export const Step1ClassAndStats: React.FC<Step1ClassAndStatsProps> = ({
             ⚔️ Step 1.1: Choose Class for Level {targetLevel}
           </span>
           <div style={{ display: 'flex', gap: '3px' }}>
-            {(['all', 'phb', 'phb2', 'ca', 'prestige'] as const).map((tab) => (
+            {(['all', 'phb', 'phb2', 'ca', 'prestige'] as const)
+              .filter(
+                (tab) =>
+                  tab === 'all' ||
+                  tab === 'prestige' ||
+                  isSourceAllowed(tab) ||
+                  CLASSES_LIST.some((c) => !c.isPrestige && c.source === tab && startedClassKeys.has(c.key))
+              )
+              .map((tab) => (
               <button
                 key={tab}
                 type="button"
@@ -204,17 +217,27 @@ export const Step1ClassAndStats: React.FC<Step1ClassAndStatsProps> = ({
           style={{ width: '100%', height: '28px', fontSize: '12px', fontWeight: 600, padding: '2px 8px', cursor: 'pointer' }}
         >
           <option value="" disabled>-- Select a class --</option>
-          {filteredClasses.map((cls) => {
-            const isPrestige = cls.isPrestige;
-            const clsName = cls.name || cls.key;
-            const clsHd = cls.hd || 8;
-            const badge = cls.source && cls.source !== 'phb' ? ` [${cls.source.toUpperCase()}]` : '';
-            return (
-              <option key={cls.key} value={cls.key}>
-                {isPrestige ? '⭐ ' : ''}{clsName} (d{clsHd}){badge}
-              </option>
-            );
-          })}
+          {[
+            { label: 'Core Classes (PHB)', items: filteredClasses.filter((c) => !c.isPrestige && c.source === 'phb') },
+            { label: "Player's Handbook II (PHB2)", items: filteredClasses.filter((c) => !c.isPrestige && c.source === 'phb2') },
+            { label: 'Complete Adventurer (CA)', items: filteredClasses.filter((c) => !c.isPrestige && c.source === 'ca') },
+            { label: 'Prestige Classes', items: filteredClasses.filter((c) => c.isPrestige) },
+          ]
+            .filter((g) => g.items.length > 0)
+            .map((group) => (
+              <optgroup key={group.label} label={group.label}>
+                {group.items.map((cls) => {
+                  const isPrestige = cls.isPrestige;
+                  const clsName = cls.name || cls.key;
+                  const clsHd = cls.hd || 8;
+                  return (
+                    <option key={cls.key} value={cls.key}>
+                      {isPrestige ? '⭐ ' : ''}{clsName} (d{clsHd})
+                    </option>
+                  );
+                })}
+              </optgroup>
+            ))}
         </select>
 
         {/* Prestige Spell Link */}

@@ -3,6 +3,7 @@ import { CLASSES_LIST, CLASS_KEY_ATTRIBUTES, PRESTIGE_PREREQS } from './constant
 import { showAttributeExplanation } from '../attributeHelper';
 import { getRacialModifier, getMod, getRacialModifierString } from './helpers';
 import { SafeNumberInput } from '../../shared/SafeNumberInput';
+import { useRulebooks } from '../../../context/RulebookContext';
 
 interface Step2AttributesProps {
   baseStats: {
@@ -37,6 +38,7 @@ export const Step2Attributes: React.FC<Step2AttributesProps> = ({
   totalStatsSpent,
   targetPrestigeClass
 }) => {
+  const { isSourceAllowed } = useRulebooks();
   // If target prestige class was chosen in Step 1 and highlightClass is empty, auto-focus target class
   React.useEffect(() => {
     if (targetPrestigeClass && !highlightClass) {
@@ -204,15 +206,17 @@ export const Step2Attributes: React.FC<Step2AttributesProps> = ({
             >
               <option value="">-- None --</option>
               <optgroup label="── Base Classes ──">
-                {CLASSES_LIST.filter(c => !c.isPrestige).map(c => (
+                {CLASSES_LIST.filter(c => !c.isPrestige && isSourceAllowed(c.source)).map(c => (
                   <option key={c.key} value={c.key}>{c.name}</option>
                 ))}
               </optgroup>
-              <optgroup label="── Prestige Classes ──">
-                {CLASSES_LIST.filter(c => c.isPrestige).map(c => (
-                  <option key={c.key} value={c.key}>{c.name}</option>
-                ))}
-              </optgroup>
+              {CLASSES_LIST.some(c => c.isPrestige && isSourceAllowed(c.source)) && (
+                <optgroup label="── Prestige Classes ──">
+                  {CLASSES_LIST.filter(c => c.isPrestige && isSourceAllowed(c.source)).map(c => (
+                    <option key={c.key} value={c.key}>{c.name}</option>
+                  ))}
+                </optgroup>
+              )}
             </select>
 
             {activePrereq?.attributeHints && (
