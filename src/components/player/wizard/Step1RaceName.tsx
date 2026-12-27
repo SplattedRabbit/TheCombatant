@@ -33,6 +33,12 @@ export const Step1RaceName: React.FC<Step1RaceNameProps> = ({
   const targetClassDef = targetPrestigeClass ? CLASSES_LIST.find(c => c.key === targetPrestigeClass) : null;
   const alignmentCheck = targetPrestigeClass ? checkPrestigeAlignment(alignmentEthical, alignmentMoral, targetPrestigeClass) : { compatible: true };
 
+  React.useEffect(() => {
+    if (targetPrestigeClass && targetClassDef && !isSourceAllowed(targetClassDef.source)) {
+      setTargetPrestigeClass?.('');
+    }
+  }, [targetPrestigeClass, targetClassDef, isSourceAllowed, setTargetPrestigeClass]);
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', textAlign: 'left', marginTop: '10px' }}>
       <RulebookQuickPicker value={allowedSources} onChange={saveAllowedSources} />
