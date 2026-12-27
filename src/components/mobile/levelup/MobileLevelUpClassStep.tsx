@@ -201,10 +201,9 @@ export const MobileLevelUpClassStep: React.FC<MobileLevelUpClassStepProps> = ({
         >
           <option value="" disabled>-- Select a class --</option>
           {filteredClasses.map((cls) => {
-            const badge = cls.source && cls.source !== 'phb' ? ` [${cls.source.toUpperCase()}]` : '';
             return (
               <option key={cls.key} value={cls.key}>
-                {cls.isPrestige ? '⭐ ' : ''}{cls.name || cls.key} (d{cls.hd || 8}){badge}
+                {cls.isPrestige ? '⭐ ' : ''}{cls.name || cls.key} (d{cls.hd || 8})
               </option>
             );
           })}

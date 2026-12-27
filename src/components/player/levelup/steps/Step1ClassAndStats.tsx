@@ -221,10 +221,9 @@ export const Step1ClassAndStats: React.FC<Step1ClassAndStatsProps> = ({
             const isPrestige = cls.isPrestige;
             const clsName = cls.name || cls.key;
             const clsHd = cls.hd || 8;
-            const badge = cls.source && cls.source !== 'phb' ? ` [${cls.source.toUpperCase()}]` : '';
             return (
               <option key={cls.key} value={cls.key}>
-                {isPrestige ? '⭐ ' : ''}{clsName} (d{clsHd}){badge}
+                {isPrestige ? '⭐ ' : ''}{clsName} (d{clsHd})
               </option>
             );
           })}

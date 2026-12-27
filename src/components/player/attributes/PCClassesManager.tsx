@@ -7,6 +7,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { CombatState } from '@core/state.js';
 import { CombatRules } from '@core/rules.js';
 import { showCustomAlert, showCustomConfirm } from '@core/ui/components/dialogs.js';
+import { useRulebooks } from '../../../context/RulebookContext';
 
 import type { Combatant } from '../../../types/combat';
 
@@ -23,6 +24,7 @@ interface PCClassesManagerProps {
 }
 
 export const PCClassesManager: React.FC<PCClassesManagerProps> = ({ pc }) => {
+  const { isSourceAllowed } = useRulebooks();
   const [showAddForm, setShowAddForm] = useState(false);
   const [newClassKey, setNewClassKey] = useState('fighter');
   const [newClassLvl, setNewClassLvl] = useState(1);
@@ -113,13 +115,15 @@ export const PCClassesManager: React.FC<PCClassesManagerProps> = ({ pc }) => {
     return 'phb';
   };
 
+  const startedClassKeys = new Set((pc.classes || []).map((c) => c.classType));
   const filteredAddClasses = availableClasses.filter((cls) => {
     if (cls.key === 'custom') return false;
+    if (!isSourceAllowed(cls.source) && !startedClassKeys.has(cls.key)) return false;
     const cat = getClassCategory(cls);
     if (classFilter !== 'all' && cat !== classFilter) return false;
     if (classSearch.trim()) {
       const q = classSearch.toLowerCase();
-      return (cls.name || '').toLowerCase().includes(q) || (cls.name || '').toLowerCase().includes(q);
+      return (cls.name || '').toLowerCase().includes(q);
     }
     return true;
   });
@@ -329,10 +333,9 @@ export const PCClassesManager: React.FC<PCClassesManagerProps> = ({ pc }) => {
                 const isAvailable = !cls.isPrestige || isAlreadyChosen || validation.success;
                 const hardLocked = !isAvailable && !CombatRules.isOnlySpecialTextUnmet(validation);
                 const suffix = hardLocked ? ' 🔒' : (!isAvailable ? ' ⚠' : '');
-                const srcBadge = cls.source && cls.source !== 'phb' ? ` [${cls.source.toUpperCase()}]` : '';
                 return (
                   <option key={cls.key} value={cls.key}>
-                    {cls.name}{srcBadge}{suffix}
+                    {cls.name}{suffix}
                   </option>
                 );
               })}
