@@ -97,6 +97,17 @@ export const SampleChoiceDialog: React.FC<SampleChoiceDialogProps> = ({
                 Fighter 6 / Rogue 4 / Battle Trickster 3 — A martial skirmisher with BAB +11/+6/+1, Sneak Attack (+2d6), Tricky Fighting, and 4 combat Skill Tricks (Acrobatic Backstab, Spot the Weak Point, Nimble Stand, Sudden Draw).
               </span>
             </button>
+
+            <button
+              onClick={() => onConfirm('alchemist_savant_lvl9')}
+              className="btn"
+              style={{ display: 'flex', flexDirection: 'column', padding: '6px 12px', textAlign: 'left', cursor: 'pointer', background: 'rgba(200,169,110,0.06)', border: '0.5px solid var(--pb)', borderRadius: '3px' }}
+            >
+              <strong style={{ fontSize: '11px', color: 'var(--red)', fontFamily: 'var(--font-title)' }}>🧪 Alchemist Savant (Human, Level 9)</strong>
+              <span style={{ fontSize: '9px', color: 'var(--inkm)', fontFamily: 'var(--font-body)', marginTop: '2px' }}>
+                Wizard 5 / Alchemist Savant 4 (Magic of Eberron) — Craft (Alchemy) 12 ranks, Skill Focus (Craft), Brew Potion, Create Alchemical Mixture, and pre-filled Reagents tab (Satchel of Endless Reagents).
+              </span>
+            </button>
           </div>
         </>
       ) : (

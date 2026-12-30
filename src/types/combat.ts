@@ -266,6 +266,7 @@ export interface PreparedSpell {
   isSpecialistSlot?: boolean;
   isDomain?: boolean;
   metamagic?: string[];
+  consumedReagentIds?: string[];
 }
 
 // ---------------------------------------------------------------------------
@@ -308,6 +309,21 @@ export interface CombatantCondition {
   dur?: number;
   tmpVal?: number | string;
   [key: string]: unknown;
+}
+
+export interface AlchemistComponentEntry {
+  id: string;
+  name: string;
+  spellKey?: string;
+  kind: 'reagent' | 'expensive' | 'focus';
+  qty: number;
+  unitCostGp?: number;
+  notes?: string;
+}
+
+export interface AlchemistComponentsState {
+  reagentStock?: Record<string, number>;
+  entries: AlchemistComponentEntry[];
 }
 
 export interface Combatant {
@@ -447,6 +463,7 @@ export interface Combatant {
   settings?: {
     allowedSources?: Array<'phb' | 'dmg' | 'phb2' | 'ca' | 'cs' | 'moe'>;
   };
+  alchemistComponents?: AlchemistComponentsState | null;
   isRaging?: boolean;
   enterRage?: () => void;
   exitRage?: () => void;

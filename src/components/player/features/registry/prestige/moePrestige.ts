@@ -85,7 +85,7 @@ export function getMOEPrestigeFeatures(
       rawRules: `At 4th level, you learn to combine existing substances into a single alchemical mixture.
 
 • Action: Full-round action that provokes attacks of opportunity.
-• Combining: Pour an alchemical splash weapon (such as acid, alchemist's fire, alchemist's frost, or similar liquids) together with a spellvial (e.g., hold person) into one container. Once mixed, the substances remain combined until used and can never again be separated.
+• Combining: Pour an alchemical splash weapon (such as acid, alchemist's fire, or similar liquids) together with a spellvial (e.g., hold person) into one container. Once mixed, the substances remain combined until used and can never again be separated.
 • Effect: Treated as a single thrown weapon. Any creature directly hit is exposed to the effects of both substances simultaneously.
 • Poison Substitution: If you have at least 4 ranks in Craft (poisonmaking), you can substitute a contact or injury poison in place of the spellvial. A contact poison affects the target normally on a hit; an injury poison takes effect only if the alchemical splash weapon deals damage (e.g., an acid-immune creature ignores an injury poison mixed with acid).`,
       actionType: 'Full-Round Action',

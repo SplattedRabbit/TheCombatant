@@ -241,4 +241,12 @@ export {
   isSourceAllowed
 } from './rules/sourceRegistry.js';
 
+export {
+  getAlchemistSavantLevel,
+  isAlchemistSavant,
+  createDefaultAlchemistComponents,
+  checkSpellComponentAvailability,
+  consumeSpellReagents
+} from './rules/alchemistComponentRules.js';
+
 

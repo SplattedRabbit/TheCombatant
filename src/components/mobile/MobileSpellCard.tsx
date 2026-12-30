@@ -9,7 +9,7 @@
 
 import React from 'react';
 import { findSpell } from '../player/spells/PCSpellbookTab';
-import { getSpellSaveDC } from '@core/rules.js';
+import { getSpellSaveDC, checkSpellComponentAvailability } from '@core/rules.js';
 import { getSchoolLabel } from '@core/spells.js';
 import {
   castPreparedSpell,
@@ -60,6 +60,7 @@ export const MobileSpellCard: React.FC<MobileSpellCardProps> = ({
 
   const canCastPrepared = hasPrepared && Boolean(item.id);
   const canCastSpontaneous = !canCastPrepared && hasSpontaneous && remainingSlots > 0;
+  const compCheck = checkSpellComponentAvailability(pc, item.spellKey || sp.id || '', sp);
 
   const handleCast = () => {
     if (canCastPrepared && item.id) {
@@ -99,6 +100,22 @@ export const MobileSpellCard: React.FC<MobileSpellCardProps> = ({
           {isDomain && <span className="mobile-domain-badge">✦ Domain</span>}
           {Array.isArray(item.metamagic) && item.metamagic.length > 0 && (
             <span className="mobile-domain-badge">+{item.metamagic.length} MM</span>
+          )}
+          {!compCheck.ready && (
+            <span
+              style={{
+                fontSize: '9.5px',
+                fontWeight: 700,
+                color: '#b71c1c',
+                background: 'rgba(198, 40, 40, 0.14)',
+                padding: '1px 5px',
+                borderRadius: '3px',
+                marginLeft: '4px',
+              }}
+              title={compCheck.missingReason || 'Missing component'}
+            >
+              ⚠ Missing
+            </span>
           )}
         </div>
         <div className="mobile-spell-card-meta">{metaParts.filter(Boolean).join(' · ')}</div>

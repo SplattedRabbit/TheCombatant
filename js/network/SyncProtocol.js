@@ -522,7 +522,7 @@ export function applyIncomingDelta(packet, role, senderMeta = null) {
           'weapons', 'armors', 'items',
           'str', 'dex', 'con', 'int', 'wis', 'cha',
           'maxHP', 'maxHp', 'race', 'alignment', 'isHuman',
-          'prestigeSpellLinks', 'prestigeSpecialTextConfirmed',
+          'prestigeSpellLinks', 'prestigeSpecialTextConfirmed', 'alchemistComponents',
           'wizardSpecialization', 'wizardProhibited1', 'wizardProhibited2',
           'dragonTotem', 'clericDomains', 'favoredEnemy', 'favoredEnemies', 'rangerCombatStyle',
         ]);

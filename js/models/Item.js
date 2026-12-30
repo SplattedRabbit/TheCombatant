@@ -94,6 +94,7 @@ export class Item {
     this.customSetDef = data.customSetDef && typeof data.customSetDef === 'object' ? data.customSetDef : null;
 
     // Metadata & Fluff
+    this.category = data.category || '';
     this.priceGp = parseInt(data.priceGp) || 0;
     this.weightLbs = parseFloat(data.weightLbs) || 0;
     this.description = data.description || '';
@@ -145,6 +146,7 @@ export class Item {
       effects: this.effects
     };
     if (this.key) json.key = this.key;
+    if (this.category) json.category = this.category;
     if (this.charges) json.charges = this.charges;
     if (this.dailyUses) json.dailyUses = this.dailyUses;
     if (this.activation) json.activation = this.activation;

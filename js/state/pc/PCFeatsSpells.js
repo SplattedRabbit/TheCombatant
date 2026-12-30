@@ -164,7 +164,9 @@ export function resetDailyResources() {
             itemName.includes('scroll') ||
             itemName.includes('schriftrolle') ||
             itemName.includes('potion') ||
-            itemName.includes('trank');
+            itemName.includes('trank') ||
+            itemName.includes('spellvial') ||
+            itemName.includes('mixture');
 
           const isDailyChargeItem =
             hasDailyUses ||

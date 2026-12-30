@@ -11,6 +11,7 @@ import React, { useEffect, useState } from 'react';
 import { findSpell } from '../player/spells/PCSpellbookTab';
 import {
   CombatRules,
+  checkSpellComponentAvailability,
   getSpellDomains,
   getSpellSaveDC,
   isDomainSpellForPC,
@@ -86,6 +87,7 @@ export const MobileSpellDetailPage: React.FC<MobileSpellDetailPageProps> = ({
   }
 
   const spellDomains = getSpellDomains(spellId);
+  const compCheck = checkSpellComponentAvailability(pc, spellId, sp);
   const canCastPrepared = Boolean(selection.prepId && !selection.isUsed);
   const canCastSpontaneous =
     !canCastPrepared &&
@@ -94,8 +96,9 @@ export const MobileSpellDetailPage: React.FC<MobileSpellDetailPageProps> = ({
 
   const handlePrimaryAction = () => {
     if (canCastPrepared && selection.prepId) {
-      castPreparedSpell(pc, selection.prepId);
-      onBack();
+      if (castPreparedSpell(pc, selection.prepId)) {
+        onBack();
+      }
     } else if (canCastSpontaneous) {
       castSpontaneousSpell(pc, selection.spellKey);
       onBack();
@@ -115,6 +118,22 @@ export const MobileSpellDetailPage: React.FC<MobileSpellDetailPageProps> = ({
 
       <div className="mobile-detail-title-box">
         <h2 className="mobile-detail-title">{sp.name}</h2>
+        {!compCheck.ready && (
+          <div
+            style={{
+              marginTop: '4px',
+              fontSize: '12px',
+              fontWeight: 700,
+              color: '#b71c1c',
+              background: 'rgba(198, 40, 40, 0.1)',
+              border: '1px solid rgba(198, 40, 40, 0.35)',
+              borderRadius: '4px',
+              padding: '4px 8px',
+            }}
+          >
+            ⚠ {compCheck.missingReason}
+          </div>
+        )}
         <div className="mobile-detail-subtitle">
           <span>
             Level {effectiveLvl} · {school}

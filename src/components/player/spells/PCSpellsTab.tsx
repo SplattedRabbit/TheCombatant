@@ -6,7 +6,7 @@
 import React, { useState } from 'react';
 import { PCSpellsHeaderBar } from './PCSpellsHeaderBar';
 import { PCCompactGrimoireView } from './PCCompactGrimoireView';
-import { PCSpellLibraryPanel } from './PCSpellLibraryPanel';
+import { PCSpellLibraryPanel, type SpellLibraryTab } from './PCSpellLibraryPanel';
 import { usePC } from '../../../context/PCContext';
 import { WizardSpecializationDialog } from '../../dialogs/BaseDialogs';
 import { triggerNewDaySpellReset } from './grimoire/grimoireActions';
@@ -46,8 +46,8 @@ export const PCSpellsTab: React.FC<PCSpellsTabProps> = ({ onEnterMobileSpells })
 
   const isWizard = hasClasses && pc.classes.some((c: CharClass) => c.classType === 'wizard');
 
-  // Library panel sub-tab (Learned Spells vs Compendium)
-  const [libraryTab, setLibraryTab] = useState<'spellbook' | 'compendium'>('spellbook');
+  // Library panel sub-tab (Learned Spells vs Compendium vs Alchemist Savant Reagents)
+  const [libraryTab, setLibraryTab] = useState<SpellLibraryTab>('spellbook');
   const [isSpecDialogOpen, setIsSpecDialogOpen] = useState(false);
 
   if (!hasCasterClass) {

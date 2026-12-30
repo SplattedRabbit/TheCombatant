@@ -14,9 +14,11 @@ import { MobilePrepareTab } from './MobilePrepareTab';
 import { MobileSpellCompendiumTab } from './MobileSpellCompendiumTab';
 import { MobileSpellDetailPage, type MobileSpellSelection } from './MobileSpellDetailPage';
 import { triggerNewDaySpellReset } from '../player/spells/grimoire/grimoireActions';
+import { AlchemistComponentsPanel } from '../player/spells/alchemist/AlchemistComponentsPanel';
+import { isAlchemistSavant } from '@core/rules.js';
 import type { Combatant } from '../../types/combat';
 
-export type MobileSpellTab = 'cast' | 'prepare' | 'spells';
+export type MobileSpellTab = 'cast' | 'prepare' | 'spells' | 'reagents';
 
 interface MobileSpellViewProps {
   pc: Combatant;
@@ -34,6 +36,7 @@ export const MobileSpellView: React.FC<MobileSpellViewProps> = ({ pc, onExitMobi
   const restoreScrollOnCloseRef = useRef(false);
 
   const profile = useMemo(() => getCasterProfile(pc), [pc]);
+  const showReagentsTab = isAlchemistSavant(pc);
 
   useEffect(() => {
     document.body.classList.add('mobile-spell-mode');
@@ -182,6 +185,10 @@ export const MobileSpellView: React.FC<MobileSpellViewProps> = ({ pc, onExitMobi
             onOpenSpells={() => handleSwitchTab('spells')}
             onSelectSpell={handleOpenSpell}
           />
+        ) : activeTab === 'reagents' && showReagentsTab ? (
+          <div style={{ padding: '6px 4px' }}>
+            <AlchemistComponentsPanel pc={pc} />
+          </div>
         ) : (
           <MobileSpellCompendiumTab
             pc={pc}
@@ -217,6 +224,16 @@ export const MobileSpellView: React.FC<MobileSpellViewProps> = ({ pc, onExitMobi
           <span>📚</span>
           <span>Spells</span>
         </button>
+        {showReagentsTab && (
+          <button
+            type="button"
+            className={`mobile-bottom-tab ${!selectedSpell && activeTab === 'reagents' ? 'active' : ''}`}
+            onClick={() => handleSwitchTab('reagents')}
+          >
+            <span>🧪</span>
+            <span>Reagents</span>
+          </button>
+        )}
       </nav>
     </div>
   );

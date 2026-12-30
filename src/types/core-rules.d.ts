@@ -127,6 +127,18 @@ declare module '@core/rules.js' {
   export const hasConfiguredAllowedSources: (pc: PC) => boolean;
   export const resolveAllowedSources: (pc: PC) => RulebookSourceId[];
   export const isSourceAllowed: (rawSource: string | undefined | null, allowedSources?: string[]) => boolean;
+  export const getAlchemistSavantLevel: (pc: PC) => number;
+  export const isAlchemistSavant: (pc: PC) => boolean;
+  export const createDefaultAlchemistComponents: () => import('./combat').AlchemistComponentsState;
+  export const checkSpellComponentAvailability: (
+    pc: PC,
+    spellKey: string,
+    spell?: SpellDef | null
+  ) => { ready: boolean; missingReason: string | null; entry: import('./combat').AlchemistComponentEntry | null };
+  export const consumeSpellReagents: (
+    pc: PC,
+    spellKey: string
+  ) => { ok: boolean; missing: Array<{ id: string; name: string; costGp: number; kind: string }>; consumed: Array<{ id: string; name: string; costGp: number; kind: string }> };
   export const getItemSetRegistry: (pc: PC) => Record<string, { id: string; name: string; description?: string; totalPieces?: number; items?: unknown[]; bonuses: ItemSetBonus[]; [key: string]: unknown }>;
   export const calculateItemSetBonuses: (pc: PC) => ItemSetSummary;
   export const PRESTIGE_CLASSES_REGISTRY: Record<string, Record<string, unknown>>;
