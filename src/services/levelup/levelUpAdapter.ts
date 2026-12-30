@@ -94,6 +94,12 @@ export function createLevelUpDraft(activePC: LevelUpSourcePC): LevelUpDraftState
 
   // Existing feats snapshot
   const currentFeatIds = (activePC.feats || []).map((f) => typeof f === 'object' ? f.id : f).filter(Boolean);
+  const currentFeatOptions: Record<number, string> = {};
+  (activePC.feats || []).forEach((f, fIdx) => {
+    if (f && typeof f === 'object' && f.option) {
+      currentFeatOptions[fIdx] = String(f.option);
+    }
+  });
 
   // Existing ACFs snapshot
   const currentACFs = Array.isArray(activePC.acfs) ? [...activePC.acfs] : [];
@@ -116,6 +122,7 @@ export function createLevelUpDraft(activePC: LevelUpSourcePC): LevelUpDraftState
       craftSpecialty: i === 0 && typeof activePC.skills?.craft === 'object' ? activePC.skills.craft.specialty : undefined,
       skillTricks: i === 0 ? [...currentTricks] : [],
       feats: i === 0 ? [...currentFeatIds] : [],
+      featOptions: i === 0 && Object.keys(currentFeatOptions).length > 0 ? { ...currentFeatOptions } : undefined,
       acfs: i === 0 ? [...currentACFs] : [],
       prestigeSpellLinks: activePC.prestigeSpellLinks
         ? (activePC.prestigeSpellLinks as Record<string, string>)

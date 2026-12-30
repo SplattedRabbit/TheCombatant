@@ -19,6 +19,17 @@ test('Alchemist Savant prerequisites validate craft ranks, Brew Potion, Skill Fo
   assert.equal(failRes.success, false);
   assert.equal(failRes.errors.length, 3); // craft 8, skill_focus, arcane 3
 
+  const wrongSkillFocus = new Combatant({
+    name: 'Wrong Focus',
+    classes: [{ classType: 'wizard', level: 5 }],
+    skills: { craft: { ranks: 8, misc: 0, specialty: 'Alchemy' } },
+    feats: [{ id: 'brew_potion' }, { id: 'skill_focus', option: 'hide' }]
+  });
+  const wrongRes = validatePrestigeClassPrereqs(wrongSkillFocus, 'alchemist_savant');
+  assert.equal(wrongRes.success, false);
+  assert.equal(wrongRes.errors.length, 1);
+  assert.match(wrongRes.errors[0], /Skill Focus \(Craft\)/i);
+
   const qualified = new Combatant({
     name: 'Janmari',
     classes: [{ classType: 'wizard', level: 5 }],
@@ -29,6 +40,14 @@ test('Alchemist Savant prerequisites validate craft ranks, Brew Potion, Skill Fo
   const passRes = validatePrestigeClassPrereqs(qualified, 'alchemist_savant');
   assert.equal(passRes.success, true);
   assert.equal(passRes.errors.length, 0);
+
+  const qualifiedVariant = new Combatant({
+    name: 'Janmari Variant',
+    classes: [{ classType: 'wizard', level: 5 }],
+    skills: { craft: { ranks: 8, misc: 0, specialty: 'Alchemy' } },
+    feats: [{ id: 'brew_potion' }, { id: 'skill_focus', option: 'Craft (alchemy)' }]
+  });
+  assert.equal(validatePrestigeClassPrereqs(qualifiedVariant, 'alchemist_savant').success, true);
 });
 
 test('Alchemist Savant progression unlocks features on the right levels and excludes infusions', () => {

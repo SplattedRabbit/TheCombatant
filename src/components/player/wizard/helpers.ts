@@ -74,19 +74,31 @@ export const getDraftPCState = (
 
   // Feats list up to lvlIdx (exclusive of current level's choices for prerequisite checks)
   const featsList: string[] = [];
+  const featEntries: Array<{ id: string; option?: string }> = [];
+  const pushFeatEntry = (cfg: LevelConfigDraft, rawFid: LevelConfigFeatEntry, sIdx?: number) => {
+    const fid = typeof rawFid === 'object' && rawFid !== null ? rawFid.id : rawFid;
+    if (!fid) return;
+    const rawOptFromObj = typeof rawFid === 'object' && rawFid !== null ? rawFid.option : undefined;
+    const rawOptFromCfg = sIdx !== undefined && cfg.featOptions
+      ? (Array.isArray(cfg.featOptions) ? cfg.featOptions[sIdx] : cfg.featOptions[sIdx])
+      : undefined;
+    const option = rawOptFromObj || rawOptFromCfg;
+    if (!featsList.includes(fid)) featsList.push(fid);
+    if (!featEntries.some((e) => e.id === fid && (e.option || '') === (option || ''))) {
+      featEntries.push(option ? { id: fid, option } : { id: fid });
+    }
+  };
   for (let i = 0; i < lvlIdx; i++) {
     const cfg = levelConfigs[i];
     if (cfg) {
       const slots = getFeatSlotsAtLevel(i, cfg.classType, selectedRace, levelConfigs);
       slots.forEach((slot, sIdx) => {
         const rawFid = cfg.feats?.[sIdx] || slot.defaultFeat;
-        const fid = typeof rawFid === 'object' && rawFid !== null ? rawFid.id : rawFid;
-        if (fid && !featsList.includes(fid)) featsList.push(fid);
+        pushFeatEntry(cfg, rawFid, sIdx);
       });
       if (Array.isArray(cfg.feats)) {
-        cfg.feats.forEach((rawFid: LevelConfigFeatEntry) => {
-          const fid = typeof rawFid === 'object' && rawFid !== null ? rawFid.id : rawFid;
-          if (fid && !featsList.includes(fid)) featsList.push(fid);
+        cfg.feats.forEach((rawFid: LevelConfigFeatEntry, sIdx: number) => {
+          pushFeatEntry(cfg, rawFid, sIdx);
         });
       }
     }
@@ -188,7 +200,7 @@ export const getDraftPCState = (
     cha: { base: stats.cha, value: stats.cha, getValue: () => stats.cha },
     getAttributeMod: (attrName: string) => statMods[attrName as keyof typeof statMods] || 0,
     bab: { base: babVal, value: babVal, getValue: () => babVal },
-    feats: featsList.map(fid => ({ id: fid })),
+    feats: featEntries,
     hasFeat: (featId: string) => featsList.includes(featId),
     skills: skillsAcc,
     getSkillRanks: (skillKey: string) => skillsAcc[skillKey]?.ranks || 0,
@@ -286,19 +298,31 @@ export const getCompletedDraftPCState = (
 
   // Feats list up to lvlIdx (inclusive)
   const featsList: string[] = [];
+  const featEntries: Array<{ id: string; option?: string }> = [];
+  const pushFeatEntry = (cfg: LevelConfigDraft, rawFid: LevelConfigFeatEntry, sIdx?: number) => {
+    const fid = typeof rawFid === 'object' && rawFid !== null ? rawFid.id : rawFid;
+    if (!fid) return;
+    const rawOptFromObj = typeof rawFid === 'object' && rawFid !== null ? rawFid.option : undefined;
+    const rawOptFromCfg = sIdx !== undefined && cfg.featOptions
+      ? (Array.isArray(cfg.featOptions) ? cfg.featOptions[sIdx] : cfg.featOptions[sIdx])
+      : undefined;
+    const option = rawOptFromObj || rawOptFromCfg;
+    if (!featsList.includes(fid)) featsList.push(fid);
+    if (!featEntries.some((e) => e.id === fid && (e.option || '') === (option || ''))) {
+      featEntries.push(option ? { id: fid, option } : { id: fid });
+    }
+  };
   for (let i = 0; i <= lvlIdx; i++) {
     const cfg = levelConfigs[i];
     if (cfg) {
       const slots = getFeatSlotsAtLevel(i, cfg.classType, selectedRace, levelConfigs);
       slots.forEach((slot, sIdx) => {
         const rawFid = cfg.feats?.[sIdx] || slot.defaultFeat;
-        const fid = typeof rawFid === 'object' && rawFid !== null ? rawFid.id : rawFid;
-        if (fid && !featsList.includes(fid)) featsList.push(fid);
+        pushFeatEntry(cfg, rawFid, sIdx);
       });
       if (Array.isArray(cfg.feats)) {
-        cfg.feats.forEach((rawFid: LevelConfigFeatEntry) => {
-          const fid = typeof rawFid === 'object' && rawFid !== null ? rawFid.id : rawFid;
-          if (fid && !featsList.includes(fid)) featsList.push(fid);
+        cfg.feats.forEach((rawFid: LevelConfigFeatEntry, sIdx: number) => {
+          pushFeatEntry(cfg, rawFid, sIdx);
         });
       }
     }
@@ -400,7 +424,7 @@ export const getCompletedDraftPCState = (
     cha: { base: stats.cha, value: stats.cha, getValue: () => stats.cha },
     getAttributeMod: (attrName: string) => statMods[attrName as keyof typeof statMods] || 0,
     bab: { base: babVal, value: babVal, getValue: () => babVal },
-    feats: featsList.map(fid => ({ id: fid })),
+    feats: featEntries,
     hasFeat: (featId: string) => featsList.includes(featId),
     skills: skillsAcc,
     getSkillRanks: (skillKey: string) => skillsAcc[skillKey]?.ranks || 0,

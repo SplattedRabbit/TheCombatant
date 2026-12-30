@@ -76,15 +76,39 @@ export function validatePrestigeClassPrereqs(pc, classKey) {
   // 3. Feats Check
   if (prereqs.feats) {
     prereqs.feats.forEach(featId => {
-      const hasFeat = typeof pc.hasFeat === 'function' ? pc.hasFeat(featId) : (pc.feats && pc.feats.some(f => f.id === featId));
+      const reqOption = prereqs.featOptions?.[featId];
       const featName = featId.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-      metDetails.push({
-        label: `Feat: ${featName}`,
-        current: hasFeat ? 'Yes' : 'No',
-        required: 'Yes',
-        met: hasFeat
-      });
-      if (!hasFeat) errors.push(`Feat ${featName} required`);
+
+      if (reqOption) {
+        const normReq = String(reqOption).trim().toLowerCase();
+        const optionLabel = String(reqOption).replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+        const matchingFeats = Array.isArray(pc.feats) ? pc.feats.filter(f => f && f.id === featId) : [];
+        const hasExactFeat = matchingFeats.some(f => {
+          const opt = String(f.option || '').trim().toLowerCase();
+          return opt === normReq || opt.startsWith(normReq);
+        });
+        const currentText = hasExactFeat
+          ? 'Yes'
+          : matchingFeats.length > 0
+            ? `${featName} (${matchingFeats.map(f => f.option || 'No option').join(', ')})`
+            : 'No';
+        metDetails.push({
+          label: `Feat: ${featName} (${optionLabel})`,
+          current: currentText,
+          required: `${featName} (${optionLabel})`,
+          met: hasExactFeat
+        });
+        if (!hasExactFeat) errors.push(`Feat ${featName} (${optionLabel}) required`);
+      } else {
+        const hasFeat = typeof pc.hasFeat === 'function' ? pc.hasFeat(featId) : (pc.feats && pc.feats.some(f => f.id === featId));
+        metDetails.push({
+          label: `Feat: ${featName}`,
+          current: hasFeat ? 'Yes' : 'No',
+          required: 'Yes',
+          met: hasFeat
+        });
+        if (!hasFeat) errors.push(`Feat ${featName} required`);
+      }
     });
   }
 

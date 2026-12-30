@@ -181,6 +181,7 @@ export const CLASSES = [
     prerequisites: {
       skills: { craft: 8 },
       feats: ['brew_potion', 'skill_focus'],
+      featOptions: { skill_focus: 'craft' },
       spells: { arcane: 3 }
     }
   },
