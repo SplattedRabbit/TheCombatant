@@ -99,17 +99,19 @@ Dieses Dokument ist die **zentrale Single Source of Truth** für alle offenen Bu
   - **TURN-Relay-Support (für Mobilfunk 4G/5G & strenge Firewalls):** Dynamische Credentials (z. B. via Supabase Edge Function / Cloudflare Calls / Metered) in `getRtcIceServers(customServers)` einspeisen.
   - **Optionales Feintuning:** Live-Verbindungsdiagnose-Tooltip (Bitrate/RTT), sanftes Fade-In/Fade-Out beim Tab-Wechsel sowie lokale Audio-Soundboard-Stings.
 
-### 🧪 3.6 Prestige Class: *Alchemist Savant* (*Magic of Eberron*)
-- **Status:** 🟩 `Phase 1 umgesetzt (Phase 2 Component Inventory offen)` | **Priorität:** `Mittel` | **Aufwand:** 🟡 Mittel
-- **Umgesetzt — Phase 1:**
-  - Eigenständig auswählbares Regelwerk **`moe` (*Magic of Eberron*)** in `js/rules/sourceRegistry.js`, `core-rules.d.ts`, `RulebookSelectionModal.tsx` und `RulebookQuickPicker.tsx` (`All Books (6)` / dynamischer Zähler).
-  - Prestige Class **Alchemist Savant** (`alchemist_savant`, *Magic of Eberron* S. 53–57) in `js/rules/data/classes.js`, `js/rules/data/classSkills.js`, `js/data/prestigeClasses-moe.js`, `js/data/prestigeClasses-data.js`, `src/components/player/features/registry/prestige/moePrestige.ts`, `registry/index.ts` und `wizard/constants.ts` (inkl. Target-PrC-Guidance, **ohne Infusions**, mit *Skill Focus*-Adaptation und fest nachschlagbarem *Create Alchemical Mixture*).
-  - Optionales, abwärtskompatibles `specialty?: string`-Feld für **`Craft`** (`pc.skills.craft.specialty`) im Character Sheet (`SkillRow.tsx` / `PCSkillsTab.tsx`), Creation Wizard (`SkillsTabContent.tsx` inkl. Hinweis `Alchemy`), Level-Up Adapter & Save-Helper (`levelUpAdapter.ts`, `helpers.ts`, `levelUpSaveHelper.ts`).
-  - **Explizit ohne** weitere Klassen, Talente, Zauber, Homunculi oder Lore aus *Magic of Eberron*.
-- **Konzept — Phase 2 (späteres Rework, exklusiv für *Alchemist Savant*):**
-  - **Component Inventory & Daily-Refill-Magic-Item:** Gilt **ausschließlich** für den *Alchemist Savant* (für **keine** andere Klasse werden Reagenzien eingeführt).
-  - Spieler markiert eine Anzahl **X** an Zaubern als **Favorite Spells**; ein spezielles Magic Item füllt beim **Daily Reset** die gewöhnlichen/günstigen Reagenzien (analog *Spell Component Pouch* / ≤ 1 gp) automatisch auf.
-  - Teure Materialkomponenten (mit explizitem gp-Preis / Fokus / XP-Kosten) werden **nicht** kostenlos nachgefüllt, sondern getrennt im Component Inventory verwaltet — Details noch auszuarbeiten.
+### 🧪 3.6 Prestige Class: *Alchemist Savant* (*Magic of Eberron*) & Reagents Inventory
+- **Status:** ✅ `Abgeschlossen (auf feat/alchemist-component-inventory, noch nicht in main gemergt)` | **Priorität:** `Mittel` | **Aufwand:** 🟡 Mittel
+- **Umgesetzt — Phase 1 (auf `main`, `f5944f5` & `bca9891`):**
+  - Eigenständig auswählbares Regelwerk **`moe` (*Magic of Eberron*)** in `js/rules/sourceRegistry.js`, `core-rules.d.ts`, `RulebookSelectionModal.tsx` und `RulebookQuickPicker.tsx` (`All Books (6)`).
+  - Prestige Class **Alchemist Savant** (`alchemist_savant`, *Magic of Eberron* S. 53–57) in `js/rules/data/classes.js`, `js/rules/data/classSkills.js`, `js/data/prestigeClasses-moe.js`, `js/data/prestigeClasses-data.js`, `src/components/player/features/registry/prestige/moePrestige.ts`, `registry/index.ts` und `wizard/constants.ts` (inkl. Target-PrC-Guidance, **ohne Infusions**, mit *MoE S. 57 Adaptation* **`Skill Focus (Craft)`** fest geprüft via `featOptions`).
+  - Optionales, abwärtskompatibles `specialty?: string`-Feld für **`Craft`** (`pc.skills.craft.specialty`) im Character Sheet (`SkillRow.tsx` / `PCSkillsTab.tsx`), Creation Wizard (`SkillsTabContent.tsx`), Level-Up Adapter & Save-Helper.
+  - **Explizit ohne** weitere Klassen, Talente, Zauber, Homunculi, *Alchemist's Frost/Spark* oder Lore aus *Magic of Eberron*.
+- **Umgesetzt — Phase 2 (auf `feat/alchemist-component-inventory`, `7878f81`):**
+  - **Statischer Reagenzien-Katalog:** `js/data/reagents-data.js` (28 eindeutige teure D&D-3.5e-Materialkomponenten & Foki, dedupliziert über alle 515 Zauber; alle 32 `spellKeys` gegen `data/spells-*.json` verifiziert).
+  - **Strikt gekapseltes Inventar (`🧪 Reagents`-Tab):** `AlchemistComponentsPanel.tsx` als 3. Tab rechts neben `Compendium` (Desktop) und 4. Tab in der einzeiligen Mobile-Bottom-Nav (`MobileSpellView.tsx`, `css/mobile.css`) — **ausschließlich** für `alchemist_savant` sichtbar. Filter (`All`, `My Spells`, `In Stock`), Suche, `Missing`-Badges und `Alchemical Stock`.
+  - **Cast-Time Check & Undo-Erstattung:** `consumeSpellReagents()` in `js/rules/alchemistComponentRules.js` + `grimoireActions.ts` (Desktop & Mobile). Blockiert Casts bei fehlender teurer Komponente/Fokus (ohne `onBack()`-Sprung auf Mobile), verbraucht `material` erst beim Casten (RAW PHB S. 174), lässt `focus` unangetastet und erstattet verbrauchte IDs (`PreparedSpell.consumedReagentIds`) bei **Undo** (`restorePreparedSpell()`).
+  - **Brau-System (`BrewItemModal.tsx` & `alchemistBrewRules.js`):** Erstellt echte, benutzbare `Item`-Einträge in `pc.items` (**Potion**, **Spellvial** 150%, **Alchemical Mixture**, **Universal Potion**), inkl. 1.000-gp-*Efficient Alchemy*-Warnung, Milestone-XP-Hinweis, `appliedBuffKey`, Bestätigungsdialog und `Item.category`-Persistenz für Daily-Reset-Schutz.
+  - **Demo-Charakter & Spieler-Handout:** `Janmari Flaskweaver` (Wizard 5 / Alchemist Savant 4) in `SampleChoiceDialog.tsx` / `encounter-samples.js` sowie druckbares 3-Seiten-PDF `docs/Alchemist_Savant_Handout.pdf` (rein regelfokussiert, ohne Build-Tipps, mit Milestone-XP-Hinweis & Tisch-Tabelle).
 
 ### 📝 3.7 Kurzbeschreibungen für alle Zauber & UI (Normal + Mobile View)
 - **Status:** ✅ `Abgeschlossen` | **Priorität:** `Mittel` | **Aufwand:** 🟡 Mittel–Hoch
