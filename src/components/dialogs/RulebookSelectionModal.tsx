@@ -128,7 +128,7 @@ export const RulebookSelectionModal: React.FC<RulebookSelectionModalProps> = ({
             style={{ fontSize: '11px', padding: '4px 10px' }}
             onClick={() => setSelected([...ALL_CHARACTER_SOURCES])}
           >
-            All Books (5)
+            All Books ({RULEBOOK_SOURCES.length})
           </button>
         </div>
 

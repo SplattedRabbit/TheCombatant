@@ -165,6 +165,26 @@ export const CLASSES = [
     }
   },
 
+  // ── Magic of Eberron (Alchemist Savant only) ─────────────────────────────
+  {
+    key: 'alchemist_savant',
+    name: 'Alchemist Savant',
+    isPrestige: true,
+    source: 'moe',
+    maxLevel: 5,
+    hitDie: 4,
+    hd: 4,
+    skillBase: 2,
+    bab: 'poor',
+    saves: { fort: 'good', ref: 'poor', wil: 'poor' },
+    spellcastingBonus: true,
+    prerequisites: {
+      skills: { craft: 8 },
+      feats: ['brew_potion', 'skill_focus'],
+      spells: { arcane: 3 }
+    }
+  },
+
   // ── Prestige Classes ─────────────────────────────────────────────────────
   // (prestige classes retain their existing definitions below)
 

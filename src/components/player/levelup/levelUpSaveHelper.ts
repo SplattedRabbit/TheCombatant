@@ -110,9 +110,23 @@ export function applyLevelUpToActivePC(
       skills[sKey] = {
         ranks: curRanks + rankInc,
         misc: skills[sKey].misc || 0,
-        spent: curSpent + clickCount
+        spent: curSpent + clickCount,
+        ...(skills[sKey].specialty ? { specialty: skills[sKey].specialty } : {}),
       };
     });
+
+    if (newLevelConfig.craftSpecialty !== undefined) {
+      const trimmed = newLevelConfig.craftSpecialty.trim();
+      if (!skills.craft && trimmed) {
+        skills.craft = { ranks: 0, misc: 0, specialty: trimmed };
+      } else if (skills.craft) {
+        if (trimmed) {
+          skills.craft.specialty = trimmed;
+        } else {
+          delete skills.craft.specialty;
+        }
+      }
+    }
 
     // 5. Skill Tricks additions
     if (Array.isArray(newLevelConfig.skillTricks) && newLevelConfig.skillTricks.length > 0) {

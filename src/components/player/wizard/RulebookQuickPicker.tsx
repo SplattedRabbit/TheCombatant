@@ -51,7 +51,7 @@ export const RulebookQuickPicker: React.FC<RulebookQuickPickerProps> = ({ value,
             style={{ fontSize: '10px', padding: '1px 7px' }}
             onClick={() => onChange([...ALL_CHARACTER_SOURCES])}
           >
-            All (5)
+            All ({RULEBOOK_SOURCES.length})
           </button>
         </div>
       </div>

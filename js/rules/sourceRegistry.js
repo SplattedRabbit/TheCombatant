@@ -14,6 +14,7 @@ export const RULEBOOK_SOURCES = [
   { id: 'phb2', label: "Player's Handbook II",   shortLabel: 'PHB2', required: false },
   { id: 'ca',   label: 'Complete Adventurer',    shortLabel: 'CA',   required: false },
   { id: 'cs',   label: 'Complete Scoundrel',     shortLabel: 'CS',   required: false },
+  { id: 'moe',  label: 'Magic of Eberron',       shortLabel: 'MoE',  required: false },
 ];
 
 export const ALL_CHARACTER_SOURCES = RULEBOOK_SOURCES.map((s) => s.id);
@@ -39,6 +40,9 @@ export function normalizeSourceCode(rawSource) {
   }
   if (s === 'cs' || s.startsWith('cs ') || s.includes('complete scoundrel')) {
     return 'cs';
+  }
+  if (s === 'moe' || s.startsWith('moe ') || s.includes('magic of eberron')) {
+    return 'moe';
   }
   if (s === 'phb' || s.startsWith('phb ') || s.includes("player's handbook")) {
     return 'phb';

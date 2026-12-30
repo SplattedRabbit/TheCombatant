@@ -182,6 +182,18 @@ export const PCSkillsTab: React.FC = () => {
     });
   };
 
+  const handleSpecialtyChange = (key: string, val: string) => {
+    CombatState.updatePCBatch((freshPC) => {
+      if (!freshPC.skills) freshPC.skills = {};
+      if (!freshPC.skills[key]) freshPC.skills[key] = { ranks: 0, misc: 0 };
+      if (val) {
+        freshPC.skills[key].specialty = val;
+      } else {
+        delete freshPC.skills[key].specialty;
+      }
+    });
+  };
+
   return (
     <div className="panel" id="pcSkillsPanel" style={{ width: '100%', minWidth: 0, boxSizing: 'border-box' }}>
       <div className="phdr">
@@ -273,6 +285,8 @@ export const PCSkillsTab: React.FC = () => {
                       }}
                       onRollSkill={handleRollSkill}
                       onRanksChange={handleRanksChange}
+                      specialty={pc.skills?.[key]?.specialty}
+                      onSpecialtyChange={handleSpecialtyChange}
                     />
                   );
                 })

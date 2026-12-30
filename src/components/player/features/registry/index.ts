@@ -14,6 +14,7 @@ import { getCAClassFeatures } from './classes/caClasses.ts';
 import { getCSPrestigeFeatures } from './prestige/csPrestige.ts';
 import { getDMGPrestigeFeatures } from './prestige/dmgPrestige.ts';
 import { getCAPrestigeFeatures } from './prestige/caPrestige.ts';
+import { getMOEPrestigeFeatures } from './prestige/moePrestige.ts';
 import { getRacialTraits } from './races/racialTraits.ts';
 import { getGenericActiveACFFeatures } from './acfFeatures.ts';
 import { PRESTIGE_CLASSES_REGISTRY } from '../../../../../js/data/prestigeClasses-data.js';
@@ -62,6 +63,10 @@ export function getAllUnifiedFeatures(pc: Combatant | null | undefined): Unified
     // Complete Adventurer PrCs (Shadowbane Inquisitor)
     else if (prcType === 'shadowbane_inquisitor') {
       features.push(...getCAPrestigeFeatures(pc, prcType, prcLevel, computed));
+    }
+    // Magic of Eberron PrCs (Alchemist Savant only)
+    else if (prcType === 'alchemist_savant') {
+      features.push(...getMOEPrestigeFeatures(pc, prcType, prcLevel, computed));
     }
     // Fallback for custom or newly added PrCs
     else {

@@ -93,7 +93,7 @@ export const getDraftPCState = (
   }
 
   // Skill ranks up to lvlIdx-1 (accumulated)
-  const skillsAcc: Record<string, { ranks: number; misc: number; spent?: number }> = {};
+  const skillsAcc: Record<string, { ranks: number; misc: number; spent?: number; specialty?: string }> = {};
   for (let i = 0; i < lvlIdx; i++) {
     const cfg = levelConfigs[i];
     if (cfg && cfg.skills) {
@@ -112,6 +112,12 @@ export const getDraftPCState = (
           skillsAcc[sKey].spent = (skillsAcc[sKey].spent || 0) + (clicks as number);
         }
       });
+    }
+    if (cfg && cfg.craftSpecialty !== undefined) {
+      if (!skillsAcc.craft) {
+        skillsAcc.craft = { ranks: 0, misc: 0, spent: 0 };
+      }
+      skillsAcc.craft.specialty = cfg.craftSpecialty;
     }
   }
 
@@ -299,7 +305,7 @@ export const getCompletedDraftPCState = (
   }
 
   // Skill ranks up to lvlIdx (inclusive)
-  const skillsAcc: Record<string, { ranks: number; misc: number; spent?: number }> = {};
+  const skillsAcc: Record<string, { ranks: number; misc: number; spent?: number; specialty?: string }> = {};
   for (let i = 0; i <= lvlIdx; i++) {
     const cfg = levelConfigs[i];
     if (cfg && cfg.skills) {
@@ -318,6 +324,12 @@ export const getCompletedDraftPCState = (
           skillsAcc[sKey].spent = (skillsAcc[sKey].spent || 0) + (clicks as number);
         }
       });
+    }
+    if (cfg && cfg.craftSpecialty !== undefined) {
+      if (!skillsAcc.craft) {
+        skillsAcc.craft = { ranks: 0, misc: 0, spent: 0 };
+      }
+      skillsAcc.craft.specialty = cfg.craftSpecialty;
     }
   }
 

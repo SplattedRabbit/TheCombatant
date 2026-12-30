@@ -220,6 +220,7 @@ export const CLASS_KEY_ATTRIBUTES: Record<string, string[]> = {
   dragon_disciple:       ['str', 'cha', 'con'],
   battle_trickster:      ['str', 'dex', 'con'],
   spellwarp_sniper:      ['dex', 'int', 'cha'],
+  alchemist_savant:      ['int', 'dex', 'con'],
 };
 
 export interface PrestigePrereqInfo {
@@ -322,6 +323,17 @@ export const PRESTIGE_PREREQS: Record<string, PrestigePrereqInfo> = {
     },
     specialText: '3 skills with 6 ranks each, 2 skill tricks'
   },
+  alchemist_savant: {
+    skills: {
+      craft: 8
+    },
+    feats: ['brew_potion', 'skill_focus'],
+    attributeHints: {
+      int: 'INT for arcane spells (min. 13 for 3rd-lvl spells) & Craft (alchemy)',
+      dex: 'DEX for ranged touch attacks with spellvials and mixtures'
+    },
+    specialText: 'Arcane spells 3rd lvl, Craft (alchemy) 8 ranks, Skill Focus (Craft [alchemy]) (MoE p. 57 adaptation)'
+  },
   dragon_shaman: {
     alignment: 'nontrueneutral',
     alignmentLabel: 'Any Non-True-Neutral (within 1 step of chosen Totem Dragon)',
@@ -397,6 +409,7 @@ export const CLASSES_LIST = [
   { key: 'battle_trickster',name: 'Battle Trickster',  hd: 10, skillBase: 4, source: 'cs',  maxLevel: 3,  desc: 'A master of martial prowess combined with tricky tactics (Max Lv.3).', isPrestige: true },
   { key: 'spellwarp_sniper',name: 'Spellwarp Sniper',  hd: 6,  skillBase: 4, source: 'cs',  maxLevel: 5,  desc: 'Transforms area spells into rays with pinpoint accuracy (Max Lv.5).', isPrestige: true },
   { key: 'shadowbane_inquisitor', name: 'Shadowbane Inquisitor', hd: 10, skillBase: 4, source: 'ca', maxLevel: 10, desc: 'Righteous inquisitor purging evil with holy light, smite, and stealth.', isPrestige: true },
+  { key: 'alchemist_savant', name: 'Alchemist Savant', hd: 4, skillBase: 2, source: 'moe', maxLevel: 5, desc: 'Master potion brewer creating spellvials, alchemical mixtures, and universal potions (Max Lv.5).', isPrestige: true },
 ];
 
 

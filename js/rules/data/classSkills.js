@@ -65,6 +65,10 @@ export const CLASS_SKILLS = {
     'open_lock', 'perform', 'profession', 'ride', 'search', 'sense_motive', 'sleight_of_hand', 'spot',
     'survival', 'swim', 'tumble', 'use_rope'
   ],
+  alchemist_savant: [
+    'appraise', 'concentration', 'craft', 'decipher_script', 'heal', 'knowledge_arcana',
+    'profession', 'spellcraft'
+  ],
   // PHB2 Base Classes
   duskblade: [
     'climb', 'concentration', 'craft', 'decipher_script', 'intimidate', 'jump', 'knowledge_arcana',
@@ -135,5 +139,6 @@ export const CLASS_BASE_SKILLS = {
   battle_trickster: 4,
   spellwarp_sniper: 4,
   shadowbane_inquisitor: 4,
+  alchemist_savant: 2,
   custom: 2
 };

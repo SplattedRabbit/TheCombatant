@@ -11,8 +11,8 @@ import {
 } from '../js/rules/sourceRegistry.js';
 import { Combatant } from '../js/models/Combatant.js';
 
-test('RULEBOOK_SOURCES contains exactly the 5 character books with PHB required', () => {
-  assert.deepEqual(ALL_CHARACTER_SOURCES, ['phb', 'dmg', 'phb2', 'ca', 'cs']);
+test('RULEBOOK_SOURCES contains exactly the 6 character books with PHB required', () => {
+  assert.deepEqual(ALL_CHARACTER_SOURCES, ['phb', 'dmg', 'phb2', 'ca', 'cs', 'moe']);
   const phb = RULEBOOK_SOURCES.find((s) => s.id === 'phb');
   assert.equal(phb?.required, true);
   assert.equal(RULEBOOK_SOURCES.some((s) => s.id === 'mic'), false);
@@ -26,6 +26,8 @@ test('normalizeSourceCode maps page citations and book variants cleanly', () => 
   assert.equal(normalizeSourceCode('CAd'), 'ca');
   assert.equal(normalizeSourceCode('CA p.8'), 'ca');
   assert.equal(normalizeSourceCode('DMG'), 'dmg');
+  assert.equal(normalizeSourceCode('MoE p.53'), 'moe');
+  assert.equal(normalizeSourceCode('Magic of Eberron'), 'moe');
   assert.equal(normalizeSourceCode(''), 'phb');
   assert.equal(normalizeSourceCode(undefined), 'phb');
   assert.equal(normalizeSourceCode('unknown_source'), 'phb');
@@ -39,7 +41,7 @@ test('ensureValidAllowedSources always keeps phb and strips invalid IDs', () => 
 test('hasConfiguredAllowedSources and resolveAllowedSources handle unset Combatant settings', () => {
   const unset = new Combatant({ name: 'Legacy Hero' });
   assert.equal(hasConfiguredAllowedSources(unset), false);
-  assert.deepEqual(resolveAllowedSources(unset), ['phb', 'dmg', 'phb2', 'ca', 'cs']);
+  assert.deepEqual(resolveAllowedSources(unset), ['phb', 'dmg', 'phb2', 'ca', 'cs', 'moe']);
   assert.equal(unset.toJSON().settings, undefined);
 
   const configured = new Combatant({

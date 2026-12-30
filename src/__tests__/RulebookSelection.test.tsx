@@ -42,16 +42,18 @@ describe('Dynamic Rulebook Selection (§3.4)', () => {
       <RulebookSelectionModal
         isOpen={true}
         characterName="Valerius"
-        initialSources={['phb', 'dmg', 'phb2', 'ca', 'cs']}
+        initialSources={['phb', 'dmg', 'phb2', 'ca', 'cs', 'moe']}
         onSave={onSave}
         onClose={onClose}
       />
     );
 
     const checkboxes = screen.getAllByRole('checkbox') as HTMLInputElement[];
-    expect(checkboxes.length).toBe(5);
+    expect(checkboxes.length).toBe(6);
     expect(checkboxes[0].disabled).toBe(true); // PHB required
     expect(checkboxes[0].checked).toBe(true);
+
+    expect(screen.getByRole('button', { name: /All Books \(6\)/i })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /Core Only/i }));
     fireEvent.click(screen.getByRole('button', { name: /Save Rulebooks/i }));
@@ -68,7 +70,7 @@ describe('Dynamic Rulebook Selection (§3.4)', () => {
       </RulebookProvider>
     );
     expect(screen.getByTestId('needs').textContent).toBe('true');
-    expect(screen.getByTestId('sources').textContent).toBe('phb,dmg,phb2,ca,cs');
+    expect(screen.getByTestId('sources').textContent).toBe('phb,dmg,phb2,ca,cs,moe');
 
     const corePC = new Combatant({
       name: 'Core Hero',

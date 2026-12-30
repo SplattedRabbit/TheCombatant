@@ -49,6 +49,7 @@ export interface SkillEntry {
   ranks: number;
   misc: number;
   spent?: number;
+  specialty?: string;
 }
 
 export interface SkillDefinition {
@@ -444,7 +445,7 @@ export interface Combatant {
   getArmorCheckPenalty?: () => number;
   levelIncreases?: Record<string, number>;
   settings?: {
-    allowedSources?: Array<'phb' | 'dmg' | 'phb2' | 'ca' | 'cs'>;
+    allowedSources?: Array<'phb' | 'dmg' | 'phb2' | 'ca' | 'cs' | 'moe'>;
   };
   isRaging?: boolean;
   enterRage?: () => void;

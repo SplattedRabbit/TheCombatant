@@ -19,6 +19,7 @@ export interface LevelConfigDraft {
   abilityIncrease?: string | null;
   isHistoricalRanks?: boolean;
   skills?: Record<string, number>;
+  craftSpecialty?: string;
   skillTricks?: string[];
   feats?: LevelConfigFeatEntry[];
   featOptions?: Record<number, string> | string[];
@@ -112,6 +113,7 @@ export function createLevelUpDraft(activePC: LevelUpSourcePC): LevelUpDraftState
       abilityIncrease: null,
       isHistoricalRanks: i === 0,
       skills: i === 0 ? { ...currentSkills } : {}, // assign all historical skill ranks to base
+      craftSpecialty: i === 0 && typeof activePC.skills?.craft === 'object' ? activePC.skills.craft.specialty : undefined,
       skillTricks: i === 0 ? [...currentTricks] : [],
       feats: i === 0 ? [...currentFeatIds] : [],
       acfs: i === 0 ? [...currentACFs] : [],

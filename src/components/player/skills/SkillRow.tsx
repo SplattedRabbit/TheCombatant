@@ -33,6 +33,8 @@ export interface SkillRowProps {
   onBlurMisc: (key: string) => void;
   onRollSkill: (key: string, skill: SkillDefinition, ranks: number, attrMod: number, misc: number, e: React.MouseEvent) => void;
   onRanksChange: (key: string, val: string) => void;
+  specialty?: string;
+  onSpecialtyChange?: (key: string, val: string) => void;
 }
 
 export const SkillRow: React.FC<SkillRowProps> = ({
@@ -59,6 +61,8 @@ export const SkillRow: React.FC<SkillRowProps> = ({
   onBlurMisc,
   onRollSkill,
   onRanksChange,
+  specialty,
+  onSpecialtyChange,
 }) => {
   const ranksExceeded = ranks > maxRanks;
   const rankStep = isClass ? 1 : 0.5;
@@ -133,6 +137,27 @@ export const SkillRow: React.FC<SkillRowProps> = ({
           >
             Trained
           </span>
+        )}
+        {skillKey === 'craft' && onSpecialtyChange && (
+          <input
+            type="text"
+            value={specialty || ''}
+            onChange={(e) => onSpecialtyChange(skillKey, e.target.value)}
+            placeholder="e.g. Alchemy"
+            aria-label="Craft specialty"
+            title="Optional Craft specialty (e.g. Alchemy, Weaponsmithing)"
+            style={{
+              width: '74px',
+              height: '14px',
+              fontSize: '7px',
+              padding: '0 3px',
+              border: '0.5px solid var(--pb)',
+              borderRadius: '2px',
+              background: 'rgba(255,255,255,0.65)',
+              color: 'var(--ink)',
+              marginLeft: '2px',
+            }}
+          />
         )}
       </div>
 

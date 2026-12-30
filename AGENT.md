@@ -28,6 +28,10 @@ node scratch/search_phb.js "<Suchabfrage>"
 
 # DUNGEON MASTER'S GUIDE DURCHSUCHEN (NIE die Seiten-TXT einzeln laden):
 node scratch/search_dmg.js "<Suchabfrage>"
+
+# MAGIC OF EBERRON DURCHSUCHEN (invertierter Index, NIE die Seiten-TXT einzeln laden):
+node scratch/search_moe.js "<Suchabfrage>"
+node scratch/search_moe.js --page <Seitenzahl>
 ```
 
 **Weiteres aktiv nutzbares Werkzeug:**
@@ -88,7 +92,7 @@ NIEMALS: Models → UI | Rules → State | HTML in Models
 | Level-Up Wizard       | `src/components/player/levelup/LevelUpDialog.tsx`, `useLevelUpWizard.ts`, `levelUpSaveHelper.ts` (`normalizeFeatsList`), `src/services/levelup/levelUpAdapter.ts` | `src/components/player/wizard/helpers.ts`, `Combatant.js` |
 | Mobile Level-Up Wizard| `src/components/mobile/levelup/MobileLevelUpView.tsx`, `MobileLevelUpClassStep.tsx`, `MobileLevelUpReviewStep.tsx`, `css/mobile.css` | `src/App.tsx`, `PlayerSheet.tsx`, `MobileSpellView.tsx`, `useLevelUpWizard.ts`, `src/__tests__/MobileLevelUpView.test.tsx` |
 | Skills & Klassen-Skills| `js/rules/RulesSkills.js` (`isClassSkillForClass`, `isClassSkill`), `src/components/player/wizard/SkillsTabContent.tsx` | `src/components/player/levelup/steps/Step4Review.tsx`, `js/state/pc/PCGeneral.js` |
-| Prestige Classes      | `js/rules/classValidation.js` (Voraussetzungen), `js/rules/prestigeClassEngine.js` (Stufen-Features), `js/data/prestigeClasses-data.js` (Fassade, mergt `-dmg.js`/`-cs.js`/`-ca.js`) | `src/components/player/features/PrestigeClassFeaturesCard.tsx`, `attributes/PCAttributes.tsx`, `wizard/Step3LevelConfig.tsx`, `Tests/prestige*.test.js` |
+| Prestige Classes      | `js/rules/classValidation.js` (Voraussetzungen), `js/rules/prestigeClassEngine.js` (Stufen-Features), `js/data/prestigeClasses-data.js` (Fassade, mergt `-dmg.js`/`-cs.js`/`-ca.js`/`-moe.js`) | `src/components/player/features/PrestigeClassFeaturesCard.tsx`, `src/components/player/features/registry/prestige/moePrestige.ts`, `attributes/PCAttributes.tsx`, `wizard/Step3LevelConfig.tsx`, `Tests/prestige*.test.js` |
 | App-Skalierung & Zoom | `src/App.tsx`, `css/layout.css` (`zoom: var(--app-scale, 1)`) | `html, body` (kein `transform: scale` auf Root; native Pinch-Zoom-Unterstützung) |
 | Modals & Overlays     | `src/context/DialogContext.tsx`, `src/components/dialogs/modals/DialogOverlay.tsx`, `css/popups.css` | Alle Dialoge montieren via `createPortal(..., document.body)`; Skalierung nur auf `.custom-alert-box` etc. |
 
@@ -224,6 +228,7 @@ Die autorisierte Regelbasis der CombatApp umfasst ausschließlich folgende offiz
 - **Player's Handbook II (PHB II):** Erweiterte Klassen (*Duskblade, Beguiler, Knight, Dragon Shaman* inkl. Drachentotems & den 7 offiziellen Draconic Auras), Talente, Zauber (`spells-phb2.json`).
 - **Complete Adventurer (CAd / CA):** Klassen (*Ninja, Scout, Spellthief*), Prestigeklasse *Shadowbane Inquisitor*, Talente, Zauber (`spells-ca.json`).
 - **Complete Scoundrel (CS):** Prestigeklassen (*Battle Trickster, Spellwarp Sniper*), *Skill Tricks*, Talente, Zauber (`spells-cs.json`).
+- **Magic of Eberron (MoE):** Ausschließlich Prestigeklasse *Alchemist Savant* (Buch S. 53–57, PDF S. 54–58; ohne Infusions, mit MoE-S.-57-Adaptation *Skill Focus [Craft (alchemy)]* und ohne weitere Inhalte aus dem Buch).
 - **Magic Item Compendium (MIC):** 12-Slot Paperdoll System (*Head, Face, Neck, Shoulders, Torso, Body, Waist, Wrists, Hands, Rings, Feet, Slotless*), Gegenstände mit Ladungen/Daily Uses, Rüstungs-/Waffeneigenschaften (z. B. *Twilight*).
 
 ### Prinzip „Gruppen-Buffs & Empfangene Auren (Ally Buffs)“:

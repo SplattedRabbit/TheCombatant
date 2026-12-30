@@ -118,7 +118,7 @@ declare module '@core/rules.js' {
     [key: string]: unknown;
   }>;
   export const getAvailableEquipmentBuffs: (pc: PC) => Array<Record<string, unknown>>;
-  export type RulebookSourceId = 'phb' | 'dmg' | 'phb2' | 'ca' | 'cs';
+  export type RulebookSourceId = 'phb' | 'dmg' | 'phb2' | 'ca' | 'cs' | 'moe';
   export type RulebookSourceDef = { id: RulebookSourceId; label: string; shortLabel: string; required: boolean };
   export const RULEBOOK_SOURCES: RulebookSourceDef[];
   export const ALL_CHARACTER_SOURCES: RulebookSourceId[];

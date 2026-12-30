@@ -140,6 +140,34 @@ export const SkillsTabContent: React.FC<SkillsTabContentProps> = ({
                         {isClassSkill ? 'Class' : 'Cross-Class'}
                       </span>
 
+                      {key === 'craft' && (
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', marginLeft: '6px' }}>
+                          <input
+                            type="text"
+                            value={currentConfig.craftSpecialty ?? currentDraft?.skillsAcc?.craft?.specialty ?? ''}
+                            onChange={(e) => updateLevelConfig(currentLevelIndex, 'craftSpecialty', e.target.value)}
+                            placeholder={targetPrestigeClass === 'alchemist_savant' ? 'Alchemy' : 'e.g. Alchemy'}
+                            aria-label="Craft specialty"
+                            title="Optional Craft specialty (e.g. Alchemy)"
+                            style={{
+                              width: '92px',
+                              height: '18px',
+                              fontSize: '10px',
+                              padding: '0 4px',
+                              border: '0.5px solid var(--pb)',
+                              borderRadius: '2px',
+                              background: '#fff',
+                              color: 'var(--ink)',
+                            }}
+                          />
+                          {targetPrestigeClass === 'alchemist_savant' && (
+                            <span style={{ fontSize: '9px', color: '#8d6e15', fontStyle: 'italic' }}>
+                              (Alchemy)
+                            </span>
+                          )}
+                        </span>
+                      )}
+
                       {isTargetSkill && (
                         <span 
                           data-testid={`skill-target-badge-${key}`}
