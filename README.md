@@ -51,6 +51,7 @@ Models used:
 * **Vorbereitung & Spontanes Wirken:** Unterstützung für vorbereitende Zauberer (Wizard, Cleric, Druid, Paladin, Ranger) und spontane Zauberer (Sorcerer, Bard, Duskblade, Assassin) inkl. RAW Zauberbuch-Caps und zweizeiligen `Grad X`-Filter-Pills (`verfügbar/max` Slots).
 * **Metamagie-Assistent & Vorlagen:** Wende metamagische Talente direkt auf Zauberslots an und speichere tägliche Vorbereitungs-Templates.
 * **Mobile Spell Companion (Opt-in):** Eigene Smartphone-Ansicht (`📱 Mobile View`) mit `Cast`, `Prepare`/`Slots`, `Spells`-Kompendium (`My Class` / `All Spells`), Vollbild-Detailseite und Browser-Back-Unterstützung.
+* **Alchemist Savant (`moe`) — Reagents & Brew System:** Exklusiv für die Prestigeklasse *Alchemist Savant* (*Magic of Eberron* S. 53–57, ohne *Infusions*) stehen ein dedupliziertes **Reagenzien-Inventar** (`🧪 Reagents` mit 28 teuren D&D-3.5e-Komponenten/Foki, Cast-Time-Prüfung & Undo-Erstattung) sowie ein **Brew-System** (*Potions*, *Spellvials*, *Alchemical Mixtures*, *Universal Potions* als echte nutzbare `pc.items`) bereit. Druckbares Spieler-Handout: [`docs/Alchemist_Savant_Handout.pdf`](docs/Alchemist_Savant_Handout.pdf).
 
 ---
 

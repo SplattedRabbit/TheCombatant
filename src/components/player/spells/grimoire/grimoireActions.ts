@@ -4,7 +4,17 @@
  */
 
 import { CombatState } from '@core/state.js';
-import { CombatRules, isDomainSpellForPC, getDomain, getPCDomains, getMaxSpellLevel, getEffectiveCasterLevel } from '@core/rules.js';
+import {
+  CombatRules,
+  isAlchemistSavant,
+  checkSpellComponentAvailability,
+  consumeSpellReagents,
+  isDomainSpellForPC,
+  getDomain,
+  getPCDomains,
+  getMaxSpellLevel,
+  getEffectiveCasterLevel,
+} from '@core/rules.js';
 import { SpellSlotCalculator } from '@core/rules/SpellSlotCalculator.js';
 import { findSpell } from '../PCSpellbookTab';
 import {
@@ -34,14 +44,44 @@ export function handleSlotBubbleToggle(pc: Combatant, lvl: number, bubbleIdx: nu
   CombatState.updatePCSpellSlotsUsed(lvl, newUsed);
 }
 
+function showMissingComponentAlert(spellName: string, reason: string | null) {
+  showCustomAlert(
+    'Missing Component ⚠️',
+    `Cannot cast <strong>${spellName}</strong>.<br /><br />${reason || 'Required expensive component is missing.'}<br /><span style="font-size:9px; color:var(--inkm);">Add stock in the <strong>🧪 Reagents</strong> tab first.</span>`
+  );
+}
+
 /**
  * Casts a prepared spell, expending the matching slot and marking it as used.
+ * Returns true if the cast succeeded, false if blocked (e.g. missing Alchemist Savant reagent).
  */
-export function castPreparedSpell(pc: Combatant, prepId: string) {
+export function castPreparedSpell(pc: Combatant, prepId: string): boolean {
+  // Alchemist Savant-only cast-time reagent check (PHB p. 174: components expended on cast, never on prepare).
+  // Completely bypassed for all other spellcasting classes.
+  if (isAlchemistSavant(pc)) {
+    const preCheckPrep = pc.preparedSpells?.find((s: PreparedSpell) => s.id === prepId);
+    if (preCheckPrep && !preCheckPrep.isUsed) {
+      const spKey = preCheckPrep.spellKey || '';
+      const sp = findSpell(pc, spKey);
+      const avail = checkSpellComponentAvailability(pc, spKey, sp);
+      if (!avail.ready) {
+        showMissingComponentAlert(sp?.name || spKey, avail.missingReason);
+        return false;
+      }
+    }
+  }
+
   let castPrep: PreparedSpell | null = null;
   CombatState.updatePCBatch((freshPc: Combatant) => {
     const p = freshPc.preparedSpells?.find((s: PreparedSpell) => s.id === prepId);
     if (p && !p.isUsed) {
+      if (isAlchemistSavant(freshPc)) {
+        const res = consumeSpellReagents(freshPc, p.spellKey || '');
+        if (!res.ok) return;
+        if (res.consumed.length > 0) {
+          p.consumedReagentIds = res.consumed.map((r) => r.id);
+        }
+      }
       p.isUsed = true;
       castPrep = JSON.parse(JSON.stringify(p)) as PreparedSpell;
 
@@ -103,10 +143,11 @@ export function castPreparedSpell(pc: Combatant, prepId: string) {
       }
     }
   }
+  return Boolean(castPrep);
 }
 
 /**
- * Restores an expended prepared spell (undo cast).
+ * Restores an expended prepared spell (undo cast), refunding any consumed Alchemist Savant reagents.
  */
 export function restorePreparedSpell(prepId: string, lvl: number) {
   CombatState.updatePCBatch((freshPc: Combatant) => {
@@ -115,6 +156,16 @@ export function restorePreparedSpell(prepId: string, lvl: number) {
       p.isUsed = false;
       if (freshPc.spellSlots?.[lvl] && (freshPc.spellSlots[lvl].used || 0) > 0) {
         freshPc.spellSlots[lvl].used = Math.max(0, (freshPc.spellSlots[lvl].used || 0) - 1);
+      }
+      if (Array.isArray(p.consumedReagentIds) && p.consumedReagentIds.length > 0 && freshPc.alchemistComponents) {
+        if (!freshPc.alchemistComponents.reagentStock) {
+          freshPc.alchemistComponents.reagentStock = {};
+        }
+        p.consumedReagentIds.forEach((reagentId) => {
+          const cur = Number(freshPc.alchemistComponents!.reagentStock![reagentId]) || 0;
+          freshPc.alchemistComponents!.reagentStock![reagentId] = cur + 1;
+        });
+        delete p.consumedReagentIds;
       }
     }
   });
@@ -152,7 +203,21 @@ export function unprepareSpell(prepId: string) {
  * Casts a spontaneous spell using slot choice modal.
  */
 export function castSpontaneousSpell(pc: Combatant, spellKey: string) {
-  showCastSpontaneousSpellDialog(pc, spellKey, () => {});
+  if (isAlchemistSavant(pc)) {
+    const sp = findSpell(pc, spellKey);
+    const avail = checkSpellComponentAvailability(pc, spellKey, sp);
+    if (!avail.ready) {
+      showMissingComponentAlert(sp?.name || spellKey, avail.missingReason);
+      return;
+    }
+  }
+  showCastSpontaneousSpellDialog(pc, spellKey, () => {
+    if (isAlchemistSavant(pc)) {
+      CombatState.updatePCBatch((freshPc: Combatant) => {
+        consumeSpellReagents(freshPc, spellKey);
+      });
+    }
+  });
 }
 
 /**

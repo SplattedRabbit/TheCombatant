@@ -7,6 +7,7 @@ declare module '*/encounter-samples.js' {
   const arcaneTricksterLvl11Sample: SamplePC;
   const spellwarpSniperLvl10Sample: SamplePC;
   const battleTricksterLvl13Sample: SamplePC;
+  const alchemistSavantLvl9Sample: SamplePC;
   
   export {
     aranisSample,
@@ -15,6 +16,7 @@ declare module '*/encounter-samples.js' {
     paladinLvl10Sample,
     arcaneTricksterLvl11Sample,
     spellwarpSniperLvl10Sample,
-    battleTricksterLvl13Sample
+    battleTricksterLvl13Sample,
+    alchemistSavantLvl9Sample
   };
 }

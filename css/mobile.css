@@ -305,8 +305,8 @@ body.mobile-levelup-mode #appRoot {
   width: 100%;
   max-width: 540px;
   z-index: 45;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  display: flex;
+  flex-wrap: nowrap;
   background: linear-gradient(180deg, #f3e4b8 0%, #e4ce94 100%);
   border-top: 2px solid var(--pb);
   padding-bottom: env(safe-area-inset-bottom, 0px);
@@ -314,6 +314,8 @@ body.mobile-levelup-mode #appRoot {
 }
 
 .mobile-bottom-tab {
+  flex: 1 1 0;
+  min-width: 0;
   min-height: 52px;
   border: none;
   background: transparent;
@@ -328,6 +330,9 @@ body.mobile-levelup-mode #appRoot {
   justify-content: center;
   gap: 2px;
   border-top: 3px solid transparent;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .mobile-bottom-tab.active {

@@ -9,12 +9,16 @@
 import React, { useState } from 'react';
 import { PCSpellCompendium } from './PCSpellCompendium';
 import { SpellLibraryList } from './grimoire/SpellLibraryList';
+import { AlchemistComponentsPanel } from './alchemist/AlchemistComponentsPanel';
+import { isAlchemistSavant } from '@core/rules.js';
 import type { Combatant } from '../../../types/combat';
+
+export type SpellLibraryTab = 'spellbook' | 'compendium' | 'components';
 
 interface PCSpellLibraryPanelProps {
   pc: Combatant;
-  activeTab?: 'spellbook' | 'compendium';
-  onTabChange?: (tab: 'spellbook' | 'compendium') => void;
+  activeTab?: SpellLibraryTab;
+  onTabChange?: (tab: SpellLibraryTab) => void;
 }
 
 export const PCSpellLibraryPanel: React.FC<PCSpellLibraryPanelProps> = ({
@@ -22,9 +26,11 @@ export const PCSpellLibraryPanel: React.FC<PCSpellLibraryPanelProps> = ({
   activeTab: controlledTab,
   onTabChange,
 }) => {
-  const [internalTab, setInternalTab] = useState<'spellbook' | 'compendium'>('spellbook');
-  const activeTab = controlledTab ?? internalTab;
-  const setActiveTab = (tab: 'spellbook' | 'compendium') => {
+  const [internalTab, setInternalTab] = useState<SpellLibraryTab>('spellbook');
+  const showComponentsTab = isAlchemistSavant(pc);
+  const rawTab = controlledTab ?? internalTab;
+  const activeTab: SpellLibraryTab = rawTab === 'components' && !showComponentsTab ? 'spellbook' : rawTab;
+  const setActiveTab = (tab: SpellLibraryTab) => {
     if (onTabChange) onTabChange(tab);
     setInternalTab(tab);
   };
@@ -109,6 +115,30 @@ export const PCSpellLibraryPanel: React.FC<PCSpellLibraryPanelProps> = ({
           >
             <span>📚</span> Compendium
           </button>
+
+          {showComponentsTab && (
+            <button
+              type="button"
+              onClick={() => setActiveTab('components')}
+              style={{
+                background: activeTab === 'components' ? 'rgba(139, 26, 26, 0.1)' : 'transparent',
+                border: 'none',
+                borderBottom: activeTab === 'components' ? '2px solid var(--red)' : '2px solid transparent',
+                color: activeTab === 'components' ? 'var(--red)' : 'var(--inkm)',
+                fontFamily: 'var(--font-title)',
+                fontSize: '10px',
+                fontWeight: 'bold',
+                padding: '2px 8px',
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px',
+                transition: 'all 0.15s ease',
+              }}
+            >
+              <span>🧪</span> Reagents
+            </button>
+          )}
         </div>
       </div>
 
@@ -122,6 +152,11 @@ export const PCSpellLibraryPanel: React.FC<PCSpellLibraryPanelProps> = ({
         <div>
           <PCSpellCompendium pc={pc} />
         </div>
+      )}
+
+      {/* Tab 3: Alchemist Savant Reagents (strictly Alchemist Savant only) */}
+      {activeTab === 'components' && showComponentsTab && (
+        <AlchemistComponentsPanel pc={pc} />
       )}
     </div>
   );

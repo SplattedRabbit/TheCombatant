@@ -93,6 +93,7 @@ NIEMALS: Models → UI | Rules → State | HTML in Models
 | Mobile Level-Up Wizard| `src/components/mobile/levelup/MobileLevelUpView.tsx`, `MobileLevelUpClassStep.tsx`, `MobileLevelUpReviewStep.tsx`, `css/mobile.css` | `src/App.tsx`, `PlayerSheet.tsx`, `MobileSpellView.tsx`, `useLevelUpWizard.ts`, `src/__tests__/MobileLevelUpView.test.tsx` |
 | Skills & Klassen-Skills| `js/rules/RulesSkills.js` (`isClassSkillForClass`, `isClassSkill`), `src/components/player/wizard/SkillsTabContent.tsx` | `src/components/player/levelup/steps/Step4Review.tsx`, `js/state/pc/PCGeneral.js` |
 | Prestige Classes      | `js/rules/classValidation.js` (Voraussetzungen), `js/rules/prestigeClassEngine.js` (Stufen-Features), `js/data/prestigeClasses-data.js` (Fassade, mergt `-dmg.js`/`-cs.js`/`-ca.js`/`-moe.js`) | `src/components/player/features/PrestigeClassFeaturesCard.tsx`, `src/components/player/features/registry/prestige/moePrestige.ts`, `attributes/PCAttributes.tsx`, `wizard/Step3LevelConfig.tsx`, `Tests/prestige*.test.js` |
+| Alchemist Savant & Reagents | `js/data/reagents-data.js`, `js/rules/alchemistComponentRules.js`, `js/rules/alchemistBrewRules.js` | `AlchemistComponentsPanel.tsx`, `BrewItemModal.tsx`, `grimoireActions.ts`, `PCSpellLibraryPanel.tsx`, `MobileSpellView.tsx`, `Tests/alchemist_*.test.js` |
 | App-Skalierung & Zoom | `src/App.tsx`, `css/layout.css` (`zoom: var(--app-scale, 1)`) | `html, body` (kein `transform: scale` auf Root; native Pinch-Zoom-Unterstützung) |
 | Modals & Overlays     | `src/context/DialogContext.tsx`, `src/components/dialogs/modals/DialogOverlay.tsx`, `css/popups.css` | Alle Dialoge montieren via `createPortal(..., document.body)`; Skalierung nur auf `.custom-alert-box` etc. |
 
@@ -179,6 +180,10 @@ Format: `dnd-combatsheet-vX.Y.Z-cache-vN`
   - In der App dürfen **keine digitalen Zufallswürfelbots (`Math.random()`)** für Angriffe, Schaden, Heilung, Atemwaffen, Wild Empathy oder Tränke eingebaut werden. Die App zeigt stets die exakten **Würfelformeln, Modifikatoren, Breakdowns und Ziel-DCs** an, damit die Spieler physisch am Tisch würfeln.
 - **Tischanforderungen (Conditions & Reichweiten Out-of-Scope für Rechen-Engine):**
   - Temporäre Zustände (*Blinded, Prone, Shaken, Sickened, Feared, Staggered*) sowie Entfernungen/Sichtlinien (z. B. 30 ft. / 60 ft. für Precision Damage) werden bewusst am physischen Spieltisch/Battlemat abgehandelt und nicht automatisch in die Angriffs-/Skill-Engine eingerechnet.
+- **Alchemist-Savant-Exklusivität & Cast-Time-Reagenzien (Explizite Nutzer-Entscheidung):**
+  - Das **Reagents-Inventar** (`js/data/reagents-data.js`, `AlchemistComponentsPanel.tsx`, `BrewItemModal.tsx`) sowie die Cast-Time-Prüfung (`consumeSpellReagents`) gelten **ausschließlich** für Charaktere mit `alchemist_savant` (`level >= 1`). Für alle anderen Zauberklassen bleiben Reagenzien-UI und Prüfungen zu 100 % unsichtbar/inaktiv.
+  - Nach D&D 3.5e RAW (PHB S. 174) werden teure Materialkomponenten (`material`) erst beim **Casten** (nie beim *Prepare*) verbraucht; Foki (`focus`) werden geprüft, aber nicht verbraucht; **Undo** (`restorePreparedSpell`) erstattet verbrauchte `consumedReagentIds`.
+  - Eberron-spezifische Inhalte (*Infusions*, *Alchemist's Frost/Spark*, *House Cannith*, *Dragonmarks*, *Homunculi*) sind bewusst entfernt und **dürfen nicht** wieder eingeführt werden; Einstiegsvoraussetzung folgt der offiziellen Adaptation *MoE S. 57* (`Skill Focus [Craft]`).
 
 ---
 
@@ -290,8 +295,8 @@ Die autorisierte Regelbasis der CombatApp umfasst ausschließlich folgende offiz
 - **Verifizierte Test- & Build-Baseline:**
   - `tsc --noEmit`: `0` Fehler (0 `@ts-ignore`)
   - `npm run lint`: `0` Fehler, **`0` Warnings** (`@typescript-eslint/no-explicit-any: 'error'`)
-  - `node scripts/run_agent_tests.js`: `505 / 505` bestanden (`45` Suites)
-  - `npx vitest run`: `116 / 116` bestanden (`17` Dateien, inkl. `13/13` in `WebRTCAudio.test.ts` und `4/4` in `MobileSpellView.test.tsx`)
+  - `node scripts/run_agent_tests.js`: `519 / 519` bestanden (`45` Suites)
+  - `npx vitest run`: `132 / 132` bestanden (`21` Dateien)
   - `src/components/**/*.tsx > 450 Zeilen`: **keine**
 - **Offene Prioritäten (vollständige Roadmap in `Planned_Features.md`):**
   1. **Live-Check Mobile WebRTC Audio (`Planned_Features.md` §1.2):** Rückmeldung vom Samsung-Internet-/Handy-Test zu `edffd57` abwarten bzw. bei Bedarf TURN-Relay-Support (`Planned_Features.md` §3.5) ergänzen.

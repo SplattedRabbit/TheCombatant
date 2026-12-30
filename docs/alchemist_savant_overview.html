@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <title>Alchemist Savant — Regelübersicht &amp; Tisch-Tabelle</title>
+  <style>
+    @page { size: A4; margin: 10mm 12mm; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: Georgia, "Times New Roman", serif;
+      color: #2b1d10;
+      background: #fffdf8;
+      margin: 0;
+      padding: 0;
+      font-size: 8.9pt;
+      line-height: 1.34;
+    }
+    .header {
+      border-bottom: 2.5px solid #8b1a1a;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+    h1 {
+      font-size: 21pt;
+      color: #8b1a1a;
+      margin: 0 0 2px 0;
+      letter-spacing: 0.4px;
+    }
+    .subtitle {
+      font-size: 9.2pt;
+      color: #6b4f2a;
+      font-style: italic;
+    }
+    .meta {
+      text-align: right;
+      font-size: 8pt;
+      color: #6b4f2a;
+      line-height: 1.35;
+    }
+    h2 {
+      font-size: 11.4pt;
+      color: #8b1a1a;
+      border-bottom: 1.2px solid #c8a96e;
+      padding-bottom: 2px;
+      margin: 11px 0 5px 0;
+    }
+    h3 {
+      font-size: 9.6pt;
+      color: #4a2e0b;
+      margin: 6px 0 2px 0;
+    }
+    .box {
+      background: #faf3e0;
+      border: 1px solid #c8a96e;
+      border-radius: 3px;
+      padding: 6px 9px;
+      margin: 6px 0;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .box-accent {
+      background: #fcf4f2;
+      border: 1px solid #d9a09b;
+      border-left: 3.5px solid #8b1a1a;
+      border-radius: 3px;
+      padding: 6px 9px;
+      margin: 6px 0;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 7px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 4px 0 6px 0;
+      font-size: 8.3pt;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    thead { display: table-header-group; }
+    tr { break-inside: avoid; page-break-inside: avoid; }
+    th {
+      background: #8b1a1a;
+      color: #fff;
+      font-weight: 700;
+      text-align: left;
+      padding: 4px 6px;
+      font-size: 7.9pt;
+    }
+    td {
+      border-bottom: 0.6px solid #d7be8a;
+      padding: 3.5px 6px;
+      vertical-align: top;
+    }
+    tr:nth-child(even) td { background: #fbf6e8; }
+    .write-table th {
+      background: #5b3a17;
+      font-size: 7.8pt;
+    }
+    .write-table td {
+      border: 0.6px solid #bfa16a;
+      height: 7.4mm;
+      background: #ffffff !important;
+    }
+    ul {
+      margin: 3px 0 4px 16px;
+      padding: 0;
+    }
+    li { margin-bottom: 2px; }
+    .small { font-size: 8pt; color: #5c4324; }
+    .badge {
+      display: inline-block;
+      font-family: Arial, sans-serif;
+      font-size: 6.6pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.35px;
+      padding: 1px 5px;
+      border-radius: 3px;
+      background: #fff3e0;
+      color: #8d4e00;
+      border: 0.5px solid #ffb74d;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+    .footer {
+      margin-top: 8px;
+      padding-top: 4px;
+      border-top: 0.5px solid #c8a96e;
+      font-size: 7.5pt;
+      color: #6b4f2a;
+      display: flex;
+      justify-content: space-between;
+    }
+    .page-break { page-break-before: always; break-before: page; }
+    .check {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border: 1px solid #5b3a17;
+      border-radius: 1.5px;
+      vertical-align: middle;
+      margin-right: 4px;
+    }
+    .line-field {
+      display: inline-block;
+      border-bottom: 0.8px solid #5b3a17;
+      min-width: 110px;
+      height: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== SEITE 1: REGELÜBERSICHT ==================== -->
+  <div class="header">
+    <div>
+      <h1>Alchemist Savant</h1>
+      <div class="subtitle">Regelübersicht · Prestigeklasse (D&amp;D 3.5e)</div>
+    </div>
+    <div class="meta">
+      <strong>Quelle:</strong> Magic of Eberron (S. 53–57)<br />
+      <strong>Anpassung:</strong> Standard-D&amp;D-3.5e-Kampagne<br />
+      <strong>Stufen:</strong> 5 · Hit Die: d4
+    </div>
+  </div>
+
+  <h2>1. Zugangsvoraussetzungen (Entry Requirements)</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 24%;">Kategorie</th>
+        <th style="width: 36%;">Voraussetzung</th>
+        <th style="width: 40%;">Anmerkung (Kampagnen-Regel)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Skill</strong></td>
+        <td><strong>Craft (alchemy)</strong> — 8 Ranks</td>
+        <td>Spezialisierung „Alchemy“ unter Craft vermerken.</td>
+      </tr>
+      <tr>
+        <td><strong>Feat</strong></td>
+        <td><strong>Brew Potion</strong></td>
+        <td>Aus dem <em>Player's Handbook</em>.</td>
+      </tr>
+      <tr>
+        <td><strong>Feat</strong></td>
+        <td><strong>Skill Focus (Craft [alchemy])</strong> <span class="badge">Adaptation</span></td>
+        <td>Offizielle Anpassung (MoE S. 57) anstelle von <em>Favored in House / Least Dragonmark</em>.</td>
+      </tr>
+      <tr>
+        <td><strong>Spells</strong></td>
+        <td><strong>Arkane Zauber des 3. Grades</strong></td>
+        <td>Nur arkane Zauberklassen (keine <em>Infusions</em>).</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>2. Stufenprogression (Level 1–5)</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 8%;">Stufe</th>
+        <th style="width: 6%;">HD</th>
+        <th style="width: 7%;">BAB</th>
+        <th style="width: 7%;">Fort</th>
+        <th style="width: 7%;">Ref</th>
+        <th style="width: 7%;">Will</th>
+        <th style="width: 36%;">Klassenfähigkeiten</th>
+        <th style="width: 22%;">Spellcasting</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>1st</strong></td><td>d4</td><td>+0</td><td>+2</td><td>+0</td><td>+0</td><td>Efficient Alchemy, Poison Use</td><td>+1 Stufe arkane Klasse</td></tr>
+      <tr><td><strong>2nd</strong></td><td>d4</td><td>+1</td><td>+3</td><td>+0</td><td>+0</td><td>Brew Spellvial</td><td>+1 Stufe arkane Klasse</td></tr>
+      <tr><td><strong>3rd</strong></td><td>d4</td><td>+1</td><td>+3</td><td>+1</td><td>+1</td><td>Efficient Alchemy (2 Potions/Tag)</td><td>+1 Stufe arkane Klasse</td></tr>
+      <tr><td><strong>4th</strong></td><td>d4</td><td>+2</td><td>+4</td><td>+1</td><td>+1</td><td>Create Alchemical Mixture</td><td>+1 Stufe arkane Klasse</td></tr>
+      <tr><td><strong>5th</strong></td><td>d4</td><td>+2</td><td>+4</td><td>+1</td><td>+1</td><td>Brew Universal Potion, Efficient Alchemy (3 Potions/Tag)</td><td>+1 Stufe arkane Klasse</td></tr>
+    </tbody>
+  </table>
+  <p class="small" style="margin: 2px 0 6px 0;">
+    <strong>Class Skills (2 + INT-Mod pro Stufe):</strong> Appraise, Concentration, Craft, Decipher Script, Heal, Knowledge (arcana), Profession, Spellcraft.<br />
+    <strong>Spellcasting:</strong> Auf jeder Stufe erhöhen sich Zauberstufe, Zauberslots pro Tag und bekannte Zauber (falls zutreffend) so, als wäre eine Stufe in einer bestehenden arkanen Zauberklasse hinzugewonnen worden.
+  </p>
+
+  <h2>3. Klassenfähigkeiten</h2>
+
+  <div class="grid-2">
+    <div class="box">
+      <h3 style="margin-top:0;">Efficient Alchemy (Ex) — ab Stufe 1</h3>
+      <ul>
+        <li><strong>Craft (alchemy):</strong> 1 Tag Fortschritt entspricht 1 Woche (Wurf × DC in sp); 1 Stunde entspricht 1 Tag (Wurf × DC in cp).</li>
+        <li><strong>Ab Stufe 3:</strong> Bis zu <strong>2 Potions/Spellvials pro Tag</strong> (Gesamtmarktpreis max. <strong>1.000 gp</strong>).</li>
+        <li><strong>Ab Stufe 5:</strong> Bis zu <strong>3 Potions/Spellvials pro Tag</strong> (Gesamtmarktpreis max. <strong>1.000 gp</strong>).</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3 style="margin-top:0;">Poison Use (Ex) — ab Stufe 1</h3>
+      <p style="margin: 2px 0 0 0;">
+        Kein Risiko einer versehentlichen Selbstvergiftung beim Anwenden oder Hantieren mit Giften.
+      </p>
+    </div>
+  </div>
+
+  <div class="box">
+    <h3 style="margin-top:0;">Brew Spellvial (Ex) — ab Stufe 2</h3>
+    <ul>
+      <li><strong>Wirkungsweise:</strong> Trankähnliches Fläschchen, das als <strong>Wurfwaffe</strong> (<em>Ranged Touch Attack</em>, <strong>10 ft. Reichweiten-Inkrement</strong>, <strong>kein Splash-Effekt</strong>) eingesetzt wird.</li>
+      <li><strong>Erlaubte Zauber:</strong> Bis maximal <strong>3. Grad</strong>; muss eine Kreatur <em>außer dem Wirker selbst</em> als Ziel nehmen können (z. B. <em>Hold Person</em>, <em>Slow</em>, <em>Invisibility</em>). Nicht erlaubt: reine Selbstzauber (<em>False Life</em>), reine Flächenzauber ohne Ziel (<em>Fireball</em>) oder reine Gegenstandszauber (<em>Magic Weapon</em>). Enthält ein Zauber sowohl zielgerichtete als auch nicht zielgerichtete Effekte (z. B. <em>Dispel Magic</em>), wirkt nur der zielgerichtete Effekt.</li>
+      <li><strong>Kosten:</strong> <strong>150 %</strong> des Marktpreises eines normalen Tranks (Braukosten = 50 % davon in gp).</li>
+      <li><strong>Treffer / Trinken:</strong> Bei einem Treffer wirkt der Zauber auf das Ziel (Rettungswürfe &amp; Zauberresistenz gelten normal). Wird ein Spellvial getrunken, hat es keinerlei Wirkung.</li>
+    </ul>
+  </div>
+
+  <div class="footer">
+    <span>Alchemist Savant — Regelübersicht (D&amp;D 3.5e)</span>
+    <span>Seite 1 von 3</span>
+  </div>
+
+  <!-- ==================== SEITE 2: ALCHEMICAL MIXTURE, UNIVERSAL POTION, MILESTONE & REAGENZIEN ==================== -->
+  <div class="page-break"></div>
+
+  <div class="box" style="margin-top: 0;">
+    <h3 style="margin-top:0;">Create Alchemical Mixture (Su) — ab Stufe 4</h3>
+    <ul>
+      <li><strong>Aktion:</strong> <strong>Full-Round Action</strong> (provoziert Gelegenheitsangriffe / AoO).</li>
+      <li><strong>Mischung:</strong> Kombiniert eine alchemistische Splash-Waffe (z. B. <em>Acid</em>, <em>Alchemist's Fire</em>) mit einem <strong>Spellvial</strong> in einem Behälter. Einmal gemischt, sind beide Substanzen untrennbar. Ein direkter Treffer setzt das Ziel <strong>beiden Effekten gleichzeitig</strong> aus.</li>
+      <li><strong>Gift-Substitution:</strong> Mit mindestens <strong>4 Ranks in Craft (poisonmaking)</strong> kann anstelle des Spellvials ein Kontakt- oder Verletzungsgift beigemischt werden. Ein Kontaktgift wirkt bei einem Treffer normal; ein Verletzungsgift wirkt nur, wenn die Splash-Waffe tatsächlich Schaden verursacht.</li>
+    </ul>
+  </div>
+
+  <div class="box">
+    <h3 style="margin-top:0;">Brew Universal Potion (Su) — ab Stufe 5</h3>
+    <p style="margin: 2px 0 4px 0;">
+      Erstellt ein ungeladenes Fläschchen, das später als <strong>Move Action</strong> (Schütteln) mit einem beliebigen bekannten <strong>arkanen Zauber</strong> (inkl. Zauberbuch, Zauberzeit ≤ 1 Min., trank-/öltauglich) befüllt werden kann — <strong>ohne einen Zauberslot zu verbrauchen</strong>. Nach dem Schütteln gilt es als normaler Trank (bzw. Öl) auf minimaler Zauberstufe und kann von jeder Kreatur genutzt werden.
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 18%;">Max. Zaubergrad</th>
+          <th style="width: 24%;">Goldkosten (Herstellung)</th>
+          <th style="width: 26%;">RAW XP-Kosten <span class="badge">Milestone!</span></th>
+          <th style="width: 32%;">Anmerkung</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>1. Grad</strong></td><td><strong>100 gp</strong></td><td>8 XP (siehe Hinweis unten)</td><td>Kein Marktpreis (nur Erschaffer befüllbar).</td></tr>
+        <tr><td><strong>2. Grad</strong></td><td><strong>600 gp</strong></td><td>48 XP (siehe Hinweis unten)</td><td>Teure Materialkomponenten &amp; Foki</td></tr>
+        <tr><td><strong>3. Grad</strong></td><td><strong>1.500 gp</strong></td><td>120 XP (siehe Hinweis unten)</td><td>des Zaubers fallen beim Befüllen normal an.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="box-accent">
+    <h3 style="margin-top:0; color:#8b1a1a;">Kampagnen-Hinweis: XP-Kosten bei Milestone-Leveling</h3>
+    <p style="margin: 2px 0 0 0;">
+      Da in unserer Kampagne <strong>Milestone-Leveling</strong> (ohne XP-Konto) genutzt wird, können die regulären D&amp;D-3.5e-XP-Kosten beim Herstellen von <em>Potions</em>, <em>Spellvials</em> und <em>Universal Potions</em> <strong>nicht</strong> direkt abgezogen werden.
+      <br /><strong>Status:</strong> <em>Regelung mit DM abstimmen</em> — übliche Tischlösungen sind:
+      <strong>(a)</strong> XP-Kosten komplett streichen (nur Gold &amp; Zeit),
+      <strong>(b)</strong> 1 XP = 5 gp als zusätzlicher Materialzuschlag, oder
+      <strong>(c)</strong> festes Herstellungs-Budget pro Stufe/Downtime.
+    </p>
+  </div>
+
+  <h2>4. Schnell-Rechner: Tränke &amp; Spellvials (Standard-Preise)</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 11%;">Grad</th>
+        <th style="width: 10%;">Min. CL</th>
+        <th style="width: 18%;">Normaler Trank (Markt)</th>
+        <th style="width: 21%;">Braukosten Trank (gp · RAW-XP)</th>
+        <th style="width: 18%;">Spellvial (150 % Markt)</th>
+        <th style="width: 22%;">Braukosten Spellvial (gp · RAW-XP)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>1. Grad</strong></td><td>1</td><td>50 gp</td><td>25 gp · <em>(2 XP)</em></td><td><strong>75 gp</strong></td><td>37,5 gp · <em>(3 XP)</em></td></tr>
+      <tr><td><strong>2. Grad</strong></td><td>3</td><td>300 gp</td><td>150 gp · <em>(12 XP)</em></td><td><strong>450 gp</strong></td><td>225 gp · <em>(18 XP)</em></td></tr>
+      <tr><td><strong>3. Grad</strong></td><td>5</td><td>750 gp</td><td>375 gp · <em>(30 XP)</em></td><td><strong>1.125 gp</strong></td><td>562,5 gp · <em>(45 XP)</em></td></tr>
+    </tbody>
+  </table>
+  <p class="small" style="margin: 2px 0 8px 0;">
+    <em>Formel (PHB / DMG): Marktpreis normaler Trank = Zaubergrad × Zauberstufe × 50 gp (Grad 0 = 25 gp). Spellvial = Marktpreis × 1,5. Braukosten = 50 % des Marktpreises in gp (RAW zusätzlich 1/25 des Marktpreises in XP — siehe Milestone-Hinweis oben).</em>
+  </p>
+
+  <h2>5. Regelung für Reagenzien &amp; Komponenten</h2>
+  <div class="grid-3">
+    <div class="box" style="margin: 0;">
+      <h3 style="margin-top:0; color:#1b5e20;">1. Günstige Komponenten</h3>
+      <p class="small" style="margin:0;">
+        Alle gewöhnlichen Materialkomponenten <strong>≤ 1 gp</strong> bzw. ohne Goldpreis sind durch eine <strong>Spell Component Pouch (5 gp, PHB S. 128)</strong> abgedeckt und müssen nicht einzeln gezählt werden.
+      </p>
+    </div>
+    <div class="box-accent" style="margin: 0;">
+      <h3 style="margin-top:0; color:#8b1a1a;">2. Teure Komponenten</h3>
+      <p class="small" style="margin:0;">
+        Komponenten mit festem Goldwert (<strong>&gt; 1 gp</strong>, z. B. <em>Rubinstaub 50 gp</em>) werden beim Zaubern oder Befüllen einer Universal Potion <strong>verbraucht</strong>. Der tatsächliche Bestand wird in Tabelle A gepflegt.
+      </p>
+    </div>
+    <div class="box" style="margin: 0;">
+      <h3 style="margin-top:0; color:#4a2e0b;">3. Foki (Focus)</h3>
+      <p class="small" style="margin:0;">
+        Wiederverwendbare Gegenstände (z. B. <em>Perle 100 gp</em> für <em>Identify</em>). Sie müssen <strong>1× vorhanden</strong> sein und werden beim Zaubern <strong>nicht verbraucht</strong>.
+      </p>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>Alchemist Savant — Regelübersicht (D&amp;D 3.5e)</span>
+    <span>Seite 2 von 3</span>
+  </div>
+
+  <!-- ==================== SEITE 3: DRUCKBARES TISCH-BLATT ==================== -->
+  <div class="page-break"></div>
+
+  <div class="header" style="margin-bottom: 8px;">
+    <div>
+      <h1 style="font-size: 16pt;">Reagenzien- &amp; Alchemie-Tabelle</h1>
+      <div class="subtitle">Zum Ausdrucken &amp; Abstreichen am Spieltisch</div>
+    </div>
+    <div class="meta">
+      Charakter: <span class="line-field"></span><br />
+      Savant-Stufe: <span class="line-field" style="min-width: 45px;"></span> &nbsp; Zauberstufe (CL): <span class="line-field" style="min-width: 35px;"></span>
+    </div>
+  </div>
+
+  <h2>Tabelle A: Teure Materialkomponenten &amp; Foki</h2>
+  <p class="small" style="margin: 0 0 4px 0;">
+    Nur Komponenten mit festem Goldwert (<strong>&gt; 1 gp</strong>) sowie <strong>Foki (F)</strong> eintragen. Gewöhnliche Zutaten (≤ 1 gp) stecken in der Spell Component Pouch.
+  </p>
+  <table class="write-table">
+    <thead>
+      <tr>
+        <th style="width: 24%;">Zauber</th>
+        <th style="width: 30%;">Komponente / Fokus</th>
+        <th style="width: 11%;">Wert (gp)</th>
+        <th style="width: 10%;">Typ</th>
+        <th style="width: 9%;">Menge</th>
+        <th style="width: 16%;">Notizen</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td></td><td></td><td></td><td><span class="small">M / F</span></td><td></td><td></td></tr>
+      <tr><td></td><td></td><td></td><td><span class="small">M / F</span></td><td></td><td></td></tr>
+      <tr><td></td><td></td><td></td><td><span class="small">M / F</span></td><td></td><td></td></tr>
+      <tr><td></td><td></td><td></td><td><span class="small">M / F</span></td><td></td><td></td></tr>
+      <tr><td></td><td></td><td></td><td><span class="small">M / F</span></td><td></td><td></td></tr>
+      <tr><td></td><td></td><td></td><td><span class="small">M / F</span></td><td></td><td></td></tr>
+      <tr><td></td><td></td><td></td><td><span class="small">M / F</span></td><td></td><td></td></tr>
+      <tr><td></td><td></td><td></td><td><span class="small">M / F</span></td><td></td><td></td></tr>
+      <tr><td></td><td></td><td></td><td><span class="small">M / F</span></td><td></td><td></td></tr>
+      <tr><td></td><td></td><td></td><td><span class="small">M / F</span></td><td></td><td></td></tr>
+    </tbody>
+  </table>
+
+  <h2>Tabelle B: Alchemistischer Vorrat (Fläschchen, Tränke &amp; Gifte)</h2>
+  <p class="small" style="margin: 0 0 4px 0;">
+    Typen: <strong>AF</strong> = Alchemist's Fire · <strong>AC</strong> = Acid · <strong>SV</strong> = Spellvial · <strong>MX</strong> = Alchemical Mixture · <strong>UP</strong> = Universal Potion · <strong>G</strong> = Gift
+  </p>
+  <table class="write-table">
+    <thead>
+      <tr>
+        <th style="width: 30%;">Gegenstand / Zauber</th>
+        <th style="width: 9%;">Typ</th>
+        <th style="width: 11%;">Grad / CL</th>
+        <th style="width: 12%;">DC / Schaden</th>
+        <th style="width: 10%;">Menge</th>
+        <th style="width: 28%;">Effekt / Notiz</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    </tbody>
+  </table>
+
+  <div class="box" style="margin-top: 8px;">
+    <h3 style="margin-top:0;">Tages-Checkliste (Efficient Alchemy)</h3>
+    <div style="font-size: 8.5pt; display: flex; justify-content: space-between; gap: 10px;">
+      <span><span class="check"></span>Trank / Spellvial 1</span>
+      <span><span class="check"></span>Trank / Spellvial 2 <em>(ab Lv. 3)</em></span>
+      <span><span class="check"></span>Trank / Spellvial 3 <em>(ab Lv. 5)</em></span>
+      <span><strong>Limit:</strong> ≤ 1.000 gp / Tag</span>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>Alchemist Savant — Regelübersicht &amp; Tisch-Tabelle (D&amp;D 3.5e)</span>
+    <span>Seite 3 von 3</span>
+  </div>
+
+</body>
+</html>

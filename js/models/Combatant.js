@@ -92,6 +92,7 @@ export class Combatant {
       : (p.classType && p.classType.toLowerCase() !== 'custom' ? [{ classType: p.classType.toLowerCase(), level: parseInt(p.level) || 1 }] : []);
     this.prestigeSpellLinks = p.prestigeSpellLinks || {};
     this.prestigeSpecialTextConfirmed = p.prestigeSpecialTextConfirmed || {};
+    this.alchemistComponents = p.alchemistComponents || null;
     this.alignment = p.alignment || '';
 
     // -- PHYSICAL & LORE (RAW D&D 3.5e) --
@@ -530,7 +531,8 @@ export class Combatant {
       isHuman: this.isHuman,
       levelIncreases: this.levelIncreases,
       prestigeSpellLinks: this.prestigeSpellLinks,
-      prestigeSpecialTextConfirmed: this.prestigeSpecialTextConfirmed
+      prestigeSpecialTextConfirmed: this.prestigeSpecialTextConfirmed,
+      ...(this.alchemistComponents ? { alchemistComponents: this.alchemistComponents } : {})
     };
 
   }

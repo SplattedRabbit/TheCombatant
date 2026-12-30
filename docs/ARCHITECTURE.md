@@ -226,7 +226,7 @@ If provisioning a fresh Supabase project, run the SQL scripts in the Supabase SQ
 
 ## 4. Testing Strategy & Quality Gates
 
-The test suite is built on a **dual-runner architecture** (currently **505 Core Node tests** across 45 suites + **110 Vitest tests** across 16 files):
+The test suite is built on a **dual-runner architecture** (currently **519 Core Node tests** across 45 suites + **132 Vitest tests** across 21 files):
 1. **Tier 1 — Deterministic Domain & Rules Tests (`Tests/*.test.js` via Node.js Test Runner):**
    - Verifies D&D 3.5e RAW math (`attribute_modifiers_raw.test.js`, `modifier_stacking_raw.test.js`, `weapons.test.js`, `armor_shield_dual_equip.test.js`, `saving-throws.test.js`, `skills.test.js`, `feat_prerequisites.test.js`, `wizard.test.js`, `spell_slots.test.js`, `prestigeClassEngine.test.js`, `wildshape.test.js`).
    - Verifies storage adapters, offline resilience, schema/legacy DE→EN migration, and multiplayer sync isolation (`multiplayer_roster_isolation.test.js`, `sync_protocol_entity_and_merge.test.js`, `schema_migration.test.js`, `storage_*.test.js`).

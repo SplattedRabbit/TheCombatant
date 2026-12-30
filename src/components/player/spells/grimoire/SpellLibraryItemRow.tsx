@@ -5,6 +5,7 @@
 
 import React from 'react';
 import { showSpellDetailsDialog } from '@core/ui/components/dialogs.js';
+import { checkSpellComponentAvailability } from '@core/rules.js';
 import type { Combatant, SpellDefinition } from '../../../../types/combat';
 
 interface SpellLibraryItemRowProps {
@@ -33,6 +34,7 @@ export const SpellLibraryItemRow: React.FC<SpellLibraryItemRowProps> = ({
   onRemove,
 }) => {
   const sName = s.name || s.id;
+  const compCheck = checkSpellComponentAvailability(pc, s.id || '', s);
 
   return (
     <div
@@ -111,6 +113,24 @@ export const SpellLibraryItemRow: React.FC<SpellLibraryItemRowProps> = ({
             title={overCapReason || 'Exceeds RAW limit!'}
           >
             ⚠️ Over Limit
+          </span>
+        )}
+        {!compCheck.ready && (
+          <span
+            style={{
+              fontSize: '6.5px',
+              color: '#b71c1c',
+              background: 'rgba(198, 40, 40, 0.14)',
+              border: '0.5px solid rgba(198, 40, 40, 0.35)',
+              padding: '0 3px',
+              borderRadius: '2px',
+              fontWeight: 'bold',
+              whiteSpace: 'nowrap',
+              flexShrink: 0,
+            }}
+            title={compCheck.missingReason || 'Missing component'}
+          >
+            ⚠ Missing
           </span>
         )}
       </div>

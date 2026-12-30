@@ -19,7 +19,8 @@ import {
   paladinLvl10Sample,
   arcaneTricksterLvl11Sample,
   spellwarpSniperLvl10Sample,
-  battleTricksterLvl13Sample
+  battleTricksterLvl13Sample,
+  alchemistSavantLvl9Sample
 } from '../../../js/data/encounter-samples.js';
 import type { StoredCharacterData, StoredState } from '../storage/IStorageAdapter.ts';
 import type { Combatant } from '../../types/combat.ts';
@@ -460,6 +461,7 @@ export class CharacterService {
       else if (choice === 'trickster_lvl11') template = arcaneTricksterLvl11Sample;
       else if (choice === 'spellwarp_lvl10') template = spellwarpSniperLvl10Sample;
       else if (choice === 'battle_trickster_lvl13') template = battleTricksterLvl13Sample;
+      else if (choice === 'alchemist_savant_lvl9') template = alchemistSavantLvl9Sample;
       else if (choice === 'paladin_lvl3') template = aranisSample;
 
       const newPC = createCombatant(template);

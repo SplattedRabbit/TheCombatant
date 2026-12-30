@@ -5,6 +5,19 @@ The project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+### Added (Magic of Eberron, Alchemist Savant, Reagents Inventory & Brew System)
+- **Rulebook `moe` & Prestige Class *Alchemist Savant* (`f5944f5`, `bca9891`):**
+  - Registered `moe` (*Magic of Eberron*) as its own selectable rulebook in `js/rules/sourceRegistry.js`, `RulebookSelectionModal.tsx`, and `RulebookQuickPicker.tsx` (`All Books (6)`).
+  - Added *Alchemist Savant* (`alchemist_savant`, MoE pp. 53–57) exclusively — without *Infusions*, *Alchemist's Frost/Spark*, or other Eberron-only content — using the official MoE p. 57 adaptation `Skill Focus (Craft)` (strictly validated via `featOptions` in `classValidation.js`).
+  - Added optional backwards-compatible `specialty?: string` on `Craft` (`pc.skills.craft.specialty`) across Character Sheet, Creation Wizard (with target PrC guidance), and Level-Up Wizard.
+  - Added `js/data/prestigeClasses-moe.js` and `src/components/player/features/registry/prestige/moePrestige.ts` with all 5 class features fully documented (*Efficient Alchemy*, *Poison Use*, *Brew Spellvial*, *Create Alchemical Mixture*, *Brew Universal Potion*).
+- **Alchemist Savant Reagents Inventory & Brew System (`feat/alchemist-component-inventory`, `7878f81`):**
+  - Added canonical deduplicated catalog `js/data/reagents-data.js` (28 expensive D&D 3.5e material components & foci covering 32 verified spell keys).
+  - Added strictly Alchemist-Savant-only `🧪 Reagents` tab (`AlchemistComponentsPanel.tsx`) as a 3rd tab next to `Compendium` (Desktop) and 4th tab in the single-row Mobile bottom navigation (`MobileSpellView.tsx`, `css/mobile.css`).
+  - Added cast-time-only reagent check & consumption (`consumeSpellReagents()` in `js/rules/alchemistComponentRules.js` + `grimoireActions.ts`), blocking casts with missing components (preventing `onBack()` on Mobile), leaving reusable foci untouched, and refunding `consumedReagentIds` on Undo (`restorePreparedSpell()`).
+  - Added `BrewItemModal.tsx` & `js/rules/alchemistBrewRules.js` to brew Potions, Spellvials (150%), Alchemical Mixtures, and Universal Potions directly as usable `Item`s in `pc.items` (with `Item.category` persistence for Daily-Reset protection and 1,000 gp *Efficient Alchemy* warning).
+  - Added demo character *Janmari Flaskweaver* (Wizard 5 / Alchemist Savant 4) and printable 3-page player handout `docs/Alchemist_Savant_Handout.pdf` (rules-focused, Milestone-XP callout, blank tabletop tables).
+
 ### Changed & Fixed (Clean Cut, Review Cleanup, Zero ESLint Warnings & Android Audio)
 - **Clean Cut Refactor & Zero-Warning QA (`9c5acac`, `b402aeb`, `a2116b8`, `99ddf28`):**
   - Centralized entity ID generation in `js/models/idUtils.js` (`generateEntityId`) across domain/spell/inventory modules and reused `generateUUID()` in `PCSpellbookTab.tsx` and `PrepareSpellDialog.tsx`.

@@ -1454,4 +1454,141 @@ export const battleTricksterLvl13Sample = {
   ]
 };
 
+export const alchemistSavantLvl9Sample = {
+  name: 'Janmari Flaskweaver',
+  type: 'p',
+  race: 'human',
+  isHuman: true,
+  alignment: 'NG',
+  hp: 36,
+  maxHP: 36,
+  maxHp: 36,
+  ac: 14,
+  acTouch: 13,
+  acFlat: 12,
+  init: 2,
+  rawInit: 2,
+  speed: 30,
+  settings: {
+    allowedSources: ['phb', 'dmg', 'moe']
+  },
+  classes: [
+    { classType: 'wizard', level: 5 },
+    { classType: 'alchemist_savant', level: 4 }
+  ],
+  prestigeSpellLinks: {
+    alchemist_savant: 'wizard'
+  },
+  str: 8,
+  dex: 14,
+  con: 12,
+  int: 18,
+  wis: 10,
+  cha: 10,
+  levelIncreases: { int: 2 },
+  feats: [
+    { id: 'scribe_scroll' },
+    { id: 'brew_potion' },
+    { id: 'skill_focus', option: 'craft' },
+    { id: 'point_blank_shot' },
+    { id: 'precise_shot' }
+  ],
+  skills: {
+    craft: { ranks: 12, misc: 0, specialty: 'Alchemy' },
+    spellcraft: { ranks: 12, misc: 0 },
+    knowledge_arcana: { ranks: 12, misc: 0 },
+    concentration: { ranks: 12, misc: 0 },
+    appraise: { ranks: 6, misc: 0 },
+    heal: { ranks: 4, misc: 0 }
+  },
+  weapons: [
+    {
+      name: 'Alchemist\'s Fire (Splash Flask)',
+      attackBonus: 6,
+      damage: '1d6',
+      damageType: 'Fire',
+      crit: '20/x2',
+      range: 10,
+      isEquipped: true,
+      slot: 'main'
+    },
+    {
+      name: 'Masterwork Light Crossbow',
+      attackBonus: 7,
+      damage: '1d8',
+      damageType: 'Piercing',
+      crit: '19-20/x2',
+      range: 80,
+      isEquipped: false
+    }
+  ],
+  armors: [],
+  items: [
+    {
+      name: 'Headband of Intellect +2',
+      slot: 'head',
+      isEquipped: true,
+      effects: [{ target: 'int', type: 'enhancement', value: 2 }]
+    },
+    {
+      name: 'Cloak of Resistance +1',
+      slot: 'shoulders',
+      isEquipped: true,
+      effects: [{ target: 'all_saves', type: 'resistance', value: 1 }]
+    }
+  ],
+  learnedSpells: [
+    'detect_magic',
+    'read_magic',
+    'mage_hand',
+    'acid_splash',
+    'mage_armor',
+    'shield',
+    'identify',
+    'magic_missile',
+    'invisibility',
+    'continual_flame',
+    'hold_person',
+    'slow',
+    'dispel_magic',
+    'haste',
+    'fireball',
+    'nondetection',
+    'illusory_script',
+    'fire_trap'
+  ],
+  spellSlots: {
+    0: { max: 4, used: 0 },
+    1: { max: 5, used: 0 },
+    2: { max: 5, used: 0 },
+    3: { max: 4, used: 0 },
+    4: { max: 3, used: 0 },
+    5: { max: 1, used: 0 }
+  },
+  alchemistComponents: {
+    reagentStock: {
+      diamond_dust_50: 2,
+      pearl_100: 1
+    },
+    entries: [
+      {
+        id: 'demo_stock_alch_fire',
+        name: "Alchemist's Fire",
+        kind: 'reagent',
+        qty: 3
+      },
+      {
+        id: 'demo_stock_acid',
+        name: 'Acid Flask',
+        kind: 'reagent',
+        qty: 2
+      }
+    ]
+  },
+  dailyAbilities: [
+    { name: 'Efficient Alchemy (2 potions/day, ≤ 1,000 gp)', max: 2, used: 0 }
+  ]
+};
+
+
 
